@@ -10,9 +10,8 @@
 
 ### Part 0 · 开始之前
 
-- [x] 环境选型：租卡平台 / Colab / 本地 Mac → [environment/platform-selection.md](environment/platform-selection.md)
-- [ ] 部署第一个 SGLang 服务（跑通 Qwen3-0.6B 首次推理）
-- [ ] M1 源码安装完成并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md)
+- [ ] M1 源码安装完成并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §1–2
+- [ ] 部署第一个 SGLang 服务（跑通 Qwen3-0.6B 首次推理） → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–5
 - [ ] 完整服务生命周期：启动 → 健康检查/请求 → 优雅停止并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–6 · [scripts/stop-sglang.sh](scripts/stop-sglang.sh)
 
 ### Part I · 基础概念
@@ -56,13 +55,6 @@
 - [ ] 读一遍 SGLang 的 scheduler 源码
 - [ ] HuggingFace 模型加载机制 → [concepts/model-loading.md](concepts/model-loading.md)（已有基础）
 - [ ] 对比 MLX / MPS / CUDA 三条后端路线 → [concepts/mlx-mps-metal.md](concepts/mlx-mps-metal.md)（已有基础）
-
-## 待整理成笔记的问题
-
-想到但还没查清的问题先列在这，查明白后转正成 concepts/ 或 deep-dive/ 里的笔记：
-
-- SGLang 在 M1 上的实际吞吐大概什么量级？（目前只有定性判断，没有实测数据）
-- KV Cache 在统一内存架构下和独立显存的行为差异
 
 ## 图例
 

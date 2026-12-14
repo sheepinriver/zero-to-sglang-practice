@@ -24,7 +24,7 @@
   --model-path /path/to/Qwen3-0.6B
   ```
 - **国内加速**：启动前设镜像 `export HF_ENDPOINT=https://hf-mirror.com`；或用 ModelScope：`export SGLANG_USE_MODELSCOPE=true`。
-- **换机器/重置系统盘**：缓存丢失会重新下载。租卡场景把模型下到数据盘并固定用本地路径。
+- **换机器/重置系统盘**：缓存丢失会重新下载。把模型下到固定目录并传本地路径，可避免重复下载。
 
 ## 为什么教学模型选 0.6B
 
