@@ -29,5 +29,6 @@ huggingface/
 .vscode/
 *.swp
 
-# 运行日志
+# 运行日志与进程状态
 *.log
+*.pid

@@ -19,6 +19,6 @@
 
 - HuggingFace 镜像：`HF_ENDPOINT=https://hf-mirror.com`
 - ModelScope：`SGLANG_USE_MODELSCOPE=true`
-- uv（Python 包管理器）：https://docs.astral.sh/uv/
+- [uv](https://docs.astral.sh/uv/)（Python 包管理器）
 
 > 发现新资料随时往这里加，一条一行，注明它解决什么问题。

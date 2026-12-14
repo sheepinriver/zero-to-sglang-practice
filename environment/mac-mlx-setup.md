@@ -1,6 +1,6 @@
 # M1 Mac 源码安装 SGLang
 
-> Part 0.2 · 状态：进行中（命令已整理，待完整验证）· 进度见 [ROADMAP.md](../ROADMAP.md)
+> Part 0.2 · 本篇进度以 [ROADMAP.md](../ROADMAP.md) 为准（不在多处维护状态）
 
 本课目标：在自己的 M1 Mac 上跑起 Qwen3-0.6B，发出第一个推理请求，再干净地把它关掉。设备是 MacBook M1 / 16 GB，无 NVIDIA GPU，走 MLX 后端。
 
@@ -13,8 +13,8 @@ SGLang 默认的 `pyproject.toml` 依赖清单是给 NVIDIA + CUDA 机器写的�
 ## 2. 安装步骤
 
 ```bash
-git clone https://github.com/sgl-project/sglang.git
-cd sglang
+git clone https://github.com/sgl-project/sglang.git ~/repo/sglang-metal
+cd ~/repo/sglang-metal
 
 # 建虚拟环境（Python 3.12）
 uv venv -p 3.12 sglang-metal
@@ -54,7 +54,13 @@ SGLANG_USE_MLX=1 python -m sglang.launch_server \
 
 上面那条命令是**前台运行**：日志直接打到终端，关服务按 `Ctrl+C`。第一次验证用这种方式最直观。
 
-要长期跑（关掉终端后服务继续），放后台并记录日志：
+要长期跑（关掉终端后服务继续），可直接用脚本的 `--daemon` 模式（自动写入 `sglang.pid` / `sglang.log` 并轮询 `/health` 就绪）：
+
+```bash
+./scripts/start-sglang-mac.sh --daemon
+```
+
+等价的手动后台命令如下：
 
 ```bash
 nohup env SGLANG_USE_MLX=1 python -m sglang.launch_server \
@@ -86,7 +92,12 @@ curl -s http://localhost:30000/v1/chat/completions \
   -d '{"model":"Qwen/Qwen3-0.6B","messages":[{"role":"user","content":"用一句话介绍你自己"}]}'
 ```
 
-也可用 [`scripts/ask.sh`](../scripts/ask.sh) 发请求。
+也可用 [`scripts/ask.sh`](../scripts/ask.sh) 发请求（默认提取回复正文并统计耗时与 `tok/s`，支持 `--stream` 流式输出和 `--raw` 原始 JSON）：
+
+```bash
+./scripts/ask.sh "用一句话介绍你自己"
+./scripts/ask.sh --stream "解释一下 KV Cache"
+```
 
 ## 6. 停止服务（只学启动是半成品）
 
