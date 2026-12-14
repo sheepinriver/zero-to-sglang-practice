@@ -1,8 +1,8 @@
 # Roadmap
 
-> 活文档：记录当前学到哪、接下来学什么。每次推进后回来勾一下，README 里的"进度快照"也同步更新。
+> 活文档：记录当前学到哪、接下来学什么。每次推进后回来勾一下。
 >
-> 这里只放**进度与待办**，具体知识写在对应目录的笔记里。
+> 这里是进度与待办的**唯一维护处**；README 的"学习进度"表是它的概览，具体知识写在对应目录的笔记里。
 
 ## 课程主线：DataWhale zero-to-sglang
 
@@ -10,9 +10,10 @@
 
 ### Part 0 · 开始之前
 
-- [x] M1 源码安装完成并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §1–2
-- [x] 部署第一个 SGLang 服务（跑通 Qwen3-0.6B 首次推理） → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–5
-- [x] 完整服务生命周期：启动 → 健康检查/请求 → 优雅停止并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–6 · [scripts/stop-sglang.sh](scripts/stop-sglang.sh)
+- [x] 0.1 开源伦理与开源精神（通读，无笔记）
+- [x] 0.2 部署第一个 SGLang Server —— M1 源码安装与验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §1–2
+- [x] 0.2 部署第一个 SGLang Server —— 跑通 Qwen3-0.6B 首次推理 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–5
+- [x] 0.2 部署第一个 SGLang Server —— 完整服务生命周期（启动/请求/优雅停止并验证） → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–6 · [scripts/stop-sglang.sh](scripts/stop-sglang.sh)
 
 ### Part I · 基础概念
 

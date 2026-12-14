@@ -18,6 +18,20 @@
 
 各板块内部有自己的索引文件（如 [environment/README.md](environment/README.md)、[concepts/README.md](concepts/README.md)），具体某篇笔记、某个章节的细节在板块内查，不堆到这一层。
 
+## 学习进度
+
+对照课程大纲 [zero-to-sglang · Syllabus](https://github.com/datawhalechina/zero-to-sglang#-syllabus) 记录已完成的任务。✅ = 已完成并有笔记，链接指向本仓库对应记录；未打勾的是还没开始的官方章节。逐项待办见 [ROADMAP.md](ROADMAP.md)。
+
+| 课程任务 | 状态 | 我们的记录 |
+| --- | --- | --- |
+| Part 0 · 0.2 部署第一个 SGLang Server（环境搭建 + 跑通 Qwen3-0.6B） | ✅ 已完成 | [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md)（M1 + MLX 路线）· [scripts/](scripts/) |
+| Part I · 基础概念（LLM / 推理 / GPU / KV Cache / Benchmark） | 进行中 | 见 [ROADMAP.md](ROADMAP.md) |
+| Part II · 手搓 mini-sglang | 未开始 | — |
+| Part III · 深入真实 SGLang | 未开始 | — |
+| Part IV · 参与开源（可选） | 未开始 | — |
+
+> Part 0 的 0.1 是开源伦理与开源精神，通读即可，没有单独笔记。
+
 ## 组织原则
 
 - **按知识域归档，不按日期**：一篇笔记放哪个目录，取决于它讲的是什么，而不是它哪天写的——一年后依然找得到。
