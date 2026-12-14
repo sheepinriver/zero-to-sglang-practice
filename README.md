@@ -10,6 +10,7 @@
 | --- | --- |
 | 当前学到哪、接下来学什么 | [ROADMAP.md](ROADMAP.md) |
 | 环境怎么搭、平台怎么选 | [environment/](environment/) |
+| 启动服务、发请求、**停止服务**的完整流程 | [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–6 |
 | 某个概念是什么、为什么 | [concepts/](concepts/) |
 | 跟着课程的章节笔记 | [course/](course/) |
 | 源码阅读、论文、自选专题 | [deep-dive/](deep-dive/) |
@@ -33,6 +34,9 @@ zero-to-sglang-practice/
 ├── deep-dive/           # 自选深入：源码、论文、专题实验
 ├── resources.md         # 外部资源索引
 └── scripts/             # 可复用脚本
+    ├── start-sglang-mac.sh   # 启动服务（MLX 后端）
+    ├── ask.sh                # 发测试请求
+    └── stop-sglang.sh        # 优雅停止服务并验证
 ```
 
 组织原则：**按知识域归档，不按日期**。一篇笔记放哪个目录，取决于它讲的是什么，而不是它哪天写的——这样一年后依然找得到。
@@ -57,7 +61,7 @@ zero-to-sglang-practice/
 
 ## 相关资源
 
-集中收录在 [resources.md](resources.md)，包括课程、官方文档和路线互补的他人笔记。
+集中收录在 [resources.md](resources.md)，包括课程与官方文档。
 
 ## 说明
 
