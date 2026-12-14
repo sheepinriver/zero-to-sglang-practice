@@ -1,69 +1,39 @@
 # zero-to-sglang-practice
 
-> 跟着 DataWhale 课程打基础，也持续收录课程之外的原理、源码阅读与实践。
+> 跟着 DataWhale [zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) 课程打基础，也持续收录课程之外的原理、源码阅读与实践。个人长期积累的知识库，不是按天打卡的日志，也不是课程镜像或官方文档。
 
-## 怎么读这个仓库
+## 仓库导航
 
-| 我想找…                                  | 去哪里                                                            |
-| ---------------------------------------- | ----------------------------------------------------------------- |
-| 当前学到哪、接下来学什么                 | [ROADMAP.md](ROADMAP.md)                                          |
-| 环境怎么搭                               | [environment/](environment/)                                      |
-| 启动服务、发请求、**停止服务**的完整流程 | [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–6 |
-| 某个概念是什么、为什么                   | [concepts/](concepts/)                                            |
-| 跟着课程的章节笔记                       | [course/](course/)                                                |
-| 源码阅读、论文、自选专题                 | [deep-dive/](deep-dive/)                                          |
-| 外部资料链接                             | [resources.md](resources.md)                                      |
-| 可复用的脚本                             | [scripts/](scripts/)                                              |
+每个入口对应一个板块，板块之间是**并列的知识域**，不存在层层递进关系——课程学习按 [ROADMAP.md](ROADMAP.md) 独立推进。
+
+| 板块 | 放什么 | 入口 |
+| --- | --- | --- |
+| 进度 | 当前学到哪、接下来学什么（唯一的进度维护处） | [ROADMAP.md](ROADMAP.md) |
+| 环境 | 机器环境的一次性搭建与服务运维 | [environment/](environment/) |
+| 概念 | 短小、独立、可复用的概念卡片 | [concepts/](concepts/) |
+| 课程 | 跟 DataWhale 章节走的笔记 | [course/](course/) |
+| 深入 | 源码走读、论文、自选专题实验 | [deep-dive/](deep-dive/) |
+| 脚本 | 高频操作固化成的可执行脚本 | [scripts/](scripts/) |
+| 资源 | 外部资料链接索引 | [resources.md](resources.md) |
+
+各板块内部有自己的索引文件（如 [environment/README.md](environment/README.md)、[concepts/README.md](concepts/README.md)），具体某篇笔记、某个章节的细节在板块内查，不堆到这一层。
+
+## 组织原则
+
+- **按知识域归档，不按日期**：一篇笔记放哪个目录，取决于它讲的是什么，而不是它哪天写的——一年后依然找得到。
+- **进度只在一处维护**：只在 [ROADMAP.md](ROADMAP.md) 勾选，笔记和本页都不复制状态，避免多处漂移。
+- **边界清晰**：概念卡片（是什么/为什么）进 concepts；跟课程章节走的完整笔记进 course；需要读代码、做实验的深入探究进 deep-dive。各板块 README 里写了具体规则。
 
 ## 目录结构
 
 ```
 zero-to-sglang-practice/
-├── README.md            # 本页：总览与导航
-├── ROADMAP.md           # 学习进度与待办（活文档，随学习更新）
-├── environment/         # 环境与平台：一次性搭建相关
-│   ├── README.md
-│   └── mac-mlx-setup.md
-├── concepts/            # 概念笔记：可独立复用的知识点
-│   ├── README.md
-│   ├── model-loading.md
-│   ├── mlx-mps-metal.md
-│   └── build-system.md
-├── course/              # DataWhale 课程章节笔记（按课程进度填充）
-│   └── README.md
-├── deep-dive/           # 自选深入：源码、论文、专题实验
-│   └── README.md
-├── resources.md         # 外部资源索引
-└── scripts/             # 可复用脚本
-    ├── README.md
-    ├── start-sglang-mac.sh   # 启动服务（MLX 后端，支持 --daemon）
-    ├── ask.sh                # 发测试请求（支持流式与 tok/s 统计）
-    └── stop-sglang.sh        # 优雅停止服务并验证
+├── README.md            # 本页：定位与板块导航
+├── ROADMAP.md           # 唯一进度维护处（活文档）
+├── environment/         # 环境搭建与服务运维
+├── concepts/            # 可复用的概念卡片
+├── course/              # DataWhale 课程章节笔记
+├── deep-dive/           # 自选深入：源码、论文、专题
+├── scripts/             # 可复用脚本
+└── resources.md         # 外部资源索引
 ```
-
-组织原则：**按知识域归档，不按日期**。一篇笔记放哪个目录，取决于它讲的是什么，而不是它哪天写的——这样一年后依然找得到。
-
-## 当前进度快照
-
-- 课程主线：Part 0（环境）已完成，准备进入 Part I
-- 详细的逐项进度与待办只维护在 [ROADMAP.md](ROADMAP.md)，此处不重复
-
-## 实验环境
-
-| 项目     | 配置                                                     |
-| -------- | -------------------------------------------------------- |
-| 设备     | MacBook / Apple M1                                       |
-| 内存     | 16 GB 统一内存                                           |
-| 系统     | macOS（MLX 后端要求 14+）                                |
-| GPU 后端 | MLX（`SGLANG_USE_MLX=1`），回退为 `torch.mps`            |
-| Python   | 3.12（通过 uv 管理）                                     |
-| 教学模型 | Qwen/Qwen3-0.6B                                          |
-| 源码     | `sgl-project/sglang` 本地 clone（`~/repo/sglang-metal`） |
-
-## 相关资源
-
-集中收录在 [resources.md](resources.md)，包括课程与官方文档。
-
-## 说明
-
-本仓库是个人学习记录，不是课程镜像或官方文档，内容按自己的理解整理，必要时查阅课程与官方资料。
