@@ -10,9 +10,9 @@
 
 ### Part 0 · 开始之前
 
-- [ ] M1 源码安装完成并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §1–2
-- [ ] 部署第一个 SGLang 服务（跑通 Qwen3-0.6B 首次推理） → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–5
-- [ ] 完整服务生命周期：启动 → 健康检查/请求 → 优雅停止并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–6 · [scripts/stop-sglang.sh](scripts/stop-sglang.sh)
+- [x] M1 源码安装完成并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §1–2
+- [x] 部署第一个 SGLang 服务（跑通 Qwen3-0.6B 首次推理） → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–5
+- [x] 完整服务生命周期：启动 → 健康检查/请求 → 优雅停止并验证 → [environment/mac-mlx-setup.md](environment/mac-mlx-setup.md) §3–6 · [scripts/stop-sglang.sh](scripts/stop-sglang.sh)
 
 ### Part I · 基础概念
 

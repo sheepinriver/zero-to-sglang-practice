@@ -45,8 +45,8 @@ zero-to-sglang-practice/
 
 ## 当前进度快照
 
-- 课程主线：Part 0（环境）进行中
-- 已完成：M1 环境搭建方案整理
+- 课程主线：Part 0（环境）已完成，准备进入 Part I
+- 已完成：M1 源码安装验证、首个 SGLang 服务跑通、完整服务生命周期（启动/请求/优雅停止）
 - 详见 [ROADMAP.md](ROADMAP.md)
 
 ## 实验环境
