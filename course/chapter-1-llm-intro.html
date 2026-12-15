@@ -2140,6 +2140,25 @@
     .dims-table th, .dims-table td { border: 1px solid #dde3ea; padding: 8px 10px; text-align: left; vertical-align: top; }
     .dims-table th { background: #eef2f6; color: #414a56; font-weight: 600; }
     .dims-table td { color: #4d5662; line-height: 1.6; }
+    .gen-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 12px; }
+    .gen-rules-label { color: var(--muted); font-size: .8rem; }
+    .gen-rule {
+      appearance: none; cursor: pointer; border: 1px solid #d9dde3; border-radius: 999px;
+      background: #f6f7f9; color: #4f5863; font-size: .8rem; padding: 6px 12px;
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .gen-rule.active { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+    .gen-cands { margin: 2px 0 12px; display: grid; gap: 7px; }
+    .gen-cand-row {
+      font-size: .78rem; color: #525b67; background: #f7f8fa;
+      border: 1px dashed #d8dce2; border-radius: 10px; padding: 8px 10px; line-height: 2;
+    }
+    .gen-cand-row b { font-family: var(--mono); font-size: .68rem; color: var(--accent-deep); margin-right: 8px; }
+    .gen-cand-opt {
+      display: inline-block; margin: 0 6px 0 0; padding: 2px 8px;
+      border: 1px solid #e0e4ea; border-radius: 8px; background: #fff;
+    }
+    .gen-cand-opt.picked { border-color: var(--accent); background: rgba(75, 97, 120, .12); color: var(--accent-deep); font-weight: 600; }
     .guess-game {
       margin: 16px 0; padding: 16px 18px;
       border: 1px solid var(--line); border-radius: 16px; background: #fff;
@@ -2238,7 +2257,7 @@
           <span>累计生成：<strong id="heroGeneratedSoFar">月亮</strong></span>
           <span id="heroStepFootRight">自动慢放 4 次前向 · 点标签可定格</span>
         </div>
-        <p class="hc-takeaway">本演示固定取概率最高项（贪心）；真实生成可按概率抽样，答案可能不同。</p>
+        <p class="hc-takeaway">本演示固定取概率最高项（贪心）；真实生成可按概率抽样，答案可能不同——切到下方「自己动手 1」的规则开关亲手试试。</p>
       </aside>
     </div>
   </header>
@@ -2553,7 +2572,7 @@
             <p class="tour-line">
               生成顺序是逐个 token：算一个、接回一个，再算下一个。
               <br>推理时，每一步只把“问题 + 已经生成的 token”作为输入；新 token 预测出来之后，再接到末尾。
-              <br>下面可以自己点，看完整回答怎样一个 token 一个 token 地被生成出来。
+              <br>下面的「自己动手 1」可以自己点：先用贪心跑一遍，再切到按概率抽样跑几遍，看同一个问题怎样长出不同回答。
             </p>
           </article>
         </div>
@@ -2566,13 +2585,18 @@
 
       <div class="gen-demo" id="genDemo">
         <div class="gen-head">
-          <span class="gen-kicker">自己动手</span>
-          <h3>点一下，生成下一个 token</h3>
+          <span class="gen-kicker">自己动手 1</span>
+          <h3>点一下，生成下一个 token——选词规则可切换</h3>
           <p>
-            每点一次「生成下一个 token」，就相当于让模型用当前上下文做一次新的前向计算，预测下一个 token；
-            新 token 会被接回输入。真实推理会用 KV Cache 复用前文的 K/V，不必每一步重算整个前缀；
-            这里先按概念流程演示。开放问题没有唯一答案，同一个问题每次也可能生成不同回答。
+            每点一次「生成下一个 token」，就相当于让模型用当前上下文做一次新的前向计算，预测下一个 token，
+            新 token 会被接回输入（真实推理用 KV Cache 复用前文 K/V，不必每步重算整个前缀）。
+            下面两种选词规则的差别<strong>只在“选哪个候选”：前向计算和概率分布完全相同</strong>。
           </p>
+        </div>
+        <div class="gen-rules" role="group" aria-label="选择选词规则">
+          <span class="gen-rules-label">选词规则：</span>
+          <button class="gen-rule active" type="button" data-genrule="greedy">贪心：总取概率最高</button>
+          <button class="gen-rule" type="button" data-genrule="sample">按概率抽样</button>
         </div>
         <div class="gen-body">
           <div class="gen-row">
@@ -2584,13 +2608,19 @@
             <div class="gen-answer" id="genAnswer" aria-live="polite"></div>
           </div>
         </div>
+        <div class="gen-cands" id="genCands" aria-live="polite"></div>
         <div class="gen-controls">
           <button class="gen-btn primary" type="button" id="genNext">生成下一个 token →</button>
           <button class="gen-btn" type="button" id="genReset">重新开始</button>
-          <button class="gen-btn" type="button" id="genAlt">换一种可能（会清空重来）</button>
           <span class="gen-status" id="genStatus" aria-live="polite"></span>
         </div>
-        <p class="mode-text">「换一种可能」＝模拟按概率抽样走到了另一条分支：清空已生成内容，换成另一条同样合理的回答。真实服务里如果固定随机数起点（seed：决定抽样序列的种子，固定后可复现同一条回答），同一输入就能得到相同输出。</p>
+        <p class="mode-text">
+          <strong>建议用法：</strong>先用「贪心」点完 4 步——同样输入每次都得到「月亮像玉盘。」；
+          再切到「按概率抽样」，点「重新开始」多跑几遍：每步的候选分布不变，但按概率抽签，同一个问题会给出不同回答。
+          每步下方的虚线行会显示当步的完整候选分布和被选中的项。
+          <br>想复现某一次抽样结果，可固定 seed（随机数种子：决定抽签序列的起点）。
+          注意：本页三处「月亮像__」的分布（hero 面板、本实验、自己动手 2）是各自独立构造的教学示意，不代表同一模型的真实输出。
+        </p>
       </div>
 
       <div class="samp-demo" id="sampDemo">
@@ -3934,11 +3964,13 @@
         const generatedSoFar = $("#heroGeneratedSoFar");
         if (generatedSoFar) generatedSoFar.textContent = stepData.generatedSoFar;
       }
-      const exampleAnswerPaths = [
-        ["月亮", "像", "玉盘", "。"],
-        ["月亮", "像", "一只", "弯弯", "的", "小船", "。"]
+      // 「月亮像什么？」的选词阶段分布（教学示意；贪心路径 = 月亮像玉盘。）
+      const storyStages = [
+        [["月亮", 0.70], ["它", 0.15], ["圆盘", 0.10], ["弯月", 0.05]],
+        [["像", 0.78], ["是", 0.12], ["更像", 0.06], ["也算", 0.04]],
+        [["玉盘", 0.45], ["一只小船", 0.28], ["一盏灯", 0.17], ["一面镜子", 0.10]],
+        [["。", 0.74], ["一样，挂在天上。", 0.16], ["似的，亮得发白。", 0.10]]
       ];
-      let genPathIndex = 0;
       const exampleAttention = [0.34, 0.16, 0.40, 0.10];
 
       const state = {
@@ -4194,41 +4226,64 @@
         `;
       }
 
-      let genCount = 0;
+      let genStage = 0;
+      let genTokens = [];
+      let genTrace = [];
+      let genRule = "greedy";
+
+      function pickFromStage(options) {
+        if (genRule === "greedy") return options[0][0];
+        let r = Math.random();
+        for (const [name, p] of options) {
+          r -= p;
+          if (r <= 0) return name;
+        }
+        return options[options.length - 1][0];
+      }
 
       function renderGenerator() {
         const input = $("#genInputTokens");
         if (!input) return;
-        const answerTokens = exampleAnswerPaths[genPathIndex];
-        const generated = answerTokens.slice(0, genCount);
+        const done = genStage >= storyStages.length;
         const promptChips = exampleTokens.map((word) => `<span class="gen-token">${word}</span>`).join("");
-        const generatedChips = generated.map((word, i) =>
-          `<span class="gen-token generated ${i === genCount - 1 ? "new" : ""}">${word}</span>`
+        const generatedChips = genTokens.map((word, i) =>
+          `<span class="gen-token generated ${i === genTokens.length - 1 && !done ? "new" : ""}">${word}</span>`
         ).join("");
         input.innerHTML = promptChips + generatedChips;
         const answer = $("#genAnswer");
         if (answer) {
-          answer.innerHTML = generated.length
-            ? generated.map((word, i) =>
-                `<span class="gen-token generated ${i === genCount - 1 ? "new" : ""}">${word}</span>`
+          answer.innerHTML = genTokens.length
+            ? genTokens.map((word, i) =>
+                `<span class="gen-token generated ${i === genTokens.length - 1 && !done ? "new" : ""}">${word}</span>`
               ).join("")
             : `<span class="gen-empty">还没有生成任何 token</span>`;
         }
+        const cands = $("#genCands");
+        if (cands) {
+          cands.innerHTML = genTrace.map((trace, i) => {
+            const opts = storyStages[i];
+            return `<div class="gen-cand-row"><b>第 ${i + 1} 次前向</b>` +
+              opts.map(([name, p]) =>
+                `<span class="gen-cand-opt ${name === trace.picked ? "picked" : ""}">${name} ${(p * 100).toFixed(0)}%</span>`
+              ).join("") +
+              `→ 选中「${trace.picked}」（${trace.rule === "greedy" ? "贪心：最高项" : "按概率抽样"}）</div>`;
+          }).join("");
+        }
         const status = $("#genStatus");
         if (status) {
-          status.textContent = genCount === 0
-            ? `第 0 次前向 · 当前输入有 ${exampleTokens.length} 个 token`
-            : genCount === answerTokens.length
-              ? `生成完成：${answerTokens.join("")}（共 ${genCount} 个 token，${genCount} 次前向计算）`
-              : `第 ${genCount} 次前向之后 · 当前输入有 ${exampleTokens.length + genCount} 个 token`;
+          status.textContent = genTokens.length === 0
+            ? `第 1 次前向之前 · 当前输入有 ${exampleTokens.length} 个 token`
+            : done
+              ? `生成完成：${genTokens.join("")}（共 ${genTokens.length} 次前向计算，当前规则：${genRule === "greedy" ? "贪心" : "按概率抽样"}）`
+              : `第 ${genTokens.length} 次前向之后 · 当前输入有 ${exampleTokens.length + genTokens.length} 个 token`;
         }
         const next = $("#genNext");
         if (next) {
-          next.disabled = genCount >= answerTokens.length;
-          next.textContent = genCount >= answerTokens.length ? "生成完成 ✓" : "生成下一个 token →";
+          next.disabled = done;
+          next.textContent = done ? "生成完成 ✓" : "生成下一个 token →";
         }
         const demo = $("#genDemo");
-        if (demo) demo.classList.toggle("is-complete", genCount >= answerTokens.length);
+        if (demo) demo.classList.toggle("is-complete", done);
       }
 
       /* ---------- Sampling demo (why answers differ) ---------- */
@@ -4824,21 +4879,28 @@
       $("#tourNext").addEventListener("click", () => setTour(tourIndex + 1));
 
       $("#genNext").addEventListener("click", () => {
-        if (genCount < exampleAnswerPaths[genPathIndex].length) {
-          genCount += 1;
+        if (genStage < storyStages.length) {
+          const picked = pickFromStage(storyStages[genStage]);
+          genTrace.push({ picked, rule: genRule });
+          genTokens.push(picked);
+          genStage += 1;
           renderGenerator();
         }
       });
 
       $("#genReset").addEventListener("click", () => {
-        genCount = 0;
+        genStage = 0;
+        genTokens = [];
+        genTrace = [];
         renderGenerator();
       });
 
-      $("#genAlt").addEventListener("click", () => {
-        genPathIndex = (genPathIndex + 1) % exampleAnswerPaths.length;
-        genCount = 0;
-        renderGenerator();
+      $$(".gen-rule").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          genRule = btn.dataset.genrule;
+          $$(".gen-rule").forEach((b) => b.classList.toggle("active", b === btn));
+          renderGenerator();
+        });
       });
 
       const sampDraw = $("#sampDraw");
