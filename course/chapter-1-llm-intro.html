@@ -2130,6 +2130,15 @@
     .dims-table th, .dims-table td { border: 1px solid #dde3ea; padding: 8px 10px; text-align: left; vertical-align: top; }
     .dims-table th { background: #eef2f6; color: #414a56; font-weight: 600; }
     .dims-table td { color: #4d5662; line-height: 1.6; }
+    .guess-game {
+      margin: 16px 0; padding: 16px 18px;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    .guess-game h3 { margin: 6px 0 4px; font-family: var(--serif); font-size: 1.1rem; color: var(--ink); }
+    .guess-game > .mode-text { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+    .guess-body { margin-top: 12px; display: grid; gap: 10px; }
+    .guess-note { margin: 0; color: #525b67; font-size: .86rem; line-height: 1.65; }
+    .guess-note strong { color: var(--accent-deep); }
   </style>
 </head>
 <body>
@@ -2238,6 +2247,7 @@
       <a href="#heads"><span class="num">04</span>多头与遮罩</a>
       <a href="#transformer"><span class="num">05</span>位置编码与其它零件</a>
       <a href="#more"><span class="num">06</span>LLM、成本与生态</a>
+      <a href="#videos"><span class="num">06B</span>视频伴读</a>
       <a href="#quiz"><span class="num">07</span>自测</a>
     </div>
   </nav>
@@ -2260,6 +2270,21 @@
           这里只看推理阶段：开始时模型只拿到问题，回答区是空的；点“下一步”看它怎样一步步预测，
           后面还可以自己点击生成。这里的 token 切分和 ID 由 Qwen3-0.6B tokenizer 实际给出；向量、注意力权重和概率是为手算构造的教学示意；真实模型会因 tokenizer 和训练参数不同而变化，但机制相同。
         </p>
+      </div>
+
+      <div class="guess-game" id="guessGame">
+        <span class="logic-badge">热身</span>
+        <h3>先别急着谈模型——你自己就会“预测下一个词”</h3>
+        <p class="mode-text">3Blue1Brown 第 5 章把 GPT 的全部工作概括成一个循环：<strong>预测下一个词 → 按概率抽样 → 拼回文本 → 重复</strong>。先让你亲手感受第一步“预测”：给你半句话，你会不由自主地补出下一个词——语言模型被训练做的，就是这件“补词”的事。</p>
+        <div class="samp-tabs" role="tablist" aria-label="选择填空题">
+          <button class="samp-tab active" type="button" role="tab" data-guess="cap">中国的首都是 __</button>
+          <button class="samp-tab" type="button" role="tab" data-guess="moon">月亮像 __</button>
+          <button class="samp-tab" type="button" role="tab" data-guess="cat">小猫坐在 __ 上</button>
+        </div>
+        <div class="guess-body">
+          <div class="prob-list" id="guessProbs"></div>
+          <p class="guess-note" id="guessNote"></p>
+        </div>
       </div>
 
       <div class="logic-note">
@@ -2629,6 +2654,7 @@
               <span class="math">e<sub>i</sub> = E[t<sub>i</sub>]</span>。
               <span class="math">d<sub>model</sub></span> 是每个位置向量的长度；原论文 base 配置是 512（big 配置是 1024，现代模型通常更大）。
               E 的每个元素都是训练出来的参数。
+              <br><span class="mode-text">直觉（对应 3Blue1Brown 第 5 章的画面）：可以把词向量想成“语义空间里的坐标”——意思接近的词坐标彼此靠近，某些方向大致编码属性。坐标是训练中学出来的，不是人工规定的。</span>
             </p>
           </div>
         </div>
@@ -2883,6 +2909,9 @@
         <div class="shape-arrow"><span class="go">×</span><span class="op"><span class="math">V<sub>m</sub></span><br>4 × 64</span></div>
         <div class="shape-box"><b><span class="math">Z<sub>m</sub></span></b><span class="shape">4 × 64</span><small>每个位置汇总后的输出，长度 <span class="math">d<sub>v</sub></span></small></div>
       </div>
+      <p class="mode-text">
+        注意打分矩阵和权重矩阵永远是「序列长度 × 序列长度」：句子长一倍，这两块就大四倍。这就是“长上下文成本飙升”的算术根源，<a class="inline-link" href="chapter-2-inference-intro.html#numbers">第 2 章数字实验</a>会把它变成钱和时间。
+      </p>
 
       <p class="lead-copy">
         8 个头的结果都是 <span class="math">4 × 64</span>，拼起来就是 <span class="math">4 × 512</span>；
@@ -2926,8 +2955,7 @@
       </div>
 
       <div class="big-idea">
-        一句话记住：<strong>注意力 = 对 V 做加权平均；权重由 Q 和 K 算出来，不是人指定的。</strong>
-        未舍入时，权重加起来永远是 100%。
+        一句话记住：<strong>注意力 = 每个位置“按概率抄笔记”。</strong>当前位置拿自己的 query 去比对能看见的位置的 key，比得越像，就从那格的 value 里抄得越多——这就是对 V 的加权平均，也叫“软拷贝”（soft copy）。权重是 Q/K 算出来的，不是人指定的；未舍入时，每行权重加起来永远是 100%。
       </div>
 
       <p class="note">
@@ -3127,6 +3155,9 @@
         <div class="vec-list" id="resultVector"></div>
         <p class="sum-line" id="resultSum"></p>
         <div class="concentration" id="resultNote" aria-live="polite"></div>
+        <p class="mode-text">
+          把上面三张卡片连起来读，就是 3Blue1Brown 第 6 章讲的完整动作：先比匹配度（q·k），softmax 变成权重，再按权重把各自的 value <strong>加回（补写进）</strong>目标词的向量。视频用的例子是“a fluffy blue creature roamed the verdant forest”：一个头专门让形容词修饰名词——“creature”发出 query（“我前面有形容词吗？”），“fluffy”“blue”的 key 与之匹配，它们的 value 再按权重补写进“creature”的向量，把它从泛泛的“生物”改写成“毛茸茸、蓝色的生物”。本页“它”找到“小猫”，是同一种信息搬运，只是搬的是指代对象。
+        </p>
       </div>
 
       <div class="formula-card">
@@ -3330,6 +3361,9 @@
           <p>
             <code>Output = Input + Sublayer(Input)</code>。即使子层学到的变换很差，
             输出也至少保留原输入；网络只需要学习对输入做多少修改。梯度也更容易沿捷径传回浅层。
+          </p>
+          <p class="mode-text">
+            直觉：整条网络像一本<strong>共享笔记</strong>——每一层先<strong>读</strong>笔记里的内容，算出一点新理解，再<strong>追加</strong>写回（而不是撕掉重写）。这就是“残差流”：信息不会因为某层学坏了就消失，也正是网络能堆到几十层还练得动的原因。
           </p>
           <p>
             原论文是 Post-Norm：<code>LayerNorm(x + Sublayer(x))</code>；
@@ -3660,6 +3694,51 @@
           </li>
         </ol>
       </details>
+    </section>
+
+    <!-- ==================== 06B · Video companion ==================== -->
+    <section class="lesson" id="videos">
+      <div class="section-head">
+        <div class="section-index">06B · Video companion</div>
+        <h2>视频伴读：你发的三个视频，对应本页哪些节</h2>
+        <p class="lead-copy">
+          这三个视频都出自 3Blue1Brown 的 Grant Sanderson（第 3 个是他的一场可视化演讲）。
+          它们和本页讲的是同一套东西，只是用动画代替文字。建议顺序：先看视频 1 建立整体图景；按本页走一遍后，再看视频 2 把注意力机制逐步重放；视频 3 是同一作者的现场演讲，适合复习。
+        </p>
+      </div>
+      <div class="qa-grid">
+        <article class="qa-card">
+          <span class="tag-soft">视频 1 · 入门总览（约 27 分钟）</span>
+          <h3>Transformers, the tech behind LLMs（3B1B 深度学习第 5 章）</h3>
+          <p>
+            用 GPT-3 的真实数字（词表 50,257、d<sub>model</sub>=12288、96 层）从里到外过一遍数据流：token → 词向量坐标（king−man+woman 例子）→ 注意力块 → 输出层 → 按温度 softmax 抽样 → 循环生成。
+            <a class="inline-link" href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noreferrer">观看 ↗</a>
+          </p>
+          <p class="mode-text">对应本页：「热身」卡 = 它的核心循环；02 词向量坐标；02B 符号与维度（视频里也逐项数参数）；hero 与 01 的“预测→接回”循环。</p>
+        </article>
+        <article class="qa-card">
+          <span class="tag-soft">视频 2 · 核心机制（约 26 分钟）</span>
+          <h3>Attention in transformers, step-by-step（3B1B 深度学习第 6 章）</h3>
+          <p>
+            把一个注意力头一步步画出来：用“mole 的多义性”“Eiffel + tower”说明为什么需要上下文，再用“a fluffy blue creature”跑完整流程：query 提问、key 应答、点积打分 → softmax → 未来位置设为 −∞（遮罩）→ value 按权重补写回向量 → 多头并行。
+            <a class="inline-link" href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noreferrer">观看 ↗</a>
+          </p>
+          <p class="mode-text">对应本页：03B 的逐行手算表 + “−∞ 遮罩”说明——和它是同一条流水线；本页的例子是“它 → 小猫”，视频的例子是“creature ← fluffy/blue”。它还强调注意力矩阵大小 = 序列长度的平方，这正是第 2 章 Prefill 成本增长快的根源。</p>
+        </article>
+        <article class="qa-card">
+          <span class="tag-soft">视频 3 · 可视化演讲（约 58 分钟，含 Q&A）</span>
+          <h3>Visualizing transformers and attention（TNG 大会演讲）</h3>
+          <p>
+            同样是 3B1B 作者做的公开演讲：把词向量、注意力（query/key 匹配、value 补写）、多头、堆叠串成一整条可视化叙事，末尾带 Q&A。内容与视频 1、2 重叠，适合作为一次性复习或拿去给别人讲解。
+            <a class="inline-link" href="https://www.youtube.com/watch?v=KJtZARuO3JY" target="_blank" rel="noreferrer">观看 ↗</a>
+          </p>
+          <p class="mode-text">对应本页：整体回顾 01–05；若时间有限，看完视频 1、2 即可，这个演讲可当作动画合集。</p>
+        </article>
+      </div>
+      <p class="note">
+        三个视频都是英文语音；3Blue1Brown 的教程视频通常有官方多语言字幕，中文字幕是否齐全随视频而异，没有时可用 YouTube 自动翻译字幕。
+        和本页的分工：视频负责“让画面留在脑子里”，本页负责“能把数字写下来、算得出、答得对测试题”。看完视频若还有卡点，回到本页对应小节，用交互把那个点亲手操作一遍。
+      </p>
     </section>
 
     <!-- ==================== 07 · Quiz ==================== -->
@@ -4168,7 +4247,7 @@
 
       function renderSamp() {
         const c = samplingCases[sampState.active];
-        $$(".samp-tab").forEach((tab) => {
+        $$(".samp-tab[data-samp-case]").forEach((tab) => {
           const active = tab.dataset.sampCase === sampState.active;
           tab.classList.toggle("active", active);
           tab.setAttribute("aria-selected", String(active));
@@ -4236,6 +4315,63 @@
         }
         return options[options.length - 1].name;
       }
+
+      /* ---------- Guess-the-next-word warm-up ---------- */
+      const guessCases = {
+        cap: {
+          options: [
+            { name: "北京", p: 0.99 },
+            { name: "上海", p: 0.005 },
+            { name: "其他", p: 0.005 }
+          ],
+          note: "你几乎不需要思考就补出了「北京」。这就是语言模型的全部任务：给定上文，输出下一个 token 的概率分布。常识题上概率高度集中，所以它“看起来稳定”。"
+        },
+        moon: {
+          options: [
+            { name: "小船", p: 0.35 },
+            { name: "玉盘", p: 0.28 },
+            { name: "银钩", p: 0.20 },
+            { name: "白绸", p: 0.10 },
+            { name: "其他", p: 0.07 }
+          ],
+          note: "多个答案都合理，概率被分散到好几个词上。遇到这种题，模型每步“抽”到的可能不同——下文「自己动手 2」会让你亲手抽几次。"
+        },
+        cat: {
+          options: [
+            { name: "垫子", p: 0.22 },
+            { name: "沙发", p: 0.18 },
+            { name: "窗台", p: 0.12 },
+            { name: "桌子", p: 0.08 },
+            { name: "其他", p: 0.40 }
+          ],
+          note: "你补的词取决于你自己的经历——模型也一样：它补词的依据，是训练语料里统计到的规律。注意概率加总只有 100%：世界上可坐之物无穷，模型只能把预算分给词表里的候选。"
+        }
+      };
+      let guessActive = "cap";
+
+      function renderGuess() {
+        const c = guessCases[guessActive];
+        $$(".samp-tab[data-guess]").forEach((tab) => {
+          const active = tab.dataset.guess === guessActive;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        $("#guessProbs").innerHTML = c.options.map((opt, i) => `
+          <div class="prob-row ${i === 0 ? "top" : ""}">
+            <span>${opt.name}</span>
+            <div class="prob-track"><span style="--w:${(opt.p * 100).toFixed(1)}%"></span></div>
+            <b>${(opt.p * 100).toFixed(0)}%</b>
+          </div>
+        `).join("");
+        $("#guessNote").innerHTML = c.note;
+      }
+      $$(".samp-tab[data-guess]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          guessActive = tab.dataset.guess;
+          renderGuess();
+        });
+      });
+      renderGuess();
 
       let tourIndex = 0;
 
@@ -4714,7 +4850,7 @@
           renderSamp();
         });
       }
-      $$(".samp-tab").forEach((tab) => {
+      $$(".samp-tab[data-samp-case]").forEach((tab) => {
         tab.addEventListener("click", () => {
           sampState.active = tab.dataset.sampCase;
           renderSamp();
