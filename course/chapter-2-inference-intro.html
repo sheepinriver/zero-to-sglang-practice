@@ -1,0 +1,4030 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 2 章 推理入门 · 互动精讲</title>
+  <style>
+
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3, .slide-kicker { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .math {
+      font-family: "Times New Roman", "STIX Two Text", Georgia, serif;
+      font-style: italic;
+      white-space: nowrap;
+    }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .symbol-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .symbol-card .symbol {
+      display: inline-flex; align-items: baseline; gap: 2px;
+      font-family: "Times New Roman", "STIX Two Text", Georgia, serif;
+      font-size: 1.2rem; font-style: italic; color: var(--ink);
+    }
+    .symbol-card .symbol small {
+      margin-left: 4px; color: #797d83;
+      font-family: var(--sans); font-size: .72rem; font-style: normal;
+    }
+    .symbol-card p { margin: 6px 0 0; color: #5e6671; font-size: .84rem; }
+    .shape-flow {
+      display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 8px;
+      margin: 14px 0;
+    }
+    .shape-box {
+      flex: 1 1 140px; min-width: 110px; max-width: 240px;
+      padding: 11px; border: 1px solid var(--line); border-radius: 13px;
+      background: #fff; text-align: center;
+    }
+    .shape-box b {
+      display: block;
+      font-family: "Times New Roman", "STIX Two Text", Georgia, serif;
+      font-size: 1.05rem; font-style: italic;
+    }
+    .shape-box .shape {
+      display: block; margin-top: 3px;
+      font-family: var(--mono); font-size: .78rem; color: var(--accent-deep);
+    }
+    .shape-box small { display: block; margin-top: 3px; color: #6e7379; font-size: .72rem; line-height: 1.35; }
+    .shape-arrow {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 56px; text-align: center; color: #7b8086; font-size: .7rem; line-height: 1.3;
+    }
+    .shape-arrow .op { font-family: var(--mono); font-size: .7rem; color: var(--accent-deep); }
+    .shape-arrow .go { font-size: 1rem; color: var(--accent); }
+    @media (max-width: 860px) {
+      .symbol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .symbol-grid { grid-template-columns: 1fr; }
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: ""; width: 26px; height: 1px; background: currentColor;
+    }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 28px;
+    }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: #858a90;
+    }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      line-height: 1.45;
+    }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .logic-note {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .logic-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .logic-note p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > *, .head-layout > *, .arch-layout > * { min-width: 0; }
+
+    /* ---------- Token explorer ---------- */
+    .explorer {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #f5f6f7;
+    }
+    .explorer-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 14px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .explorer-head strong { font-size: 1.02rem; }
+    .explorer-head span { color: var(--muted); font-size: .88rem; }
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .token-card {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      padding: 18px 14px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+      min-width: 0;
+    }
+    .token-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(17,18,22,.07); }
+    .token-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(77, 99, 124, .13);
+    }
+    .token-card .word {
+      display: block;
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 3vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .token-card .sub {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+    .token-card .bar {
+      display: block;
+      height: 7px;
+      margin-top: 16px;
+      border-radius: 999px;
+      background: #e3e4e6;
+      overflow: hidden;
+    }
+    .token-card .bar span {
+      display: block;
+      height: 100%;
+      width: calc(var(--w) * 100%);
+      background: linear-gradient(90deg, #8d9cb0, var(--accent));
+      border-radius: inherit;
+      transition: width .35s ease;
+    }
+    .token-card .pct {
+      display: block;
+      margin-top: 7px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .82rem;
+    }
+    .explorer-caption {
+      min-height: 3.1em;
+      margin: 16px 0 0;
+      color: #525a64;
+      font-size: .96rem;
+    }
+    .weight-legend {
+      display: flex; justify-content: space-between;
+      margin-top: 6px;
+      color: #797d83;
+      font-size: .76rem;
+    }
+
+    /* ---------- QKV cards ---------- */
+    .qkv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .qkv-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .qkv-card .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: .76rem;
+      font-weight: 700;
+    }
+    .qkv-card.q { border-top: 4px solid var(--accent); }
+    .qkv-card.q .tag { background: #f0f1f3; color: var(--accent-deep); }
+    .qkv-card.k { border-top: 4px solid var(--blue); }
+    .qkv-card.k .tag { background: var(--blue-soft); color: var(--blue); }
+    .qkv-card.v { border-top: 4px solid var(--green); }
+    .qkv-card.v .tag { background: var(--green-soft); color: var(--green); }
+    .qkv-card h3 { margin-bottom: 6px; font-family: var(--serif); font-size: 1.25rem; }
+    .qkv-card p { margin: 0; color: #5e6671; font-size: .91rem; }
+    .qkv-card .example {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #d5d8dd;
+      font-size: .84rem;
+      color: #686c72;
+    }
+    .qkv-card .example code { white-space: normal; }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+      margin: 14px 0 16px;
+    }
+    .control-label {
+      color: var(--muted);
+      font-size: .88rem;
+      white-space: nowrap;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid #ccd0d5;
+      border-radius: 999px;
+      background: #fff;
+      padding: 6px 14px;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .check {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #535a64;
+      font-size: .88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    /* ---------- Calculation table ---------- */
+    .table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e1e3e6;
+      font-size: .88rem;
+    }
+    th {
+      background: #eff0f2;
+      color: #5b5f64;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.row-self td { background: #f5f5f6; }
+    tbody tr.row-masked td { color: #8c8f94; background: #f4f5f6; }
+    td .small-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #edeff1;
+      color: var(--accent-deep);
+      font-size: .72rem;
+      vertical-align: middle;
+    }
+    .wbar {
+      display: inline-block;
+      width: 74px; height: 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      background: #e3e4e6;
+      overflow: hidden;
+      vertical-align: middle;
+    }
+    .wbar span {
+      display: block; height: 100%;
+      width: calc(var(--w) * 100%);
+      background: linear-gradient(90deg, #8d9cb0, var(--accent));
+    }
+    .result-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #fafafb;
+      border: 1px solid #e8eaec;
+    }
+    .result-box h3 { font-family: var(--serif); font-size: 1.15rem; }
+    .result-box p { margin: 0 0 12px; color: #59606b; font-size: .9rem; }
+    .vec-list {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .vec-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 10px;
+      padding: 5px 9px;
+      background: #fff;
+      border: 1px solid #e1e4e8;
+      font-family: var(--mono);
+      font-size: .82rem;
+    }
+    .vec-chip b { color: var(--blue); font-weight: 600; }
+    .sum-line {
+      margin: 0;
+      padding-top: 11px;
+      border-top: 1px dashed #dbdee3;
+      color: #636b77;
+      font-family: var(--mono);
+      font-size: .8rem;
+      overflow-wrap: anywhere;
+    }
+    .concentration {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 12px;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .concentration .pill {
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #cdd1d6;
+      padding: 4px 9px;
+      font-family: var(--mono);
+      font-size: .78rem;
+    }
+
+    /* ---------- Formula ---------- */
+    .formula-card {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--navy);
+      color: #f1f2f4;
+    }
+    .formula-card .formula-label {
+      color: #adb2b8;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .formula {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      line-height: 1.5;
+      letter-spacing: .01em;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+    .formula .f-accent { color: #bfc6cf; }
+    .formula .f-blue { color: #c8ced6; }
+    .formula .f-green { color: #b4bcc7; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .annotation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .annotation {
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.1);
+      color: #d1d4d9;
+      font-size: .8rem;
+      line-height: 1.55;
+    }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+
+    /* ---------- Heads & matrix ---------- */
+    .head-tabs {
+      display: inline-flex; flex-wrap: wrap; gap: 8px;
+      margin: 12px 0 18px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f5f5f6;
+    }
+    .head-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 11px;
+      padding: 8px 13px;
+      color: #5c5f64;
+      cursor: pointer;
+      font-size: .88rem;
+      transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .head-tab:hover { background: #e4e6e8; }
+    .head-tab.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(17,18,22,.07);
+      font-weight: 600;
+    }
+    .head-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .matrix-panel {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f6f6f7;
+    }
+    .matrix-title {
+      margin-bottom: 12px;
+      color: #5b5f64;
+      font-size: .86rem;
+    }
+    .matrix-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .matrix { min-width: 460px; display: grid; gap: 6px; }
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 76px repeat(4, minmax(52px, 1fr));
+      gap: 6px;
+      align-items: stretch;
+    }
+    .matrix-corner, .matrix-col-label, .matrix-row-label {
+      display: flex; align-items: center; justify-content: center;
+      color: #686c72;
+      font-size: .78rem;
+      text-align: center;
+    }
+    .matrix-corner { font-size: .66rem; line-height: 1.25; color: #858a90; }
+    .matrix-row-label {
+      justify-content: flex-end;
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+    .matrix-cell {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 48px;
+      border-radius: 10px;
+      background: rgba(77, 99, 124, calc(.08 + var(--w) * .78));
+      border: 1px solid rgba(77, 99, 124, calc(.12 + var(--w) * .3));
+      color: #293039;
+      font-family: var(--mono);
+      font-size: .76rem;
+      transition: background .25s ease, transform .2s ease;
+    }
+    .matrix-cell:hover { transform: scale(1.04); z-index: 1; }
+    .matrix-cell.masked {
+      background: repeating-linear-gradient(135deg, #e4e5e7, #e4e5e7 5px, #d7dadf 5px, #d7dadf 10px);
+      border-color: #ced1d6;
+      color: #888c92;
+    }
+    .matrix-legend {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-top: 12px;
+      color: #797d83;
+      font-size: .76rem;
+    }
+    .matrix-legend .scale {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .matrix-legend .scale i {
+      width: 14px; height: 14px; display: inline-block; border-radius: 4px;
+      background: rgba(77, 99, 124, .75);
+    }
+    .matrix-legend .scale i:first-child { background: rgba(77, 99, 124, .1); }
+    .matrix-legend .scale i:last-child { margin-left: -6px; background: rgba(77, 99, 124, .85); }
+    .head-explain {
+      padding: 18px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .head-explain h3 { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 8px; }
+    .head-explain p { margin: 0 0 12px; color: #5e6671; font-size: .9rem; }
+    .head-explain .tag-soft {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: .76rem;
+    }
+    .head-explain .caption { margin: 12px 0 0; color: #74787d; font-size: .8rem; line-height: 1.55; }
+    .switch-line {
+      display: flex; align-items: flex-start; gap: 9px;
+      margin: 0 0 12px; padding: 10px;
+      border-radius: 12px;
+      background: #f3f4f5;
+      border: 1px solid #dfe1e4;
+      color: #5a626e;
+      font-size: .86rem;
+      cursor: pointer;
+    }
+    .switch-line input { margin-top: 4px; accent-color: var(--accent); }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #d9dbde;
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow {
+      display: flex; align-items: center;
+      color: #85898f;
+      font-size: 1.1rem;
+    }
+
+    /* ---------- Transformer architecture ---------- */
+    .arch-controls {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 14px 0 14px;
+    }
+    .arch-btn {
+      border: 1px solid #caced3;
+      background: #fff;
+      border-radius: 999px;
+      padding: 7px 13px;
+      color: #565d67;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .arch-btn:hover { border-color: var(--accent); }
+    .arch-btn.active {
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(77, 99, 124, .2);
+    }
+    .arch-layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) minmax(260px, .8fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .arch-diagram {
+      padding: 20px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(77,99,124,.18), transparent 30%),
+        var(--navy);
+      color: #f3f4f6;
+      display: flex; flex-direction: column; align-items: stretch;
+      min-width: 0;
+    }
+    .arch-node {
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.14);
+      transition: opacity .25s ease, background .25s ease, border-color .25s ease, transform .25s ease;
+    }
+    .arch-node .node-kicker {
+      display: block;
+      color: #b4b8be;
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .arch-node strong { display: block; font-size: .93rem; line-height: 1.4; }
+    .arch-node small { display: block; margin-top: 2px; color: #c1c5ca; font-size: .78rem; line-height: 1.45; }
+    .arch-arrow {
+      text-align: center;
+      color: #9ca3ad;
+      line-height: 1.2;
+      padding: 5px 0;
+      font-size: .95rem;
+    }
+    .arch-block {
+      padding: 15px;
+      border: 1px dashed rgba(255,255,255,.28);
+      border-radius: 18px;
+      background: rgba(255,255,255,.035);
+    }
+    .arch-block-title {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px;
+      margin-bottom: 11px;
+      color: #cdd2da;
+      font-family: var(--mono);
+      font-size: .78rem;
+      letter-spacing: .04em;
+    }
+    .arch-block-title span { color: #b6babf; font-family: var(--sans); font-size: .74rem; letter-spacing: 0; }
+    .arch-node.attn { border-color: rgba(77, 99, 124, .5); background: rgba(77, 99, 124, .16); }
+    .arch-node.norm { border-color: rgba(77, 99, 124, .45); background: rgba(77, 99, 124, .16); }
+    .arch-node.ffn { border-color: rgba(97, 117, 109, .45); background: rgba(97, 117, 109, .17); }
+    .arch-node.embed { border-color: rgba(77, 99, 124, .4); background: rgba(77, 99, 124, .12); }
+    .arch-node.head { border-color: rgba(77, 99, 124, .45); background: rgba(77, 99, 124, .17); }
+    .arch-node.dim { opacity: .22; transform: scale(.985); }
+    .arch-detail {
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .arch-detail .detail-kicker {
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .74rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .arch-detail h3 { font-family: var(--serif); font-size: 1.5rem; margin-bottom: 10px; }
+    .arch-detail p { margin: 0; color: #5e6671; font-size: .94rem; }
+    .arch-detail .mini-formula {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eff0f1;
+      color: #525a64;
+      font-family: var(--mono);
+      font-size: .8rem;
+      overflow-wrap: anywhere;
+    }
+    .compare-table { margin-top: 22px; }
+    .compare-table table { min-width: 620px; }
+    .compare-table td:first-child { width: 90px; color: #65696f; font-weight: 600; white-space: nowrap; }
+    .compare-table td:last-child { color: #515862; }
+    .one-liner {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+    }
+    .one-liner strong { color: var(--accent-deep); }
+
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f6f6f7;
+    }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #d0d3d8;
+      border-radius: 11px;
+      background: #fff;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #d4d7db;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px;
+      color: #5e6671;
+      font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0;
+      border-radius: 999px;
+      background: #fff;
+      padding: 7px 13px;
+      cursor: pointer;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary {
+      cursor: pointer;
+      color: #505761;
+      font-weight: 600;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #f5f6f7;
+      border: 1px solid #e0e2e4;
+      font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer {
+      padding: 10px 0 40px;
+      color: #797d83;
+      font-size: .82rem;
+    }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .head-layout, .arch-layout { grid-template-columns: 1fr; }
+      .qkv-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+      .arch-detail { min-height: 0; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .token-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+      .head-tabs { width: 100%; }
+      .head-tab { flex: 1; }
+      .arch-controls { gap: 6px; }
+      .arch-btn { padding: 6px 10px; font-size: .8rem; }
+      .toc .wrap { padding: 9px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    /* ---------- Whole-chapter additions ---------- */
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    .pipeline-step.loop { background: #f5f5f6; border-color: #d5d9df; }
+    .pipeline-step .step-no {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--ink); color: #fff;
+      font-family: var(--mono); font-size: .85rem;
+    }
+    .pipeline-step.loop .step-no { background: var(--accent); }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .pipeline-sub { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pipeline-sub span {
+      border-radius: 999px; background: #ebecee;
+      padding: 4px 9px; color: #5b5f64; font-size: .78rem;
+    }
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+      margin: 16px 0; padding: 12px 14px;
+      border: 1px solid #d6d9dd; border-radius: 14px; background: #f3f4f5;
+    }
+    .mode-text { color: #5c5f64; font-size: .86rem; }
+    .mode-bar .check { font-weight: 600; color: var(--ink); }
+    .origin-box {
+      margin: 18px 0 22px; padding: 18px 20px;
+      border: 1px solid #d3d7dd; border-radius: 18px;
+      background: linear-gradient(90deg, #f5f5f6, #fbfbfc);
+    }
+    .origin-box h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.28rem; }
+    .origin-box p { margin: 0 0 10px; color: #5e6671; font-size: .92rem; }
+    .origin-box p:last-child { margin-bottom: 0; }
+    .formula-mini {
+      margin: 10px 0; padding: 11px 13px; border-radius: 10px;
+      background: #fff; border: 1px solid #d9dbdf;
+      font-family: var(--mono); font-size: .78rem; color: #525a64;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .component-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .component-card .tag {
+      display: inline-block; margin-bottom: 9px; border-radius: 999px;
+      padding: 4px 10px; background: #e4e6e8; color: #55585d;
+      font-family: var(--mono); font-size: .72rem;
+    }
+    .component-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.2rem; }
+    .component-card p { margin: 0 0 9px; color: #5e6671; font-size: .9rem; }
+    .component-card p:last-child { margin-bottom: 0; }
+    .component-card .formula-mini { margin-bottom: 0; }
+    .timeline { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .timeline li {
+      display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    }
+    .timeline .year { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; font-size: .85rem; }
+    .timeline p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    @media (max-width: 860px) {
+      .qa-grid, .component-grid, .concept-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .pipeline-step { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 14px; }
+      .pipeline-step .step-no { width: 30px; height: 30px; font-size: .75rem; }
+      .timeline li { grid-template-columns: 56px minmax(0, 1fr); }
+    }
+
+    /* ---------- Guided tour: 月亮像什么？ ---------- */
+    .tour {
+      margin: 22px 0 18px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(180deg, #f5f6f7, #fbfbfc);
+    }
+    .process-rail {
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #d6d9dd;
+      border-radius: 14px;
+      background: #fff;
+      scrollbar-width: thin;
+    }
+    .process-node {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #eeeff1;
+      color: #686c72;
+      font-size: .78rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+    .process-node:not(.active):hover { background: #f2f3f5; color: var(--accent-deep); }
+    .process-node.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(17, 18, 22, .16);
+    }
+    .process-arrow { color: #8c9197; font-size: .82rem; }
+    .tour-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 10px;
+    }
+    .tour-dots { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tour-dot {
+      width: 26px; height: 8px; padding: 0; border: 0;
+      border-radius: 999px; background: #e4e6e9;
+      cursor: pointer; transition: width .2s ease, background .2s ease;
+    }
+    .tour-dot.active {
+      width: 44px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    .tour-progress { color: #797d83; font-family: var(--mono); font-size: .78rem; white-space: nowrap; }
+    .tour-stage { min-height: 260px; padding: 6px 4px 0; }
+    .tour-slide { display: none; }
+    .tour-slide.active { display: block; animation: tourIn .25s ease both; }
+    @keyframes tourIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .slide-kicker {
+      margin-bottom: 12px;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #444a53;
+    }
+    .tour-line {
+      margin: 16px 0 0;
+      text-align: center;
+      color: #5e6671;
+      font-size: .92rem;
+      line-height: 1.75;
+    }
+    .tour-line strong { color: var(--ink); }
+    .tour-controls {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .tour-btn {
+      border: 1px solid #d8dce1;
+      border-radius: 999px;
+      background: #fff;
+      padding: 9px 16px;
+      cursor: pointer;
+      color: #525963;
+      font-size: .9rem;
+    }
+    .tour-btn.primary {
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .25);
+    }
+    .tour-btn:hover:not(:disabled) { filter: brightness(.98); }
+    .tour-btn:disabled { opacity: .35; cursor: default; }
+    .tour-hint {
+      margin: 12px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .dialogue {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      margin: 12px 0 4px;
+    }
+    .bubble {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    .bubble.user { background: #f6f6f7; border-color: #e5e7ea; }
+    .bubble.model { background: #f3f4f6; border-color: #d8dbdf; }
+    .bubble-label { display: block; margin-bottom: 4px; color: #686c72; font-size: .78rem; }
+    .pending { color: var(--accent-deep); font-weight: 700; letter-spacing: .12em; }
+    .bubble-arrow { color: var(--accent); font-size: 1.6rem; }
+    .token-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin: 4px 0 14px;
+    }
+    .tok {
+      padding: 9px 12px;
+      border: 1px solid #d0d3d8;
+      border-radius: 11px;
+      background: #fff;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      line-height: 1.2;
+    }
+    .tok .tok-idx {
+      display: block; margin-bottom: 2px;
+      color: #888c92; font-family: var(--mono); font-size: .62rem;
+    }
+    .slide-arrow { margin: 10px 0; text-align: center; color: #7b8086; font-size: .82rem; }
+    .vector-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .vector-table {
+      border-collapse: collapse; margin: 0 auto;
+      font-family: var(--mono); font-size: .78rem;
+    }
+    .vector-table th, .vector-table td {
+      border: 1px solid #dfe1e4;
+      padding: 7px 10px;
+      text-align: center;
+      background: #fff;
+    }
+    .vector-table th {
+      background: #eff0f2; color: #686c72;
+      font-family: var(--sans); font-size: .74rem; font-weight: 600;
+    }
+    .vector-table td:first-child, .vector-table th:first-child {
+      font-family: var(--serif); font-size: .9rem; color: #444a53;
+    }
+    .causal-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .causal-grid { border-collapse: collapse; margin: 0 auto; font-size: .78rem; }
+    .causal-grid th, .causal-grid td {
+      width: 42px; height: 36px; padding: 0;
+      border: 1px solid #d9dcdf;
+      text-align: center; background: #fff;
+    }
+    .causal-grid th { background: #eff0f2; color: #5c6065; font-size: .72rem; font-weight: 600; }
+    .causal-grid td.row-label, .causal-grid th.row-label {
+      width: 64px;
+      background: #f3f4f5;
+      color: #444a53;
+      font-family: var(--serif);
+      font-size: .86rem;
+    }
+    .causal-grid td.visible { color: #445163; background: #f2f3f4; font-weight: 700; }
+    .causal-grid td.masked {
+      color: #94989d;
+      background: repeating-linear-gradient(135deg, #e4e5e7, #e4e5e7 5px, #d7dadf 5px, #d7dadf 10px);
+    }
+    .causal-grid tr.last-row td.row-label { color: var(--accent-deep); font-weight: 700; }
+    .formula-strip {
+      display: flex; align-items: stretch; justify-content: center;
+      gap: 7px; flex-wrap: wrap; margin: 8px 0 16px;
+    }
+    .fstep {
+      min-width: 72px; padding: 9px 10px;
+      border: 1px solid #d0d4d9; border-radius: 11px;
+      background: #fff; text-align: center;
+    }
+    .fstep .fsym { display: block; font-family: var(--mono); font-size: .86rem; font-weight: 600; }
+    .fstep .fdesc { display: block; margin-top: 2px; color: #6e7379; font-size: .7rem; }
+    .fstep.fq { border-color: #c0c7d0; background: #f7f8f9; }
+    .fstep.fk { border-color: #d1d6dd; background: #f8f9fa; }
+    .fstep.fv { border-color: #b9bfc7; background: #f5f5f6; }
+    .fstep.fs { border-color: #bcc3cd; background: #f3f4f6; }
+    .farrow { display: flex; align-items: center; color: #8c9197; }
+    .attention-panel {
+      display: grid; grid-template-columns: 250px minmax(0, 1fr);
+      gap: 14px; align-items: start;
+    }
+    .query-card {
+      padding: 14px;
+      border: 1px solid #c8ced6;
+      border-radius: 14px;
+      background: #f6f7f8;
+    }
+    .query-card .q-badge {
+      display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center;
+      margin-bottom: 7px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-family: var(--mono); font-size: .78rem; font-weight: 700;
+    }
+    .query-card strong { display: block; font-family: var(--serif); font-size: 1.1rem; }
+    .query-card small { display: block; margin-top: 5px; color: #62666c; font-size: .78rem; line-height: 1.55; }
+    .attn-bars { display: grid; gap: 7px; }
+    .attn-row {
+      display: grid; grid-template-columns: 58px minmax(0, 1fr) 38px;
+      gap: 8px; align-items: center; font-size: .82rem;
+    }
+    .attn-row .attn-key { color: #525963; white-space: nowrap; }
+    .attn-row b { color: #5c6065; font-family: var(--mono); font-size: .74rem; text-align: right; }
+    .attn-track, .prob-track { height: 9px; border-radius: 999px; background: #e3e4e6; overflow: hidden; }
+    .attn-track span {
+      display: block; height: 100%; width: calc(var(--w) * 100%);
+      border-radius: inherit; background: linear-gradient(90deg, #8d9cb0, var(--accent));
+    }
+    .prob-panel {
+      max-width: 700px; margin: 0 auto; padding: 18px;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    .prob-title { margin-bottom: 12px; color: #5b5f64; font-size: .86rem; }
+    .prob-list { display: grid; gap: 9px; }
+    .prob-row {
+      display: grid; grid-template-columns: 66px minmax(0, 1fr) 48px;
+      gap: 10px; align-items: center; font-size: .9rem;
+    }
+    .prob-row b { font-family: var(--mono); font-size: .8rem; text-align: right; color: #5c6065; }
+    .prob-row.top span { font-weight: 700; color: var(--accent-deep); }
+    .prob-row.top b { color: var(--accent-deep); }
+    .prob-track span {
+      display: block; height: 100%; width: var(--w);
+      border-radius: inherit; background: linear-gradient(90deg, #8d9cb0, var(--accent));
+    }
+    .prob-row:not(.top) .prob-track span { background: #b6bdc7; }
+    .loop-visual { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
+    .loop-step {
+      display: grid; grid-template-columns: 100px minmax(0, 1fr) 110px;
+      gap: 12px; align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    }
+    .loop-label { color: #6e7379; font-size: .78rem; }
+    .seq-tokens { color: #444a53; font-family: var(--serif); font-size: 1rem; line-height: 1.8; }
+    .loop-out { color: var(--accent-deep); font-weight: 700; font-size: .95rem; text-align: right; }
+    .takeaway-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .takeaway-row span {
+      padding: 8px 13px; border: 1px solid #d4d7db; border-radius: 999px;
+      background: #fff; color: #5d6570; font-size: .84rem;
+    }
+    @media (max-width: 760px) {
+      .dialogue { grid-template-columns: 1fr; }
+      .bubble-arrow { transform: rotate(90deg); justify-self: center; }
+      .attention-panel { grid-template-columns: 1fr; }
+      .loop-step { grid-template-columns: 1fr; gap: 5px; }
+      .loop-out { text-align: left; }
+    }
+    .loop-step.final {
+      background: linear-gradient(135deg, #f6f6f7, #f5f5f6);
+      border-color: #dfe2e6;
+    }
+    .loop-step.final .loop-out { color: #6a7d98; }
+    .loop-step.loop-placeholder {
+      background: #fbfbfc;
+      border-style: dashed;
+    }
+
+    /* ---------- Interactive next-token generator ---------- */
+    .gen-demo {
+      margin: 22px 0 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fbfbfc 0%, #ffffff 55%, #f7f7f8 100%);
+      background-size: 200% 200%;
+      animation: softShift 18s ease-in-out infinite alternate;
+    }
+    @keyframes softShift {
+      from { background-position: 0% 40%; }
+      to { background-position: 100% 60%; }
+    }
+    .gen-answer::after {
+      content: "";
+      display: inline-block;
+      width: 2px; height: 1.15em;
+      margin-left: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: caretBlink 1s steps(1) infinite;
+    }
+    .gen-demo.is-complete .gen-answer::after { display: none; }
+    @keyframes caretBlink {
+      0%, 45% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .gen-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--accent-deep);
+      font-family: var(--mono); font-size: .74rem;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .gen-kicker::before { content: ""; width: 18px; height: 2px; background: var(--accent); border-radius: 999px; }
+    .gen-head h3 { margin: 8px 0 6px; font-family: var(--serif); font-size: 1.25rem; }
+    .gen-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .gen-body { display: grid; gap: 12px; margin-top: 16px; }
+    .gen-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .gen-label { padding-top: 6px; color: var(--muted); font-size: .78rem; }
+    .gen-tokens, .gen-answer {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      min-height: 42px; padding: 7px 8px;
+      border: 1px solid var(--line); border-radius: 12px; background: #fff;
+    }
+    .gen-token {
+      display: inline-flex; align-items: center; min-height: 26px;
+      padding: 0 9px; border-radius: 8px;
+      background: #f8f8f9; border: 1px solid #e8eaec;
+      color: #3e434a; font-size: .84rem;
+    }
+    .gen-token.generated {
+      background: #f6f6f7; border-color: #dfe2e6;
+      color: var(--accent-deep); font-weight: 600;
+    }
+    .gen-token.new { animation: genPop .25s ease; }
+    .gen-empty { color: #a7abb0; font-size: .84rem; }
+    @keyframes genPop { from { transform: scale(.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .gen-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+    .gen-btn {
+      border: 1px solid var(--line); border-radius: 999px;
+      background: #fff; color: #43484f;
+      padding: 9px 15px; cursor: pointer; font-size: .88rem;
+    }
+    .gen-btn:hover:not(:disabled) { border-color: #cdd2d9; color: var(--accent-deep); }
+    .gen-btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .25);
+    }
+    .gen-btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .gen-btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+    .gen-status { margin-left: auto; color: var(--muted); font-size: .8rem; }
+    @media (max-width: 600px) {
+      .gen-row { grid-template-columns: 1fr; gap: 5px; }
+      .gen-label { padding-top: 0; }
+      .gen-status { margin-left: 0; width: 100%; }
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(77, 99, 124, .35);
+      outline-offset: 2px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+
+    /* ---------- Motion & micro-interactions ---------- */
+    .qa-card, .component-card, .concept-card, .symbol-card, .qkv-card, .shape-box, .loop-step {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .qa-card:hover, .component-card:hover, .concept-card:hover, .symbol-card:hover,
+    .qkv-card:hover, .shape-box:hover, .loop-step:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(17, 18, 22, .06);
+      border-color: #dfe2e6;
+    }
+    .attn-track span, .prob-track span { transform-origin: left center; }
+    .tour-slide.active .attn-track span,
+    .tour-slide.active .prob-track span {
+      animation: barGrow .65s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    @keyframes barGrow {
+      from { transform: scaleX(0); opacity: .35; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+    .gen-token.new {
+      animation: genPop .25s cubic-bezier(.2, .8, .2, 1), tokenGlow .8s ease-out;
+    }
+    @keyframes tokenGlow {
+      0% { box-shadow: 0 0 0 0 rgba(77, 99, 124, .45); }
+      100% { box-shadow: 0 0 0 12px rgba(77, 99, 124, 0); }
+    }
+    .tour-btn, .gen-btn {
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease,
+                  color .2s ease, filter .2s ease, background .2s ease;
+    }
+    .tour-btn.primary:hover:not(:disabled), .gen-btn.primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(77, 99, 124, .3);
+    }
+    .tour-btn:active:not(:disabled), .gen-btn:active:not(:disabled) { transform: translateY(0); }
+    .gen-token { transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+
+
+    /* ============================================================
+       Chapter 2: inference, prefill/decode, Roofline
+       Graphite theme additions
+       ============================================================ */
+    .tab-row {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 14px 0 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #4e5664;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-size: .88rem;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .mode-panel { display: none; }
+    .mode-panel.active { display: block; animation: fadeUp .25s ease both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
+    }
+    .mode-panel .qa-grid { margin-top: 4px; }
+    .mini-list {
+      margin: 10px 0 0; padding-left: 18px;
+      color: #5e6671; font-size: .88rem;
+    }
+    .mini-list li + li { margin-top: 5px; }
+    .mini-list strong { color: var(--ink); }
+
+    .token-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .token-chip {
+      display: inline-flex; align-items: center;
+      min-height: 29px; padding: 2px 10px;
+      border: 1px solid #d8dce2; border-radius: 8px;
+      background: #f4f5f7; color: #3f4650;
+      font-family: var(--serif); font-size: .9rem; line-height: 1.25;
+      white-space: nowrap;
+    }
+    .token-chip.answer {
+      background: #eef2f6; border-color: #cbd5e1;
+      color: var(--accent-deep); font-weight: 600;
+    }
+    .token-chip.cached {
+      background: #e8edf3; border-color: #c6d2df;
+      color: var(--accent-deep);
+    }
+    .token-chip.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .token-chip.new { animation: chipPop .25s ease, tokenGlow .8s ease-out; }
+    @keyframes chipPop {
+      from { transform: scale(.78); opacity: .2; }
+      to { transform: none; opacity: 1; }
+    }
+    .token-caption { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px; margin: 16px 0;
+    }
+    .kpi {
+      padding: 16px 18px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff;
+    }
+    .kpi .kpi-top { color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
+    .kpi .kpi-value {
+      display: block; margin: 6px 0 4px;
+      color: var(--ink); font-family: var(--mono);
+      font-size: 1.16rem; font-weight: 700;
+    }
+    .kpi .kpi-hint { display: block; color: #6e7580; font-size: .8rem; line-height: 1.55; }
+
+    .pd-demo {
+      margin: 20px 0; padding: 20px;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9);
+      background-size: 200% 200%;
+      animation: softShift 18s ease-in-out infinite alternate;
+    }
+    .pd-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-start; gap: 10px; margin-bottom: 14px;
+    }
+    .pd-kicker {
+      color: var(--accent); font-family: var(--mono);
+      font-size: .74rem; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .pd-head h3 { margin: 4px 0 0; font-family: var(--serif); font-size: 1.14rem; }
+    .pd-phase {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d6dce3; border-radius: 999px;
+      padding: 6px 11px; background: #fff;
+      color: var(--muted); font-family: var(--mono); font-size: .76rem;
+      white-space: nowrap;
+    }
+    .pd-phase.prefill { border-color: #c0cfdf; background: #f1f5f9; color: var(--accent-deep); }
+    .pd-phase.decode { border-color: #cbd7e4; background: #eef2f6; color: var(--accent-deep); }
+    .pd-phase.done { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .pd-stage { display: grid; gap: 12px; }
+    .pd-line {
+      display: grid; grid-template-columns: 78px minmax(0, 1fr);
+      gap: 10px; align-items: start;
+    }
+    .pd-label { padding-top: 6px; color: var(--muted); font-size: .8rem; }
+    .pd-tokens {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      min-height: 42px; padding: 6px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: #fff;
+    }
+    .pd-cache {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      min-height: 42px; padding: 6px 8px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: #fff;
+    }
+    .pd-cache-empty { color: #9ba1ab; font-size: .8rem; }
+    .pd-cache-block {
+      display: inline-block; width: 14px; height: 26px;
+      border: 1px solid #d4dbe4; border-radius: 4px; background: #e5eaf0;
+    }
+    .pd-cache-block.new { animation: chipPop .25s ease both; background: #d8e2ec; }
+    .pd-cache-count { margin-left: 6px; color: var(--muted); font-size: .78rem; }
+    .pd-controls {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 10px; margin-top: 16px;
+    }
+    .btn {
+      border: 1px solid #d4d9e0; border-radius: 999px;
+      background: #fff; color: #3f4753;
+      padding: 9px 15px; cursor: pointer; font-size: .86rem;
+      transition: transform .2s ease, box-shadow .2s ease,
+                  border-color .2s ease, color .2s ease, filter .2s ease;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent); color: var(--accent-deep);
+      transform: translateY(-1px);
+    }
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .22);
+    }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .pd-status { margin-left: auto; color: var(--muted); font-size: .82rem; }
+    .pd-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d8dce2; border-radius: 999px;
+      padding: 5px 10px; background: #fff;
+      color: #5e6671; font-size: .78rem;
+    }
+    .badge.accent { border-color: #c5d1df; background: #eef2f6; color: var(--accent-deep); }
+    .badge.ok { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .badge.warm { border-color: #d9d3c8; background: #f5f3ee; color: #6b6254; }
+
+    .calc-layout > *, .roofline-layout > * { min-width: 0; }
+    .calc-layout {
+      display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 16px; align-items: start; margin: 18px 0;
+    }
+    .calc-controls {
+      padding: 18px; border: 1px solid var(--line);
+      border-radius: 18px; background: #fff;
+    }
+    .calc-controls h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.1rem; }
+    .calc-controls > p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+    .slider-row { margin: 16px 0 0; }
+    .slider-row label {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: #48505c; font-size: .86rem; margin-bottom: 7px;
+    }
+    .slider-row output {
+      color: var(--accent-deep); font-family: var(--mono); font-weight: 700;
+    }
+    .slider-row input[type="range"] {
+      width: 100%; accent-color: var(--accent); cursor: pointer;
+    }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .preset {
+      border: 1px solid #d6dae0; border-radius: 999px;
+      background: #fafafa; padding: 6px 10px;
+      color: #59616d; font-size: .76rem; cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .preset:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .calc-output { display: grid; gap: 12px; }
+    .calc-card {
+      padding: 16px; border: 1px solid var(--line);
+      border-radius: 18px; background: #fff;
+    }
+    .calc-card-head {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .calc-card-head h3 { margin: 0; font-family: var(--serif); font-size: 1.1rem; }
+    .calc-card > p { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+    .calc-kpis {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px; margin-top: 13px;
+    }
+    .calc-kpi {
+      padding: 10px; border: 1px solid #e0e3e8;
+      border-radius: 11px; background: #fbfbfc; min-width: 0;
+    }
+    .calc-kpi .v {
+      display: block; color: var(--ink); font-family: var(--mono);
+      font-size: .85rem; font-weight: 700; overflow-wrap: anywhere;
+    }
+    .calc-kpi .l {
+      display: block; margin-top: 3px; color: #7c838e;
+      font-size: .7rem; line-height: 1.4;
+    }
+    .time-line {
+      display: flex; flex-wrap: wrap; gap: 8px 16px;
+      margin: 12px 0 0; padding-top: 11px;
+      border-top: 1px dashed #d9dde3;
+      color: var(--muted); font-size: .78rem;
+    }
+    .time-line b { color: #39414d; font-family: var(--mono); font-weight: 600; }
+    .formula-details {
+      margin-top: 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; padding: 0 16px;
+    }
+    .formula-details summary {
+      cursor: pointer; padding: 13px 0;
+      color: #444b56; font-weight: 600; font-size: .9rem;
+    }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details .formula-mini { white-space: normal; line-height: 1.65; }
+    .formula-symbols {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px; margin: 10px 0 14px;
+      color: #646c78; font-size: .82rem;
+    }
+    .formula-symbols b { color: #404853; }
+
+    .roofline-layout {
+      display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, .6fr);
+      gap: 16px; align-items: start; margin-top: 18px;
+    }
+    .roofline-chart {
+      padding: 16px; border: 1px solid var(--line);
+      border-radius: 20px; background: #fff;
+    }
+    .roofline-chart h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.08rem; }
+    .roofline-chart p { margin: 0; color: var(--muted); font-size: .8rem; }
+    .roofline-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-scroll { margin-top: 8px; overflow-x: auto; }
+    .roofline-chart .chart-note { margin-top: 7px; color: #858c96; font-size: .74rem; }
+    .roofline-side { display: grid; gap: 12px; }
+    .roofline-readout {
+      padding: 16px; border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fbfbfc, #fff 60%, #f5f7f9);
+      background-size: 180% 180%;
+      animation: softShift 20s ease-in-out infinite alternate;
+    }
+    .roofline-readout .readout-label { color: var(--muted); font-size: .78rem; }
+    .roofline-readout .readout-value {
+      display: block; margin: 5px 0;
+      color: var(--ink); font-family: var(--mono);
+      font-size: 1.42rem; font-weight: 700;
+    }
+    .roofline-readout .readout-line { display: block; color: #58606c; font-size: .84rem; line-height: 1.65; }
+    .roofline-readout .readout-verdict { display: inline-flex; margin-top: 8px; }
+    .roofline-side .slider-row { margin-top: 0; }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 8px; color: var(--muted); font-size: .75rem;
+    }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      display: inline-block; background: var(--accent);
+    }
+
+    .ttft-widget {
+      padding: 16px; border: 1px solid var(--line);
+      border-radius: 18px; background: #fff;
+    }
+    .ttft-widget h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.1rem; }
+    .ttft-widget > p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+    .ttft-controls {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 10px; margin-top: 10px;
+    }
+    .ttft-controls .slider-inline {
+      display: flex; align-items: center; flex: 1 1 280px;
+      min-width: 0; gap: 8px;
+    }
+    .ttft-controls label { color: #4d5561; font-size: .84rem; white-space: nowrap; }
+    .ttft-controls label.ttft-check {
+      display: inline-flex; align-items: center; gap: 7px;
+      white-space: normal; line-height: 1.45; cursor: pointer; min-width: 0;
+    }
+    .ttft-controls input[type=range] { flex: 1 1 auto; accent-color: var(--accent); }
+    .ttft-controls output {
+      color: var(--accent-deep); font-family: var(--mono);
+      font-size: .82rem; font-weight: 700;
+    }
+    .ttft-chart {
+      display: flex; align-items: flex-end; gap: 6px;
+      height: 190px; padding: 20px 4px 0;
+      margin-top: 12px; border-bottom: 1px solid var(--line);
+    }
+    .ttft-col {
+      display: flex; flex-direction: column; justify-content: flex-end;
+      align-items: center; height: 100%; flex: 1; min-width: 0; gap: 3px;
+    }
+    .ttft-val {
+      color: #8a919c; font-family: var(--mono);
+      font-size: .65rem; height: 14px; line-height: 14px;
+    }
+    .ttft-bar {
+      width: 100%; max-width: 24px; min-height: 3px;
+      border-radius: 7px 7px 0 0;
+      background: linear-gradient(180deg, var(--accent), #aab5c2);
+      transition: height .3s ease;
+    }
+    .ttft-label { color: var(--muted); font-size: .7rem; }
+    .ttft-widget .chart-note {
+      margin-top: 10px; color: #7f8792; font-size: .78rem; line-height: 1.6;
+    }
+    .ttft-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .loop-back { margin-top: 10px; color: var(--muted); font-size: .8rem; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    .formula-inline {
+      font-family: var(--mono);
+      background: #f1f2f4; border: 1px solid #dde0e5;
+      border-radius: 6px; padding: 1px 5px;
+      font-size: .85em; color: #4d5561;
+    }
+    .roofline-readout small {
+      color: var(--muted); font-family: var(--sans);
+      font-size: .68rem; font-weight: 500;
+    }
+
+    .calc-card, .kpi, .calc-controls, .roofline-chart, .roofline-readout, .ttft-widget, .pd-demo {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .calc-card:hover, .kpi:hover, .calc-controls:hover, .roofline-chart:hover,
+    .ttft-widget:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(17, 18, 22, .06);
+      border-color: #dfe2e6;
+    }
+
+    @media (max-width: 900px) {
+      .calc-layout, .roofline-layout { grid-template-columns: 1fr; }
+      .roofline-side { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    @media (max-width: 760px) {
+      .qa-grid, .kpi-grid, .concept-grid, .component-grid { grid-template-columns: 1fr; }
+      .calc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .roofline-side { grid-template-columns: 1fr; }
+      .pd-line { grid-template-columns: 1fr; gap: 4px; }
+      .pd-label { padding-top: 0; }
+      .pd-status { margin-left: 0; width: 100%; }
+      .ttft-chart { gap: 3px; }
+      .ttft-val { font-size: .58rem; }
+      .chart-scroll svg { min-width: 620px; }
+    }
+    @media (max-width: 520px) {
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+      .calc-kpis { grid-template-columns: 1fr; }
+      .formula-symbols { grid-template-columns: 1fr; }
+      .ttft-col { min-width: 0; }
+    }
+
+    /* ============================================================
+       Design layer: hero console, motion, reveal, progress
+       ============================================================ */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker,
+    .hero-copy > h1,
+    .hero-copy > .lead,
+    .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag {
+      transition: transform .22s ease, background .22s ease, border-color .22s ease;
+    }
+    .hero-tag:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, .9);
+      border-color: rgba(75, 97, 120, .28);
+    }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both,
+                 consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console::before {
+      display: none;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(226, 236, 247, .75); font-family: var(--mono);
+      font-size: .6rem; white-space: nowrap;
+    }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key {
+      display: inline-block; margin-bottom: 6px; font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
+      text-transform: uppercase;
+    }
+    .hc-tokens { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .hc-token {
+      display: inline-flex; align-items: center; padding: 5px 9px;
+      border: 1px solid rgba(255, 255, 255, .13); border-radius: 8px;
+      background: rgba(255, 255, 255, .055); color: #eef2f6;
+      font-family: var(--serif); font-size: .85rem; line-height: 1.2;
+      animation: hcTokenIn .55s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hc-tokens .hc-token:nth-child(2) { animation-delay: .14s; }
+    .hc-tokens .hc-token:nth-child(3) { animation-delay: .24s; }
+    .hc-tokens .hc-token:nth-child(4) { animation-delay: .34s; }
+    .hc-skeleton {
+      width: var(--w, 40px); height: 9px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .22), rgba(255, 255, 255, .1));
+      background-size: 220% 100%;
+      animation: hcShimmer 2.8s linear infinite;
+    }
+    .hc-skeleton:nth-child(2) { animation-delay: .5s; }
+    .hc-skeleton:nth-child(3) { animation-delay: 1s; }
+    .hc-caret {
+      width: 8px; height: 17px; border-radius: 2px; background: #c3d2e2;
+      animation: caretBlink 1.1s steps(1) infinite;
+    }
+    .hc-stream { display: flex; align-items: center; gap: 8px; }
+    .hc-stream .hc-key, .hc-lane .hc-key, .hc-prob .hc-key { margin: 0; }
+    .hc-prob {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center; gap: 9px;
+    }
+    .hc-prob-track {
+      display: block; height: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, .1); overflow: hidden;
+    }
+    .hc-prob-track span {
+      display: block; width: 42%; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, #7f9ab6, #c5d5e3);
+      animation: hcProb 4s ease-in-out infinite alternate;
+    }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .68rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 22px; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+      font-family: var(--serif); font-size: .72rem; color: #eef2f6;
+    }
+    .hc-prefill .hc-block {
+      background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18));
+      border-color: rgba(158, 183, 207, .26);
+      animation: hcPrefillPulse 4.2s ease-in-out infinite;
+    }
+    .hc-lane-tag {
+      font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75);
+      margin-left: 4px;
+    }
+    .hc-decode .hc-block:nth-child(1) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: 0s; }
+    .hc-decode .hc-block:nth-child(2) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: .35s; }
+    .hc-decode .hc-block:nth-child(3) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: .7s; }
+    .hc-decode .hc-block:nth-child(4) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: 1.05s; }
+    .hc-decode .hc-block:nth-child(5) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: 1.4s; }
+    .hc-lane {
+      display: grid; grid-template-columns: 58px minmax(0, 1fr);
+      align-items: center; gap: 8px;
+    }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane-note {
+      color: rgba(255, 255, 255, .38); font-size: .68rem;
+      margin: 0; padding-left: 66px; line-height: 1.5;
+    }
+    .hc-takeaway {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, .46);
+      font-size: .66rem;
+      line-height: 1.55;
+    }
+
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1),
+                  transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+
+    /* small chart motion */
+    .ttft-col .ttft-bar {
+      transform-origin: bottom center;
+      animation: ttftRise .52s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--i, 0) * 42ms);
+    }
+    .roof-halo { transform-box: fill-box; transform-origin: center; animation: roofHalo 2.6s ease-out infinite; }
+    .roof-marker { transform-box: fill-box; transform-origin: center; }
+
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes consoleSweep {
+      0%, 55% { transform: translateX(-70%); opacity: 0; }
+      65% { opacity: .8; }
+      85%, 100% { transform: translateX(80%); opacity: 0; }
+    }
+    @keyframes hcTokenIn {
+      from { opacity: 0; transform: translateY(7px) scale(.94); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes hcShimmer {
+      from { background-position: 180% 0; }
+      to { background-position: -80% 0; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcDecodeActive {
+      0%, 100% { background: rgba(255, 255, 255, .055); border-color: rgba(255, 255, 255, .11); transform: none; }
+      25%, 55% { background: rgba(158, 183, 207, .5); border-color: rgba(185, 207, 226, .5); transform: translateY(-2px); }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    @keyframes ttftRise {
+      from { transform: scaleY(.05); opacity: .35; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes roofHalo {
+      0% { opacity: .45; transform: scale(.7); }
+      75%, 100% { opacity: 0; transform: scale(1.9); }
+    }
+
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-console::before, .hero-copy > .kicker,
+      .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+        animation: none !important;
+      }
+    }
+
+
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; transition: none !important; }
+    }
+
+    .supervision-box {
+      margin-top: 10px; padding: 10px 12px;
+      border: 1px solid #d9dfe7; border-radius: 11px;
+      background: #f6f8fb; font-size: .78rem; line-height: 1.6; color: #47505c;
+    }
+    .supervision-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: .72rem; margin-top: 4px;
+    }
+    .supervision-row b { color: var(--accent-deep); }
+    .pd-cache-block {
+      width: auto !important; height: auto !important;
+      min-height: 24px; padding: 2px 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: .74rem; color: var(--accent-deep); font-weight: 600;
+    }
+    .bottleneck-verdict {
+      margin-top: 10px; padding: 8px 11px;
+      border-radius: 10px; background: #f3f6f9;
+      border: 1px solid #d8e0e8; font-size: .78rem; color: #444e5a; line-height: 1.5;
+    }
+    .bottleneck-verdict strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part I · 第 2 章互动精讲</div>
+        <h1>推理，<br><span>时间花在哪里？</span></h1>
+        <p class="lead">
+          同样是用模型，为什么有的回答很快，有的等很久？这一章从一次请求出发，
+          拆开 Prefill、Decode、KV Cache 和 Roofline，看看 GPU 到底在忙什么、又在等什么。
+        </p>
+        <div class="hero-tags">
+          <span class="hero-tag">训练 vs 推理</span>
+          <span class="hero-tag">Prefill / Decode</span>
+          <span class="hero-tag">KV Cache</span>
+          <span class="hero-tag">FLOPs 与带宽</span>
+          <span class="hero-tag">Roofline</span>
+          <span class="hero-tag">Agent · 多轮对话</span>
+          <span class="hero-tag">自测题</span>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">推理时间线 · prefill / decode</span>
+          </span>
+          <span class="hc-live"><i></i>运行中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">Prefill</span>
+            <div class="hc-blocks">
+              <span class="hc-block">月亮</span><span class="hc-block">像</span><span class="hc-block">什么</span><span class="hc-block">？</span>
+              <span class="hc-lane-tag">4 个 token 一次并行 → 第 1 个（TTFT）</span>
+            </div>
+          </div>
+          <div class="hc-lane hc-decode">
+            <span class="hc-key">Decode</span>
+            <div class="hc-blocks">
+              <span class="hc-block">像</span><span class="hc-block">一只</span><span class="hc-block">小船</span><span class="hc-block">。</span>
+              <span class="hc-lane-tag">后续每步串行 1 个（TPOT）</span>
+            </div>
+          </div>
+          <p class="hc-lane-note">
+            Prefill 并行读完问题，用最后一个 prompt 位置的输出采样第 1 个 token「月亮」；以后每个 Decode 步只输入上一个 token，
+            读取历史 KV，并追加当前输入 token 的 K/V。
+          </p>
+          <div class="hc-prob">
+            <span class="hc-key">KV Cache</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b title="4 个 prompt token + 4 个被喂回的生成 token；最后采样的「。」未再喂回，因此是 8 份而不是 9 份。">4→8 份 K/V</b>
+          </div>
+        </div>
+        <div class="hc-foot">
+          <span><strong>Prefill</strong> ∥ 并行读题（长 prompt 才易算力受限）</span>
+          <span><strong>Decode</strong> → 串行写 token（单请求常卡带宽）</span>
+        </div>
+        <p class="hc-takeaway">
+          TTFT = 从请求到第 1 个 token 的等待时间；TPOT = 之后每个输出 token 的平均耗时。
+          这个 4 token 的短例不能代表所有 Prefill；是否受算力限制还取决于输入长度和批处理。
+        </p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <a href="#what"><span class="num">01</span>推理是什么</a>
+      <a href="#train"><span class="num">02</span>训练 vs 推理</a>
+      <a href="#lifecycle"><span class="num">03</span>Prefill / Decode</a>
+      <a href="#numbers"><span class="num">04</span>数字实验</a>
+      <a href="#roofline"><span class="num">05</span>Roofline</a>
+      <a href="#scenarios"><span class="num">06</span>Agent / 多轮 / RAG</a>
+      <a href="#quiz"><span class="num">07</span>自测</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- ==================== 01 · What is inference ==================== -->
+    <section class="lesson" id="what">
+      <div class="section-head">
+        <div class="section-index">01 · Inference basics</div>
+        <h2>推理是什么：用已经训练好的参数，生成回答</h2>
+        <p class="lead-copy">
+          训练阶段不断调整参数；训练完成后，参数就被固定下来。推理阶段只做前向计算
+          （从输入一路算到输出），不更新参数：输入问题，预测下一个 token，
+          再把新 token 接回输入继续预测，直到满足停止条件。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>训练是在<strong>改参数</strong>，推理是在<strong>用参数</strong>。
+        推理阶段不会更新模型权重。
+      </div>
+
+      <div class="pipeline" aria-label="一次推理的基本流程">
+        <div class="pipeline-step">
+          <span class="step-no">1</span>
+          <div>
+            <h3>用户输入</h3>
+            <p>把问题或指令交给模型。此时模型只看到输入，还没有生成任何回答。</p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">2</span>
+          <div>
+            <h3>Tokenizer：文字 → token ID</h3>
+            <p>Tokenizer 把一句话切成 token，再换成词表里的编号。token 是模型读写文字的小块。</p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">3</span>
+          <div>
+            <h3>Transformer：根据当前上下文计算</h3>
+            <p>每个 token 先变成向量，再经过多层注意力和前馈网络；模型在这里综合前文信息。</p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">4</span>
+          <div>
+            <h3>输出头：给下一个 token 打分</h3>
+            <p>
+              模型给词表里的候选 token 打分（logits，尚未归一化的分数），
+              再通过 softmax（把一组分数变成加起来为 1 的概率）变成概率。
+              模型只给出概率；实际选哪个 token 由解码策略决定（贪心取最大，或按概率采样；温度、top-k、top-p 可调整采样）。
+              这些策略不改变前向计算本身，但会改变生成结果；本章性能分析不展开选词策略。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step loop">
+          <span class="step-no">↺</span>
+          <div>
+            <h3>接回输入，继续生成</h3>
+            <p>
+              选出下一个 token 后，把它接到输入末尾，再走一次流程。
+              重复到遇到结束符（EOS）或达到最大生成长度。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>推理阶段不更新参数</h3>
+          <p>
+            参数在训练阶段学得；推理只做前向计算。所以同一个模型可以反复服务很多请求，
+            但它的权重本身不会因为某一次问答而改变。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>一次只预测下一个 token</h3>
+          <p>
+            推理不是一次性把整段回答“吐”出来，而是一个 token 一个 token 地接力。
+            这种“自己生成的 token 又变成下一步输入”的循环，就是自回归生成。
+          </p>
+        </div>
+      </div>
+
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>Token</h3>
+          <p>模型处理文字的小块；可能是一个字、一个词、一个标点，或者词的一部分。</p>
+        </div>
+        <div class="concept-card">
+          <h3>自回归</h3>
+          <p>每次生成 1 个 token，再把新 token 接回输入，继续生成下一个。</p>
+        </div>
+        <div class="concept-card">
+          <h3>KV Cache</h3>
+          <p>把历史 token 在每一层的 K、V 存下来，下一步直接读取，避免重新计算。</p>
+        </div>
+        <div class="concept-card">
+          <h3>Logits</h3>
+          <p>输出头给每个候选 token 的原始分数；经 softmax 变成概率后再选下一个 token。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 · Training vs inference ==================== -->
+    <section class="lesson" id="train">
+      <div class="section-head">
+        <div class="section-index">02 · Training vs inference</div>
+        <h2>训练 vs 推理：同一个模型，两种工作方式</h2>
+        <p class="lead-copy">
+          两个阶段都要做前向计算，而且单步都在做同一件事：给定前文，预测下一个 token 的概率。
+          区别在于：训练还要反向传播更新参数；推理只使用固定参数，并一个 token 一个 token 地生成。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>核心差异：</strong>训练可以并行处理整句、反向传播更新参数；
+        推理使用固定参数，按 token 串行地往前生成。
+      </div>
+
+      <div class="tab-row" role="tablist" aria-label="训练与推理对比">
+        <button class="tab-btn active" type="button" role="tab" id="tabTrain"
+          aria-selected="true" aria-controls="panelTrain" data-mode="train">训练阶段</button>
+        <button class="tab-btn" type="button" role="tab" id="tabInfer"
+          aria-selected="false" aria-controls="panelInfer" data-mode="infer">推理阶段</button>
+      </div>
+
+      <div class="mode-panel active" id="panelTrain" data-panel="train"
+        role="tabpanel" aria-labelledby="tabTrain">
+        <div class="qa-grid">
+          <div class="qa-card">
+            <h3>输入：整段真实文本（含答案）</h3>
+            <p>
+              训练时把整段真实文本（问题 + 回答）一起送入模型；这也叫真实的训练序列（ground truth）。
+              因果遮罩让每个位置只能看自己和左边，但整句可以并行算。
+            </p>
+            <div class="token-line" aria-label="训练时使用的真实序列示例">
+              <span class="token-chip">月亮</span>
+              <span class="token-chip">像</span>
+              <span class="token-chip">什么</span>
+              <span class="token-chip">？</span>
+              <span class="token-chip">月亮</span>
+              <span class="token-chip">像</span>
+              <span class="token-chip">一只</span>
+              <span class="token-chip">弯弯</span>
+              <span class="token-chip">的</span>
+              <span class="token-chip">小船</span>
+              <span class="token-chip">。</span>
+            </div>
+            <div class="supervision-box">
+              <strong>为什么训练能“一次前向”同时练所有位置？（Teacher Forcing）</strong>
+              <div class="supervision-row">第 4 个 token「？」看前 4 个 <code>[月亮 像 什么 ？]</code> → 预测下一词，对比真实词 <b>「月亮」</b> 算误差</div>
+              <div class="supervision-row">第 5 个 token「月亮」看前 5 个 <code>[月亮 像 什么 ？ 月亮]</code> → 预测下一词，对比真实词 <b>「像」</b> 算误差</div>
+              <div class="supervision-row">第 6 个 token「像」看前 6 个 <code>[… 月亮 像]</code> → 预测下一词，对比真实词 <b>「一只」</b> 算误差</div>
+            </div>
+            <p class="token-caption">
+              因为标准答案已经完整给出，靠因果遮罩挡住每个位置右边的内容，所有位置的预测和误差可以在同一次矩阵运算里并行算完。
+              上面的序号从 1 开始；输入和预测目标整体错开一位：第 4 个 token 的预测目标是第 5 个「月亮」；最后一位没有下一个真实 token，不计算下一词损失。
+            </p>
+          </div>
+          <div class="qa-card">
+            <h3>计算：前向 + 反向，更新参数</h3>
+            <ul class="mini-list">
+              <li>整句的所有位置可以<strong>并行</strong>做前向计算；</li>
+              <li>每个位置算“预测下一个 token”的损失；</li>
+              <li>反向传播计算梯度，再更新参数。</li>
+            </ul>
+            <p class="token-caption">
+              每个 token 的训练算力粗略记为 <strong>6N<sub>param</sub></strong>（前向 2N<sub>param</sub> + 反向 4N<sub>param</sub>），
+              其中 N<sub>param</sub> 是模型参数量。<strong>为什么前向是 2N<sub>param</sub>？</strong>因为矩阵乘法里每个参数对 1 个 token 要做 1 次乘法 + 1 次加法（共 2 FLOPs）；反向传播既要对激活值求导（2N<sub>param</sub>）又要对权重求梯度（2N<sub>param</sub>），合计约 4N<sub>param</sub>。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-panel" id="panelInfer" data-panel="infer"
+        role="tabpanel" aria-labelledby="tabInfer" hidden>
+        <div class="qa-grid">
+          <div class="qa-card">
+            <h3>输入：问题 + 模型自己生成的 token</h3>
+            <p>
+              推理时只有问题，没有现成答案。模型先用问题作为前文；
+              生成一个 token 后，再把它接回输入，继续预测下一个。
+            </p>
+            <div class="token-line" aria-label="推理时的输入示例">
+              <span class="token-chip">月亮</span>
+              <span class="token-chip">像</span>
+              <span class="token-chip">什么</span>
+              <span class="token-chip">？</span>
+            </div>
+            <div class="supervision-box">
+              <strong>为什么推理不能像训练那样一次并行生成整句回答？</strong>
+              <div class="supervision-row">第 1 次前向：输入 <code>[月亮 像 什么 ？]</code> → 算出 <b>「月亮」</b></div>
+              <div class="supervision-row">第 2 次前向：必须把刚算出的<b>「月亮」</b>拼进输入 → 才能算 <b>「像」</b></div>
+              <div class="supervision-row">第 3 次前向：必须把刚算出的<b>「像」</b>拼进输入 → 才能算 <b>「一只」</b></div>
+            </div>
+            <p class="token-caption">
+              开始时只有问题；模型每预测出一个 token，就把它接到后面，再继续预测下一个。
+              这里的“接回输入”只是把新 token 追加到上下文；历史 K/V 会在下一节缓存，Decode 实际每步只新算 1 个 token，不会重算整段。
+            </p>
+          </div>
+          <div class="qa-card">
+            <h3>计算：固定参数，一次生成一个</h3>
+            <ul class="mini-list">
+              <li>参数固定，只做<strong>前向计算</strong>，不更新权重；</li>
+              <li>每生成一个 token，都要等前一步的结果；</li>
+              <li>生成步与步之间串行；但单步内部的计算可以并行。</li>
+            </ul>
+            <p class="token-caption">
+              每个 token 的推理算力粗略记为 <strong>2N<sub>param</sub></strong>（只有前向：每个参数做 1 次乘法 + 1 次加法，没有反向传播的 4N<sub>param</sub>）。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p class="note">
+        单步的数学形式在训练和推理中相同：<strong>给定前文，预测下一个 token 的概率</strong>。
+        差别在于前文从哪里来——训练时是真实标注序列，推理时是“问题 + 模型自己已经生成的 token”。
+        <br>
+        <strong>单位小抄：</strong>FLOPs 是浮点运算的总次数；FLOP/s 是每秒次数，TFLOP/s 表示每秒 10<sup>12</sup> 次；
+        BF16、FP16 都是 16 位浮点格式，每个数通常占 2 字节；H100、A100 是 NVIDIA 的 GPU 型号。
+      </p>
+
+      <h3 class="section-subhead">算一笔账：8B 模型，训练一次 vs 推理一次</h3>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-top">训练一次（8B 参数）</span>
+          <span class="kpi-value">≈ 7.7 × 10<sup>21</sup> FLOPs</span>
+          <span class="kpi-hint">
+            按 20:1 数据量、每个 token 6N<sub>param</sub> 粗算；约等于 90 张 H100 跑 1 天（理论峰值）。
+          </span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-top">推理一次（512 输入 + 128 输出）</span>
+          <span class="kpi-value">≈ 1.0 × 10<sup>13</sup> FLOPs</span>
+          <span class="kpi-hint">
+            只做前向：总计算量 ≈ 2N<sub>param</sub> × (512 + 128) FLOPs（512 个输入 token + 128 个输出 token）。
+          </span>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>这些数字是在建立量级感，不是账单。</strong>
+        FLOPs 只表示做了多少次浮点运算；实际成本还取决于 GPU 利用率、批处理、硬件价格和并发方式。
+        按 FLOPs 粗算，约 7.5 亿次这样的推理请求才相当于一次训练的计算量；
+        但真实服务每天可能有海量请求，所以推理成本依然会成为规模部署中的核心问题。
+      </p>
+
+      <details class="formula-details">
+        <summary>展开：这两个数字怎么来？</summary>
+        <p>
+          这里采用课程中的粗略经验：训练 token 数约为参数量的 20 倍（Scaling Law 的一个简化用法）。
+          设 N<sub>param</sub> = 8 × 10<sup>9</sup>，则 D ≈ 20N<sub>param</sub> = 1.6 × 10<sup>11</sup> tokens。
+        </p>
+        <div class="formula-mini">
+          训练 FLOPs ≈ 6N<sub>param</sub>D = 6 × 8×10<sup>9</sup> × 1.6×10<sup>11</sup> ≈ 7.7×10<sup>21</sup>
+        </div>
+        <p>
+          H100 的 BF16 峰值算力约 990 TFLOP/s（SXM 稠密 BF16 口径；不同版本和稀疏口径会不同），即 990 × 10<sup>12</sup> FLOP/s。
+          按峰值算，训练约需要 90 个 GPU·天。
+        </p>
+        <div class="formula-mini">
+          推理 FLOPs ≈ 2N<sub>param</sub> × (512 + 128) = 2 × 8×10<sup>9</sup> × 640 ≈ 1.0×10<sup>13</sup>
+        </div>
+        <p>
+          这两个数都是近似：训练的反向传播、优化器状态，以及推理的 attention/缓存读写，
+          都会让真实计算量和耗时有所变化。它们适合用来比较量级，不适合直接换算成美元。
+        </p>
+      </details>
+
+      <h3 class="section-subhead">训练和推理不是分开的</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>推理是训练的一部分</h3>
+          <p>
+            验证集评估要把模型的输出生成出来；后训练阶段（模型训练好之后的继续训练），
+            模型先尝试回答，奖励模型（专门给回答打分的模型）再打分，
+            然后用强化学习（常见算法之一是 PPO）更新参数。没有推理，就没有这些训练信号。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>训练决定推理的天花板</h3>
+          <p>
+            层数、隐藏维度决定权重大小；GQA（分组查询注意力，多个 Q 头共享一组 K/V）能减少 KV Cache；
+            QAT（量化感知训练）让模型提前适应低精度。70B 模型的 FP16 权重约有 140GB（每个数 2 字节），推理前先得放得下。
+          </p>
+        </div>
+      </div>
+
+      <p class="note">
+        推理阶段暴露的问题（回答质量、速度、成本）也会反馈到训练：
+        例如用 RLHF（基于人类反馈的强化学习）、合成数据（模型生成的数据）
+        或蒸馏（用大模型教小模型）继续改进模型。
+        所以训练塑造能力，推理释放能力，两者会形成闭环。
+      </p>
+    </section>
+    <!-- ==================== 03 · Prefill and decode ==================== -->
+    <section class="lesson" id="lifecycle">
+      <div class="section-head">
+        <div class="section-index">03 · Prefill &amp; decode</div>
+        <h2>一次请求的生命周期：Prefill 先读题，Decode 再写答案</h2>
+        <p class="lead-copy">
+          模型收到问题后，推理引擎先安排请求，再经过 Prefill 和 Decode 两个阶段，最后把 token 转成文本。
+          Prefill 一次并行处理整段问题；Decode 每次只生成一个新 token。
+        </p>
+      </div>
+
+      <div class="multi-flow" aria-label="一次请求的四个阶段">
+        <div class="flow-step">
+          <strong>请求到达 · 调度</strong>
+          推理引擎把请求排进队列，决定它什么时候上 GPU，以及和哪些请求一起处理。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>Prefill</strong>
+          一次并行处理整段问题，计算初始 KV Cache，并采样出第一个输出 token。只有最后一个 prompt 位置的输出向量会送入输出头；其他位置提供注意力所需的 K/V。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>Decode</strong>
+          每一步只输入上一个生成的 token，读取已有 KV Cache，生成下一个 token。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>结束并返回</strong>
+          遇到 EOS（结束符）或达到最大长度时停止，把 token 序列解码成文本返回。
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>调度器（scheduler）</strong>负责把请求分配给 GPU，并决定批处理顺序。
+        真实系统通常会把多个请求一起处理，所以实际执行顺序会和这里的单请求慢动作不同。
+      </p>
+
+      <div class="note">
+        <strong>理解 KV Cache 的两个关键问题：</strong>
+        <br>1. <strong>为什么前面历史 token 的 K 和 V 存下来之后永远不会变？</strong>因为因果遮罩规定前面的位置看不到后面新追加的 token，所以历史位置在每一层的输入向量和乘以 <span class="formula-inline">W<sup>K</sup>, W<sup>V</sup></span> 算出的 K、V 向量，不会因为后面新增了词而改变。
+        <br>2. <strong>为什么用了 KV Cache 后，Decode 每一步只需要往模型里输入最后 1 个新 token？</strong>因为历史位置的 K/V 已经在显存里了；当前步只需要把刚生成的 1 个 token 送进模型，算出它自己的 <span class="formula-inline">q<sub>new</sub>, k<sub>new</sub>, v<sub>new</sub></span>，把 <span class="formula-inline">k<sub>new</sub>, v<sub>new</sub></span> 追加进 KV Cache，再拿 <span class="formula-inline">q<sub>new</sub></span> 和整条 KV Cache 做注意力即可。
+      </div>
+
+      <div class="pd-demo" id="pdDemo">
+        <div class="pd-head">
+          <div>
+            <span class="pd-kicker">Slow motion</span>
+            <h3>慢动作：问题“月亮像什么？”怎样变成回答</h3>
+          </div>
+          <span class="pd-phase" id="pdPhase">等待请求</span>
+        </div>
+        <div class="pd-stage">
+          <div class="pd-line">
+            <span class="pd-label">本步输入</span>
+            <div class="pd-tokens" id="pdStepInput"></div>
+          </div>
+          <div class="pd-line">
+            <span class="pd-label">问题</span>
+            <div class="pd-tokens" id="pdPrompt"></div>
+          </div>
+          <div class="pd-line">
+            <span class="pd-label">回答</span>
+            <div class="pd-tokens" id="pdOutput"></div>
+          </div>
+          <div class="pd-line">
+            <span class="pd-label">KV Cache</span>
+            <div class="pd-cache" id="pdCache"></div>
+          </div>
+        </div>
+        <div class="pd-controls">
+          <button class="btn primary" type="button" id="pdNext">Prefill：一次处理整段问题</button>
+          <button class="btn" type="button" id="pdReset">重新开始</button>
+          <span class="pd-status" id="pdStatus" aria-live="polite"></span>
+        </div>
+        <div class="pd-badges">
+          <span class="badge accent">Prefill：并行处理整段问题</span>
+          <span class="badge">Decode：每步只输入 1 个新 token</span>
+        </div>
+        <p class="note">
+          这是慢动作示意：真实模型的切词和回答可能不同。KV Cache 里每个小块代表一个 token 的 K/V；
+          注意看：当前步刚由输出头采样出来的最新 token，要到<strong>下一步作为输入送进模型时</strong>，才会在各层算出它的 K/V 并追加进 KV Cache。
+        </p>
+      </div>
+
+      <p class="note">
+        <strong>KV Cache 会随生成变长。</strong>
+        以 LLaMA-7B 为例：每个 token 在每层要存 K、V 各 4096 个数；
+        32 层 × 2 × 4096 × 2 字节 ≈ <strong>0.5MB / token</strong>。
+        3000 个 token 就约有 1.5GB；如果继续生成 2000 个 token，会再增加约 1GB，总量约 2.5GB。
+        长上下文会很快吃掉显存。
+      </p>
+
+      <h3 class="section-subhead">Prefill 和 Decode 到底有什么不同？</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比</th>
+              <th>Prefill</th>
+              <th>Decode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>一次处理多少 token</td>
+              <td>整段问题，N 个 token 一起算</td>
+              <td>只处理 1 个新 token</td>
+            </tr>
+            <tr>
+              <td>KV Cache</td>
+              <td>写入问题 token 的 K/V</td>
+              <td>读取历史 K/V，再追加新输入 token 的 K/V</td>
+            </tr>
+            <tr>
+              <td>输出</td>
+              <td>第一个输出 token</td>
+              <td>后续输出 token，直到结束</td>
+            </tr>
+            <tr>
+              <td>并行特征</td>
+              <td>问题内所有 token 可以并行处理</td>
+              <td>生成步之间串行；单步内部可以并行</td>
+            </tr>
+            <tr>
+              <td>计算与显存特征</td>
+              <td>FLOPs 随 N 增长，算术强度可能变高</td>
+              <td>每步计算小，但每步要读全部权重与 KV Cache；更容易受显存带宽限制</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note">
+        <strong>步间串行、步内并行。</strong>
+        生成下一个 token 必须等上一个 token 的结果，所以生成步与步之间是串行的；
+        Prefill 的 N 个 prompt 位置可以并行；Decode 单步虽然只输入 1 个新 token，但它对这 1 个 query 和 S 个历史 K/V 的注意力、以及矩阵乘法内部的运算仍可并行。
+        训练时可以一次并行处理整句，并不会消除推理时“下一步依赖上一步”的关系。
+      </p>
+    </section>
+
+    <!-- ==================== 04 · Numbers ==================== -->
+    <section class="lesson" id="numbers">
+      <div class="section-head">
+        <div class="section-index">04 · Numbers</div>
+        <h2>数字实验：Prefill 和 Decode，谁在算、谁在等显存？</h2>
+        <p class="lead-copy">
+          下面用 LLaMA-7B 的示意配置（32 层、隐藏维度 4096、BF16）和 A100 40GB 的理论参数，
+          估算 Prefill 与 Decode 的 FLOPs、显存搬运量和算术强度。拖动滑块看看它们怎么随长度变化。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>
+        Prefill 一次处理很多 token；Decode 一次只处理一个 token，却要读一遍全部权重和历史 KV Cache。
+      </div>
+
+      <div class="calc-layout">
+        <div class="calc-controls">
+          <h3>LLaMA-7B 示意配置</h3>
+          <p>
+            32 层 · d = 4096 · 32 头 · BF16（每个数按 2 字节算）<br>
+            A100 40GB：峰值算力 312 TFLOP/s，显存带宽 1.6 TB/s；
+            下面是 batch=1 的理论估算。
+          </p>
+          <div class="slider-row">
+            <label for="promptSlider">
+              <span>输入 token 数 N</span>
+              <output id="promptOutput" for="promptSlider">3000</output>
+            </label>
+            <input type="range" id="promptSlider" min="100" max="6000" step="100" value="3000">
+          </div>
+          <div class="slider-row">
+            <label for="historySlider">
+              <span>Decode 时历史 token 数 S</span>
+              <output id="historyOutput" for="historySlider">3000</output>
+            </label>
+            <input type="range" id="historySlider" min="100" max="6000" step="100" value="3000">
+          </div>
+          <div class="preset-row" aria-label="预设配置">
+            <button class="preset" type="button" data-preset="roofline">Roofline 示例：N=100，S=100</button>
+            <button class="preset active" type="button" data-preset="article">原文示例：N=3000，S=3000</button>
+          </div>
+          <p class="note">
+            N 和 S 是两个独立参数：Prefill 看 N，Decode 看历史长度 S。
+            这里的 S 是“这一步 Decode 之前已经有的 token 数”，包括问题与已生成部分。
+            <br><strong>符号提醒：</strong>前面粗算宏观算力时用 N<sub>param</sub> 表示总参数量；本节遵循课程第 2 章公式，用 <strong>N 表示 Prefill 输入的 token 数</strong>，用 <strong>L = 32 表示 Transformer 层数</strong>。
+          </p>
+        </div>
+
+        <div class="calc-output">
+          <div class="calc-card" id="prefillCard">
+            <div class="calc-card-head">
+              <h3>Prefill</h3>
+              <span class="badge accent" id="prefillBadge">—</span>
+            </div>
+            <p>一次并行处理 N 个 token，并建立初始 KV Cache；取最后一个 prompt 位置的输出向量送入输出头，采样第 1 个 token。</p>
+            <div class="calc-kpis">
+              <div class="calc-kpi">
+                <span class="v" id="prefillFlops">—</span>
+                <span class="l">FLOPs（一次）</span>
+              </div>
+              <div class="calc-kpi">
+                <span class="v" id="prefillBytes">—</span>
+                <span class="l">显存流量估算</span>
+              </div>
+              <div class="calc-kpi">
+                <span class="v" id="prefillAi">—</span>
+                <span class="l">算术强度 AI</span>
+              </div>
+            </div>
+            <div class="time-line">
+              <span>理论计算时间 <b id="prefillComputeTime">—</b></span>
+              <span>理论带宽时间 <b id="prefillMemTime">—</b></span>
+            </div>
+            <div class="bottleneck-verdict" id="prefillBottleneck">—</div>
+          </div>
+
+          <div class="calc-card" id="decodeCard">
+            <div class="calc-card-head">
+              <h3>Decode</h3>
+              <span class="badge ok" id="decodeBadge">—</span>
+            </div>
+            <p>每生成 1 个 token 的一步；要读取全部权重和历史 KV Cache。</p>
+            <div class="calc-kpis">
+              <div class="calc-kpi">
+                <span class="v" id="decodeFlops">—</span>
+                <span class="l">FLOPs（每步）</span>
+              </div>
+              <div class="calc-kpi">
+                <span class="v" id="decodeBytes">—</span>
+                <span class="l">显存流量估算</span>
+              </div>
+              <div class="calc-kpi">
+                <span class="v" id="decodeAi">—</span>
+                <span class="l">算术强度 AI</span>
+              </div>
+            </div>
+            <div class="time-line">
+              <span>理论计算时间 <b id="decodeComputeTime">—</b></span>
+              <span>理论带宽时间 <b id="decodeMemTime">—</b></span>
+            </div>
+            <div class="bottleneck-verdict" id="decodeBottleneck">—</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>为什么这些数重要？</strong>
+        当 Prefill 的 N 从小变大时，FLOPs 增长得比显存流量快，算术强度会上升；
+        Decode 每一步只处理一个 token，权重和 KV Cache 却几乎照读，算术强度会一直很低。
+        下面 <a class="inline-link" href="#roofline">Roofline</a> 这一节就是用来判断“现在到底是被算力卡住，还是被带宽卡住”。
+        <br><strong>按本页公式还能得到两个重要结论：</strong>batch=1 时 Prefill 的 AI 约等于 N，所以 N≈195 是拐点（N=100 在左侧，N=3000 在右侧）；Decode 的 AI 约等于 1，几乎不随 S 变化——S 增大增加的是 KV 的绝对读取量，因此每 token 更慢，而不是 AI 变低。
+      </p>
+
+      <details class="formula-details">
+        <summary>展开：公式、符号和假设</summary>
+        <p>下面这套公式是课程对 LLaMA-7B 的近似估算，用来比较数量级，不是实测值。</p>
+        <div class="formula-mini">
+          Prefill FLOPs ≈ L (24 N d<sup>2</sup> + 4 N<sup>2</sup> d)<br>
+          Prefill 显存流量 ≈ L (12 d<sup>2</sup> + 2 N d) × 2 字节<br>
+          Decode FLOPs/步 ≈ L (24 d<sup>2</sup> + 4 S d)<br>
+          Decode 显存流量 ≈ L (12 d<sup>2</sup> + 2 d + 2 S d) × 2 字节<br>
+          算术强度 AI = FLOPs ÷ 显存流量（FLOP/Byte）
+        </div>
+        <div class="formula-symbols">
+          <span><b>L</b> = 层数 = 32</span>
+          <span><b>d</b> = 隐藏维度 = 4096</span>
+          <span><b>N</b> = 输入 token 数</span>
+          <span><b>S</b> = Decode 时的历史 token 数</span>
+          <span><b>2 字节</b> = BF16 每个数占的字节数</span>
+          <span><b>batch=1</b> = 一次只算一个请求</span>
+        </div>
+        <p>
+          另外两个约定：N 是 Prefill 一次处理的总 token 数（多个请求打包时按总数算）；
+          显存流量按课程简化公式估算，是理论口径，不是实测；不考虑 Cache 命中。
+          按这套公式，Prefill 的 AI = N；Decode 的 AI 在所有 S 下都约等于 1（本页数据约 0.99996）。S 变大增加的是绝对显存流量，不是 AI。
+        </p>
+        <p>
+          直觉：<span class="formula-inline">24 N d²</span> 是每层主要线性投影和前馈网络的计算量，
+          随 token 数 N 线性增长；<span class="formula-inline">4 N² d</span> 来自注意力，
+          随序列长度的平方增长。显存流量方面，<span class="formula-inline">12 d²</span>
+          是每层权重的粗略大小；Prefill 的 <span class="formula-inline">2 N d</span> 是输入/输出激活，Decode 的
+          <span class="formula-inline">2 d</span> 是输入/输出激活、<span class="formula-inline">2 S d</span> 才是读取历史 K/V。
+        </p>
+        <p>
+          <strong>系数 <span class="formula-inline">12d²</span> 和 <span class="formula-inline">24Nd²</span> 是怎么算出来的？</strong>
+          和第 1 章的 Transformer 结构完全对应：① 注意力层有 <span class="formula-inline">W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>, W<sup>O</sup></span> 四个 <span class="formula-inline">d × d</span> 矩阵，共 <span class="formula-inline">4d²</span> 个参数；② FFN 前馈网络先升维（约 <span class="formula-inline">4d²</span>）再降维（约 <span class="formula-inline">4d²</span>），共约 <span class="formula-inline">8d²</span> 个参数；两者相加，每层权重参数量 <span class="formula-inline">≈ 4d² + 8d² = 12d²</span>。而每个参数对 1 个 token 做矩阵乘法需要 2 FLOPs（1 乘 1 加），处理 N 个 token 就是 <span class="formula-inline">2 × 12d² × N = 24Nd²</span> FLOPs！
+        </p>
+        <p>
+          理论时间分别用“FLOPs ÷ 312 TFLOP/s”和“字节数 ÷ 1.6 TB/s”估算；
+          真实 GPU 不可能一直跑满，实际还会受到 GPU 上具体运算实现、缓存命中、批处理等因素影响。
+        </p>
+      </details>
+
+      <details class="formula-details">
+        <summary>为什么这里算出的数和原文前面的 15.5GB 略有不同？</summary>
+        <p>
+          课程前文按“约 14GB 权重 + 1.5GB KV 写入”粗略得到约 15.5GB；
+          本页公式在 N=3000 时约为 <span class="formula-inline">12.9GB 权重 + 1.57GB 输入/输出激活 ≈ 14.5GB</span>，没有单列 KV 写入。
+          主要差额来自权重估算口径（<span class="formula-inline">12d²</span>/层≈12.9GB 对约 14GB）和计入项不同；两者都是近似，也都省略了一些项。
+          相差不到 10%，不影响“Decode 很受显存带宽限制”这个结论。
+        </p>
+        <p>
+          同样，原文说 Decode 的 3000 token 场景约 9.7ms；按公式算约为 9.0ms，差异主要也来自权重估算口径，而不是取整误差。
+          读这一章时，先抓住量级和趋势，不只是一个精确到小数点后的数字。
+        </p>
+      </details>
+
+      <p class="note">
+        <strong>注意：</strong>这些数字是在 batch=1 下估算的。真实推理服务会把多个请求放在一起批处理，
+        权重读取可以摊薄，算力利用率和瓶颈判断都会变化；另外，理论峰值也不等于实际达到的性能。
+      </p>
+    </section>
+    <!-- ==================== 05 · Roofline ==================== -->
+    <section class="lesson" id="roofline">
+      <div class="section-head">
+        <div class="section-index">05 · Roofline</div>
+        <h2>Roofline：先判断是算不过来，还是数据送不过来</h2>
+        <p class="lead-copy">
+          GPU 有两个上限：每秒能做多少次浮点运算（算力），每秒能搬多少字节（显存带宽）。
+          Roofline 用一张“屋顶线”把两者放在一起，用算术强度判断目前卡在哪里。
+        </p>
+      </div>
+
+      <p class="note">
+        这里的 <strong>AI</strong> 指 Arithmetic Intensity（算术强度），不是人工智能：
+        <strong>AI = FLOPs ÷ 搬运的字节数</strong>。它表示每搬 1 字节数据，能完成多少次浮点运算。
+        <br><strong>为什么屋顶线左边是一条斜坡？</strong>因为 <span class="formula-inline">每秒运算次数 (FLOP/s) = 每字节能算几次 (AI) × 每秒能搬多少字节 (带宽)</span>。例如 Decode 的 <span class="formula-inline">AI ≈ 1 FLOP/Byte</span>，就算 A100 的显存带宽跑满 <span class="formula-inline">1.6 TB/s</span>，每秒也只能做 <span class="formula-inline">1 × 1.6 = 1.6 TFLOP/s</span> 的计算——约为 A100 峰值算力（312 TFLOP/s）的 <strong>0.51%</strong>！只有当 <span class="formula-inline">AI ≥ 195</span>（拐点）时，<span class="formula-inline">195 × 1.6 = 312 TFLOP/s</span>，数据供应才终于喂饱计算核心，进入右侧平顶区。
+      </p>
+
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>算力上限</h3>
+          <p>GPU 每秒最多做多少次浮点运算。A100 40GB 的 BF16 峰值约 312 TFLOP/s。</p>
+        </div>
+        <div class="concept-card">
+          <h3>显存带宽上限</h3>
+          <p>GPU 每秒最多从显存搬多少字节。A100 40GB 约为 1.6 TB/s。</p>
+        </div>
+        <div class="concept-card">
+          <h3>拐点（ridge point）</h3>
+          <p>峰值算力 ÷ 带宽 = 312 ÷ 1.6 ≈ 195 FLOP/Byte。</p>
+        </div>
+        <div class="concept-card">
+          <h3>判断规则</h3>
+          <p>AI 低于拐点：memory-bound（等数据）；AI 高于拐点：compute-bound（等算力）。</p>
+        </div>
+      </div>
+
+      <div class="roofline-layout">
+        <div class="roofline-chart">
+          <h3>A100 40GB 的 Roofline（理论示意）</h3>
+          <p>峰值算力 312 TFLOP/s · 显存带宽 1.6 TB/s · 拐点 195 FLOP/Byte</p>
+          <div class="chart-scroll">
+            <svg id="rooflineSvg" viewBox="0 0 760 380" role="img"
+              aria-label="A100 Roofline 图：算术强度低于约 195 FLOP 每字节时受显存带宽限制，高于时受计算能力限制"></svg>
+          </div>
+          <p class="chart-note">横轴为对数刻度：每向右一格，AI ×10；纵轴是理论性能 TFLOP/s。手机可左右滑动查看完整图表。</p>
+          <div class="chart-legend">
+            <span><i class="legend-dot"></i>当前选择</span>
+            <span>虚线：峰值算力 / 拐点</span>
+          </div>
+        </div>
+
+        <div class="roofline-side">
+          <div class="roofline-readout" id="rooflineReadout" aria-live="polite">
+            <span class="readout-label">算术强度 AI</span>
+            <span class="readout-value">100 FLOP/Byte</span>
+            <span class="readout-line">理论性能 ≈ 160 TFLOP/s</span>
+            <span class="badge accent readout-verdict">memory-bound（显存带宽受限）</span>
+          </div>
+          <div class="preset-row" id="rooflinePresets" aria-label="Roofline 示例点">
+            <button class="preset" type="button" data-ai="1">Decode（S=100）AI≈1</button>
+            <button class="preset active" type="button" data-ai="100">Prefill（N=100）AI≈100</button>
+            <button class="preset" type="button" data-ai="3000">Prefill（N=3000）AI≈3000</button>
+            <button class="preset" type="button" data-ai="1365">GEMM 4096³ AI≈1365</button>
+          </div>
+          <div class="slider-row">
+            <label for="aiSlider">
+              <span>拖动算术强度 AI</span>
+              <output id="aiOutput" for="aiSlider">100</output>
+            </label>
+            <input type="range" id="aiSlider" min="-1" max="4" step="0.02" value="2">
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>memory-bound：等数据</h3>
+          <p>
+            AI 很低时，GPU 的计算单元很快做完，但显存带宽送数据来不及。
+            这时继续堆算力没用，减少搬运或提高数据复用才有用。
+            Decode 通常落在这里。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>compute-bound：等算力</h3>
+          <p>
+            AI 很高时，数据搬得过来，但 GPU 的计算吞吐成为上限。
+            这时提升芯片算力、使用更合适的矩阵乘法实现，才更能提高性能。
+            大矩阵乘法和长序列 Prefill 更容易落在这里。
+          </p>
+        </div>
+      </div>
+
+      <p class="note">
+        把上面数字实验的结果拿来：Prefill 在 N=100 时 AI≈100，仍在 memory-bound 一侧；
+        N=3000 时 AI≈3000，已经进入 compute-bound；Decode 在 S=100 和 S=3000 时 AI 都约等于 1，
+        基本一直受显存带宽限制。注意这里是 batch=1 的分析；真实服务会增加批处理，
+        让同一份权重服务更多 token，从而把 AI 拉高。
+        <br><strong>批处理的收益也有上限。</strong>Decode 批量为 <span class="formula-inline">B</span> 时，AI 约为
+        <span class="formula-inline">B(24d²+4Sd) / (24d²+4Bd+4BSd)</span>。B 增大时权重读取被摊薄，但每条序列自己的 KV 读取不会被摊薄；
+        当 B→∞，AI 上限为 <span class="formula-inline">(6d+S)/(1+S)</span>。对 LLaMA-7B，S=3000 时上限约 9.2（仍远低于 195），S=100 时上限约 244。
+        所以长上下文 Decode 即使加大 batch，通常仍是 memory-bound；S 越大，batch 能带来的帮助越有限。
+      </p>
+
+      <p class="mode-text">
+        另外，上方数字实验的默认值是 N=3000、S=3000，而这里的 Roofline 默认先展示 AI=100（N=100）的一侧；
+        两个交互视图不会自动联动，可以用预设按钮或 AI 滑块把同一个点放上来。
+      </p>
+
+      <h3 class="section-subhead">为什么大矩阵乘法更容易 compute-bound？</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>GEMM 的算术强度</h3>
+          <p>
+            GEMM 是通用矩阵乘法：A(M×K) × B(K×N) → C(M×N)。
+            FLOPs = 2MKN，数据量 ≈ 2(MK + KN + MN) 字节（BF16）。
+          </p>
+          <div class="formula-mini">
+            AI = MKN ÷ (MK + KN + MN)
+          </div>
+          <p class="token-caption">
+            这里的 M、K、N 是矩阵的行列数（例如 B 是 K×N），和前面“N 个输入 token”是不同语境下的符号。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>一个具体例子</h3>
+          <p>
+            当 M=N=K=4096 时，AI ≈ 1365 FLOP/Byte，远高于 A100 的拐点 195，
+            属于 compute-bound。大矩阵能让一个读进来的权重参与很多次计算，
+            所以更容易把 GPU 的算力吃满。
+          </p>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>Roofline 的边界：</strong>它用的是硬件理论峰值和简化公式，不考虑 GPU 上的具体运算实现、缓存命中、
+        多卡通信、调度开销等。它适合用来建立直觉和判断大致瓶颈，不是性能测试的替代品。
+      </p>
+    </section>
+    <!-- ==================== 06 · Real workloads ==================== -->
+    <section class="lesson" id="scenarios">
+      <div class="section-head">
+        <div class="section-index">06 · Real workloads</div>
+        <h2>实际场景：为什么 Agent、多轮对话和 RAG 更容易慢？</h2>
+        <p class="lead-copy">
+          同一个 Prefill / Decode 机制，放到 Agent 循环、多轮对话和 RAG 检索里，会被上下文增长放大。
+          这时要同时看计算量、首 token 延迟和显存占用。
+        </p>
+      </div>
+
+      <h3 class="section-subhead">Agent 协作：工具调用会不断加长上下文</h3>
+      <p class="mode-text">
+        Agent（智能体）是一种会规划、会调用工具的模型程序；工具可以是搜索、代码执行、数据库查询等。
+        每次工具调用后，工具返回的结果通常会追加到上下文里，供模型下一轮继续推理。
+      </p>
+      <div class="multi-flow" aria-label="Agent 的工具调用循环">
+        <div class="flow-step">
+          <strong>1. 模型读上下文</strong>
+          系统提示词、历史对话、工具定义和之前的工具结果。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>2. 调用工具</strong>
+          模型决定调用哪个工具，并给出参数。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>3. 工具返回结果</strong>
+          外部工具执行，结果被追加到上下文。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>4. 模型再推理</strong>
+          上下文里多了新内容，需要 Prefill 新增 token；如果没有命中前缀缓存，整段输入都要重算。
+        </div>
+      </div>
+      <p class="loop-back">↺ 每次工具结果都让上下文变长；下一轮模型推理的 Prefill 也会跟着变长（命中相同前缀缓存时只增量处理新增部分）。</p>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>重复 Prefill</h3>
+          <p>
+            系统提示词、工具定义、历史对话和工具返回内容，常常会随着每一轮请求一起送进模型。
+            如果没有命中前缀缓存，这些历史内容每一轮都要重新 Prefill；上下文越长，Prefill 的 FLOPs 和 TTFT 越明显。
+            命中 Prefix Cache 时，相同前缀的历史 KV 可以直接复用，只需增量 Prefill 新增部分；多个 Agent 共享相同前缀时也要看是否能复用缓存。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>跨 Agent 通信与等待</h3>
+          <p>
+            Agent 之间传消息、等待工具或另一个 Agent，会引入网络、调度和排队延迟。
+            对交互式应用来说，即使 Decode 本身很快，卡在等待工具也会让用户觉得“反应慢”。
+          </p>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>瓶颈可能变化。</strong>短问题、短回答时，Decode 的逐 token 延迟可能更显眼；
+        长上下文、多轮 Agent 循环里，Prefill 也可能变成主要成本。
+        所以优化前要先判断：当前是在等算力、等显存带宽，还是在等工具和排队。
+      </p>
+
+      <h3 class="section-subhead">多轮对话：TTFT 为什么越来越高？</h3>
+      <p class="mode-text">
+        <strong>TTFT</strong>（Time To First Token，首 token 延迟）是“从收到请求，到看见第一个 token”的等待时间。
+        <strong>TPOT</strong>（Time Per Output Token）是首个 token 之后，平均每个输出 token 需要的时间。
+        TTFT 回答“第一声等多久”，TPOT 回答“后面每一下有多快”。
+        多轮对话里，第 n 轮通常要带上之前 n−1 轮的内容，所以每轮 Prefill 的输入会越来越长。
+      </p>
+      <p class="note">
+        <strong>你可能会问：前面不是刚讲过有 KV Cache 吗？为什么第 n 轮还要重新 Prefill 前 n−1 轮的历史？</strong>
+        <br>在基础的无状态推理服务（或显存不足把旧缓存驱逐后）中，上一轮请求结束时缓存就被释放了，下一轮发来“完整历史 + 新问题”时只能从头 Prefill。而在支持 <strong>Prefix Caching（前缀缓存，如 SGLang 的 RadixAttention）</strong> 的推理引擎中，跨轮次会保留并匹配相同前缀的 KV Cache，第 n 轮只需要增量 Prefill 本轮新增的 token；但新增 token 仍要对历史 KV 做注意力并读取它们，不能把增量 Prefill 理解成“长上下文成本消失了”。
+        <br>你可以用下方开关直接对比这两种模式。下面的图只比较“重复 Prefill 的 token 量”，不是完整 TTFT。
+      </p>
+
+      <div class="ttft-widget">
+        <h3 id="ttftWidgetTitle">多轮对话：重复 Prefill 计算时间（仅示意重复部分）</h3>
+        <p>
+          下面只比较每轮重复 Prefill 历史前缀的 token 数，固定用示意速度 1000 tokens/s；
+          不包含本轮新增 token 对历史 KV 的注意力与读取、排队、检索，也不是完整 TTFT。
+        </p>
+        <div class="ttft-controls">
+          <div class="slider-inline">
+            <label for="ttftStep">每轮新增</label>
+            <input type="range" id="ttftStep" min="100" max="400" step="50" value="200">
+            <output id="ttftStepVal" for="ttftStep">200 tokens</output>
+          </div>
+          <label class="ttft-check">
+            <input type="checkbox" id="ttftCacheToggle">
+            <span>开启 Prefix Cache（跨轮复用历史 KV，只 Prefill 本轮新增）</span>
+          </label>
+        </div>
+        <div class="ttft-chart" id="ttftChart" role="img"
+          aria-label="多轮对话中重复 Prefill 计算时间随轮次变化示意图"></div>
+        <p class="chart-note" id="ttftNote"></p>
+        <div class="ttft-foot">
+          <span class="badge">示意：只比较重复 Prefill</span>
+          <span class="badge" id="ttftModeBadge">无缓存：每轮重算全部历史</span>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">RAG + 多轮对话：检索结果也会进入上下文</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>每轮检索都会拉长输入</h3>
+          <p>
+            例如金融文档分析：每一轮都会检索若干个文档片段，再和此前的对话历史一起送进模型。
+            检索片段越多、越长，Prefill 的 N 越大；若没有命中前缀缓存，前面的历史还要整段重算，TTFT 会继续上升。
+            即使命中前缀缓存，新增检索片段仍要对历史 KV 做注意力并读取它们，历史 KV 也继续占用显存。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>检索链路本身也有延迟和冗余</h3>
+          <p>
+            向量检索、rerank、网络传输、工具返回等待都会加到端到端时间；检索回来的片段如果有重复或与问题无关，还会无谓增加上下文。
+            工程上可以限制 top-k、先 rerank 再截断、去重、摘要或缓存相同查询的结果；这些取舍要在答案质量和上下文成本之间做平衡。
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        所以 RAG + 长多轮场景的瓶颈要同时看两处：模型侧的长上下文 Prefill / KV Cache 成本，以及检索侧带来的额外延迟和 token 数。不能只看 GPU 的 FLOPs 或只优化检索其中一边。
+      </p>
+
+      <p class="note">
+        <strong>长上下文的隐形成本在 KV Cache。</strong>
+        按 LLaMA-7B 每个 token 约 0.5MB 粗算，100K token 的 KV Cache 就要约 50GB，
+        这还没算模型权重。长上下文下，读取这份缓存的带宽压力会上升，甚至可能超过计算时间；
+        显存一紧张，能同时处理的请求数（并发）也会受影响。
+      </p>
+
+      <p class="note">
+        <strong>实际系统会怎么缓解：</strong>
+        Prefill 侧可以用批处理、优化计算实现、提高算力利用率；
+        Decode 侧可以通过量化（用更低精度减少显存和搬运）、复用历史 KV Cache、减少每一步读取的数据量；
+        工程上还会按场景调整调度与并发策略。这些优化都建立在同一个判断上：先分清瓶颈。
+        如果多个请求有相同的开头内容，缓存那部分开头，也能减少重复 Prefill。
+      </p>
+
+      <div class="takeaway-row">
+        <span>训练改参数，推理用参数</span>
+        <span>Prefill 并行读题</span>
+        <span>Decode 逐 token 写答案</span>
+        <span>瓶颈随 N、batch、上下文长度变化，先算再判断</span>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item">
+            <dt>Token</dt>
+            <dd>模型读写文本的基本单位，不一定等于语言学上的词、字或标点；具体切分由 tokenizer 决定。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Q / K / V</dt>
+            <dd>注意力里的查询（Query）、键（Key）、值（Value）向量，含义见第 1 章。本章的 KV Cache 保存历史 token 的 K 和 V。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>采样 / 贪心</dt>
+            <dd>输出头先给出候选 token 的概率；贪心取概率最大项，采样按概率随机选。不同的温度、top-k、top-p 只改变选词策略，不改变前向计算。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Prefill / Decode</dt>
+            <dd>一次并行处理整段问题 / 每次只生成一个新 token。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>KV Cache</dt>
+            <dd>缓存历史 token 在每层的 Key 和 Value；下一步直接读，避免重算。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>FLOPs / FLOP/s</dt>
+            <dd>浮点运算总次数 / 每秒浮点运算次数。TFLOP/s 表示 10<sup>12</sup> 次每秒。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>BF16</dt>
+            <dd>一种 16 位浮点格式；每个数通常占 2 字节，比 FP32 省一半存储。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Logits</dt>
+            <dd>输出头给每个候选 token 的原始分数；经 softmax 变成概率。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>算术强度 AI</dt>
+            <dd>算术强度（arithmetic intensity）= FLOPs ÷ 搬运字节数。不是人工智能的缩写。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>拐点 / ridge point</dt>
+            <dd>峰值算力 ÷ 显存带宽；AI 在左侧为 memory-bound，右侧为 compute-bound。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>compute-bound</dt>
+            <dd>受计算能力限制：数据搬得过来，但 GPU 算力用满了。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>memory-bound</dt>
+            <dd>受显存带宽限制：计算单元很快，但数据搬运跟不上。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>HBM</dt>
+            <dd>GPU 使用的高带宽显存；HBM 带宽就是显存每秒能搬多少数据。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>TTFT</dt>
+            <dd>Time To First Token，从发出请求到收到第一个 token 的等待时间。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>TPOT / ITL</dt>
+            <dd>TPOT（Time Per Output Token）是首 token 之后平均每个输出 token 的时间；ITL（Inter-Token Latency）是相邻输出 token 的时间间隔。两者衡量后续解码速度，不要和 TTFT 混在一起。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Batch / 批处理</dt>
+            <dd>一次同时处理多个请求，用来提高 GPU 利用率、摊薄权重读取。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>GEMM</dt>
+            <dd>通用矩阵乘法，是神经网络里最常见的计算之一。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>EOS</dt>
+            <dd>End Of Sequence，结束符；生成到它时模型可以停止。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>GQA</dt>
+            <dd>分组查询注意力：多个 Query 头共享一组 K/V，减少 KV Cache；架构在训练时确定。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>QAT</dt>
+            <dd>量化感知训练：训练时模拟低精度计算，让模型提前适应量化误差。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>PPO / RLHF</dt>
+            <dd>PPO 是一种强化学习算法；RLHF 指基于人类反馈的强化学习。后训练中会用它们调整模型。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Scaling Law</dt>
+            <dd>缩放定律：模型参数、数据量、算力之间的经验规律；课程里用“训练 tokens ≈ 20×参数量”做粗略估算。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Roofline</dt>
+            <dd>把硬件的算力上限和带宽上限画在同一张图，用来判断当前是算力受限还是带宽受限。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>Softmax</dt>
+            <dd>把一组任意分数转换成非负、总和为 1 的概率分布。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>量化</dt>
+            <dd>用更低精度的数（例如 8 位）表示权重或激活，减少显存占用和数据搬运；可能带来少量精度损失。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>蒸馏 / 合成数据</dt>
+            <dd>蒸馏是用大模型指导小模型学习；合成数据是由模型生成的数据。</dd>
+          </div>
+          <div class="glossary-item">
+            <dt>前缀缓存（Prefix Cache）</dt>
+            <dd>缓存多个请求相同开头部分的 KV，减少重复 Prefill；这里“前缀”就是“开头相同的部分”。SGLang 的 RadixAttention 用前缀树（radix tree）来匹配和复用这些 KV 前缀。</dd>
+          </div>
+        </dl>
+      </details>
+    </section>
+
+    <!-- ==================== 07 · Quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">07 · Check yourself</div>
+        <h2>5 道题，检查你是不是真的懂了</h2>
+        <p class="lead-copy">
+          先自己选，再看反馈。答错没关系，它就是为了帮你找到还没通的地方。
+        </p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 5</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <p class="note">
+        这里练习的是本章互动版自测题；课程原文 §7.2 另有五道思考题，参考答案见
+        <a class="inline-link" href="chapter-2-inference-questions.md">第 2 章五道测试题参考答案</a>。
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part I 第 2 章</span>
+      <span class="footer-links">
+        <a href="chapter-1-llm-intro.html">上一章：LLM 入门</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC2%E7%AB%A0_%E6%8E%A8%E7%90%86%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">原文</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      /* ---------- Training / inference tabs ---------- */
+      const modeTabs = $$(".tab-btn[data-mode]");
+      const modePanels = $$(".mode-panel");
+      modeTabs.forEach((button) => {
+        button.addEventListener("click", () => {
+          const mode = button.dataset.mode;
+          modeTabs.forEach((item) => {
+            const active = item === button;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-selected", String(active));
+          });
+          modePanels.forEach((panel) => {
+            const active = panel.dataset.panel === mode;
+            panel.classList.toggle("active", active);
+            panel.hidden = !active;
+          });
+        });
+      });
+
+      /* ---------- Number formatting ---------- */
+      function formatFlops(total) {
+        if (total >= 1e12) {
+          const value = total / 1e12;
+          const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
+          return `${value.toFixed(digits)} TFLOPs`;
+        }
+        if (total >= 1e9) {
+          const value = total / 1e9;
+          const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
+          return `${value.toFixed(digits)} GFLOPs`;
+        }
+        return `${(total / 1e6).toFixed(1)} MFLOPs`;
+      }
+      function formatGb(bytes) {
+        return `${(bytes / 1e9).toFixed(2)} GB`;
+      }
+      function formatAi(ai) {
+        if (ai >= 1000) return Math.round(ai).toLocaleString("en-US");
+        if (ai >= 10) return ai.toFixed(0);
+        return ai.toFixed(2);
+      }
+      function formatTime(seconds) {
+        if (seconds >= 1) return `${seconds.toFixed(2)} s`;
+        if (seconds >= 0.01) return `${seconds.toFixed(3)} s`;
+        const ms = seconds * 1000;
+        if (ms >= 1) return `${ms.toFixed(1)} ms`;
+        return `${ms.toFixed(3)} ms`;
+      }
+      function badgeText(ai) {
+        return ai < 195
+          ? "memory-bound（受带宽限制）"
+          : "compute-bound（受算力限制）";
+      }
+      function setBadge(element, ai) {
+        if (!element) return;
+        element.textContent = badgeText(ai);
+        element.className = `badge ${ai < 195 ? "accent" : "warm"}`;
+      }
+
+      /* ---------- LLaMA-7B calculator ---------- */
+      const promptSlider = $("#promptSlider");
+      const historySlider = $("#historySlider");
+      const promptOutput = $("#promptOutput");
+      const historyOutput = $("#historyOutput");
+      const calcPresets = $$(".preset[data-preset]");
+
+      function updateCalculator() {
+        if (!promptSlider || !historySlider) return;
+        const n = Number(promptSlider.value);
+        const s = Number(historySlider.value);
+        if (promptOutput) promptOutput.textContent = String(n);
+        if (historyOutput) historyOutput.textContent = String(s);
+
+        const L = 32;
+        const d = 4096;
+        const bytesPerNumber = 2;
+        const peak = 312e12;
+        const bandwidth = 1.6e12;
+
+        const prefillFlops = L * (24 * n * d * d + 4 * n * n * d);
+        const prefillBytes = L * (12 * d * d + 2 * n * d) * bytesPerNumber;
+        const prefillAi = prefillFlops / prefillBytes;
+        const prefillComputeTime = prefillFlops / peak;
+        const prefillMemTime = prefillBytes / bandwidth;
+
+        const decodeFlops = L * (24 * d * d + 4 * s * d);
+        const decodeBytes = L * (12 * d * d + 2 * d + 2 * s * d) * bytesPerNumber;
+        const decodeAi = decodeFlops / decodeBytes;
+        const decodeComputeTime = decodeFlops / peak;
+        const decodeMemTime = decodeBytes / bandwidth;
+
+        const setText = (selector, text) => {
+          const element = $(selector);
+          if (element) element.textContent = text;
+        };
+        setText("#prefillFlops", formatFlops(prefillFlops));
+        setText("#prefillBytes", formatGb(prefillBytes));
+        setText("#prefillAi", `${formatAi(prefillAi)} FLOP/Byte`);
+        setText("#prefillComputeTime", formatTime(prefillComputeTime));
+        setText("#prefillMemTime", formatTime(prefillMemTime));
+        setBadge($("#prefillBadge"), prefillAi);
+        const prefillBottleneck = $("#prefillBottleneck");
+        if (prefillBottleneck) {
+          if (prefillComputeTime >= prefillMemTime) {
+            const ratio = (prefillComputeTime / Math.max(prefillMemTime, 1e-9)).toFixed(1);
+            prefillBottleneck.innerHTML =
+              `<strong>瓶颈诊断：</strong>计算时间（${formatTime(prefillComputeTime)}）是搬运时间（${formatTime(prefillMemTime)}）的 <strong>${ratio} 倍</strong> → 理论下限取决于两者较大值，当前<strong>受算力限制（compute-bound）</strong>。`;
+          } else {
+            const ratio = (prefillMemTime / Math.max(prefillComputeTime, 1e-9)).toFixed(1);
+            prefillBottleneck.innerHTML =
+              `<strong>瓶颈诊断：</strong>搬运时间（${formatTime(prefillMemTime)}）是计算时间（${formatTime(prefillComputeTime)}）的 <strong>${ratio} 倍</strong> → 输入 token 数较短，当前<strong>受显存带宽限制（memory-bound）</strong>。`;
+          }
+        }
+
+        setText("#decodeFlops", formatFlops(decodeFlops));
+        setText("#decodeBytes", formatGb(decodeBytes));
+        setText("#decodeAi", `${formatAi(decodeAi)} FLOP/Byte`);
+        setText("#decodeComputeTime", formatTime(decodeComputeTime));
+        setText("#decodeMemTime", formatTime(decodeMemTime));
+        setBadge($("#decodeBadge"), decodeAi);
+        const decodeBottleneck = $("#decodeBottleneck");
+        if (decodeBottleneck) {
+          const ratio = Math.round(decodeMemTime / Math.max(decodeComputeTime, 1e-9));
+          decodeBottleneck.innerHTML =
+            `<strong>瓶颈诊断：</strong>搬运权重与 KV Cache 耗时（${formatTime(decodeMemTime)}）是计算耗时（${formatTime(decodeComputeTime)}）的 <strong>${ratio} 倍</strong> → GPU 绝大部分时间在等显存搬数据，<strong>严重受带宽限制（memory-bound）</strong>。`;
+        }
+      }
+
+      function clearCalcPresetActive() {
+        calcPresets.forEach((button) => button.classList.remove("active"));
+      }
+      calcPresets.forEach((button) => {
+        button.addEventListener("click", () => {
+          if (!promptSlider || !historySlider) return;
+          if (button.dataset.preset === "roofline") {
+            promptSlider.value = "100";
+            historySlider.value = "100";
+          } else {
+            promptSlider.value = "3000";
+            historySlider.value = "3000";
+          }
+          clearCalcPresetActive();
+          button.classList.add("active");
+          updateCalculator();
+        });
+      });
+      if (promptSlider) {
+        promptSlider.addEventListener("input", () => {
+          clearCalcPresetActive();
+          updateCalculator();
+        });
+      }
+      if (historySlider) {
+        historySlider.addEventListener("input", () => {
+          clearCalcPresetActive();
+          updateCalculator();
+        });
+      }
+      updateCalculator();
+
+      /* ---------- Prefill / decode simulator ---------- */
+      const pdPromptTokens = ["月亮", "像", "什么", "？"];
+      const pdAnswerTokens = ["月亮", "像", "一只", "弯弯", "的", "小船", "。"];
+      let pdStarted = false;
+      let pdGenerated = 0;
+      let pdDecodeSteps = 0;
+
+      function renderPd() {
+        const promptEl = $("#pdPrompt");
+        if (!promptEl) return;
+        const stepInputEl = $("#pdStepInput");
+        if (stepInputEl) {
+          if (!pdStarted) {
+            stepInputEl.innerHTML = `<span class="pd-cache-empty">点击下方「Prefill」开始</span>`;
+          } else if (pdGenerated === 1 && pdDecodeSteps === 0) {
+            stepInputEl.innerHTML = pdPromptTokens
+              .map((word) => `<span class="token-chip cached">${word}</span>`)
+              .join("") + `<span class="pd-cache-count">（Prefill：4 个问题 token 一次并行送入）</span>`;
+          } else if (pdGenerated >= pdAnswerTokens.length) {
+            const lastFeed = pdAnswerTokens[pdAnswerTokens.length - 2];
+            const lastOut = pdAnswerTokens[pdAnswerTokens.length - 1];
+            stepInputEl.innerHTML =
+              `<span class="token-chip answer">${lastFeed}</span>` +
+              `<span class="pd-cache-count">（最后一次 Decode 的输入；它生成「${lastOut}」后示例结束）</span>`;
+          } else {
+            const latestFeed = pdAnswerTokens[pdGenerated - 2];
+            stepInputEl.innerHTML =
+              `<span class="token-chip answer new">${latestFeed}</span>` +
+              `<span class="pd-cache-count">（Decode 第 ${pdDecodeSteps} 步：只送入上一步生成的这 1 个 token，历史位置直接读 KV Cache）</span>`;
+          }
+        }
+        promptEl.innerHTML = pdPromptTokens
+          .map((word) => `<span class="token-chip ${pdStarted ? "cached" : ""}">${word}</span>`)
+          .join("");
+
+        const outputEl = $("#pdOutput");
+        if (outputEl) {
+          const chips = pdAnswerTokens.slice(0, pdGenerated).map((word, index) =>
+            `<span class="token-chip answer ${index === pdGenerated - 1 ? "new" : ""}">${word}</span>`
+          ).join("");
+          outputEl.innerHTML = chips || `<span class="pd-cache-empty">还没有生成任何 token</span>`;
+        }
+
+        const cacheEl = $("#pdCache");
+        if (cacheEl) {
+          const cacheCount = pdStarted ? pdPromptTokens.length + pdDecodeSteps : 0;
+          if (!cacheCount) {
+            cacheEl.innerHTML = `<span class="pd-cache-empty">还没有缓存</span>`;
+          } else {
+            const cachedWords = pdPromptTokens.concat(pdAnswerTokens.slice(0, pdDecodeSteps));
+            const blocks = Array.from({ length: cacheCount }, (_, index) =>
+              `<span class="pd-cache-block ${index === cacheCount - 1 && pdDecodeSteps > 0 ? "new" : ""}" title="已缓存位置 ${index}「${cachedWords[index]}」在各层的 K 和 V">${cachedWords[index]}</span>`
+            ).join("");
+            cacheEl.innerHTML = `${blocks}<span class="pd-cache-count">${cacheCount} 个 token 的 K/V</span>`;
+          }
+        }
+
+        const phase = $("#pdPhase");
+        if (phase) {
+          phase.className = "pd-phase";
+          if (!pdStarted) {
+            phase.textContent = "等待请求";
+          } else if (pdGenerated >= pdAnswerTokens.length) {
+            phase.classList.add("done");
+            phase.textContent = "生成结束";
+          } else if (pdGenerated === 1 && pdDecodeSteps === 0) {
+            phase.classList.add("prefill");
+            phase.textContent = "Prefill 完成";
+          } else {
+            phase.classList.add("decode");
+            phase.textContent = `Decode 第 ${pdDecodeSteps} 步`;
+          }
+        }
+
+        const next = $("#pdNext");
+        if (next) {
+          if (!pdStarted) {
+            next.disabled = false;
+            next.textContent = "Prefill：一次处理整段问题";
+          } else if (pdGenerated >= pdAnswerTokens.length) {
+            next.disabled = true;
+            next.textContent = "生成完成 ✓";
+          } else {
+            next.disabled = false;
+            next.textContent = "Decode：生成下一个 token";
+          }
+        }
+
+        const status = $("#pdStatus");
+        if (status) {
+          if (!pdStarted) {
+            status.textContent = `等待请求：问题有 ${pdPromptTokens.length} 个 token。`;
+          } else if (pdGenerated === 1 && pdDecodeSteps === 0) {
+            status.textContent = `Prefill：${pdPromptTokens.length} 个问题 token 一次并行处理，写入 ${pdPromptTokens.length} 份 K/V；取最后一个位置「？」的输出送入输出头，采样出第一个 token「${pdAnswerTokens[0]}」。`;
+          } else if (pdGenerated >= pdAnswerTokens.length) {
+            const lastFeed = pdAnswerTokens[pdAnswerTokens.length - 2];
+            const lastOut = pdAnswerTokens[pdAnswerTokens.length - 1];
+            const cacheCount = pdPromptTokens.length + pdDecodeSteps;
+            status.textContent =
+              `生成结束：问题 ${pdPromptTokens.length} 个 token + 生成 ${pdGenerated} 个 token；` +
+              `最后一次输入「${lastFeed}」→ 生成「${lastOut}」；` +
+              `KV Cache 共 ${cacheCount} 份（${pdPromptTokens.length} 个问题 token + ${pdDecodeSteps} 个被喂回的生成 token，最后采样出的「${lastOut}」未再喂回）。Decode 每步只处理 1 个新 token，但要读取全部权重和历史 KV Cache。`;
+          } else {
+            const inputToken = pdAnswerTokens[pdGenerated - 2];
+            const nextToken = pdAnswerTokens[pdGenerated - 1];
+            status.textContent = `Decode 第 ${pdDecodeSteps} 步：输入上一个 token「${inputToken}」，追加它的 K/V，再生成「${nextToken}」。`;
+          }
+        }
+      }
+
+      const pdNext = $("#pdNext");
+      if (pdNext) {
+        pdNext.addEventListener("click", () => {
+          if (!pdStarted) {
+            pdStarted = true;
+            pdGenerated = 1;
+            pdDecodeSteps = 0;
+            renderPd();
+            return;
+          }
+          if (pdGenerated < pdAnswerTokens.length) {
+            pdDecodeSteps += 1;
+            pdGenerated += 1;
+            renderPd();
+          }
+        });
+      }
+      const pdReset = $("#pdReset");
+      if (pdReset) {
+        pdReset.addEventListener("click", () => {
+          pdStarted = false;
+          pdGenerated = 0;
+          pdDecodeSteps = 0;
+          renderPd();
+        });
+      }
+      renderPd();
+
+      /* ---------- Roofline chart ---------- */
+      const rooflineSvg = $("#rooflineSvg");
+      const rooflineReadout = $("#rooflineReadout");
+      const aiSlider = $("#aiSlider");
+      const aiOutput = $("#aiOutput");
+      const roofPresets = $$("#rooflinePresets .preset");
+      let currentAi = 100;
+      let roofRaf = 0;
+
+      const roof = {
+        width: 760,
+        height: 380,
+        left: 64,
+        right: 22,
+        top: 20,
+        bottom: 52,
+        yMax: 350,
+        peak: 312,
+        bandwidth: 1.6,
+        ridge: 195
+      };
+      const roofX = (ai) => {
+        const minLog = -1;
+        const maxLog = 4;
+        return roof.left + ((Math.log10(ai) - minLog) / (maxLog - minLog)) *
+          (roof.width - roof.left - roof.right);
+      };
+      const roofY = (performance) =>
+        roof.top + (1 - performance / roof.yMax) * (roof.height - roof.top - roof.bottom);
+
+      function drawRoofline() {
+        if (!rooflineSvg) return;
+        const plotRight = roof.width - roof.right;
+        const plotBottom = roof.height - roof.bottom;
+        const ridgeX = roofX(roof.ridge);
+        const peakY = roofY(roof.peak);
+        const parts = [];
+
+        parts.push(`<rect x="${roof.left}" y="${roof.top}" width="${plotRight - roof.left}" height="${plotBottom - roof.top}" fill="#fbfbfc"/>`);
+        parts.push(`<rect x="${roof.left}" y="${roof.top}" width="${ridgeX - roof.left}" height="${plotBottom - roof.top}" fill="#f0f3f7"/>`);
+        parts.push(`<rect x="${ridgeX}" y="${roof.top}" width="${plotRight - ridgeX}" height="${plotBottom - roof.top}" fill="#f8f9fb"/>`);
+
+        const xTicks = [0.1, 1, 10, 100, 1000, 10000];
+        xTicks.forEach((tick) => {
+          const x = roofX(tick);
+          parts.push(`<line x1="${x.toFixed(1)}" y1="${roof.top}" x2="${x.toFixed(1)}" y2="${plotBottom}" stroke="#e2e6eb" stroke-width="1"/>`);
+          parts.push(`<text x="${x.toFixed(1)}" y="${plotBottom + 18}" text-anchor="middle" font-size="12" fill="#7f8894">${tick}</text>`);
+        });
+        [0, 100, 200, 300].forEach((tick) => {
+          const y = roofY(tick);
+          parts.push(`<line x1="${roof.left}" y1="${y.toFixed(1)}" x2="${plotRight}" y2="${y.toFixed(1)}" stroke="#e2e6eb" stroke-width="1"/>`);
+          parts.push(`<text x="${roof.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="#7f8894">${tick}</text>`);
+        });
+
+        parts.push(`<line x1="${roof.left}" y1="${plotBottom}" x2="${plotRight}" y2="${plotBottom}" stroke="#b4bdc8" stroke-width="1.3"/>`);
+        parts.push(`<line x1="${roof.left}" y1="${roof.top}" x2="${roof.left}" y2="${plotBottom}" stroke="#b4bdc8" stroke-width="1.3"/>`);
+
+        parts.push(`<line x1="${roof.left}" y1="${peakY.toFixed(1)}" x2="${plotRight}" y2="${peakY.toFixed(1)}" stroke="#b8c0ca" stroke-width="1" stroke-dasharray="4 5"/>`);
+        parts.push(`<line x1="${ridgeX.toFixed(1)}" y1="${roof.top}" x2="${ridgeX.toFixed(1)}" y2="${plotBottom}" stroke="#aeb8c5" stroke-width="1" stroke-dasharray="4 5"/>`);
+
+        parts.push(`<text x="${roof.left + 10}" y="${(peakY + 24).toFixed(1)}" font-size="12" fill="#808995">memory-bound（受带宽限制）</text>`);
+        parts.push(`<text x="${plotRight - 10}" y="${(peakY + 24).toFixed(1)}" font-size="12" text-anchor="end" fill="#808995">compute-bound（受算力限制）</text>`);
+        parts.push(`<text x="${(ridgeX + 8).toFixed(1)}" y="${roof.top + 16}" font-size="12" fill="#89939f">拐点 ≈195</text>`);
+        parts.push(`<text x="${plotRight - 4}" y="${(peakY - 8).toFixed(1)}" font-size="12" text-anchor="end" fill="#7c8591">峰值 312 TFLOP/s</text>`);
+
+        const roofPoints = [];
+        for (let index = 0; index <= 80; index += 1) {
+          const ai = Math.pow(10, -1 + (index / 80) * (Math.log10(roof.ridge) + 1));
+          const performance = Math.min(roof.peak, ai * roof.bandwidth);
+          roofPoints.push(`${roofX(ai).toFixed(1)},${roofY(performance).toFixed(1)}`);
+        }
+        roofPoints.push(`${roofX(10000).toFixed(1)},${roofY(roof.peak).toFixed(1)}`);
+        parts.push(`<path d="M ${roofPoints.join(" L ")}" fill="none" stroke="#4b6178" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+        const refBenchmarks = [
+          { ai: 1, label: "Decode (AI≈1)", dx: 8, dy: -8, anchor: "start" },
+          { ai: 100, label: "Prefill N=100", dx: -8, dy: -10, anchor: "end" },
+          { ai: 1365, label: "GEMM 4096³", dx: 0, dy: 18, anchor: "middle" },
+          { ai: 3000, label: "Prefill N=3000", dx: 0, dy: -10, anchor: "middle" }
+        ];
+        refBenchmarks.forEach((bm) => {
+          const bx = roofX(bm.ai);
+          const by = roofY(Math.min(roof.peak, bm.ai * roof.bandwidth));
+          parts.push(`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.2" fill="#8b97a6" stroke="#fff" stroke-width="1"/>`);
+          parts.push(`<text x="${(bx + bm.dx).toFixed(1)}" y="${(by + bm.dy).toFixed(1)}" text-anchor="${bm.anchor}" font-size="11" fill="#6b7582">${bm.label}</text>`);
+        });
+
+        const currentPerf = Math.min(roof.peak, currentAi * roof.bandwidth);
+        const currentX = roofX(currentAi);
+        const currentY = roofY(currentPerf);
+        parts.push(`<circle class="roof-halo" cx="${currentX.toFixed(1)}" cy="${currentY.toFixed(1)}" r="8" fill="#4b6178" fill-opacity=".14"/>`);
+        parts.push(`<circle class="roof-marker" cx="${currentX.toFixed(1)}" cy="${currentY.toFixed(1)}" r="4.5" fill="#4b6178" stroke="#fff" stroke-width="1.5"/>`);
+
+        parts.push(`<text x="${roof.left + (plotRight - roof.left) / 2}" y="${roof.height - 12}" text-anchor="middle" font-size="12" fill="#5f6874">算术强度 AI（FLOP/Byte，对数轴）</text>`);
+        parts.push(`<text transform="rotate(-90 17 ${roof.top + (plotBottom - roof.top) / 2})" x="17" y="${roof.top + (plotBottom - roof.top) / 2}" text-anchor="middle" font-size="12" fill="#5f6874">理论性能（TFLOP/s）</text>`);
+
+        rooflineSvg.innerHTML = `<g font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">${parts.join("")}</g>`;
+      }
+
+      function updateRooflineReadout() {
+        if (!rooflineReadout) return;
+        const performance = Math.min(roof.peak, currentAi * roof.bandwidth);
+        const memoryBound = currentAi < roof.ridge;
+        const perfText = performance >= 10 ? performance.toFixed(0) : performance.toFixed(1);
+        rooflineReadout.innerHTML = `
+          <span class="readout-label">算术强度 AI</span>
+          <span class="readout-value">${formatAi(currentAi)} <small>FLOP/Byte</small></span>
+          <span class="readout-line">理论上限 ≈ <strong>${perfText} TFLOP/s</strong> · 取 min(312, AI × 1.6)</span>
+          <span class="readout-line">${memoryBound ? "AI 低于拐点 195：等数据，带宽是瓶颈。" : "AI 高于拐点 195：等算力，计算是瓶颈。"}</span>
+          <span class="badge ${memoryBound ? "accent" : "warm"} readout-verdict">${badgeText(currentAi)}</span>
+        `;
+        if (aiOutput) aiOutput.textContent = formatAi(currentAi);
+      }
+
+      function scheduleRoofline() {
+        if (roofRaf) return;
+        roofRaf = window.requestAnimationFrame(() => {
+          roofRaf = 0;
+          drawRoofline();
+          updateRooflineReadout();
+        });
+      }
+
+      function setRooflineAi(value) {
+        const minAi = 0.1;
+        const maxAi = 10000;
+        currentAi = Math.max(minAi, Math.min(maxAi, value));
+        if (aiSlider) aiSlider.value = String(Math.log10(currentAi));
+        scheduleRoofline();
+      }
+
+      roofPresets.forEach((button) => {
+        button.addEventListener("click", () => {
+          const ai = Number(button.dataset.ai);
+          roofPresets.forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          setRooflineAi(ai);
+        });
+      });
+      if (aiSlider) {
+        aiSlider.addEventListener("input", () => {
+          roofPresets.forEach((item) => item.classList.remove("active"));
+          setRooflineAi(Math.pow(10, Number(aiSlider.value)));
+        });
+      }
+      drawRoofline();
+      updateRooflineReadout();
+
+      /* ---------- Multi-turn TTFT chart ---------- */
+      const ttftStep = $("#ttftStep");
+      const ttftStepVal = $("#ttftStepVal");
+      const ttftChart = $("#ttftChart");
+      const ttftNote = $("#ttftNote");
+      const ttftCacheToggle = $("#ttftCacheToggle");
+      const ttftModeBadge = $("#ttftModeBadge");
+
+      function renderTtft() {
+        if (!ttftStep || !ttftChart) return;
+        const step = Number(ttftStep.value);
+        const prefixCached = Boolean(ttftCacheToggle && ttftCacheToggle.checked);
+        const speed = 1000;
+        const turns = 10;
+        const fullTimes = Array.from({ length: turns }, (_, index) => ((index + 1) * step) / speed);
+        const times = prefixCached
+          ? Array.from({ length: turns }, () => step / speed)
+          : fullTimes;
+        const max = Math.max(...fullTimes);
+        const barMax = 112;
+        const bars = times.map((time, index) => {
+          const height = Math.max(3, (time / max) * barMax);
+          return `
+            <div class="ttft-col" style="--i:${index}" title="第 ${index + 1} 轮：${time.toFixed(2)} 秒">
+              <span class="ttft-val">${time.toFixed(2)}s</span>
+              <span class="ttft-bar" style="height:${height.toFixed(1)}px"></span>
+              <span class="ttft-label">${index + 1}</span>
+            </div>
+          `;
+        }).join("");
+        ttftChart.innerHTML = bars;
+        if (ttftStepVal) ttftStepVal.textContent = `${step} tokens`;
+        if (ttftModeBadge) {
+          ttftModeBadge.textContent = prefixCached
+            ? "Prefix Cache：只计本轮新增 Prefill"
+            : "无缓存：每轮重算全部前缀";
+        }
+        if (ttftNote) {
+          ttftNote.textContent = prefixCached
+            ? `已开启 Prefix Cache（复用历史前缀的 KV）：图中只计每轮新增 ${step} tokens 的重复 Prefill，第 1 轮到第 10 轮这部分都约为 ${(step / speed).toFixed(2)}s（按示意 1000 tokens/s）。历史 KV 的读取、新增 token 对历史 KV 的注意力、排队和检索未计入，所以这不是完整 TTFT。显存里的 KV Cache 仍会累积到 ${step * 10} tokens。`
+            : `无跨轮缓存：图中只计每轮从头重复 Prefill 全部历史 token 的时间（按示意 1000 tokens/s）：第 1 轮约 ${(step / speed).toFixed(2)}s，第 10 轮要重算约 ${step * 10} tokens、约 ${fullTimes[fullTimes.length - 1].toFixed(2)}s。新增 token 对历史 KV 的注意力、排队和检索同样未计入。勾选上方「开启 Prefix Cache」可对比复用历史前缀后的效果。`;
+        }
+      }
+      if (ttftStep) ttftStep.addEventListener("input", renderTtft);
+      if (ttftCacheToggle) ttftCacheToggle.addEventListener("change", renderTtft);
+      renderTtft();
+
+      /* ---------- Quiz ---------- */
+      const quizData = [
+        {
+          q: "关于训练和推理，下面哪句话最准确？",
+          options: [
+            "训练和推理都会更新模型参数",
+            "训练用整段真实文本并会反向传播更新参数；推理用固定参数自回归生成",
+            "推理只处理一次输入，然后一次输出全部 token",
+            "训练不需要做前向计算"
+          ],
+          answer: 1,
+          explain: "训练包含前向和反向传播，用真实序列与因果遮罩计算每个位置的损失，并更新参数；推理参数固定，只做前向，一个 token 一个 token 地生成。"
+        },
+        {
+          q: "Prefill 和 Decode 的主要区别是？",
+          options: [
+            "Prefill 一次并行处理整段问题；Decode 每步只处理一个新 token",
+            "Prefill 只处理一个问题 token；Decode 一次处理全部答案",
+            "Prefill 不写 KV Cache；Decode 才写 KV Cache",
+            "Prefill 会更新参数；Decode 不会"
+          ],
+          answer: 0,
+          explain: "Prefill 把整段输入问题一起算，建立初始 KV Cache 并产生第一个 token；Decode 每次只输入上一个生成的 token，结合历史缓存生成下一个 token。"
+        },
+        {
+          q: "为什么 Decode 往往受显存带宽限制（memory-bound）？",
+          options: [
+            "每一步计算量非常大，显存放不下模型",
+            "每一步要为 1 个新 token 读取全部权重和历史 KV Cache，FLOPs 相对少，算术强度低",
+            "Decode 不使用 KV Cache，所以每次都要重读全部 token",
+            "Decode 会把模型参数写回显存"
+          ],
+          answer: 1,
+          explain: "Decode 每步只计算一个 token，却要读取约整个模型权重和越来越长的 KV Cache；AI 通常接近 1，远低于 A100 的拐点 195。"
+        },
+        {
+          q: "Roofline 图中，某个任务的算术强度 AI 位于拐点左侧，最可能是什么情况？",
+          options: [
+            "它是 compute-bound，因为算力不足",
+            "它是 memory-bound：数据搬运速度比计算速度更先成为瓶颈",
+            "它的模型参数太少",
+            "KV Cache 已经溢出"
+          ],
+          answer: 1,
+          explain: "拐点是峰值算力除以显存带宽。AI 低于拐点时，带宽 × AI 还达不到峰值算力，性能受显存带宽限制。"
+        },
+        {
+          q: "一个长对话系统每轮都保留完整历史，并额外加入新的检索文档。最应该优先关注什么？",
+          options: [
+            "训练数据够不够",
+            "输入长度变长导致 Prefill 计算量和 TTFT 上升，同时 KV Cache 占用增加，可能限制并发",
+            "Decode 每步的计算量会很快超过所有算力，Prefill 完全不重要",
+            "只需要减少模型层数"
+          ],
+          answer: 1,
+          explain: "长上下文会增加每轮 Prefill 的 token 数，拉高首 token 延迟；同时 KV Cache 随历史增长，占用显存并影响并发能力。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+
+      // 预热一次；表格和 SVG 在初始化时都已有数据。
+      scheduleRoofline();
+
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+
+      function initReveal() {
+        const targets = $$(".section-head, .token-primer, .pe-lab, .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card, .roofline-chart, .roofline-readout, .ttft-widget, .pd-demo, .pipeline, .multi-flow, .table-wrap, .arch-layout, .quiz-list, .takeaway-row");
+        if (!targets.length) return;
+
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card, .roofline-chart, .ttft-widget, .token-primer, .pe-lab, .pd-demo");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

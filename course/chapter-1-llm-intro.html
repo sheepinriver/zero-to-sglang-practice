@@ -1,0 +1,4641 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 章 LLM 入门 · 互动精讲</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3, .slide-kicker { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .math {
+      font-family: "Times New Roman", "STIX Two Text", Georgia, serif;
+      font-style: italic;
+      white-space: nowrap;
+    }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .symbol-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .symbol-card .symbol {
+      display: inline-flex; align-items: baseline; gap: 2px;
+      font-family: "Times New Roman", "STIX Two Text", Georgia, serif;
+      font-size: 1.2rem; font-style: italic; color: var(--ink);
+    }
+    .symbol-card .symbol small {
+      margin-left: 4px; color: #797d83;
+      font-family: var(--sans); font-size: .72rem; font-style: normal;
+    }
+    .symbol-card p { margin: 6px 0 0; color: #5e6671; font-size: .84rem; }
+    .shape-flow {
+      display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 8px;
+      margin: 14px 0;
+    }
+    .shape-box {
+      flex: 1 1 140px; min-width: 110px; max-width: 240px;
+      padding: 11px; border: 1px solid var(--line); border-radius: 13px;
+      background: #fff; text-align: center;
+    }
+    .shape-box b {
+      display: block;
+      font-family: "Times New Roman", "STIX Two Text", Georgia, serif;
+      font-size: 1.05rem; font-style: italic;
+    }
+    .shape-box .shape {
+      display: block; margin-top: 3px;
+      font-family: var(--mono); font-size: .78rem; color: var(--accent-deep);
+    }
+    .shape-box small { display: block; margin-top: 3px; color: #6e7379; font-size: .72rem; line-height: 1.35; }
+    .shape-arrow {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 56px; text-align: center; color: #7b8086; font-size: .7rem; line-height: 1.3;
+    }
+    .shape-arrow .op { font-family: var(--mono); font-size: .7rem; color: var(--accent-deep); }
+    .shape-arrow .go { font-size: 1rem; color: var(--accent); }
+    @media (max-width: 860px) {
+      .symbol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .symbol-grid { grid-template-columns: 1fr; }
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: ""; width: 26px; height: 1px; background: currentColor;
+    }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 28px;
+    }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: #858a90;
+    }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      line-height: 1.45;
+    }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .logic-note {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .logic-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .logic-note p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > *, .head-layout > *, .arch-layout > * { min-width: 0; }
+
+    /* ---------- Token explorer ---------- */
+    .explorer {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #f5f6f7;
+    }
+    .explorer-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 14px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .explorer-head strong { font-size: 1.02rem; }
+    .explorer-head span { color: var(--muted); font-size: .88rem; }
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .token-card {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      padding: 18px 14px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+      min-width: 0;
+    }
+    .token-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(17,18,22,.07); }
+    .token-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(77, 99, 124, .13);
+    }
+    .token-card.masked { opacity: .58; }
+    .token-card.masked .word { text-decoration: line-through; }
+    .token-card .word {
+      display: block;
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 3vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .token-card .sub {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+    .token-card .bar {
+      display: block;
+      height: 7px;
+      margin-top: 16px;
+      border-radius: 999px;
+      background: #e3e4e6;
+      overflow: hidden;
+    }
+    .token-card .bar span {
+      display: block;
+      height: 100%;
+      width: calc(var(--w) * 100%);
+      background: linear-gradient(90deg, #8d9cb0, var(--accent));
+      border-radius: inherit;
+      transition: width .35s ease;
+    }
+    .token-card .pct {
+      display: block;
+      margin-top: 7px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .82rem;
+    }
+    .explorer-caption {
+      min-height: 3.1em;
+      margin: 16px 0 0;
+      color: #525a64;
+      font-size: .96rem;
+    }
+    .weight-legend {
+      display: flex; justify-content: space-between;
+      margin-top: 6px;
+      color: #797d83;
+      font-size: .76rem;
+    }
+
+    /* ---------- QKV cards ---------- */
+    .qkv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .qkv-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .qkv-card .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: .76rem;
+      font-weight: 700;
+    }
+    .qkv-card.q { border-top: 4px solid var(--accent); }
+    .qkv-card.q .tag { background: #f0f1f3; color: var(--accent-deep); }
+    .qkv-card.k { border-top: 4px solid var(--blue); }
+    .qkv-card.k .tag { background: var(--blue-soft); color: var(--blue); }
+    .qkv-card.v { border-top: 4px solid var(--green); }
+    .qkv-card.v .tag { background: var(--green-soft); color: var(--green); }
+    .qkv-card h3 { margin-bottom: 6px; font-family: var(--serif); font-size: 1.25rem; }
+    .qkv-card p { margin: 0; color: #5e6671; font-size: .91rem; }
+    .qkv-card .example {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #d5d8dd;
+      font-size: .84rem;
+      color: #686c72;
+    }
+    .qkv-card .example code { white-space: normal; }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+      margin: 14px 0 16px;
+    }
+    .control-label {
+      color: var(--muted);
+      font-size: .88rem;
+      white-space: nowrap;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid #ccd0d5;
+      border-radius: 999px;
+      background: #fff;
+      padding: 6px 14px;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .check {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #535a64;
+      font-size: .88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    /* ---------- Calculation table ---------- */
+    .table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e1e3e6;
+      font-size: .88rem;
+    }
+    th {
+      background: #eff0f2;
+      color: #5b5f64;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.row-self td { background: #f5f5f6; }
+    tbody tr.row-masked td { color: #8c8f94; background: #f4f5f6; }
+    td .small-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #edeff1;
+      color: var(--accent-deep);
+      font-size: .72rem;
+      vertical-align: middle;
+    }
+    .wbar {
+      display: inline-block;
+      width: 74px; height: 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      background: #e3e4e6;
+      overflow: hidden;
+      vertical-align: middle;
+    }
+    .wbar span {
+      display: block; height: 100%;
+      width: calc(var(--w) * 100%);
+      background: linear-gradient(90deg, #8d9cb0, var(--accent));
+    }
+    .result-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #fafafb;
+      border: 1px solid #e8eaec;
+    }
+    .result-box h3 { font-family: var(--serif); font-size: 1.15rem; }
+    .result-box p { margin: 0 0 12px; color: #59606b; font-size: .9rem; }
+    .vec-list {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .vec-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 10px;
+      padding: 5px 9px;
+      background: #fff;
+      border: 1px solid #e1e4e8;
+      font-family: var(--mono);
+      font-size: .82rem;
+    }
+    .vec-chip b { color: var(--blue); font-weight: 600; }
+    .sum-line {
+      margin: 0;
+      padding-top: 11px;
+      border-top: 1px dashed #dbdee3;
+      color: #636b77;
+      font-family: var(--mono);
+      font-size: .8rem;
+      overflow-wrap: anywhere;
+    }
+    .concentration {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 12px;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .concentration .pill {
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #cdd1d6;
+      padding: 4px 9px;
+      font-family: var(--mono);
+      font-size: .78rem;
+    }
+
+    /* ---------- Formula ---------- */
+    .formula-card {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--navy);
+      color: #f1f2f4;
+    }
+    .formula-card .formula-label {
+      color: #adb2b8;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .formula {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      line-height: 1.5;
+      letter-spacing: .01em;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+    .formula .f-accent { color: #bfc6cf; }
+    .formula .f-blue { color: #c8ced6; }
+    .formula .f-green { color: #b4bcc7; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .annotation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .annotation {
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.1);
+      color: #d1d4d9;
+      font-size: .8rem;
+      line-height: 1.55;
+    }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+
+    /* ---------- Heads & matrix ---------- */
+    .head-tabs {
+      display: inline-flex; flex-wrap: wrap; gap: 8px;
+      margin: 12px 0 18px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f5f5f6;
+    }
+    .head-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 11px;
+      padding: 8px 13px;
+      color: #5c5f64;
+      cursor: pointer;
+      font-size: .88rem;
+      transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .head-tab:hover { background: #e4e6e8; }
+    .head-tab.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(17,18,22,.07);
+      font-weight: 600;
+    }
+    .head-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .matrix-panel {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f6f6f7;
+    }
+    .matrix-title {
+      margin-bottom: 12px;
+      color: #5b5f64;
+      font-size: .86rem;
+    }
+    .matrix-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .matrix { min-width: 460px; display: grid; gap: 6px; }
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 76px repeat(4, minmax(52px, 1fr));
+      gap: 6px;
+      align-items: stretch;
+    }
+    .matrix-corner, .matrix-col-label, .matrix-row-label {
+      display: flex; align-items: center; justify-content: center;
+      color: #686c72;
+      font-size: .78rem;
+      text-align: center;
+    }
+    .matrix-corner { font-size: .66rem; line-height: 1.25; color: #858a90; }
+    .matrix-row-label {
+      justify-content: flex-end;
+      padding-right: 4px;
+      white-space: nowrap;
+      padding: 0 4px 0 0;
+      background: transparent;
+      border: 0;
+      font-family: inherit;
+      line-height: inherit;
+      cursor: pointer;
+    }
+    .matrix-row-label.selected { color: var(--accent-deep); font-weight: 700; }
+    .matrix-cell {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 48px;
+      border-radius: 10px;
+      background: rgba(77, 99, 124, calc(.08 + var(--w) * .78));
+      border: 1px solid rgba(77, 99, 124, calc(.12 + var(--w) * .3));
+      color: #293039;
+      font-family: var(--mono);
+      font-size: .76rem;
+      transition: background .25s ease, transform .2s ease;
+    }
+    .matrix-cell:hover { transform: scale(1.04); z-index: 1; }
+    .matrix-cell.masked {
+      background: repeating-linear-gradient(135deg, #e4e5e7, #e4e5e7 5px, #d7dadf 5px, #d7dadf 10px);
+      border-color: #ced1d6;
+      color: #888c92;
+    }
+    .matrix-legend {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-top: 12px;
+      color: #797d83;
+      font-size: .76rem;
+    }
+    .matrix-legend .scale {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .matrix-legend .scale i {
+      width: 14px; height: 14px; display: inline-block; border-radius: 4px;
+      background: rgba(77, 99, 124, .75);
+    }
+    .matrix-legend .scale i:first-child { background: rgba(77, 99, 124, .1); }
+    .matrix-legend .scale i:last-child { margin-left: -6px; background: rgba(77, 99, 124, .85); }
+    .head-explain {
+      padding: 18px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .head-explain h3 { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 8px; }
+    .head-explain p { margin: 0 0 12px; color: #5e6671; font-size: .9rem; }
+    .head-explain .tag-soft {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: .76rem;
+    }
+    .head-explain .caption { margin: 12px 0 0; color: #74787d; font-size: .8rem; line-height: 1.55; }
+    .switch-line {
+      display: flex; align-items: flex-start; gap: 9px;
+      margin: 0 0 12px; padding: 10px;
+      border-radius: 12px;
+      background: #f3f4f5;
+      border: 1px solid #dfe1e4;
+      color: #5a626e;
+      font-size: .86rem;
+      cursor: pointer;
+    }
+    .switch-line input { margin-top: 4px; accent-color: var(--accent); }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #d9dbde;
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow {
+      display: flex; align-items: center;
+      color: #85898f;
+      font-size: 1.1rem;
+    }
+
+    /* ---------- Transformer architecture ---------- */
+    .arch-controls {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 14px 0 14px;
+    }
+    .arch-btn {
+      border: 1px solid #caced3;
+      background: #fff;
+      border-radius: 999px;
+      padding: 7px 13px;
+      color: #565d67;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .arch-btn:hover { border-color: var(--accent); }
+    .arch-btn.active {
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(77, 99, 124, .2);
+    }
+    .arch-layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) minmax(260px, .8fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .arch-diagram {
+      padding: 20px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(77,99,124,.18), transparent 30%),
+        var(--navy);
+      color: #f3f4f6;
+      display: flex; flex-direction: column; align-items: stretch;
+      min-width: 0;
+    }
+    .arch-node {
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.14);
+      transition: opacity .25s ease, background .25s ease, border-color .25s ease, transform .25s ease;
+    }
+    .arch-node .node-kicker {
+      display: block;
+      color: #b4b8be;
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .arch-node strong { display: block; font-size: .93rem; line-height: 1.4; }
+    .arch-node small { display: block; margin-top: 2px; color: #c1c5ca; font-size: .78rem; line-height: 1.45; }
+    .arch-arrow {
+      text-align: center;
+      color: #9ca3ad;
+      line-height: 1.2;
+      padding: 5px 0;
+      font-size: .95rem;
+    }
+    .arch-block {
+      padding: 15px;
+      border: 1px dashed rgba(255,255,255,.28);
+      border-radius: 18px;
+      background: rgba(255,255,255,.035);
+    }
+    .arch-block-title {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px;
+      margin-bottom: 11px;
+      color: #cdd2da;
+      font-family: var(--mono);
+      font-size: .78rem;
+      letter-spacing: .04em;
+    }
+    .arch-block-title span { color: #b6babf; font-family: var(--sans); font-size: .74rem; letter-spacing: 0; }
+    .arch-node.attn { border-color: rgba(77, 99, 124, .5); background: rgba(77, 99, 124, .16); }
+    .arch-node.norm { border-color: rgba(77, 99, 124, .45); background: rgba(77, 99, 124, .16); }
+    .arch-node.ffn { border-color: rgba(97, 117, 109, .45); background: rgba(97, 117, 109, .17); }
+    .arch-node.embed { border-color: rgba(77, 99, 124, .4); background: rgba(77, 99, 124, .12); }
+    .arch-node.head { border-color: rgba(77, 99, 124, .45); background: rgba(77, 99, 124, .17); }
+    .arch-node.dim { opacity: .22; transform: scale(.985); }
+    .arch-detail {
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .arch-detail .detail-kicker {
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .74rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .arch-detail h3 { font-family: var(--serif); font-size: 1.5rem; margin-bottom: 10px; }
+    .arch-detail p { margin: 0; color: #5e6671; font-size: .94rem; }
+    .arch-detail .mini-formula {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eff0f1;
+      color: #525a64;
+      font-family: var(--mono);
+      font-size: .8rem;
+      overflow-wrap: anywhere;
+    }
+    .compare-table { margin-top: 22px; }
+    .compare-table table { min-width: 620px; }
+    .compare-table td:first-child { width: 90px; color: #65696f; font-weight: 600; white-space: nowrap; }
+    .compare-table td:last-child { color: #515862; }
+    .one-liner {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+    }
+    .one-liner strong { color: var(--accent-deep); }
+
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f6f6f7;
+    }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #d0d3d8;
+      border-radius: 11px;
+      background: #fff;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #d4d7db;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px;
+      color: #5e6671;
+      font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0;
+      border-radius: 999px;
+      background: #fff;
+      padding: 7px 13px;
+      cursor: pointer;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary {
+      cursor: pointer;
+      color: #505761;
+      font-weight: 600;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #f5f6f7;
+      border: 1px solid #e0e2e4;
+      font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer {
+      padding: 10px 0 40px;
+      color: #797d83;
+      font-size: .82rem;
+    }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .head-layout, .arch-layout { grid-template-columns: 1fr; }
+      .qkv-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+      .arch-detail { min-height: 0; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .token-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+      .head-tabs { width: 100%; }
+      .head-tab { flex: 1; }
+      .arch-controls { gap: 6px; }
+      .arch-btn { padding: 6px 10px; font-size: .8rem; }
+      .toc .wrap { padding: 9px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    /* ---------- Whole-chapter additions ---------- */
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    .pipeline-step.loop { background: #f5f5f6; border-color: #d5d9df; }
+    .pipeline-step .step-no {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--ink); color: #fff;
+      font-family: var(--mono); font-size: .85rem;
+    }
+    .pipeline-step.loop .step-no { background: var(--accent); }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .pipeline-sub { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pipeline-sub span {
+      border-radius: 999px; background: #ebecee;
+      padding: 4px 9px; color: #5b5f64; font-size: .78rem;
+    }
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+      margin: 16px 0; padding: 12px 14px;
+      border: 1px solid #d6d9dd; border-radius: 14px; background: #f3f4f5;
+    }
+    .mode-text { color: #5c5f64; font-size: .86rem; }
+    .mode-bar .check { font-weight: 600; color: var(--ink); }
+    .origin-box {
+      margin: 18px 0 22px; padding: 18px 20px;
+      border: 1px solid #d3d7dd; border-radius: 18px;
+      background: linear-gradient(90deg, #f5f5f6, #fbfbfc);
+    }
+    .origin-box h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.28rem; }
+    .origin-box p { margin: 0 0 10px; color: #5e6671; font-size: .92rem; }
+    .origin-box p:last-child { margin-bottom: 0; }
+    .formula-mini {
+      margin: 10px 0; padding: 11px 13px; border-radius: 10px;
+      background: #fff; border: 1px solid #d9dbdf;
+      font-family: var(--mono); font-size: .78rem; color: #525a64;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .component-card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .component-card .tag {
+      display: inline-block; margin-bottom: 9px; border-radius: 999px;
+      padding: 4px 10px; background: #e4e6e8; color: #55585d;
+      font-family: var(--mono); font-size: .72rem;
+    }
+    .component-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.2rem; }
+    .component-card p { margin: 0 0 9px; color: #5e6671; font-size: .9rem; }
+    .component-card p:last-child { margin-bottom: 0; }
+    .component-card .formula-mini { margin-bottom: 0; }
+    .timeline { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .timeline li {
+      display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    }
+    .timeline .year { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; font-size: .85rem; }
+    .timeline p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    @media (max-width: 860px) {
+      .qa-grid, .component-grid, .concept-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .pipeline-step { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 14px; }
+      .pipeline-step .step-no { width: 30px; height: 30px; font-size: .75rem; }
+      .timeline li { grid-template-columns: 56px minmax(0, 1fr); }
+    }
+
+    /* ---------- Guided tour: 月亮像什么？ ---------- */
+    .tour {
+      margin: 22px 0 18px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(180deg, #f5f6f7, #fbfbfc);
+    }
+    .process-rail {
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #d6d9dd;
+      border-radius: 14px;
+      background: #fff;
+      scrollbar-width: thin;
+    }
+    .process-node {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #eeeff1;
+      color: #686c72;
+      font-size: .78rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+    .process-node:not(.active):hover { background: #f2f3f5; color: var(--accent-deep); }
+    .process-node.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(17, 18, 22, .16);
+    }
+    .process-arrow { color: #8c9197; font-size: .82rem; }
+    .tour-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 10px;
+    }
+    .tour-dots { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tour-dot {
+      width: 26px; height: 8px; padding: 0; border: 0;
+      border-radius: 999px; background: #e4e6e9;
+      cursor: pointer; transition: width .2s ease, background .2s ease;
+    }
+    .tour-dot.active {
+      width: 44px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    .tour-progress { color: #797d83; font-family: var(--mono); font-size: .78rem; white-space: nowrap; }
+    .tour-stage { min-height: 260px; padding: 6px 4px 0; }
+    .tour-slide { display: none; }
+    .tour-slide.active { display: block; animation: tourIn .25s ease both; }
+    @keyframes tourIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .slide-kicker {
+      margin-bottom: 12px;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #444a53;
+    }
+    .tour-line {
+      margin: 16px 0 0;
+      text-align: center;
+      color: #5e6671;
+      font-size: .92rem;
+      line-height: 1.75;
+    }
+    .tour-line strong { color: var(--ink); }
+    .tour-controls {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .tour-btn {
+      border: 1px solid #d8dce1;
+      border-radius: 999px;
+      background: #fff;
+      padding: 9px 16px;
+      cursor: pointer;
+      color: #525963;
+      font-size: .9rem;
+    }
+    .tour-btn.primary {
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .25);
+    }
+    .tour-btn:hover:not(:disabled) { filter: brightness(.98); }
+    .tour-btn:disabled { opacity: .35; cursor: default; }
+    .tour-hint {
+      margin: 12px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .dialogue {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      margin: 12px 0 4px;
+    }
+    .bubble {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    .bubble.user { background: #f6f6f7; border-color: #e5e7ea; }
+    .bubble.model { background: #f3f4f6; border-color: #d8dbdf; }
+    .bubble-label { display: block; margin-bottom: 4px; color: #686c72; font-size: .78rem; }
+    .pending { color: var(--accent-deep); font-weight: 700; letter-spacing: .12em; }
+    .bubble-arrow { color: var(--accent); font-size: 1.6rem; }
+    .token-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin: 4px 0 14px;
+    }
+    .tok {
+      padding: 9px 12px;
+      border: 1px solid #d0d3d8;
+      border-radius: 11px;
+      background: #fff;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      line-height: 1.2;
+    }
+    .tok .tok-idx {
+      display: block; margin-bottom: 2px;
+      color: #888c92; font-family: var(--mono); font-size: .62rem;
+    }
+    .slide-arrow { margin: 10px 0; text-align: center; color: #7b8086; font-size: .82rem; }
+    .vector-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .vector-table {
+      border-collapse: collapse; margin: 0 auto;
+      font-family: var(--mono); font-size: .78rem;
+    }
+    .vector-table th, .vector-table td {
+      border: 1px solid #dfe1e4;
+      padding: 7px 10px;
+      text-align: center;
+      background: #fff;
+    }
+    .vector-table th {
+      background: #eff0f2; color: #686c72;
+      font-family: var(--sans); font-size: .74rem; font-weight: 600;
+    }
+    .vector-table td:first-child, .vector-table th:first-child {
+      font-family: var(--serif); font-size: .9rem; color: #444a53;
+    }
+    .causal-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .causal-grid { border-collapse: collapse; margin: 0 auto; font-size: .78rem; }
+    .causal-grid th, .causal-grid td {
+      width: 42px; height: 36px; padding: 0;
+      border: 1px solid #d9dcdf;
+      text-align: center; background: #fff;
+    }
+    .causal-grid th { background: #eff0f2; color: #5c6065; font-size: .72rem; font-weight: 600; }
+    .causal-grid td.row-label, .causal-grid th.row-label {
+      width: 64px;
+      background: #f3f4f5;
+      color: #444a53;
+      font-family: var(--serif);
+      font-size: .86rem;
+    }
+    .causal-grid td.visible { color: #445163; background: #f2f3f4; font-weight: 700; }
+    .causal-grid td.masked {
+      color: #94989d;
+      background: repeating-linear-gradient(135deg, #e4e5e7, #e4e5e7 5px, #d7dadf 5px, #d7dadf 10px);
+    }
+    .causal-grid tr.last-row td.row-label { color: var(--accent-deep); font-weight: 700; }
+    .formula-strip {
+      display: flex; align-items: stretch; justify-content: center;
+      gap: 7px; flex-wrap: wrap; margin: 8px 0 16px;
+    }
+    .fstep {
+      min-width: 72px; padding: 9px 10px;
+      border: 1px solid #d0d4d9; border-radius: 11px;
+      background: #fff; text-align: center;
+    }
+    .fstep .fsym { display: block; font-family: var(--mono); font-size: .86rem; font-weight: 600; }
+    .fstep .fdesc { display: block; margin-top: 2px; color: #6e7379; font-size: .7rem; }
+    .fstep.fq { border-color: #c0c7d0; background: #f7f8f9; }
+    .fstep.fk { border-color: #d1d6dd; background: #f8f9fa; }
+    .fstep.fv { border-color: #b9bfc7; background: #f5f5f6; }
+    .fstep.fs { border-color: #bcc3cd; background: #f3f4f6; }
+    .farrow { display: flex; align-items: center; color: #8c9197; }
+    .attention-panel {
+      display: grid; grid-template-columns: 250px minmax(0, 1fr);
+      gap: 14px; align-items: start;
+    }
+    .query-card {
+      padding: 14px;
+      border: 1px solid #c8ced6;
+      border-radius: 14px;
+      background: #f6f7f8;
+    }
+    .query-card .q-badge {
+      display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center;
+      margin-bottom: 7px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-family: var(--mono); font-size: .78rem; font-weight: 700;
+    }
+    .query-card strong { display: block; font-family: var(--serif); font-size: 1.1rem; }
+    .query-card small { display: block; margin-top: 5px; color: #62666c; font-size: .78rem; line-height: 1.55; }
+    .attn-bars { display: grid; gap: 7px; }
+    .attn-row {
+      display: grid; grid-template-columns: 58px minmax(0, 1fr) 38px;
+      gap: 8px; align-items: center; font-size: .82rem;
+    }
+    .attn-row .attn-key { color: #525963; white-space: nowrap; }
+    .attn-row b { color: #5c6065; font-family: var(--mono); font-size: .74rem; text-align: right; }
+    .attn-track, .prob-track { height: 9px; border-radius: 999px; background: #e3e4e6; overflow: hidden; }
+    .attn-track span {
+      display: block; height: 100%; width: calc(var(--w) * 100%);
+      border-radius: inherit; background: linear-gradient(90deg, #8d9cb0, var(--accent));
+    }
+    .prob-panel {
+      max-width: 700px; margin: 0 auto; padding: 18px;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    .prob-title { margin-bottom: 12px; color: #5b5f64; font-size: .86rem; }
+    .prob-list { display: grid; gap: 9px; }
+    .prob-row {
+      display: grid; grid-template-columns: 66px minmax(0, 1fr) 48px;
+      gap: 10px; align-items: center; font-size: .9rem;
+    }
+    .prob-row b { font-family: var(--mono); font-size: .8rem; text-align: right; color: #5c6065; }
+    .prob-row.top span { font-weight: 700; color: var(--accent-deep); }
+    .prob-row.top b { color: var(--accent-deep); }
+    .prob-track span {
+      display: block; height: 100%; width: var(--w);
+      border-radius: inherit; background: linear-gradient(90deg, #8d9cb0, var(--accent));
+    }
+    .prob-row:not(.top) .prob-track span { background: #b6bdc7; }
+    .loop-visual { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
+    .loop-step {
+      display: grid; grid-template-columns: 100px minmax(0, 1fr) 110px;
+      gap: 12px; align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    }
+    .loop-label { color: #6e7379; font-size: .78rem; }
+    .seq-tokens { color: #444a53; font-family: var(--serif); font-size: 1rem; line-height: 1.8; }
+    .loop-out { color: var(--accent-deep); font-weight: 700; font-size: .95rem; text-align: right; }
+    .takeaway-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .takeaway-row span {
+      padding: 8px 13px; border: 1px solid #d4d7db; border-radius: 999px;
+      background: #fff; color: #5d6570; font-size: .84rem;
+    }
+    @media (max-width: 760px) {
+      .dialogue { grid-template-columns: 1fr; }
+      .bubble-arrow { transform: rotate(90deg); justify-self: center; }
+      .attention-panel { grid-template-columns: 1fr; }
+      .loop-step { grid-template-columns: 1fr; gap: 5px; }
+      .loop-out { text-align: left; }
+    }
+    .loop-step.final {
+      background: linear-gradient(135deg, #f6f6f7, #f5f5f6);
+      border-color: #dfe2e6;
+    }
+    .loop-step.final .loop-out { color: #6a7d98; }
+    .loop-step.loop-placeholder {
+      background: #fbfbfc;
+      border-style: dashed;
+    }
+
+    /* ---------- Interactive next-token generator ---------- */
+    .gen-demo {
+      margin: 22px 0 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fbfbfc 0%, #ffffff 55%, #f7f7f8 100%);
+      background-size: 200% 200%;
+      animation: softShift 18s ease-in-out infinite alternate;
+    }
+    @keyframes softShift {
+      from { background-position: 0% 40%; }
+      to { background-position: 100% 60%; }
+    }
+    .gen-answer::after {
+      content: "";
+      display: inline-block;
+      width: 2px; height: 1.15em;
+      margin-left: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: caretBlink 1s steps(1) infinite;
+    }
+    .gen-demo.is-complete .gen-answer::after { display: none; }
+    @keyframes caretBlink {
+      0%, 45% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .gen-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--accent-deep);
+      font-family: var(--mono); font-size: .74rem;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .gen-kicker::before { content: ""; width: 18px; height: 2px; background: var(--accent); border-radius: 999px; }
+    .gen-head h3 { margin: 8px 0 6px; font-family: var(--serif); font-size: 1.25rem; }
+    .gen-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .gen-body { display: grid; gap: 12px; margin-top: 16px; }
+    .gen-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .gen-label { padding-top: 6px; color: var(--muted); font-size: .78rem; }
+    .gen-tokens, .gen-answer {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      min-height: 42px; padding: 7px 8px;
+      border: 1px solid var(--line); border-radius: 12px; background: #fff;
+    }
+    .gen-token {
+      display: inline-flex; align-items: center; min-height: 26px;
+      padding: 0 9px; border-radius: 8px;
+      background: #f8f8f9; border: 1px solid #e8eaec;
+      color: #3e434a; font-size: .84rem;
+    }
+    .gen-token.generated {
+      background: #f6f6f7; border-color: #dfe2e6;
+      color: var(--accent-deep); font-weight: 600;
+    }
+    .gen-token.new { animation: genPop .25s ease; }
+    .gen-empty { color: #a7abb0; font-size: .84rem; }
+    @keyframes genPop { from { transform: scale(.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .gen-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+    .gen-btn {
+      border: 1px solid var(--line); border-radius: 999px;
+      background: #fff; color: #43484f;
+      padding: 9px 15px; cursor: pointer; font-size: .88rem;
+    }
+    .gen-btn:hover:not(:disabled) { border-color: #cdd2d9; color: var(--accent-deep); }
+    .gen-btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .25);
+    }
+    .gen-btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .gen-btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+    .gen-status { margin-left: auto; color: var(--muted); font-size: .8rem; }
+    @media (max-width: 600px) {
+      .gen-row { grid-template-columns: 1fr; gap: 5px; }
+      .gen-label { padding-top: 0; }
+      .gen-status { margin-left: 0; width: 100%; }
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(77, 99, 124, .35);
+      outline-offset: 2px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+
+    /* ---------- Motion & micro-interactions ---------- */
+    .qa-card, .component-card, .concept-card, .symbol-card, .qkv-card, .shape-box, .loop-step {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .qa-card:hover, .component-card:hover, .concept-card:hover, .symbol-card:hover,
+    .qkv-card:hover, .shape-box:hover, .loop-step:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(17, 18, 22, .06);
+      border-color: #dfe2e6;
+    }
+    .attn-track span, .prob-track span { transform-origin: left center; }
+    .tour-slide.active .attn-track span,
+    .tour-slide.active .prob-track span {
+      animation: barGrow .65s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    @keyframes barGrow {
+      from { transform: scaleX(0); opacity: .35; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+    .gen-token.new {
+      animation: genPop .25s cubic-bezier(.2, .8, .2, 1), tokenGlow .8s ease-out;
+    }
+    @keyframes tokenGlow {
+      0% { box-shadow: 0 0 0 0 rgba(77, 99, 124, .45); }
+      100% { box-shadow: 0 0 0 12px rgba(77, 99, 124, 0); }
+    }
+    .tour-btn, .gen-btn {
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease,
+                  color .2s ease, filter .2s ease, background .2s ease;
+    }
+    .tour-btn.primary:hover:not(:disabled), .gen-btn.primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(77, 99, 124, .3);
+    }
+    .tour-btn:active:not(:disabled), .gen-btn:active:not(:disabled) { transform: translateY(0); }
+    .gen-token { transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+
+    /* ---------- Token primer ---------- */
+    .token-primer {
+      margin: 18px 0 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fbfbfc, #fff 55%, #f6f7f9);
+      background-size: 200% 200%;
+      animation: softShift 18s ease-in-out infinite alternate;
+    }
+    .primer-head { display: grid; gap: 6px; }
+    .primer-head .logic-badge, .pe-head .logic-badge { justify-self: start; }
+    .primer-head h3 { margin: 0; font-family: var(--serif); font-size: 1.14rem; }
+    .primer-head p { margin: 0; color: #5e6671; font-size: .88rem; line-height: 1.7; }
+    .primer-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr) auto minmax(0, 1.2fr);
+      gap: 10px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    .primer-step { min-width: 0; }
+    .primer-cap { display: block; margin-bottom: 6px; color: var(--muted); font-size: .76rem; }
+    .primer-text {
+      display: inline-flex; align-items: center; min-height: 40px;
+      padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: #fff; font-family: var(--serif); font-size: 1.12rem;
+    }
+    .primer-arrow { align-self: center; text-align: center; color: var(--accent); line-height: 1.2; }
+    .primer-arrow span { display: block; font-size: 1.2rem; }
+    .primer-arrow small {
+      display: block; margin-top: 4px; color: var(--muted);
+      font-size: .68rem; line-height: 1.35; white-space: nowrap;
+    }
+    .primer-tokens { justify-content: flex-start; margin: 0; gap: 6px; }
+    .primer-tokens .tok { padding: 6px 10px; font-size: .96rem; border-radius: 9px; }
+    .primer-vectors { display: grid; gap: 4px; }
+    .primer-vector-row {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      padding: 4px 8px; border: 1px solid #e1e4e8; border-radius: 8px;
+      background: #fff; font-family: var(--mono); font-size: .7rem; color: #59616c;
+    }
+    .primer-vector-token {
+      flex: 0 0 auto; font-family: var(--serif);
+      font-size: .78rem; color: var(--ink);
+    }
+    .primer-note { margin: 12px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.65; }
+    .inline-link {
+      color: var(--accent-deep);
+      text-decoration: underline; text-underline-offset: 3px;
+      font-size: .86em;
+    }
+    .nowrap { white-space: nowrap; }
+    .pe-jump {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 8px; padding: 7px 12px;
+      border: 1px solid #cbd6e2; border-radius: 999px;
+      background: #eef2f6; color: var(--accent-deep);
+      font-size: .8rem; text-decoration: none;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .pe-jump:hover { border-color: var(--accent); background: #e7edf4; transform: translateY(-1px); }
+
+    /* ---------- Positional encoding lab ---------- */
+    .pe-lab {
+      margin: 22px 0 26px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff, #fbfcfd);
+      box-shadow: 0 12px 30px rgba(17, 18, 22, .04);
+    }
+    .pe-head { display: grid; gap: 6px; }
+    .pe-head h3 { margin: 0; font-family: var(--serif); font-size: 1.2rem; }
+    .pe-head p { margin: 0; color: #5e6671; font-size: .9rem; line-height: 1.7; }
+    .pe-order {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; gap: 12px; margin-top: 16px;
+    }
+    .pe-order-card { padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .pe-order-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: .76rem; }
+    .pe-tokens { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pe-tokens .tok { padding: 6px 10px; font-size: .98rem; }
+    .pe-order-sep { color: var(--accent-deep); font-family: var(--mono); font-size: .75rem; text-align: center; }
+    .pe-order-note { margin: 10px 0 0; color: #5e6671; font-size: .86rem; line-height: 1.65; }
+    .pe-grid {
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+      gap: 14px; align-items: start; margin-top: 16px;
+    }
+    .pe-table-wrap { min-width: 0; }
+    .pe-table { display: grid; gap: 4px; }
+    .pe-row {
+      display: grid; grid-template-columns: 48px repeat(4, minmax(0, 1fr));
+      gap: 6px; align-items: center; text-align: center;
+    }
+    .pe-head-row { color: var(--muted); font-size: .72rem; padding: 0 4px; }
+    .pe-row-button {
+      width: 100%; border: 1px solid #e1e4e8; border-radius: 8px;
+      background: #fff; padding: 7px 4px; cursor: pointer;
+      font-family: var(--mono); font-size: .76rem; color: #515a66;
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .pe-row-button:hover { border-color: var(--accent); background: #f7f9fb; }
+    .pe-row-button.selected {
+      border-color: var(--accent); background: #eef2f6; color: var(--accent-deep);
+      box-shadow: 0 0 0 2px rgba(77, 99, 124, .1);
+    }
+    .pe-pos { font-family: var(--mono); color: var(--accent-deep); font-weight: 700; }
+    .pe-table-note { margin: 8px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.6; }
+    .pe-readout {
+      padding: 14px; border: 1px solid var(--line);
+      border-radius: 14px; background: #f8f9fb; min-width: 0;
+    }
+    .pe-readout-label { display: block; color: var(--muted); font-size: .74rem; }
+    .pe-readout strong { display: block; margin: 3px 0 8px; font-family: var(--serif); font-size: 1.05rem; }
+    .pe-readout-values {
+      display: block; margin: 0 0 10px;
+      color: #4e5864; font-family: var(--mono);
+      font-size: .76rem; line-height: 1.6; overflow-wrap: anywhere;
+    }
+    .pe-add-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+    .pe-add-box {
+      flex: 1 1 80px; min-width: 0; padding: 7px 8px;
+      border: 1px solid #dfe2e7; border-radius: 8px; background: #fff;
+    }
+    .pe-add-box small { display: block; color: var(--muted); font-size: .68rem; margin-bottom: 3px; }
+    .pe-add-box b {
+      display: block; color: #3f4854; font-family: var(--mono);
+      font-size: .7rem; font-weight: 600; overflow-wrap: anywhere;
+    }
+    .pe-add-box.result { background: #eef2f6; border-color: #cbd6e2; }
+    .pe-op { align-self: center; color: var(--accent-deep); font-family: var(--mono); font-size: .85rem; }
+    .pe-readout-note { margin: 10px 0 0; color: #68717d; font-size: .8rem; line-height: 1.6; }
+    .pe-bullets {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 18px; margin: 16px 0 0; padding-left: 18px;
+      color: #5b6470; font-size: .84rem; line-height: 1.65;
+    }
+    .pe-bullets li::marker { color: var(--accent); }
+    .pe-bullets strong { color: var(--ink); }
+    .pe-formula-note { margin: 12px 0 0; color: var(--muted); font-size: .8rem; }
+
+    @media (max-width: 860px) {
+      .primer-flow, .pe-grid, .pe-order { grid-template-columns: 1fr; }
+      .primer-arrow span { transform: rotate(90deg); }
+      .primer-arrow small { white-space: normal; }
+      .pe-bullets { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .pe-row { grid-template-columns: 36px repeat(4, minmax(0, 1fr)); font-size: .68rem; }
+      .primer-tokens .tok { font-size: .9rem; }
+    }
+
+    /* ============================================================
+       Design layer: hero console, motion, reveal, progress
+       ============================================================ */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker,
+    .hero-copy > h1,
+    .hero-copy > .lead,
+    .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag {
+      transition: transform .22s ease, background .22s ease, border-color .22s ease;
+    }
+    .hero-tag:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, .9);
+      border-color: rgba(75, 97, 120, .28);
+    }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both,
+                 consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console::before {
+      display: none;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(226, 236, 247, .75); font-family: var(--mono);
+      font-size: .6rem; white-space: nowrap;
+    }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key {
+      display: inline-block; margin-bottom: 6px; font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
+      text-transform: uppercase;
+    }
+    .hc-tokens { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .hc-token {
+      display: inline-flex; align-items: center; padding: 5px 9px;
+      border: 1px solid rgba(255, 255, 255, .13); border-radius: 8px;
+      background: rgba(255, 255, 255, .055); color: #eef2f6;
+      font-family: var(--serif); font-size: .85rem; line-height: 1.2;
+    }
+    .hc-token.latest {
+      animation: hcTokenIn .55s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hc-candidates { display: grid; gap: 7px; }
+    .hc-candidates > .hc-key { margin-bottom: 1px; }
+    .hc-candidate {
+      display: grid; grid-template-columns: 42px minmax(0, 1fr) 34px;
+      align-items: center; gap: 8px;
+    }
+    .hc-cand-name {
+      color: rgba(255, 255, 255, .66); font-family: var(--serif);
+      font-size: .8rem; line-height: 1.2;
+    }
+    .hc-candidate.top .hc-cand-name { color: #f2f6fa; font-weight: 600; }
+    .hc-cand-track {
+      display: block; height: 5px; border-radius: 999px;
+      background: rgba(255, 255, 255, .08); overflow: hidden;
+    }
+    .hc-cand-track span {
+      display: block; width: var(--w, 0%); height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, #6f8ba7, #d3dfeb);
+      transform-origin: left center;
+      animation: hcBarGrow .9s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: var(--d, 0s);
+    }
+    .hc-candidate b {
+      color: rgba(255, 255, 255, .5); font-family: var(--mono);
+      font-size: .64rem; font-weight: 500; text-align: right;
+    }
+    .hc-candidate.top b { color: #d7e3ef; }
+    .hc-chosen {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      padding-top: 2px;
+    }
+    .hc-chosen .hc-key { margin: 0; }
+    .hc-chosen .hc-chosen-token {
+      border-color: rgba(159, 184, 207, .45);
+      background: rgba(159, 184, 207, .15);
+      animation: hcChosenIn .6s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: 1.05s;
+    }
+    .hc-chosen-note { color: rgba(255, 255, 255, .36); font-size: .64rem; }
+    .hc-takeaway {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, .48);
+      font-size: .66rem;
+      line-height: 1.55;
+    }
+    .hc-step-tabs {
+      display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto;
+      background: rgba(255, 255, 255, .05); padding: 3px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-step-btn {
+      appearance: none; border: 0; background: transparent;
+      color: rgba(255, 255, 255, .52); font-family: var(--mono);
+      font-size: .58rem; padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+      cursor: pointer; transition: background .18s ease, color .18s ease;
+    }
+    .hc-step-btn:hover { color: rgba(255, 255, 255, .86); }
+    .hc-step-btn.active {
+      background: rgba(159, 184, 207, .24); color: #f3f7fb; font-weight: 600;
+    }
+    .hc-row-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .hc-row-head .hc-key { margin-bottom: 0; white-space: nowrap; }
+    .hc-meta {
+      font-family: var(--mono); font-size: .6rem; color: rgba(203, 219, 235, .66); white-space: nowrap;
+    }
+    .hc-token.appended {
+      border-color: rgba(159, 184, 207, .48);
+      background: rgba(159, 184, 207, .17);
+      color: #f4f8fc;
+    }
+    .hc-token.appended.latest {
+      border-color: rgba(196, 217, 236, .75);
+      background: rgba(159, 184, 207, .28);
+      box-shadow: 0 0 0 1px rgba(196, 217, 236, .18);
+    }
+    .hc-token .hc-tag {
+      font-family: var(--mono); font-size: .54rem; color: rgba(215, 229, 242, .72);
+      margin-right: 4px;
+    }
+    .hc-bridge {
+      padding: 7px 10px; border-radius: 10px;
+      border: 1px dashed rgba(159, 184, 207, .26);
+      background: rgba(255, 255, 255, .035);
+      font-size: .68rem; line-height: 1.48; color: rgba(226, 235, 244, .76);
+    }
+    .hc-bridge strong { color: #f1f6fb; font-weight: 600; }
+    .hc-skeleton {
+      width: var(--w, 40px); height: 9px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .22), rgba(255, 255, 255, .1));
+      background-size: 220% 100%;
+      animation: hcShimmer 2.8s linear infinite;
+    }
+    .hc-skeleton:nth-child(2) { animation-delay: .5s; }
+    .hc-skeleton:nth-child(3) { animation-delay: 1s; }
+    .hc-caret {
+      width: 8px; height: 17px; border-radius: 2px; background: #c3d2e2;
+      animation: caretBlink 1.1s steps(1) infinite;
+    }
+    .hc-stream { display: flex; align-items: center; gap: 8px; }
+    .hc-stream .hc-key, .hc-lane .hc-key, .hc-prob .hc-key { margin: 0; }
+    .hc-prob {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center; gap: 9px;
+    }
+    .hc-prob-track {
+      display: block; height: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, .1); overflow: hidden;
+    }
+    .hc-prob-track span {
+      display: block; width: 42%; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, #7f9ab6, #c5d5e3);
+      animation: hcProb 4s ease-in-out infinite alternate;
+    }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .68rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block {
+      display: inline-block; height: 16px; width: 14px; border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, .11); background: rgba(255, 255, 255, .055);
+    }
+    .hc-prefill .hc-block {
+      background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18));
+      border-color: rgba(158, 183, 207, .26);
+      animation: hcPrefillPulse 4.2s ease-in-out infinite;
+    }
+    .hc-decode .hc-block:nth-child(1) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: 0s; }
+    .hc-decode .hc-block:nth-child(2) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: .35s; }
+    .hc-decode .hc-block:nth-child(3) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: .7s; }
+    .hc-decode .hc-block:nth-child(4) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: 1.05s; }
+    .hc-decode .hc-block:nth-child(5) { animation: hcDecodeActive 2.8s ease-in-out infinite; animation-delay: 1.4s; }
+    .hc-lane {
+      display: grid; grid-template-columns: 58px minmax(0, 1fr);
+      align-items: center; gap: 8px;
+    }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane-note {
+      color: rgba(255, 255, 255, .38); font-size: .68rem;
+      margin: 0; padding-left: 66px; line-height: 1.5;
+    }
+
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1),
+                  transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+
+    /* small chart motion */
+    .ttft-col .ttft-bar {
+      transform-origin: bottom center;
+      animation: ttftRise .52s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--i, 0) * 42ms);
+    }
+    .roof-halo { transform-box: fill-box; transform-origin: center; animation: roofHalo 2.6s ease-out infinite; }
+    .roof-marker { transform-box: fill-box; transform-origin: center; }
+
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes consoleSweep {
+      0%, 55% { transform: translateX(-70%); opacity: 0; }
+      65% { opacity: .8; }
+      85%, 100% { transform: translateX(80%); opacity: 0; }
+    }
+    @keyframes hcTokenIn {
+      from { opacity: 0; transform: translateY(7px) scale(.94); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes hcBarGrow {
+      from { transform: scaleX(0); opacity: .4; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+    @keyframes hcChosenIn {
+      from { opacity: 0; transform: translateY(5px) scale(.93); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes hcShimmer {
+      from { background-position: 180% 0; }
+      to { background-position: -80% 0; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcDecodeActive {
+      0%, 100% { background: rgba(255, 255, 255, .055); border-color: rgba(255, 255, 255, .11); transform: none; }
+      25%, 55% { background: rgba(158, 183, 207, .5); border-color: rgba(185, 207, 226, .5); transform: translateY(-2px); }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    @keyframes ttftRise {
+      from { transform: scaleY(.05); opacity: .35; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes roofHalo {
+      0% { opacity: .45; transform: scale(.7); }
+      75%, 100% { opacity: 0; transform: scale(1.9); }
+    }
+
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-console::before, .hero-copy > .kicker,
+      .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+        animation: none !important;
+      }
+    }
+
+
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; transition: none !important; }
+    }
+
+    /* ---------- Token subword, PE-in-tour, Transformer block, d_k ---------- */
+    .primer-subword {
+      margin-top: 12px; padding: 12px;
+      border: 1px dashed #d8dce2; border-radius: 12px;
+      background: rgba(255, 255, 255, .55);
+    }
+    .primer-subword-title {
+      display: block; margin-bottom: 8px;
+      font-size: .8rem; font-weight: 600; color: #444b56;
+    }
+    .primer-subword-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .primer-word { font-family: var(--mono); font-size: .84rem; color: var(--accent-deep); }
+    .primer-arrow-inline { color: var(--accent); font-size: 1rem; }
+    .primer-subword .tok { padding: 5px 9px; font-size: .84rem; }
+    .primer-subword-note {
+      display: block; margin-top: 8px;
+      color: var(--muted); font-size: .76rem; line-height: 1.55;
+    }
+    .pe-main-head {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      align-items: baseline; gap: 8px 14px; margin-bottom: 8px;
+    }
+    .pe-main-formula { font-family: var(--mono); font-size: .84rem; color: var(--accent-deep); }
+    .pe-main-caption { color: var(--muted); font-size: .78rem; }
+    .pe-add-table th, .pe-add-table td { white-space: nowrap; }
+    .pe-add-table td { font-family: var(--mono); font-size: .72rem; }
+    .pe-add-table td:first-child { font-family: var(--serif); font-size: .86rem; color: var(--ink); }
+    .ts-mini {
+      margin: 4px 0 12px; padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 14px; background: #f7f8fa;
+    }
+    .ts-mini-title {
+      display: block; margin-bottom: 8px;
+      font-family: var(--mono); font-size: .68rem; letter-spacing: .08em;
+      color: var(--muted); text-transform: uppercase;
+    }
+    .ts-mini-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ts-mini-node {
+      padding: 6px 9px; border: 1px solid #d9dde3; border-radius: 8px;
+      background: #fff; font-size: .78rem; color: #505864;
+    }
+    .ts-mini-arrow { color: var(--accent); font-size: .9rem; }
+    .ts-mini-note { margin: 10px 0 0; color: #5e6671; font-size: .82rem; line-height: 1.65; }
+    .dk-card {
+      margin-top: 12px; padding: 12px;
+      border: 1px solid #d8dce2; border-radius: 12px; background: #fff;
+    }
+    .dk-card-title { margin-bottom: 8px; font-size: .82rem; font-weight: 600; color: var(--ink); }
+    .dk-card-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .dk-chip {
+      padding: 4px 8px; border: 1px solid #d8dce2; border-radius: 8px;
+      background: #f6f7f9; font-family: var(--mono); font-size: .72rem; color: #4f5863;
+    }
+    .dk-chip.strong { background: #eef2f6; border-color: #c8d4e1; color: var(--accent-deep); }
+    .dk-arrow { color: var(--accent); }
+    .dk-card-note { margin: 8px 0 0; color: #606973; font-size: .8rem; line-height: 1.6; }
+    .dk-mini-note { margin: 6px 0 0; color: var(--muted); font-size: .78rem; }
+    .why-last-box {
+      margin-top: 10px; padding: 11px 13px;
+      border: 1px solid #d7dde5; border-radius: 12px;
+      background: #f6f8fb; color: #47505c; font-size: .82rem; line-height: 1.65;
+    }
+    .why-last-box strong { color: var(--ink); }
+    .tok-id-sub {
+      display: block; font-family: var(--mono); font-size: .64rem;
+      color: var(--muted); margin-top: 2px; font-weight: 400;
+    }
+    .dot-calc {
+      display: block; font-family: var(--mono); font-size: .68rem;
+      color: var(--muted); margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part I · 第 1 章互动精讲</div>
+        <h1>一句提问<br><span>逐 token 生成完整回答</span></h1>
+        <p class="lead">
+          模型生成回答是一个循环：
+          <br>① 当前上下文是一串 token（模型读写文本的基本单位）；每个 token 按 ID 查到词向量（一串表示它的数字），再加上位置编码（给每个位置一个向量，让模型知道先后），得到输入序列；
+          <br>② 把输入序列送进多层 Transformer（由许多相同层堆叠成的网络模块，后面会拆开看），取<strong>最后一个位置</strong>的输出向量，再由输出头（把最后向量映射到整个词表的层）变成词表里每个候选 token 的概率；
+          <br>③ 查看这组候选 token 的概率；
+          <br>④ 按选词规则选 1 个 token（贪心取最大，或按概率采样），接到输入末尾，回到第 ① 步。直到选中 EOS（End Of Sequence，表示停止的专用 token）或达到最大长度。
+          <br><span class="mode-text">把当前输入经过 ①–② 算到概率，叫一次<strong>前向计算</strong>；每一步都把自己的输出当作下一步输入，这种方式叫<strong>自回归</strong>。</span>
+        </p>
+        <div class="hero-tags">
+          <span class="hero-tag">开放式问答</span>
+          <span class="hero-tag">逐 token 自回归</span>
+          <span class="hero-tag">因果遮罩可视化</span>
+          <span class="hero-tag">注意力权重怎么算</span>
+          <span class="hero-tag">符号、维度与形状</span>
+          <span class="hero-tag">位置编码 · 残差 · 前馈网络</span>
+          <span class="hero-tag">自测题</span>
+        </div>
+      </div>
+      <aside class="hero-console" aria-label="自回归逐 token 推理过程动态演示">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">自回归循环</span>
+          </span>
+          <div class="hc-step-tabs" id="heroStepTabs" role="tablist" aria-label="切换推理步数">
+            <button class="hc-step-btn active" type="button" role="tab" aria-selected="true" data-hero-step="0">前向 1</button>
+            <button class="hc-step-btn" type="button" role="tab" aria-selected="false" data-hero-step="1">前向 2</button>
+            <button class="hc-step-btn" type="button" role="tab" aria-selected="false" data-hero-step="2">前向 3</button>
+            <button class="hc-step-btn" type="button" role="tab" aria-selected="false" data-hero-step="3">前向 4</button>
+          </div>
+        </div>
+        <div class="hc-body">
+          <div>
+            <div class="hc-row-head">
+              <span class="hc-key">① 本步输入序列</span>
+              <span class="hc-meta" id="heroStepInputMeta">4 个问题 token</span>
+            </div>
+            <div class="hc-tokens" id="heroPromptTokens"></div>
+          </div>
+          <div class="hc-bridge" id="heroBridgeText">
+            <strong>② 前向计算：</strong>4 个位置并行经过多层 Transformer → 取末尾位置<strong>「？」</strong>的输出向量 → 输出头把它变成词表概率
+          </div>
+          <div class="hc-candidates">
+            <div class="hc-row-head">
+              <span class="hc-key">③ 下一词候选概率（示意）</span>
+              <span class="hc-meta" id="heroStepProbMeta">词表概率分布</span>
+            </div>
+            <div id="heroCandidatesList" class="hc-candidates">
+              <div class="hc-candidate top">
+                <span class="hc-cand-name">月亮</span>
+                <span class="hc-cand-track"><span style="--w:70%;--d:.05s"></span></span>
+                <b>70%</b>
+              </div>
+              <div class="hc-candidate">
+                <span class="hc-cand-name">它</span>
+                <span class="hc-cand-track"><span style="--w:15%;--d:.12s"></span></span>
+                <b>15%</b>
+              </div>
+              <div class="hc-candidate">
+                <span class="hc-cand-name">这</span>
+                <span class="hc-cand-track"><span style="--w:5%;--d:.18s"></span></span>
+                <b>5%</b>
+              </div>
+              <div class="hc-candidate">
+                <span class="hc-cand-name">其余</span>
+                <span class="hc-cand-track"><span style="--w:10%;--d:.24s"></span></span>
+                <b>10%</b>
+              </div>
+            </div>
+          </div>
+          <div class="hc-chosen">
+            <span class="hc-key">④ 选词输出</span>
+            <span class="hc-token hc-chosen-token" id="heroChosenToken">月亮</span>
+            <span class="hc-chosen-note" id="heroChosenNote">→ 拼到输入末尾，作为第 2 步的新输入</span>
+          </div>
+        </div>
+        <div class="hc-foot">
+          <span>累计生成：<strong id="heroGeneratedSoFar">月亮</strong></span>
+          <span id="heroStepFootRight">点击前向步骤可定格查看</span>
+        </div>
+        <p class="hc-takeaway">
+          每步都会把选中的 token 接到输入末尾；本演示固定取概率最高项（贪心）。真实生成可以按概率采样，答案可能不同。
+          「其余」表示词表里未单列候选的概率合计，不是单个 token。
+        </p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <a href="#example"><span class="num">01</span>自回归全流程</a>
+      <a href="#inputs"><span class="num">02</span>Token 与向量</a>
+      <a href="#shapes"><span class="num">02B</span>符号与维度</a>
+      <a href="#attention"><span class="num">03</span>注意力与 Q/K/V</a>
+      <a href="#qkv"><span class="num">03B</span>Q/K/V 与算术</a>
+      <a href="#heads"><span class="num">04</span>多头与遮罩</a>
+      <a href="#transformer"><span class="num">05</span>位置编码与其它零件</a>
+      <a href="#more"><span class="num">06</span>LLM、成本与生态</a>
+      <a href="#quiz"><span class="num">07</span>自测</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定：</strong>
+      「原论文」指 Vaswani et al. (2017) <a class="inline-link" href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noreferrer">Attention Is All You Need</a>；
+      「原文 / 文章」指 DataWhale zero-to-sglang 第 1 章（<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC1%E7%AB%A0_LLM%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">章节原文</a>）。
+      <br>原论文有 base / big 两套配置；本文例题采用 base（<span class="math">d<sub>model</sub> = 512</span>、<span class="math">h = 8</span>、<span class="math">d<sub>ff</sub> = 2048</span>、<span class="math">d<sub>k</sub> = d<sub>v</sub> = 64</span>），big 是 1024 / 16 / 4096。
+      <br>主例子「月亮像什么？」的 token 切分和 ID 以 Qwen3-0.6B tokenizer 的实际输出为准；向量、注意力权重、概率等标为示意的数字是教学构造，不是某个真实模型的权重。
+    </div>
+    <!-- ==================== 01 · Real example ==================== -->
+    <section class="lesson" id="example">
+      <div class="section-head">
+        <div class="section-index">01 · An open-ended example</div>
+        <h2>先看一个<span class="nowrap">开放问题：</span>月亮像什么？</h2>
+        <p class="lead-copy">
+          下面用这个开放问题把整条流程走一遍。它没有唯一标准答案；下面展示其中一种可能的回答。
+          这里只看推理阶段：开始时模型只拿到问题，回答区是空的；点“下一步”看它怎样一步步预测，
+          后面还可以自己点击生成。这里的 token 切分和 ID 由 Qwen3-0.6B tokenizer 实际给出；向量、注意力权重和概率是为手算构造的教学示意；真实模型会因 tokenizer 和训练参数不同而变化，但机制相同。
+        </p>
+      </div>
+
+      <div class="logic-note">
+        <span class="logic-badge">推理阶段</span>
+        <p>
+          <strong>下面演示的是推理（生成），不是训练。</strong>
+          推理时，模型只收到问题；它根据当前已有的内容预测下一个 token，再把预测结果接到后面，继续预测。
+          <br><span class="mode-text"><strong>训练阶段对照：</strong>训练时，整句真实文本（问题 + 回答）都会作为输入；因果遮罩让每个位置只能看自己和左边。训练会用真实的下一个 token 计算误差，再反向传播更新参数。</span>
+        </p>
+      </div>
+
+      <div class="token-primer" aria-label="Token 入门示意">
+        <div class="primer-head">
+          <span class="logic-badge">先认识 Token</span>
+          <h3>Token 是模型读写文本的基本单位</h3>
+          <p>
+            模型不会直接读“一句话”，而是先把文字切成 token，再根据 token 的编号查表，得到向量。
+            一个 token 可能对应一个完整的词、一个字或字节、一个标点，也可能是词的一部分；具体切分由 tokenizer 的词表决定。
+            下面用这个问题看清楚：
+          </p>
+        </div>
+        <div class="primer-flow">
+          <div class="primer-step">
+            <span class="primer-cap">输入文本</span>
+            <div class="primer-text" id="primerText">月亮像什么？</div>
+          </div>
+          <div class="primer-arrow">
+            <span>→</span>
+            <small>Tokenizer<br>切分 + 查词表 ID</small>
+          </div>
+          <div class="primer-step">
+            <span class="primer-cap" id="primerTokenCount">4 个 token</span>
+            <div class="token-strip primer-tokens" id="primerTokens"></div>
+          </div>
+          <div class="primer-arrow">
+            <span>→</span>
+            <small>按 ID 查 Embedding 表<br><span class="math">e<sub>i</sub> = E[t<sub>i</sub>]</span></small>
+          </div>
+          <div class="primer-step">
+            <span class="primer-cap">每个 token 的词向量 <span class="math">e<sub>i</sub></span></span>
+            <div class="primer-vectors" id="primerVectors"></div>
+          </div>
+        </div>
+        <p class="primer-note">
+          主问题「月亮像什么？」按 Qwen3-0.6B tokenizer 实际切成 4 个 token；上面已经显示每个 token 的 ID。
+          不同 tokenizer / 模型的词表和切分会不同，但流程不变：<strong>文本 → token → 向量</strong>。
+          想看真实切分例子、BPE 的合并直觉和 Embedding 步骤，可以点这里查看：
+          <a class="inline-link" href="#inputs">「Token 与向量」</a>。
+        </p>
+        <div class="primer-subword">
+          <span class="primer-subword-title">特殊例子：一个词也可能被切成几块（Qwen3-0.6B 实测）</span>
+          <div class="primer-subword-row">
+            <span class="primer-word">unbelievable</span>
+            <span class="primer-arrow-inline">→</span>
+            <span class="tok">un</span>
+            <span class="tok">belie</span>
+            <span class="tok">vable</span>
+          </div>
+          <span class="primer-subword-note">
+            这是 Qwen3-0.6B 的真实切分；别的 tokenizer 可能更细或更粗（例如切成 un / believe / able）。
+            这些小块各自是 token，但合起来才是一个完整单词；中文也会被拆成多个 token。
+          </span>
+        </div>
+      </div>
+
+      <p class="note tour-intro">
+        <strong>先分清两层：</strong>下面这 7 步是<strong>第 1 次前向计算内部</strong>的拆解，从问题一直走到第 1 个回答 token；
+        上面的 hero 面板演示的是多次前向之间的循环——每次前向结束后，都会把新 token 接到输入末尾。两者不是两套流程。
+      </p>
+
+      <div class="tour" id="tour">
+        <div class="process-rail" aria-label="整体流程">
+          <span class="process-node active" data-stage="0">问题</span>
+          <span class="process-arrow">→</span>
+          <span class="process-node" data-stage="1">Token → 词向量</span>
+          <span class="process-arrow">→</span>
+          <span class="process-node" data-stage="2">位置编码</span>
+          <span class="process-arrow">→</span>
+          <span class="process-node" data-stage="3">Transformer</span>
+          <span class="process-arrow">→</span>
+          <span class="process-node" data-stage="4">概率</span>
+          <span class="process-arrow">→</span>
+          <span class="process-node" data-stage="5">下一个 token</span>
+        </div>
+        <div class="tour-top">
+          <div class="tour-dots" role="tablist" aria-label="示例步骤">
+            <button class="tour-dot active" type="button" data-slide="0" aria-label="第 1 步"></button>
+            <button class="tour-dot" type="button" data-slide="1" aria-label="第 2 步"></button>
+            <button class="tour-dot" type="button" data-slide="2" aria-label="第 3 步"></button>
+            <button class="tour-dot" type="button" data-slide="3" aria-label="第 4 步"></button>
+            <button class="tour-dot" type="button" data-slide="4" aria-label="第 5 步"></button>
+            <button class="tour-dot" type="button" data-slide="5" aria-label="第 6 步"></button>
+            <button class="tour-dot" type="button" data-slide="6" aria-label="第 7 步"></button>
+          </div>
+          <span class="tour-progress" id="tourProgress" aria-live="polite">1 / 7</span>
+        </div>
+        <div class="tour-stage">
+          <article class="tour-slide active" data-slide="0">
+            <div class="slide-kicker">第 1 步（共 7 步）：收到用户提问，准备第 1 次前向计算</div>
+            <div class="dialogue">
+              <div class="bubble user"><span class="bubble-label">用户</span><strong>月亮像什么？</strong></div>
+              <div class="bubble-arrow">→</div>
+              <div class="bubble model"><span class="bubble-label">模型</span><span class="pending">还没有开始生成</span></div>
+            </div>
+            <p class="tour-line">
+              模型不会“一次性查表”吐出整句话；它要在问题后面<strong>每次预测一个 token</strong>。
+              推理开始时，输入里只有这句问题，回答区还是空的。点击「下一步」，看模型怎样完成第 1 次前向计算、算出回答的第 1 个 token。
+            </p>
+          </article>
+
+          <article class="tour-slide" data-slide="1">
+            <div class="slide-kicker">第 2 步（共 7 步）：问题 → Token 与词表编号 → 查表得到词向量 e<sub>i</sub></div>
+            <div class="token-strip" id="exampleTokens" aria-label="问题的 token 序列"></div>
+            <div class="slide-arrow">↓ 每个 token 去 Embedding 表查一行数字，得到词向量 e<sub>i</sub></div>
+            <div class="vector-wrap" id="exampleVectors"></div>
+            <p class="tour-line">
+              每个 token 先由 Tokenizer 编上词表编号（Token ID <span class="math">t<sub>i</sub></span>），再去 Embedding 表 <span class="math">E</span> 取出第 <span class="math">t<sub>i</sub></span> 行，变成词向量 <span class="math">e<sub>i</sub></span>。
+              <br><span class="mode-text">这里的 token 切分和 ID 取自 Qwen3-0.6B tokenizer；向量数值为教学示意。不同 tokenizer 的切分和 ID 会不同。下一步：给每个位置加上位置编码，得到 Transformer 的输入 <span class="math">x<sub>i</sub></span>。</span>
+            </p>
+          </article>
+
+          <article class="tour-slide" data-slide="2">
+            <div class="slide-kicker">第 3 步（共 7 步）：加上位置编码，得到 Transformer 的输入 x<sub>i</sub></div>
+            <div class="pe-main">
+              <div class="pe-main-head">
+                <span class="pe-main-formula">x<sub>i</sub> = e<sub>i</sub> + PE(i)</span>
+                <span class="pe-main-caption">词向量 + 位置向量 = 输入向量</span>
+              </div>
+              <div class="vector-wrap">
+                <table class="vector-table pe-add-table" id="examplePeAddTable" aria-label="词向量加位置编码的示例"></table>
+              </div>
+              <p class="tour-line">
+                每个位置都有不同的位置编码 <span class="math">PE(i)</span>，把它加到词向量 <span class="math">e<sub>i</sub></span> 上，得到送入 Transformer 的输入 <span class="math">x<sub>i</sub></span>。
+                <br><span class="mode-text">这里用 4 维小例子把加法写出来；本页例题按原论文 base 配置是 512 维，现代模型通常更大。表中数字保留两位小数，x<sub>i</sub> 由未舍入的 e<sub>i</sub> 与 PE(i) 相加后再四舍五入，手算可能差 0.01。</span>
+                <br><a class="pe-jump" href="#pe-lab">位置编码怎么生成？看小实验 ↓</a>
+              </p>
+            </div>
+          </article>
+
+          <article class="tour-slide" data-slide="3">
+            <div class="slide-kicker">第 4 步（共 7 步）：进入 Transformer 层——因果遮罩规定每个位置能看谁</div>
+            <div class="ts-mini" aria-label="Transformer block 的组成">
+              <span class="ts-mini-title">Transformer 的一层（会重复 N 层）</span>
+              <div class="ts-mini-flow">
+                <span class="ts-mini-node">多头注意力</span>
+                <span class="ts-mini-arrow">→</span>
+                <span class="ts-mini-node">残差 + 归一化</span>
+                <span class="ts-mini-arrow">→</span>
+                <span class="ts-mini-node">FFN（前馈网络）</span>
+                <span class="ts-mini-arrow">→</span>
+                <span class="ts-mini-node">残差 + 归一化</span>
+              </div>
+            </div>
+            <p class="ts-mini-note">
+              下面这张 ✓/× 表只属于其中的<strong>多头注意力</strong>：它说明每个位置能看见谁。
+              Transformer 不是这张二维表，而是多层“多头注意力 + FFN + 残差/归一化”的堆叠。
+              <a class="inline-link" href="#transformer">看完整结构图</a>。
+            </p>
+            <div class="causal-wrap">
+              <table class="causal-grid" id="exampleCausalGrid" aria-label="因果可见性矩阵"></table>
+            </div>
+            <p class="tour-line">
+              行 = 正在查看的位置，列 = 被看的位置。✓ = 能看，× = 被遮罩。
+              <br>注意：位置 0「月亮」在最前面，只能看自己；只有末尾位置 3「？」能看到整句问题（月亮、像、什么、？）。
+              <br><strong>在一次前向计算内部，所有位置是同时算的</strong>，不是从“月亮”开始一个一个往后读。
+              <br><span class="mode-text">这不代表一次就生成完整回答：生成下一个 token 仍然要等上一步。</span>
+            </p>
+          </article>
+
+          <article class="tour-slide" data-slide="4">
+            <div class="slide-kicker">第 5 步（共 7 步）：注意力计算——为什么预测下一词要看末尾位置「？」</div>
+            <div class="formula-strip" aria-label="注意力的四个步骤">
+              <span class="fstep fq"><span class="fsym">q · k</span><span class="fdesc">打分</span></span>
+              <span class="farrow">→</span>
+              <span class="fstep fs"><span class="fsym">÷ √<span class="math">d<sub>k</sub></span></span><span class="fdesc">缩放</span></span>
+              <span class="farrow">→</span>
+              <span class="fstep fk"><span class="fsym">softmax</span><span class="fdesc">变成权重</span></span>
+              <span class="farrow">→</span>
+              <span class="fstep fv"><span class="fsym">× V</span><span class="fdesc">加权汇总</span></span>
+            </div>
+            <p class="dk-mini-note">
+              <span class="math">d<sub>k</sub></span> 是每个 q / k 向量的数字个数；这里设为 4。
+              k 是某一位置的 key 向量，<span class="math">d<sub>k</sub></span> 是它的长度。
+              生成式模型还会在 softmax 前加因果遮罩：未来位置的分数设为 <span class="math">-∞</span>，权重变成 0。
+            </p>
+            <div class="attention-panel">
+              <div class="query-card">
+                <span class="q-badge">Q</span>
+                <strong>当前位置「？」</strong>
+                <small>拿自己的查询向量，去和所有可见位置的 K 比较。Q/K/V 都是输入向量 x（已包含位置编码）乘训练好的矩阵算出来的。</small>
+              </div>
+              <div class="attn-bars" id="exampleAttnBars"></div>
+            </div>
+            <div class="why-last-box">
+              <strong>关键解惑：既然 4 个位置同时在算，为什么这里重点看末尾位置「？」？</strong><br>
+              因为因果遮罩规定每个位置只能看自己和左边：位置 0「月亮」只知道“月亮”，位置 1「像」只知道“月亮像”，<strong>只有最后一个位置「？」被允许看到整句问题「月亮像什么？」</strong>。它会在注意力层里按学到的权重从这些可见位置收集信息；前面的位置看不到后面的词，无法拿到完整问题。因此，预测整句末尾紧接着的下一个 token 时，用的是<strong>最后一个位置</strong>走出 Transformer 后的输出向量。
+              <br><strong>那前面的位置为什么也要算？</strong>因为它们要为后面的位置提供可读取的 K/V，而且在训练时每个位置都有下一词损失要计算。推理时只把最后位置的输出送进输出头，不等于前面的位置是白算的。
+            </div>
+            <p class="tour-line">
+              这里的四根条是为了展示注意力分布而<strong>预置的教学示例</strong>，不是用本页前面的 Q/K 现场算出来的。
+              <br>在真实模型里，权重来自每个 q 与 k 的点积，再经过缩放、因果遮罩和 softmax；可逐行验算的数字在
+              <a class="inline-link" href="#qkv">03B「Q/K/V」</a>。
+            </p>
+          </article>
+
+          <article class="tour-slide" data-slide="5">
+            <div class="slide-kicker">第 6 步（共 7 步）：输出头（Linear + Softmax）——把末尾位置的向量变成词表概率</div>
+            <div class="prob-panel">
+              <div class="prob-title">预测第一个 token 的概率（示意）</div>
+              <div class="prob-list">
+                <div class="prob-row top"><span>月亮</span><div class="prob-track"><span style="--w:70%"></span></div><b>70%</b></div>
+                <div class="prob-row"><span>它</span><div class="prob-track"><span style="--w:15%"></span></div><b>15%</b></div>
+                <div class="prob-row"><span>这</span><div class="prob-track"><span style="--w:5%"></span></div><b>5%</b></div>
+                <div class="prob-row"><span>其余</span><div class="prob-track"><span style="--w:10%"></span></div><b>10%</b></div>
+              </div>
+            </div>
+            <p class="tour-line">
+              最后一个位置「？」走出第 N 层 Transformer 时，仍然是一个长度为 <span class="math">d<sub>model</sub></span> 的数字向量（即这个位置的输出向量，也叫隐藏状态），还不是文字。
+              <br>模型最后接一个<strong>线性输出层（LM Head）</strong>，把这个隐藏状态乘上形状为 <span class="math">[d<sub>model</sub>, 词表大小]</span> 的矩阵，给词表里成千上万个候选 token 各算一个原始分数（<strong>Logits</strong>），再用 <strong>Softmax</strong> 转换成总和为 100% 的概率分布，从中选出「月亮」作为回答的第 1 个 token。
+              <br><span class="mode-text">Softmax 把分数 <span class="math">s<sub>i</sub></span> 变成 <span class="math">p<sub>i</sub> = e<sup>s<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>j</sub></sup></span>：所有概率为正，且总和为 1。</span>
+              <br><span class="mode-text"><strong>注意：输出头给出的是概率，还没有选中 token。</strong>接下来可以贪心取概率最大项，也可以按概率随机采样；温度、top-k、top-p 等策略会改变采样方式。本页的示例路径固定取概率最大项，用来展示一条可能回答；真实生成可能得到不同 token。候选中的「其余」是词表中未单列候选的概率合计，不是单个 token。</span>
+            </p>
+          </article>
+
+          <article class="tour-slide" data-slide="6">
+            <div class="slide-kicker">第 7 步（共 7 步）：自回归循环——把刚选出的 token 拼回输入末尾，再算下一步</div>
+            <div class="loop-visual">
+              <div class="loop-step">
+                <span class="loop-label">第 1 次前向</span>
+                <span class="seq-tokens">输入：月亮 · 像 · 什么 · ？</span>
+                <span class="loop-out">→ 选出「月亮」</span>
+              </div>
+              <div class="loop-step">
+                <span class="loop-label">第 2 次前向</span>
+                <span class="seq-tokens">输入：月亮 · 像 · 什么 · ？ · <strong>月亮</strong></span>
+                <span class="loop-out">→ 选出「像」</span>
+              </div>
+              <div class="loop-step loop-placeholder">
+                <span class="loop-label">重复直到结束</span>
+                <span class="seq-tokens">每次把刚生成的 token 拼到输入末尾，直到选出结束符 EOS 或达到最大长度</span>
+                <span class="loop-out">→ 完整回答</span>
+              </div>
+            </div>
+            <p class="tour-line">
+              生成的 token 是顺序的：一次一个，再把新 token 接回输入。
+              <br>推理时，每一步只把“问题 + 已经生成的 token”作为输入；新 token 预测出来之后，再接到末尾。
+              <br>下面可以自己点，看完整回答怎样一个 token 一个 token 地被生成出来。
+            </p>
+          </article>
+        </div>
+        <div class="tour-controls">
+          <button class="tour-btn" type="button" id="tourPrev">← 上一步</button>
+          <button class="tour-btn primary" type="button" id="tourNext">下一步 →</button>
+        </div>
+        <p class="tour-hint">小提示：可以点上面的流程节点跳转，也可以按键盘 ← / → 切换步骤。</p>
+      </div>
+
+      <div class="gen-demo" id="genDemo">
+        <div class="gen-head">
+          <span class="gen-kicker">自己动手</span>
+          <h3>点一下，生成下一个 token</h3>
+          <p>
+            每点一次「生成下一个 token」，就相当于让模型用当前上下文做一次新的前向计算，预测下一个 token；
+            新 token 会被接回输入。真实推理会用 KV Cache 复用前文的 K/V，不必每一步重算整个前缀；
+            这里先按概念流程演示。开放问题没有唯一答案，同一个问题每次也可能生成不同回答。
+          </p>
+        </div>
+        <div class="gen-body">
+          <div class="gen-row">
+            <span class="gen-label">当前输入</span>
+            <div class="gen-tokens" id="genInputTokens"></div>
+          </div>
+          <div class="gen-row">
+            <span class="gen-label">已生成</span>
+            <div class="gen-answer" id="genAnswer" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="gen-controls">
+          <button class="gen-btn primary" type="button" id="genNext">生成下一个 token →</button>
+          <button class="gen-btn" type="button" id="genReset">重新开始</button>
+          <button class="gen-btn" type="button" id="genAlt">换一种可能</button>
+          <span class="gen-status" id="genStatus" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="takeaway-row" aria-label="核心结论">
+        <span>生成 token：一次一个</span>
+        <span>一次前向内部：位置并行</span>
+        <span>因果遮罩：只能看自己和左边</span>
+        <span>完整回答：逐个 token 预测</span>
+      </div>
+
+      <p class="note">
+        这里演示的是<strong>推理阶段</strong>：模型先收到问题，每次预测一个 token，再把它接回输入，继续预测下一个。
+        完整回答会随着点击逐步出现，整个过程中参数不更新。真实 tokenizer 的切分可能不同，但
+         “预测下一个 → 接回输入 → 再预测”的机制不变。每生成一个 token 都要做一次前向计算；
+         实现中常用 KV Cache 避免重复计算历史位置的 K/V（<a class="inline-link" href="chapter-2-inference-intro.html#lifecycle">第 2 章</a>会展开）。
+      </p>
+    </section>
+
+    <!-- ==================== 02 · Inputs ==================== -->
+    <section class="lesson" id="inputs">
+      <div class="section-head">
+        <div class="section-index">02 · Tokens, IDs, vectors</div>
+        <h2>进入 Transformer 之前：文字怎样变成向量</h2>
+        <p class="lead-copy">
+          这一节只做一件事：把文字变成每个位置的数字向量。先记住：
+          <strong>模型文件里保存的是参数（训练时学到的数字；如 Embedding 表、<span class="math">W<sup>Q</sup></span>/<span class="math">W<sup>K</sup></span>/<span class="math">W<sup>V</sup></span> 等），每次推理得到的 x、Q、K、V 都是中间结果。</strong>
+        </p>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="step-no">1</div>
+          <div>
+            <h3>Tokenizer：文本 → Token → ID</h3>
+            <p>
+              Token 是模型读写文本的基本单位，不一定等于语言学上的词、字或标点。
+              Tokenizer 按自己的词表把文本切成 token；Token ID 是 token 在词表里的位置编号，只是查表索引，不代表“语义大小”。
+              现代 LLM 常用 BPE 或 byte-level BPE 一类算法：从更小的片段开始，反复合并语料中高频出现的相邻片段，形成共享词表。
+              因此同一个词在不同 tokenizer 下可能被切成不同的块。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <div class="step-no">2</div>
+          <div>
+            <h3>Embedding：用一个 ID 查出一行数字</h3>
+            <p>
+              Embedding 表记作 <span class="math">E</span>，形状是 [词表大小, <span class="math">d<sub>model</sub></span>]。
+              记第 <span class="math">i</span> 个 token 的 ID 为 <span class="math">t<sub>i</sub></span>，它的词向量就是 <span class="math">E</span> 的第 <span class="math">t<sub>i</sub></span> 行：
+              <span class="math">e<sub>i</sub> = E[t<sub>i</sub>]</span>。
+              <span class="math">d<sub>model</sub></span> 是每个位置向量的长度；原论文 base 配置是 512（big 配置是 1024，现代模型通常更大）。
+              E 的每个元素都是训练出来的参数。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <div class="step-no">3</div>
+          <div>
+            <h3>位置编码：把“第几个位置”也加进去</h3>
+            <p>
+              注意力本身只按内容计算相关度，不知道词的先后顺序。所以要把位置向量
+              <span class="math">PE(i)</span> 加到词向量
+              <span class="math">e<sub>i</sub></span> 上，得到进入 Transformer 的输入
+              <span class="math">x<sub>i</sub></span>：
+              <span class="math">x<sub>i</sub> = e<sub>i</sub> + PE(i)</span>。
+              <a class="inline-link" href="#pe-lab">位置编码小实验</a>会用数值表展示具体怎么加。
+            </p>
+            <div class="pipeline-sub">
+              <span><span class="math">x<sub>i</sub> = e<sub>i</sub> + PE(i)</span></span>
+              <span>原论文用固定 sin/cos 公式</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details class="glossary">
+        <summary>真实 tokenizer 切分示例（Qwen3-0.6B，本机实测）</summary>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>文本</th><th>Qwen3-0.6B 切分</th><th>Token ID</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>月亮像什么？</td>
+                <td><code>月亮 | 像 | 什么 | ？</code></td>
+                <td><code>108194, 65101, 99245, 11319</code></td>
+              </tr>
+              <tr>
+                <td>unbelievable</td>
+                <td><code>un | belie | vable</code></td>
+                <td><code>359, 31798, 23760</code></td>
+              </tr>
+              <tr>
+                <td>小猫追毛线球它</td>
+                <td><code>小 | 猫 | 追 | 毛 | 线 | 球 | 它</code></td>
+                <td><code>30709, 100472, 99626, 99676, 43268, 77959, 99652</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="token-caption">
+          这些是 Qwen3-0.6B tokenizer 实际运行结果（未加 BOS/EOS 等特殊 token）；不同模型、不同词表会得到不同切分。
+          注意最后一行：真实 tokenizer 会把「小猫」拆成「小」「猫」，把「毛线球」拆成「毛」「线」「球」。
+          后面讲注意力时为了避免换成 7 个位置，会把整词当作一个位置做手算示意；那是抽象教学例，不是这里的真实切分。
+        </p>
+      </details>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>数字</th><th>是什么</th><th>来源 / 性质</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Token ID</td>
+              <td>词表里的位置编号</td>
+              <td>由具体 tokenizer 决定；只是索引</td>
+            </tr>
+            <tr>
+              <td>Embedding 表 E</td>
+              <td>[词表大小, <span class="math">d<sub>model</sub></span>] 的数字表</td>
+              <td>模型参数，训练时学出来，推理时固定</td>
+            </tr>
+            <tr>
+              <td>Embedding 词向量 <span class="math">e<sub>i</sub></span></td>
+              <td>第 i 个 token 查 Embedding 表得到的向量</td>
+              <td>推理时由 <span class="math">E[t<sub>i</sub>]</span> 查表得到</td>
+            </tr>
+            <tr>
+              <td>输入 <span class="math">x<sub>i</sub></span></td>
+              <td>词向量加上位置编码后的输入</td>
+              <td><span class="math">x<sub>i</sub> = e<sub>i</sub> + PE(i)</span>；进入 Transformer</td>
+            </tr>
+            <tr>
+              <td>Q / K / V</td>
+              <td>每个位置在注意力层里的查询/键/值向量</td>
+              <td>第 1 层由 X 算出；之后每层由上一层的输出与本层参数矩阵算出；见 <a class="inline-link" href="#attention">注意力</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-subhead">参数从哪里来？训练和推理的区别</h3>
+      <p class="lead-copy">
+        训练时，模型参数先随机初始化，然后用大量文本反复做“预测下一个 token”的练习：
+        整句真实文本（问题 + 回答）都会作为输入，因果遮罩让每个位置只能看自己和左边；所有位置可以在一次前向中并行计算损失，
+        再通过反向传播求出梯度、更新参数。训练结束后，参数被保存进模型文件。
+        推理时，参数固定不变；输入是问题 + 已经生成的 token，一次只做一步前向，预测下一个 token。
+      </p>
+      <p class="note">
+        <strong>所以“Q/K/V 的数字从哪来？”</strong>
+        答案是：Token ID 由 tokenizer 给出 → 从 Embedding 表查出词向量
+        <span class="math">e<sub>i</sub></span> → 加上位置编码得到
+        <span class="math">x<sub>i</sub></span> →
+        每层用训练好的矩阵
+        <span class="math">W<sup>Q</sup></span>、<span class="math">W<sup>K</sup></span>、<span class="math">W<sup>V</sup></span> 把 x 投影成 Q、K、V。
+        它们不是从词表里手工填的，也不是模型文件里逐句保存的；每次推理都会重新计算。
+      </p>
+    </section>
+
+    <!-- ==================== 02B · Symbols and shapes ==================== -->
+    <section class="lesson" id="shapes">
+      <div class="section-head">
+        <div class="section-index">02B · Symbols &amp; shapes</div>
+        <h2>先把字母和维度读明白：<span class="math">d<sub>k</sub></span> 的 k 是什么？</h2>
+        <p class="lead-copy">
+          这里不是新知识，而是把刚才出现的字母、下标、上标和矩阵维度逐个说明白。
+          以后看到不知道的符号，可以回到这一节查。
+        </p>
+      </div>
+
+      <div class="symbol-grid">
+        <article class="symbol-card">
+          <span class="symbol">d<small>dimension</small></span>
+          <p><span class="math">d</span> 来自 dimension（维度），就是一个向量里有多少个数。</p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">d<sub>k</sub><small>key</small></span>
+          <p>
+            小写 <span class="math">k</span> 是 key 向量本身；<span class="math">d<sub>k</sub></span> 是它的长度（有几个数字）。
+            query 和 key 要逐项相乘，所以两者都用这个长度。这里的 k 不是“第 k 个”；大写 <span class="math">K</span> 才是矩阵。
+          </p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">d<sub>v</sub><small>value</small></span>
+          <p><span class="math">v</span> 是 value（值）的首字母；<span class="math">d<sub>v</sub></span> 是 value 向量的长度。原论文里 <span class="math">d<sub>v</sub> = d<sub>k</sub> = 64</span>。</p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">d<sub>model</sub><small>model</small></span>
+          <p>模型内部每个 token 的向量长度。原论文 base 配置是 512（big 是 1024；现代模型通常更大）。它和每个头的长度不是一回事。</p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">H<sup>(l)</sup><small>hidden state</small></span>
+          <p>第 <span class="math">l</span> 层 block 的输出（隐藏状态）。<span class="math">H<sup>(0)</sup> = X</span> 是第 1 层输入；每层用 <span class="math">H<sup>(l-1)</sup></span> 计算 Q/K/V，输出 <span class="math">H<sup>(l)</sup></span>。</p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">h</span>
+          <p>注意力头的个数；原论文 base 配置 <span class="math">h = 8</span>（big 是 16）。标准 MHA 中每个头拿 <span class="math">d<sub>model</sub> / h</span> 个维度。</p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">d<sub>ff</sub><small>feed-forward</small></span>
+          <p>FFN 中间层的宽度；原论文 base 配置是 2048，即 <span class="math">4 × d<sub>model</sub></span>（big 是 4096）。</p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">L</span>
+          <p>
+            一句话里的 token 个数（序列长度）。刚才的问题有 4 个 token，所以 <span class="math">L = 4</span>。
+            <br><span class="mode-text">跨章提示：不同章节、不同资料的符号约定可能不同。第 2 章按课程公式用 <span class="math">L</span> 表示层数、<span class="math">N</span> 表示输入 token 数；读的时候以当页定义为准。</span>
+          </p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">N<small>layers</small></span>
+          <p>
+            Transformer block 重复堆叠的层数。前面说“重复 N 层”，就是这个意思；
+            原论文的 Encoder 和 Decoder 各堆叠 6 层。
+          </p>
+        </article>
+        <article class="symbol-card">
+          <span class="symbol">B</span>
+          <p>batch size：一次同时处理几句话。单句演示时可以省略；代码里会作为最前面的维度。</p>
+        </article>
+      </div>
+
+      <div class="qa-grid">
+        <article class="qa-card">
+          <h3><span class="math">k</span> 不是“第 k 个”</h3>
+          <p>在 <span class="math">d<sub>k</sub></span> 里，<span class="math">k</span> 只是来自 <strong>key</strong> 的名称，不是变量索引，也不是要计算的数。</p>
+        </article>
+        <article class="qa-card">
+          <h3>上标 Q 不是次方</h3>
+          <p><span class="math">W<sup>Q</sup></span> 读作“W 上标 Q”，意思是“用来产生 Q 的权重矩阵”，不是 W 的 Q 次方。同理有 <span class="math">W<sup>K</sup></span>、<span class="math">W<sup>V</sup></span>、<span class="math">W<sup>O</sup></span>；<span class="math">QK<sup>T</sup></span> 的上标 T 表示转置（行列互换）。</p>
+        </article>
+      </div>
+
+      <p class="note">
+        <strong>大写和小写：</strong>大写 <span class="math">Q</span>、<span class="math">K</span>、<span class="math">V</span>
+        表示把一句里所有 token 的向量叠成的矩阵（例如 <span class="math">4 × 64</span>）；
+        小写 <span class="math">q<sub>i</sub></span>、<span class="math">k<sub>j</sub></span>、<span class="math">v<sub>j</sub></span>
+        表示其中某个 token 的一个向量，<span class="math">i</span>、<span class="math">j</span> 是位置索引。
+      </p>
+
+      <h3 class="section-subhead">矩阵维度 = 行 × 列</h3>
+      <p class="lead-copy">
+        向量只有“长度”；矩阵写“行数 × 列数”。两个矩阵相乘时，左边矩阵的列数必须等于右边矩阵的行数，
+        结果取左边的行数和右边的列数。例如下面中间的两个 512 相等，才能乘：
+      </p>
+      <div class="shape-flow" aria-label="矩阵乘法维度规则">
+        <div class="shape-box"><b>A</b><span class="shape">4 × 512</span><small>4 行，512 列</small></div>
+        <div class="shape-arrow"><span class="go">×</span><span class="op">512 × 64</span></div>
+        <div class="shape-box"><b>A · B</b><span class="shape">4 × 64</span><small>结果：4 行，64 列</small></div>
+      </div>
+
+      <p class="lead-copy">
+        用刚才 4 个 token 的问题，按原论文 base 配置：
+        <span class="math">d<sub>model</sub> = 512</span>、<span class="math">h = 8</span>、
+        <span class="math">d<sub>k</sub> = d<sub>v</sub> = 64</span>。为了不和代表 token 位置索引的下标 <span class="math">i, j</span> 混淆，下面用下标 <span class="math">m</span>（<span class="math">m = 1…h</span>）表示<strong>第 <span class="math">m</span> 个注意力头</strong>，看它的矩阵维度怎么走：
+      </p>
+
+      <div class="shape-flow" aria-label="Q 的维度">
+        <div class="shape-box"><b><span class="math">X</span></b><span class="shape">4 × 512</span><small>4 个 token 的输入向量</small></div>
+        <div class="shape-arrow"><span class="go">×</span><span class="op"><span class="math">W<sub>m</sub><sup>Q</sup></span><br>512 × 64</span></div>
+        <div class="shape-box"><b><span class="math">Q<sub>m</sub></span></b><span class="shape">4 × 64</span><small>每个 token 的 query，长度 <span class="math">d<sub>k</sub></span></small></div>
+      </div>
+
+      <div class="shape-flow" aria-label="注意力分数矩阵的维度">
+        <div class="shape-box"><b><span class="math">Q<sub>m</sub></span></b><span class="shape">4 × 64</span><small>4 个 query</small></div>
+        <div class="shape-arrow"><span class="go">×</span><span class="op"><span class="math">K<sub>m</sub><sup>T</sup></span><br>64 × 4</span></div>
+        <div class="shape-box"><b><span class="math">S<sub>m</sub></span></b><span class="shape">4 × 4</span><small>行 = query，列 = key；每格是 <span class="math">q · k</span> 分数</small></div>
+      </div>
+
+      <div class="shape-flow" aria-label="注意力输出矩阵的维度">
+        <div class="shape-box"><b><span class="math">A<sub>m</sub></span></b><span class="shape">4 × 4</span><small>softmax 后的权重；未舍入时每行加起来是 1</small></div>
+        <div class="shape-arrow"><span class="go">×</span><span class="op"><span class="math">V<sub>m</sub></span><br>4 × 64</span></div>
+        <div class="shape-box"><b><span class="math">Z<sub>m</sub></span></b><span class="shape">4 × 64</span><small>每个位置汇总后的输出，长度 <span class="math">d<sub>v</sub></span></small></div>
+      </div>
+
+      <p class="lead-copy">
+        8 个头的结果都是 <span class="math">4 × 64</span>，拼起来就是 <span class="math">4 × 512</span>；
+        再乘 <span class="math">W<sup>O</sup></span>（512×512），得到最终输出 <span class="math">4 × 512</span>。
+      </p>
+      <p class="mode-text">
+        上面的 <span class="math">X</span> 是第 1 层输入；第 <span class="math">l</span> 层的输入是 <span class="math">H<sup>(l-1)</sup></span>，
+        把 X 换成 H^(l-1)、把投影矩阵换成该层的 <span class="math">W<sup>Q</sup></span> 即可，形状完全相同。
+      </p>
+
+      <div class="note">
+        <strong>两种写法等价：</strong>
+        先算 <span class="math">Q = XW<sup>Q</sup></span> 得到 <span class="math">4 × 512</span>，再按特征切成 8 份、每份 <span class="math">4 × 64</span>；
+        或者直接让第 <span class="math">m</span> 个头用 <span class="math">W<sub>m</sub><sup>Q</sup></span>（512×64）投影。代码里还会多出 batch 维和头维：
+        <span class="math">X</span> 的形状是 <span class="math">[B, L, 512]</span>，切分后是 <span class="math">[B, h, L, 64]</span>；
+        这里为了看清形状，只展示单句、单头。
+      </div>
+
+      <p class="lead-copy">
+        FFN 的矩阵尺寸同理：<span class="math">W<sub>1</sub></span> 是 <span class="math">512 × 2048</span>，
+        <span class="math">W<sub>2</sub></span> 是 <span class="math">2048 × 512</span>；
+        所以 4 个 token 的输入从 <span class="math">4 × 512</span> 变成 <span class="math">4 × 2048</span>，再变回 <span class="math">4 × 512</span>。
+      </p>
+    </section>
+
+    <!-- ==================== 03 · Attention ==================== -->
+    <section class="lesson" id="attention">
+      <div class="section-head">
+        <div class="section-index">03 · Attention</div>
+        <h2>注意力：每个位置怎样向其它位置借信息</h2>
+        <p class="lead-copy">
+          在上面的问答里，最后的“？”从“月亮”“像”“什么”等位置吸收信息，
+          才有足够的上下文去预测回答的第一个 token。
+          为了让你更直观地看懂注意力为什么能“找相关词”，这一节和下一节用一个包含「它」的
+          <strong>4 位置算例「小猫 · 追 · 毛线球 · 它」</strong>，亲手把注意力公式的每一步算出来。
+          注意：这不是某个真实 tokenizer 的真实切分——例如 Qwen3-0.6B 会把「小猫」拆成「小」「猫」，整句会变成 7 个 token；
+          这里把每个词当作一个位置，是为了手算的抽象示例，也不是语法完整的句子。
+          它不是“按顺序读词”，而是<strong>每个位置并行算出一行权重</strong>；
+          能不能看到右边的词，由有没有因果遮罩决定。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        一句话记住：<strong>注意力 = 对 V 做加权平均；权重由 Q 和 K 算出来，不是人指定的。</strong>
+        未舍入时，权重加起来永远是 100%。
+      </div>
+
+      <p class="note">
+        <strong>先分清三个写法：</strong>
+        小写 <span class="math">k</span> 是一条 key 向量（一组数字）；
+        大写 <span class="math">K</span> 是把所有 key 向量叠成的矩阵；
+        <span class="math">d<sub>k</sub></span> 是每条 q / k 向量的长度（有几个数字）。
+        这里的 k 来自 key，不是“第 k 个”。
+      </p>
+
+      <div class="mode-bar">
+        <span class="control-label">注意力模式</span>
+        <label class="check">
+          <input type="checkbox" id="maskToggle" checked>
+          因果遮罩（生成式解码器）
+        </label>
+        <span class="mode-text" id="modeNote">每个位置只能看它自己和左边的词，看不到右边未来。</span>
+      </div>
+      <p class="mode-text">
+        生成式模型（如 Qwen、Llama、DeepSeek）用带因果遮罩的自注意力；编码器式自注意力不加遮罩，
+        每个位置可以看整句。取消勾选上面的开关，就可以对比两种模式。
+      </p>
+
+      <div class="explorer">
+        <div class="explorer-head">
+          <strong>手算小例子：点一个位置，查看它的注意力行</strong>
+          <span>示例序列：小猫 · 追 · 毛线球 · 它（4 位置抽象算例，非真实切分）</span>
+        </div>
+        <div class="token-grid" id="explorerTokens"></div>
+        <div class="weight-legend">
+          <span>注意力低</span>
+          <span>注意力高</span>
+        </div>
+        <p class="explorer-caption" id="explorerCaption" aria-live="polite"></p>
+      </div>
+      <p class="mode-text">
+        页面里的百分比按四舍五入显示；未舍入的权重严格相加为 100%。
+      </p>
+
+      <p class="note">
+        这里的百分比不是“这个词有多重要”，而是“当前查看位置的 query 分给每个可看位置的权重”。
+        <strong>“查看某个位置”只是在读它那一行权重，不是模型按顺序逐个读词。</strong>
+        权重由 Q/K 计算出来；是并行计算出的每一行，不是提前写死的。
+      </p>
+    </section>
+
+    <!-- ==================== 03B · Q/K/V ==================== -->
+    <section class="lesson" id="qkv">
+      <div class="section-head">
+        <div class="section-index">03B · Q/K/V &amp; shapes</div>
+        <h2>Q/K/V 从哪来，<span class="math">d<sub>k</sub></span> 是什么，注意力怎么算</h2>
+        <p class="lead-copy">
+          这一节把“数字来源”和“注意力公式”接在一起。先认识 Q/K/V 三个角色，
+          再一步步算分数、缩放、Softmax 和加权求和。下面沿用 4 位置手算小例子；
+          它和上面“月亮像什么”走的是同一套机制。符号和矩阵形状可以回看
+          <a href="#shapes">02B「符号与维度」</a>。
+        </p>
+      </div>
+
+      <div class="origin-box">
+        <h3>先回答：Q/K/V 的数值到底从哪里来？</h3>
+        <p>
+          真实模型不是先凭空有一组 Q/K/V。先看第 1 层：它有每个位置的词向量
+          <span class="math">e<sub>i</sub></span>，加上位置编码
+          <span class="math">PE(i)</span> 得到输入 <span class="math">x<sub>i</sub></span>，
+          再把一句话的 <span class="math">x<sub>i</sub></span> 叠成矩阵 <span class="math">X</span>，
+          然后用三组<strong>可学习矩阵</strong>算出来：
+        </p>
+        <div class="formula-mini">
+          文本 → Tokenizer → Token ID <span class="math">t<sub>i</sub></span> →
+          <span class="math">e<sub>i</sub> = E[t<sub>i</sub>]</span>（词向量）→
+          <span class="math">x<sub>i</sub> = e<sub>i</sub> + PE(i)</span>（输入）→
+          <span class="math">X</span>（每行一个位置）<br>
+          <span class="math">Q = XW<sup>Q</sup></span>，
+          <span class="math">K = XW<sup>K</sup></span>，
+          <span class="math">V = XW<sup>V</sup></span>
+        </div>
+        <p>
+          <span class="math">W<sup>Q</sup></span>、<span class="math">W<sup>K</sup></span>、<span class="math">W<sup>V</sup></span>
+          是训练时学出来的参数；<span class="math">X</span> 是<strong>第 1 层</strong>的输入矩阵。
+          <br><strong>第 2 层以后输入什么？</strong>上一层 block 的输出会成为下一层的输入：
+          <br><span class="math">H<sup>(0)</sup> = X</span>，
+          <span class="math">Q<sup>(l)</sup> = H<sup>(l-1)</sup>W<sup>(Q,l)</sup></span>，
+          <span class="math">K<sup>(l)</sup> = H<sup>(l-1)</sup>W<sup>(K,l)</sup></span>，
+          <span class="math">V<sup>(l)</sup> = H<sup>(l-1)</sup>W<sup>(V,l)</sup></span>，
+          <span class="math">H<sup>(l)</sup> = Block<sub>l</sub>(H<sup>(l-1)</sup>)</span>。
+          <br>上标 <span class="math">(l)</span> 表示第 <span class="math">l</span> 层；<span class="math">Block<sub>l</sub></span> 包含注意力、FFN、残差和归一化。
+          每层、每个头都有自己的投影矩阵，不跨层共享。
+          所以每个 token、每一层、每个头都会重新计算 Q/K/V。下面表格里的 Q/K/V 和分数是
+          <strong>预先给定的例题数字</strong>，只是为了让你看清注意力公式的算术过程，
+          它们不是从某个真实模型的权重里算出来的。
+        </p>
+        <p>
+          <span class="math">d<sub>k</sub></span> 是<strong>每个注意力头里 Q/K 向量的长度</strong>：本页按原论文的多头设置，单头时
+          <span class="math">d<sub>k</sub> = d<sub>model</sub></span>；多头时
+          <span class="math">d<sub>k</sub> = d<sub>model</sub> / h</span>，其中 <span class="math">h</span> 是头的个数。
+          一般模型中 <span class="math">d<sub>k</sub></span> 是独立超参数；GQA、MLA 等结构不能只靠这个除法推导。
+          原论文 base 配置 <span class="math">d<sub>model</sub> = 512</span>、<span class="math">h = 8</span>，所以
+          <span class="math">d<sub>k</sub> = 64</span>，缩放因子是 <span class="math">√64 = 8</span>。
+          Q/K 必须同长度才能逐项相乘；V 的长度记作 <span class="math">d<sub>v</sub></span>。
+          本页例题刻意让 <span class="math">d<sub>k</sub> = 4</span>、<span class="math">d<sub>v</sub> = 3</span>，用来说明输出长度由 V 决定、不必等于 <span class="math">d<sub>k</sub></span>；
+          原论文中 <span class="math">d<sub>v</sub> = d<sub>k</sub> = 64</span>。
+        </p>
+        <div class="dk-card">
+          <div class="dk-card-title">三个容易混的东西：k 向量、K 矩阵、d<sub>k</sub></div>
+          <div class="dk-card-row">
+            <span class="dk-chip">例题里的 k = [2, 1, 0, 0]</span>
+            <span class="dk-arrow">→</span>
+            <span class="dk-chip">一条 key 向量：有 4 个数</span>
+            <span class="dk-arrow">→</span>
+            <span class="dk-chip strong">d<sub>k</sub> = 4</span>
+          </div>
+          <p class="dk-card-note">
+            小写 k 是 key 向量本身；<span class="math">d<sub>k</sub></span> 是这个向量的<strong>长度</strong>（它有几个数字）。
+            两个 k 都来自 key，不是两个不同的东西；<span class="math">d<sub>k</sub></span> 也不是 <span class="math">d × k</span>。
+            大写 <span class="math">K</span> 才是把多个位置的 key 向量叠成的矩阵。
+          </p>
+        </div>
+      </div>
+
+      <div class="qkv-grid">
+        <article class="qkv-card q">
+          <span class="tag">Q · Query 查询</span>
+          <h3>“我现在想找什么？”</h3>
+          <p>当前位置发出的查询向量。它拿自己的 Q，去和可看位置的 K 比一比。</p>
+          <div class="example">
+            例题中当前位置<span id="qTargetWord">「它」</span>的 Q：<br><code id="qValue"></code>
+          </div>
+        </article>
+        <article class="qkv-card k">
+          <span class="tag">K · Key 键</span>
+          <h3>“我身上贴着哪些标签？”</h3>
+          <p>每个位置亮出自己的标签，供别人的 Q 来比对。Q 和 K 越匹配，原始分数越高。</p>
+          <div class="example">
+            例题中“小猫”的 K：<code>[2, 1, 0, 0]</code>
+          </div>
+        </article>
+        <article class="qkv-card v">
+          <span class="tag">V · Value 值</span>
+          <h3>“如果选中我，我能提供什么干货？”</h3>
+          <p>分数只决定“看谁”，真正拿回来混合的信息，是每个位置对应的 V。</p>
+          <div class="example">
+            例题中“小猫”的 V：<code>[1, 0, 1]</code>
+          </div>
+        </article>
+      </div>
+
+      <div class="controls">
+        <span class="control-label">查看哪个位置的注意力行：</span>
+        <div class="chip-row" id="qkvChips"></div>
+        <label class="check">
+          <input type="checkbox" id="scaleToggle" checked>
+          保留 ÷√<span class="math">d<sub>k</sub></span> 缩放
+        </label>
+      </div>
+      <p class="mode-text" id="qkvModeNote"></p>
+      <p class="token-caption">
+        权重条百分比保留 1 位小数，加权和公式中的权重保留 4 位小数，向量保留 2 位；未舍入的权重严格相加为 100%。
+        用屏幕上的显示值手算，百分比相加最多可能差 0.2 个百分点，乘积末位可能差 0.01。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>候选词（位置 j）</th>
+              <th>键向量 <span class="math">k<sub>j</sub></span></th>
+              <th>点积打分 <span class="math">q<sub>i</sub> · k<sub>j</sub></span></th>
+              <th>缩放与遮罩后分数</th>
+              <th>Softmax 权重 <span class="math">α<sub>ij</sub></span></th>
+              <th>值向量 <span class="math">v<sub>j</sub></span></th>
+            </tr>
+          </thead>
+          <tbody id="qkvRows"></tbody>
+        </table>
+      </div>
+      <details class="glossary">
+        <summary>默认位置「它」的 Softmax 展开（缩放开启，点开看算术）</summary>
+        <p class="token-caption">
+          <span class="math">q · k</span> 的原始分数（表中第 3 列）先除以 <span class="math">√4 = 2</span>，得到
+          <code>[4.80, 2.40, 3.20, 0.00] ÷ 2 = [2.40, 1.20, 1.60, 0.00]</code>；
+          取指数得到 <code>[11.02, 3.32, 4.95, 1.00]</code>，按未舍入值相加约 <code>20.30</code>；
+          再逐项除以 20.30，得到权重约 <code>[54.3%, 16.4%, 24.4%, 4.9%]</code>。
+          这里的位置「它」在最末尾，因果遮罩不会挡住前面任何位置。
+        </p>
+      </details>
+      <p class="mode-text">
+        <strong>因果遮罩在数学上怎么生效？</strong>在进入 Softmax 之前，把当前位置右边（<span class="math">j &gt; i</span>）的分数直接设为 <span class="math">-∞</span>（负无穷）。因为 Softmax 先算指数 <span class="math">e<sup>score</sup></span>，而 <span class="math">e<sup>-∞</sup> = 0</span>，右边未见位置的权重自然变成 0%，且左边可见位置的权重之和仍严格为 100%。
+      </p>
+
+      <div class="result-box">
+        <h3>最后一步：按权重把 V 加起来</h3>
+        <p id="resultBoxText">
+          这就是当前位置「它」算完注意力后得到的新表示。它把能看到的词的 V 按权重加起来；
+          被因果遮罩挡住的位置不贡献信息。
+        </p>
+        <div class="vec-list" id="resultVector"></div>
+        <p class="sum-line" id="resultSum"></p>
+        <div class="concentration" id="resultNote" aria-live="polite"></div>
+      </div>
+
+      <div class="formula-card">
+        <div class="formula-label">一个公式看完整个流程</div>
+        <div class="formula" role="img" aria-label="Attention(Q,K,V) 等于 softmax(Q K 的转置除以根号下 d 下标 k) 乘以 V">
+          Attention(<span class="f-accent">Q</span>, <span class="f-blue">K</span>, <span class="f-green">V</span>)
+          = softmax(
+          <span class="f-accent">Q</span><span class="f-blue">K</span><sup>T</sup> / √<span class="f-blue">d</span><sub>k</sub>
+          ) <span class="f-green">V</span>
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>QK<sup>T</sup></b>每个位置的 Q 给所有可看位置的 K 打分，得到“谁对谁感兴趣”的表。上标 T 表示转置。</div>
+          <div class="annotation"><b>÷ √<span class="math">d<sub>k</sub></span></b>把分数缩放回温和范围，防止 softmax 变成“只看一个词”。</div>
+          <div class="annotation"><b>softmax</b>把分数变成 0~100% 的权重；未舍入时每一行加起来等于 100%。</div>
+          <div class="annotation"><b>× V</b>按百分比把每个词的干货信息加权加起来。</div>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>这页的 Q/K/V 是例题数字。</strong>
+        真实模型第 1 层的输入 X 来自 token 向量加位置编码；第 2 层起，Q/K/V 来自上一层 block 的输出 H<sup>(l-1)</sup>（递推见本节开头的 origin box）。
+        这里把 <span class="math">d<sub>k</sub></span> 设成 4、<span class="math">d<sub>v</sub></span> 设成 3 方便手算；原论文 base 配置是
+        <span class="math">d<sub>k</sub> = d<sub>v</sub> = 64</span>。位置编码、LayerNorm、残差和 FFN 见
+        <a class="inline-link" href="#transformer">注意力之外的零件</a>。
+      </p>
+    </section>
+
+    <!-- ==================== 04 · Multi-head ==================== -->
+    <section class="lesson" id="heads">
+      <div class="section-head">
+        <div class="section-index">04 · Multi-head & causal mask</div>
+        <h2>多头注意力：并行几组 Q/K/V 视角</h2>
+        <p class="lead-copy">
+          一组 Q/K/V 只能产生一张“关注谁”的表。但一句话里往往同时存在多种关系：
+          谁指谁、谁对谁做了什么、谁和谁挨着。于是模型并行做多组 Q/K/V，
+          每组叫一个<strong>头（head）</strong>，让它们各自学一种视角——这就是<strong>多头注意力</strong>。
+        </p>
+      </div>
+
+      <div class="head-tabs" role="tablist" aria-label="选择注意力头">
+        <button class="head-tab active" type="button" role="tab" aria-selected="true" data-head="0">头 1（QK 计算）</button>
+        <button class="head-tab" type="button" role="tab" aria-selected="false" data-head="1">头 2（手写示例）</button>
+      </div>
+
+      <div class="head-layout">
+        <div class="matrix-panel">
+          <div class="matrix-title">行 = 当前查看位置（query）　列 = 被看位置（key）　数字 = 这一行分给它的注意力权重</div>
+          <div class="matrix-wrap">
+            <div class="matrix" id="attentionMatrix" aria-live="polite"></div>
+          </div>
+          <div class="matrix-legend">
+            <span>颜色越深，注意力越集中</span>
+            <span class="scale">
+              低 <i></i><i></i><i></i> 高
+            </span>
+          </div>
+        </div>
+
+        <div class="head-explain">
+          <span class="tag-soft" id="headTag">头 1（QK 计算）</span>
+          <h3 id="headTitle">查看某个位置的注意力行</h3>
+          <p id="headDesc"></p>
+          <p class="mode-text" id="headsModeNote"></p>
+          <p class="caption" id="maskCaption"></p>
+          <p class="caption">
+            示意说明：头 1 的权重由本页 Q/K 计算；头 2 的权重是手写的示例矩阵，不是由头 2 的 Q/K 算出来的，只用来对比两种分布。
+            真实模型每个头都有自己的 <span class="math">W<sup>Q</sup></span>、<span class="math">W<sup>K</sup></span>、<span class="math">W<sup>V</sup></span>；
+            这些头是训练学出来的，不一定会自动对应人类语法角色；原论文 base 配置有 8 个头，这里只展示 2 个用于对比。
+          </p>
+        </div>
+      </div>
+
+      <div class="multi-flow" aria-label="多头注意力的合并过程">
+        <div class="flow-step"><strong>① 拆出多个头</strong>把 Q/K/V 分给 h 个头，每个头只算一部分维度。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>② 各算各的注意力</strong>每个头得到自己的一份“加权求和”结果。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>③ 拼接</strong>把所有头的结果首尾拼起来，恢复原来的向量长度。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>④ 线性变换</strong>乘一个输出矩阵 <span class="math">W<sup>O</sup></span>，把多头的意见融合成最终输出。</div>
+      </div>
+
+      <p class="note">
+        <strong>自注意力（Self-Attention）</strong>：Q、K、V 都来自同一句话。
+        生成式大模型（GPT、Qwen、DeepSeek 等）用的就是带因果遮罩的自注意力。
+        <strong>交叉注意力（Cross-Attention）</strong>则是 Q 来自一句话、K/V 来自另一句话，经典翻译模型会用。
+      </p>
+    </section>
+
+    <!-- ==================== 05 · Other parts ==================== -->
+    <section class="lesson" id="transformer">
+      <div class="section-head">
+        <div class="section-index">05 · Beyond attention</div>
+        <h2>注意力之外：位置编码、层归一化、残差和 FFN</h2>
+        <p class="lead-copy">
+          注意力只负责“位置与位置交换信息”。Transformer 还需要位置编码、残差连接、层归一化、前馈网络。
+          原论文把位置编码加在进入 block 之前；残差、层归一化和 FFN 在 block 内部。
+          位置编码提供顺序信息；残差连接和层归一化让深层网络稳定训练；FFN 在每个位置独立加工特征。
+        </p>
+      </div>
+
+      <div class="pe-lab" id="pe-lab">
+        <div class="pe-head">
+          <span class="logic-badge">位置编码小实验</span>
+          <h3>为什么需要位置编码？</h3>
+          <p>
+            注意力只按内容计算“谁和谁相关”，它本身不知道词的先后顺序。
+            位置编码给每个位置生成一个不同的向量，加到词向量上；这样同一个词放在第 0 位和第 1 位，送进 Transformer 的输入就不一样。
+            下面用 PE(pos)（Positional Encoding，位置编码）简称“位置 pos 的位置向量”。
+          </p>
+        </div>
+
+        <div class="pe-order" aria-label="词序不同的例子">
+          <div class="pe-order-card">
+            <span class="pe-order-label">这两句话用的是同样的词</span>
+            <div class="pe-tokens">
+              <span class="tok">猫</span>
+              <span class="tok">追</span>
+              <span class="tok">老鼠</span>
+            </div>
+          </div>
+          <div class="pe-order-sep">顺序不同</div>
+          <div class="pe-order-card">
+            <span class="pe-order-label">但意思完全不同</span>
+            <div class="pe-tokens">
+              <span class="tok">老鼠</span>
+              <span class="tok">追</span>
+              <span class="tok">猫</span>
+            </div>
+          </div>
+        </div>
+        <p class="pe-order-note">
+          没有位置信息时，注意力只按内容配对；它分不出“谁在前、谁在后”。
+          位置编码就是给第 0 个、第 1 个、第 2 个位置各贴一个不同的“座位号向量”。
+        </p>
+
+        <div class="pe-grid">
+          <div class="pe-table-wrap">
+            <div class="pe-table" id="peTable" role="group" aria-label="位置编码数值表"></div>
+            <p class="pe-table-note">
+              为了看清差异，这里把向量设为 4 维；原论文 base 是 512 维。位置从 0 开始数，数值保留两位小数；加法用未舍入值计算后再显示，手算末位可能差 0.01。
+            </p>
+          </div>
+          <div class="pe-readout" id="peReadout" aria-live="polite"></div>
+        </div>
+
+        <ul class="pe-bullets">
+          <li><strong>sin/cos 是什么？</strong>它们是周期性函数，数值会在 -1 到 1 之间来回变化；公式里第 2i 维用 sin、第 2i+1 维用 cos，i 是维度对的编号（从 0 开始）。</li>
+          <li><strong>为什么不同位置会不同？</strong>位置号 pos 变了，sin/cos 的值就变了，于是每个位置得到一组不同的数。</li>
+          <li><strong>为什么相邻位置好区分？</strong>前几个维度变化快，适合区分近处位置；后面的维度变化慢，覆盖更远距离。</li>
+          <li><strong>怎么用？</strong>把位置向量逐项加到词向量上，再送进 Transformer；它不是把词换成位置，而是在原向量上“加上座位号”。</li>
+          <li><strong>直接相加不会把词义和位置混在一起吗？</strong>并不是把二者隔在两组固定维度里：它们被加进同一个向量空间，同一个维度会同时承载两种信号的叠加。模型能够利用这种表示，一方面是因为高维空间容量足够、训练会让许多语义方向和周期性位置方向共存，后续的 Q/K/V 线性投影再决定读取哪些成分；另一方面，正余弦函数满足三角恒等式，使偏移 <span class="math">Δ</span> 步的位置向量 <span class="math">PE(pos + Δ)</span> 可以表示为 <span class="math">PE(pos)</span> 的线性变换，注意力层做内积时容易读出两个词之间的相对距离。<br><span class="mode-text">更准确地说，这是“分布式叠加表示”，不是“前一半维度装词义、后一半装位置”的物理隔离。</span></li>
+        </ul>
+        <p class="pe-formula-note">
+          公式在下面的“位置编码”卡片里。不看公式也可以先记住：<strong>同一个词，位置变了，输入向量就变了。</strong>
+        </p>
+      </div>
+
+      <div class="component-grid">
+        <article class="component-card">
+          <span class="tag">位置编码 · §4.1</span>
+          <h3>给每个位置贴“座位号”</h3>
+          <p>
+            注意力只按内容计算相关度，本身不知道词的先后顺序。位置编码给每个位置生成一个
+            与词向量同维度的向量，直接加到词向量上。原论文使用固定的 sin/cos 公式：
+          </p>
+          <div class="formula-mini">
+            <span class="math">PE(pos, 2i) = sin( pos / 10000<sup>2i / d<sub>model</sub></sup> )</span><br>
+            <span class="math">PE(pos, 2i+1) = cos( pos / 10000<sup>2i / d<sub>model</sub></sup> )</span>
+          </div>
+          <p>
+            这里 pos 是第几个位置（从 0 开始），i 是维度对的编号：
+            第 2i 维用 sin，第 2i+1 维用 cos。
+            i 越大，频率越低：小 i 变化快，能区分相邻位置；大 i 变化慢，携带远距离信息。
+            同一对 sin/cos 还能通过只依赖偏移 Δ 的线性变换表示相对位置。
+            注意：这里的 <span class="math">i</span> 是维度对编号，不是 token 位置；位置用 <span class="math">pos</span> 表示。
+            现代模型常用 RoPE、ALiBi 等变体（见
+            <a class="inline-link" href="#more">第 1 章其它 · 现代名词表</a>）。
+          </p>
+        </article>
+
+        <article class="component-card">
+          <span class="tag">归一化 · §4.3</span>
+          <h3>LayerNorm：把数字拉回稳定范围</h3>
+          <p>
+            对每个位置的 <span class="math">d<sub>model</sub></span> 个特征单独求均值和标准差，再标准化：
+          </p>
+          <div class="formula-mini">
+            μ = mean(v)　σ = sqrt(mean((v-μ)²) + ε)<br>
+            LayerNorm(v) = γ · (v-μ)/σ + β
+          </div>
+          <p>
+            ε 是很小的数（约 10^-6），防止除以 0；γ、β 是可学习参数，让模型自己决定每个维度
+            最后缩放多少、平移多少。目的是让深层网络的数值稳定、训练更平稳。
+          </p>
+        </article>
+
+        <article class="component-card">
+          <span class="tag">残差连接 · §4.3</span>
+          <h3>给子层加一条“保留原样”的捷径</h3>
+          <p>
+            <code>Output = Input + Sublayer(Input)</code>。即使子层学到的变换很差，
+            输出也至少保留原输入；网络只需要学习对输入做多少修改。梯度也更容易沿捷径传回浅层。
+          </p>
+          <p>
+            原论文是 Post-Norm：<code>LayerNorm(x + Sublayer(x))</code>；
+            现代模型常用 Pre-Norm：<code>x + Sublayer(LayerNorm(x))</code>。
+          </p>
+        </article>
+
+        <article class="component-card">
+          <span class="tag">FFN &amp; 激活函数 · §4.4</span>
+          <h3>每个位置独立进一个小网络</h3>
+          <p>注意力让位置之间交换信息；FFN 对每个位置单独加工，先升维再降维：</p>
+          <div class="formula-mini">
+            <span class="math">FFN(x) = max(0, xW<sub>1</sub> + b<sub>1</sub>)W<sub>2</sub> + b<sub>2</sub></span><br>
+            原论文 base：512 → 2048 → ReLU → 512
+          </div>
+          <p>
+            <span class="math">ReLU(z) = max(0, z)</span> 是激活函数：负数变 0，正数保留。
+            如果中间没有非线性，两层线性变换会合并成一层，叠再多层也等价于一层。
+            ReLU 导数简单（正数 1、负数 0），训练计算便宜；0 处不严格可导，实践中用次梯度处理。
+          </p>
+        </article>
+      </div>
+
+      <div class="arch-controls" role="group" aria-label="高亮 Transformer 组件">
+        <button class="arch-btn active" type="button" data-part="all">全部</button>
+        <button class="arch-btn" type="button" data-part="attn">只看注意力</button>
+        <button class="arch-btn" type="button" data-part="ffn">只看前馈网络 FFN</button>
+        <button class="arch-btn" type="button" data-part="norm">只看残差 &amp; 归一化</button>
+        <button class="arch-btn" type="button" data-part="embed">只看词向量 &amp; 位置信息</button>
+        <button class="arch-btn" type="button" data-part="head">只看输出头</button>
+      </div>
+
+      <div class="arch-layout">
+        <div class="arch-diagram" id="archDiagram" aria-label="Transformer 结构示意图">
+          <div class="arch-node embed" data-part="embed">
+            <span class="node-kicker">Input</span>
+            <strong>词向量 + 位置信息</strong>
+            <small>文字 → 数字身份证；再贴上“第几号座位”，因为注意力自己不知道顺序。</small>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-block">
+            <div class="arch-block-title">Transformer Block × N <span>同一套结构重复叠很多层</span></div>
+            <div class="arch-node attn" data-part="attn">
+              <span class="node-kicker">Token mixing</span>
+              <strong>多头注意力（Attention）</strong>
+              <small>词和词开会：算相关度、分权重、汇总信息。</small>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node norm" data-part="norm">
+              <span class="node-kicker">Add &amp; Norm</span>
+              <strong>残差相加 + 层归一化</strong>
+              <small>把这一层的输入原样加回来，再把数字拉回稳定范围。</small>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node ffn" data-part="ffn">
+              <span class="node-kicker">Per-token compute</span>
+              <strong>前馈网络（Feed Forward）</strong>
+              <small>每个词独立进一个小网络：先展开、做非线性加工、再压回原维度。</small>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node norm" data-part="norm">
+              <span class="node-kicker">Add &amp; Norm</span>
+              <strong>残差相加 + 层归一化</strong>
+              <small>再次保留原始信息、稳定数值。</small>
+            </div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-node head" data-part="head">
+            <span class="node-kicker">Output</span>
+            <strong>线性层 + Softmax</strong>
+            <small>给词表里的每个候选词打分，变成概率，选出下一个词。</small>
+          </div>
+        </div>
+
+        <div class="arch-detail">
+          <div class="detail-kicker" id="detailKicker">整条流水线</div>
+          <h3 id="detailTitle">注意力只是其中一个零件</h3>
+          <p id="detailBody"></p>
+          <div class="mini-formula" id="detailFormula"></div>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>一个 block 的固定顺序：</strong>多头注意力 → Add &amp; Norm → FFN → Add &amp; Norm；
+        原论文把这样的 block 堆叠 N 层。送进 block 之前，先把词向量
+        <span class="math">e<sub>i</sub></span> 和位置编码
+        <span class="math">PE(i)</span> 相加，得到输入
+        <span class="math">x<sub>i</sub></span>；最上面再接 Linear + Softmax 预测下一个 token。
+        <br><strong>图的范围：</strong>上图只画现代 Decoder-only 模型的一个 block（自注意力 + FFN），不是完整的 Encoder-Decoder；
+        2017 原论文的解码器 block 里还多一层交叉注意力（Q 来自解码器，K/V 来自编码器输出），见
+        <a class="inline-link" href="#more">06 节</a>。
+        <br><strong>Post-Norm 与现代 Pre-Norm 的区别：</strong>图中层内顺序采用原论文的 Post-Norm（先做残差相加，再过 LayerNorm）；现代主流大模型（如 LLaMA、Qwen、DeepSeek）通常改用 Pre-Norm（进入注意力和 FFN 子层之前先做 RMSNorm，子层输出直接通过残差加回主干流），让梯度顺着主干直通到底层，几十层深度的训练更稳定。
+      </p>
+
+      <details class="glossary">
+        <summary>术语小抄（点开查看）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>Token</dt><dd>模型读写文本的基本单位，不一定等于语言学上的词、字或标点；可能是一个词、字、标点，或词的一部分。具体切分由 tokenizer 决定。</dd></div>
+          <div class="glossary-item"><dt>Tokenizer / BPE</dt><dd>把文本切成 token 的组件。常见实现用 BPE 或 byte-level BPE：从较小片段开始，按语料统计合并高频相邻片段；词表不同，切分和 ID 就不同。</dd></div>
+          <div class="glossary-item"><dt>自回归</dt><dd>每次只生成 1 个 token，把它接到输入末尾，再预测下一个；模型自己的输出成为下一步输入。</dd></div>
+          <div class="glossary-item"><dt>采样 / 解码策略</dt><dd>模型先给出每个候选 token 的概率；贪心总取概率最大项，采样按概率随机选。温度会调整分布的陡峭程度；top-k 只在概率最高的 k 个候选里选，top-p 只在累计概率达到 p 的候选集合里选。它们不改变前向计算，只改变如何选词。</dd></div>
+          <div class="glossary-item"><dt>参数</dt><dd>训练时学出来的数字，例如 Embedding 表、投影矩阵 W 和输出头矩阵；推理时固定，不更新。</dd></div>
+          <div class="glossary-item"><dt>损失</dt><dd>衡量预测与真实下一个 token 的差距。语言模型常用交叉熵：给真实 token 的概率越低，损失越大。</dd></div>
+          <div class="glossary-item"><dt>训练 / 推理</dt><dd>训练会用真实文本计算损失并更新参数；推理参数固定，根据已有内容逐步预测下一个 token。训练时整句真实文本可并行处理，但因果遮罩阻止看未来。</dd></div>
+          <div class="glossary-item"><dt>前向计算 / 反向传播</dt><dd>前向是从输入一路算到输出；反向传播是根据输出与目标的误差，算出每个参数该往哪边改，再更新参数。</dd></div>
+          <div class="glossary-item"><dt>Embedding</dt><dd>词向量：给每个 Token 的一串数字表示，带有语义信息。</dd></div>
+          <div class="glossary-item"><dt>点积</dt><dd>两个向量对应位置相乘再相加。结果越大，通常表示越匹配。</dd></div>
+          <div class="glossary-item"><dt>Softmax</dt><dd>把一组任意分数 s_i 变成 <span class="math">e<sup>s<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>j</sub></sup></span>；结果都在 0 到 1 之间，总和为 1。</dd></div>
+          <div class="glossary-item"><dt>Logits / 输出头（LM Head）</dt><dd>最后一层输出向量乘上输出头矩阵后得到的一组原始分数（logits）；再用 Softmax 变成词表上的概率。输出头负责把 d_model 维向量映射到“词表大小”维。</dd></div>
+          <div class="glossary-item"><dt>隐藏状态</dt><dd>模型在某一层、某个位置算出的中间向量。第 l 层的输出记作 H^(l)；最后一层最后位置的隐藏状态会送进输出头。</dd></div>
+          <div class="glossary-item"><dt>EOS</dt><dd>End Of Sequence，结束符。它是词表中的一个特殊 token；采样到它时停止生成，它通常不显示在回答文本中。</dd></div>
+          <div class="glossary-item"><dt><span class="math">d<sub>k</sub></span></dt><dd>每个注意力头里 Q/K 向量的维度（k 来自 key）。除以 <span class="math">√d<sub>k</sub></span> 是为了缩放分数。</dd></div>
+          <div class="glossary-item"><dt>多头注意力</dt><dd>并行做多组注意力，每组有自己的投影，最后拼接融合。</dd></div>
+          <div class="glossary-item"><dt>因果遮罩</dt><dd>把未来位置的分数挡住（设为负无穷），使其权重为 0。</dd></div>
+          <div class="glossary-item"><dt>FFN</dt><dd>前馈网络，对每个 token 位置独立做非线性变换；经典实现是两层线性变换加激活函数，现代模型也有门控 FFN。</dd></div>
+          <div class="glossary-item"><dt>残差连接</dt><dd>输出 = 输入 + 子层输出，保留原始信息，便于深层训练。</dd></div>
+          <div class="glossary-item"><dt>LayerNorm</dt><dd>层归一化，对每个 token 位置的 d_model 个特征做标准化，让数值稳定、训练更平稳。</dd></div>
+          <div class="glossary-item"><dt>位置编码</dt><dd>给序列加入顺序信息，否则注意力无法区分“我爱你”和“你爱我”。</dd></div>
+          <div class="glossary-item"><dt>Decoder-only</dt><dd>只使用 Transformer 解码器部分的架构，生成式大模型的主流选择。</dd></div>
+        </dl>
+      </details>
+    </section>
+
+    <!-- ==================== 06 · Rest of chapter 1 ==================== -->
+    <section class="lesson" id="more">
+      <div class="section-head">
+        <div class="section-index">06 · Rest of chapter 1</div>
+        <h2>第 1 章其余内容：LLM、推理成本、现代名词与智能体概念</h2>
+        <p class="lead-copy">
+          这一节补齐原文第 2、3、4.5、5、6 节的主要概念：LLM 的定义与边界、应用和推理成本、
+          现代架构名词、提示词/上下文/RAG/Agent 等概念，以及原文三道测试题的参考答案。
+        </p>
+      </div>
+
+      <h3 class="section-subhead">LLM 的定义、发展与边界（原文 §2）</h3>
+      <div class="qa-grid">
+        <article class="qa-card">
+          <h3>LLM 是什么</h3>
+          <p>
+            在海量文本上训练的深度神经网络，核心任务是给定文本预测下一个最可能的 token。
+            “大”既指参数量大，也指训练数据量大；参数是模型中可学习的数字（M 是百万，B 是十亿）。
+            它在足够大的规模下会表现出理解、生成、翻译、代码等能力，但本质上仍是概率预测。
+          </p>
+        </article>
+        <article class="qa-card">
+          <h3>能力边界</h3>
+          <p>
+            可能产生<strong>幻觉</strong>（看起来合理但错误的输出）；知识受训练数据截止时间限制；
+            对超出<strong>上下文窗口</strong>的长文本记忆有限；也缺乏真正的人类式因果推理和实时外部感知。
+          </p>
+        </article>
+      </div>
+      <ul class="timeline">
+        <li>
+          <span class="year">2017</span>
+          <p><strong>Transformer</strong> 提出，用自注意力取代 RNN/CNN。RNN 逐个按顺序处理，难并行、长距离信息要经过很多步；自注意力让任意两个位置直接建立联系，并能利用矩阵运算并行计算。</p>
+        </li>
+        <li>
+          <span class="year">2018–2019</span>
+          <p><strong>BERT</strong>（双向编码器）和 <strong>GPT</strong>（自回归解码器）兴起；“预训练 + 微调”成为常见范式。预训练先在海量无标注文本上学通用规律，微调再用特定任务数据调整。</p>
+        </li>
+        <li>
+          <span class="year">2020</span>
+          <p><strong>GPT-3（175B 参数）</strong>展示少样本学习：提示里给少量示例，不更新参数也能完成新任务；规模效应受到重视。</p>
+        </li>
+        <li>
+          <span class="year">2022 至今</span>
+          <p>ChatGPT 带动应用；LLaMA、Qwen、DeepSeek 等开源模型发展；架构上出现 RoPE、GQA/MLA、RMSNorm、SwiGLU 等改进（见下方名词地图）。</p>
+        </li>
+      </ul>
+
+      <h3 class="section-subhead">应用与推理成本（原文 §3）</h3>
+      <p class="lead-copy">
+        典型应用包括对话问答、文本生成/写作/翻译、代码生成与辅助编程等。它们背后都依赖模型做<strong>推理</strong>
+        （使用训练好的模型生成输出），所以推理成本和延迟直接影响使用成本和用户体验。
+      </p>
+      <div class="qa-grid">
+        <article class="qa-card">
+          <h3>TTFT 与 TPOT</h3>
+          <p>
+            <strong>TTFT</strong>（Time To First Token，首 token 延迟）：从发送请求到收到第一个 token 等了多久。
+            <strong>TPOT</strong>（Time Per Output Token，单 token 延迟）：之后每生成一个 token 平均需要多久。
+            课程原文提到一个工程参考值：人眼阅读速度约 ≤150ms/token；这是原文引用的外部估算，不是本页测量结果。
+          </p>
+        </article>
+        <article class="qa-card">
+          <h3>KV Cache</h3>
+          <p>
+            自回归生成每生成一步都要参考前面的 token。前面 token 的 K/V 如果每次都重算，代价很高；
+            推理框架会把它们缓存起来。缓存占用的显存通常随序列长度和并发数增长。
+            容量不够时，推理系统会抢占或换出请求、驱逐可重算的前缀缓存块；活跃请求正在解码所需的 KV 若被丢掉，就必须重建或重算，成本和延迟都会上升。
+          </p>
+        </article>
+      </div>
+      <p class="note">
+        原文引用了一些测算和案例来说明 KV Cache 显存压力与缓存驱逐的额外成本；具体数字会随模型、硬件和负载变化，
+        机制就是上面的“缓存容量不够 → 丢弃 → 重复计算”。后面学习 SGLang 时，调度、显存管理、
+        相同开头内容的复用和批处理都会围绕这些问题展开。
+      </p>
+
+      <h3 class="section-subhead">原论文的整体结构（原文 §4 的图）</h3>
+      <p class="lead-copy">
+        原论文的架构由 <strong>Encoder（编码器）</strong>和 <strong>Decoder（解码器）</strong>组成。
+        编码器读输入序列：每个 block 是多头自注意力 + Add &amp; Norm + FFN + Add &amp; Norm。
+        解码器看已经生成的输出：先做带因果遮罩的自注意力，再做交叉注意力（Q 来自解码器，K/V 来自编码器输出），
+        经过 FFN 后由线性层 + Softmax 输出下一个 token 的概率。图里的 <code>N×</code> 表示 block 堆叠 N 层（原论文各 6 层）。
+        “Outputs (shifted right)”表示训练时把目标序列右移一位作为解码器输入。
+      </p>
+      <p class="note">
+        今天常用的生成式 LLM 多数只保留解码器部分（Decoder-only），但每个 block 里的
+        注意力、FFN、残差/归一化，以及自回归生成方式仍然成立。
+      </p>
+
+      <details class="glossary">
+        <summary>原文 §4.5 的 SOTA 名词地图（点开；SOTA = state of the art，当时最先进）</summary>
+        <p class="token-caption">
+          这张表只做名词地图：箭头表示常见的演进关系，不代表所有路线都互斥或必须严格按时间替代。
+          例如 MoE、RoPE、GQA、量化等可以同时使用在不同组件上；表中每个名词的白话解释在该行第三列。
+        </p>
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead>
+              <tr><th>方向</th><th>原文基础 → 演进</th><th>白话解释</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>整体架构</td>
+                <td>Encoder-Decoder → Decoder-only → MoE</td>
+                <td>Decoder-only 只保留解码器部分，是生成式 LLM 主流；MoE（混合专家）把 FFN 换成多个专家，由路由器每次选少数专家计算，增加容量但不一定全部计算。</td>
+              </tr>
+              <tr>
+                <td>位置编码</td>
+                <td>正余弦 → 可学习 → ALiBi → RoPE → NoPE</td>
+                <td>可学习位置编码给每个位置一个可训练向量；ALiBi 在注意力分数上加随距离变化的线性偏置；RoPE 按位置旋转 Q/K，让内积带相对位置；NoPE 不加显式位置编码，探索让结构自己学顺序。</td>
+              </tr>
+              <tr>
+                <td>注意力机制</td>
+                <td>MHA → MQA → GQA → MLA → NSA/DSA/KDA</td>
+                <td>MHA 每个 Q 头有独立 KV；MQA 所有 Q 头共享一个 KV 头；GQA 将 Q 头分组共享 KV；MLA 将 K/V 压成低维 latent 表示；NSA/DSA/KDA 是更近年的稀疏/高效注意力变体。</td>
+              </tr>
+              <tr>
+                <td>注意力范围</td>
+                <td>全局稠密 → 稀疏 → 滑动窗口 → 全局/局部混合</td>
+                <td>稠密是每个位置看全部；稀疏只看一部分；滑动窗口只看附近一段；混合是少数全局位置加局部窗口。</td>
+              </tr>
+              <tr>
+                <td>归一化</td>
+                <td>LayerNorm → RMSNorm → Pre+Post Norm / QK-Norm；Post-Norm → Pre-Norm</td>
+                <td>RMSNorm 不减均值、按均方根缩放，计算更省；QK-Norm 在打分前归一化 Q/K；Pre-Norm 在子层前归一化，比原论文的 Post-Norm 更常用于深层模型。</td>
+              </tr>
+              <tr>
+                <td>激活与 FFN</td>
+                <td>ReLU → GeLU → Swish → GLU（GeGLU/SwiGLU）；稠密 FFN → MoE FFN</td>
+                <td>GeLU/Swish 是更平滑的非线性函数；GLU 用一路输出作为门乘另一路（GeGLU/SwiGLU 分别用 GeLU/Swish）；MoE FFN 用多个专家替代单个 FFN。</td>
+              </tr>
+              <tr>
+                <td>KV 处理</td>
+                <td>无缓存 → KV Cache → KV 量化 → PagedAttention</td>
+                <td>缓存历史 K/V 避免重算；量化用更低位数存 K/V；PagedAttention 把 KV 缓存分块管理，减少碎片并方便共享。</td>
+              </tr>
+              <tr>
+                <td>长上下文</td>
+                <td>固定上下文 → RoPE 插值/扩展（NTK、YaRN 等）→ 长上下文架构</td>
+                <td>训练时只见过一定长度，推理时调整位置频率或扩展位置范围来处理更长文本；NTK-aware、YaRN 是具体方法。</td>
+              </tr>
+              <tr>
+                <td>计算精度</td>
+                <td>FP32 → FP16/BF16 → FP8 → INT8/INT4</td>
+                <td>用多少位（bit）存一个数。位数越低，显存和带宽占用越少，通常也更快，但可能损失精度；BF16 与 FP16 同为 16 位但动态范围等特性不同。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <h3 class="section-subhead">关键概念（原文 §5）</h3>
+      <div class="concept-grid">
+        <article class="concept-card">
+          <h3>Prompt 提示词</h3>
+          <p>你给模型的输入指令或问题；提示词工程是设计提示词，让输出更稳定、更可控。</p>
+        </article>
+        <article class="concept-card">
+          <h3>Context 上下文</h3>
+          <p>一次推理时提供给模型的全部信息，包括提示词、历史对话、外部资料；上下文工程是管理有限窗口里放什么信息。</p>
+        </article>
+        <article class="concept-card">
+          <h3>Skill 技能</h3>
+          <p>智能体系统里把某类任务的经验、流程、工具规则封装成可复用的模块，可以理解成给模型的操作手册/任务包。</p>
+        </article>
+        <article class="concept-card">
+          <h3>RAG 检索增强生成</h3>
+          <p>先从外部知识库检索相关内容，再把它们放进上下文让模型参考生成，用来缓解知识截止和幻觉。</p>
+        </article>
+        <article class="concept-card">
+          <h3>Agent 智能体</h3>
+          <p>能自主规划、调用工具、执行步骤并根据结果调整的软件系统；典型流程是拆解目标 → 调用技能/工具 → 验证结果。</p>
+        </article>
+        <article class="concept-card">
+          <h3>Harness 运行底座</h3>
+          <p>智能体的工程框架，负责任务调度、工具调用、记忆管理等；可以理解为“模型（大脑）+ Harness（手脚和神经系统）= Agent”。</p>
+        </article>
+      </div>
+      <p class="note">
+        <strong>Token / Embedding / 参数 / 自回归生成 / 上下文窗口 / 幻觉</strong>：
+        Token 是模型读写文本的基本单位，不一定等于语言学上的最小单位；Embedding 是 token 的向量表示；参数是模型可学习的数字；
+        自回归生成是每次把已生成内容作为输入继续预测下一个 token；上下文窗口是一次能处理的最大 token 数；
+        幻觉是模型生成看似合理但错误的内容。Token 与汉字的换算比例取决于具体 tokenizer，不是固定值。
+      </p>
+
+      <details class="glossary">
+        <summary>原文 §6 的三道测试题（点开看参考答案）</summary>
+        <ol class="def-list">
+          <li>
+            <strong>LLM 的核心能力是什么？为什么“预测下一个 token”能带来丰富能力？</strong>
+            核心是给定上文预测下一个最可能的 token。为了在大规模语料上预测准确，模型必须学会词法、语法、语义、事实和上下文规律；
+            当参数和数据规模足够大时，各种能力就会涌现。但它仍是概率预测，不是真正的知识数据库。
+          </li>
+          <li>
+            <strong>自注意力为什么需要位置编码？正余弦编码如何提供位置信息？</strong>
+            自注意力只按内容算相关度，不感知顺序；不加位置编码，词序打乱后模型无法区分。
+            正余弦编码用不同频率的 sin/cos 给每个位置生成固定、唯一的向量并与词向量相加；
+            高频区分近处，低频覆盖远处，还支持用线性变换表示相对位置。
+          </li>
+          <li>
+            <strong>残差连接和层归一化各自的作用？</strong>
+            残差连接把输入原样加到子层输出，保留信息、让梯度更容易回传，支撑深层网络；
+            层归一化对每个 token 的向量做标准化，让数值稳定，并用可学习的 γ、β 调整缩放和平移。
+          </li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- ==================== 07 · Quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">07 · Check yourself</div>
+        <h2>5 道题，检查你是不是真的懂了</h2>
+        <p class="lead-copy">先自己选，再看反馈。答错没关系，它就是为了帮你找到还没通的地方。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 5</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part I 第 1 章</span>
+      <span>token 切分/ID 来自 Qwen3-0.6B tokenizer；向量、权重和概率为教学示意，真实模型权重由训练得到。</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const tokens = ["小猫", "追", "毛线球", "它"];
+      const roles = ["主语", "动作", "宾语", "代词 · 指谁？"];
+      const D_K = 4;
+
+      // 教学示意：4 维 Q/K，3 维 V。
+      const Q = [
+        [1.5, 1.0, 0.0, 0.0],
+        [0.0, 1.5, 1.0, 0.0],
+        [1.0, 0.2, 1.8, 0.0],
+        [2.2, 0.4, 1.0, 0.0]
+      ];
+      const K = [
+        [2.0, 1.0, 0.0, 0.0],
+        [0.0, 1.0, 2.0, 0.0],
+        [1.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ];
+      const V = [
+        [1.0, 0.0, 1.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [1.0, 1.0, 1.0]
+      ];
+
+      // 示意用第二组头权重（每一行加起来为 1）。
+      const HEAD2 = [
+        [0.30, 0.50, 0.10, 0.10],
+        [0.20, 0.40, 0.30, 0.10],
+        [0.15, 0.50, 0.25, 0.10],
+        [0.12, 0.58, 0.12, 0.18]
+      ];
+
+      // 01 开放式问答示例的教学数据（不是真实模型权重）。
+      const exampleTokens = ["月亮", "像", "什么", "？"];
+      // Qwen3-0.6B tokenizer 对「月亮像什么？」的真实切分（add_special_tokens=False）。
+      const exampleTokenIds = [108194, 65101, 99245, 11319];
+      const exampleVectors = [
+        [0.9, 0.1, 0.2, 0.0],
+        [0.0, 0.8, 0.1, 0.2],
+        [0.2, 0.3, 0.8, 0.4],
+        [0.0, 0.0, 0.2, 0.9]
+      ];
+      const heroAutoregressiveSteps = [
+        {
+          appended: [],
+          inputMeta: "4 个 token（仅问题）",
+          lastToken: "？",
+          probMeta: "第 1 次前向 · 词表概率",
+          candidates: [
+            { name: "月亮", pct: 70, top: true },
+            { name: "它", pct: 15, top: false },
+            { name: "这", pct: 5, top: false },
+            { name: "其余", pct: 10, top: false }
+          ],
+          chosen: "月亮",
+          chosenNote: "→ 拼到输入末尾，作为第 2 步的新输入",
+          generatedSoFar: "月亮"
+        },
+        {
+          appended: ["月亮"],
+          inputMeta: "5 个 token（已拼回「月亮」）",
+          lastToken: "月亮",
+          probMeta: "第 2 次前向 · 词表概率",
+          candidates: [
+            { name: "像", pct: 78, top: true },
+            { name: "是", pct: 12, top: false },
+            { name: "弯", pct: 5, top: false },
+            { name: "其余", pct: 5, top: false }
+          ],
+          chosen: "像",
+          chosenNote: "→ 拼到输入末尾，作为第 3 步的新输入",
+          generatedSoFar: "月亮像"
+        },
+        {
+          appended: ["月亮", "像"],
+          inputMeta: "6 个 token（已拼回「月亮 像」）",
+          lastToken: "像",
+          probMeta: "第 3 次前向 · 词表概率",
+          candidates: [
+            { name: "玉盘", pct: 64, top: true },
+            { name: "小船", pct: 22, top: false },
+            { name: "银盘", pct: 9, top: false },
+            { name: "其余", pct: 5, top: false }
+          ],
+          chosen: "玉盘",
+          chosenNote: "→ 拼到输入末尾，作为第 4 步的新输入",
+          generatedSoFar: "月亮像玉盘"
+        },
+        {
+          appended: ["月亮", "像", "玉盘"],
+          inputMeta: "7 个 token（已拼回「月亮 像 玉盘」）",
+          lastToken: "玉盘",
+          probMeta: "第 4 次前向 · 词表概率",
+          candidates: [
+            { name: "EOS", pct: 85, top: true },
+            { name: "。", pct: 9, top: false },
+            { name: "一样", pct: 4, top: false },
+            { name: "其余", pct: 2, top: false }
+          ],
+          chosen: "EOS",
+          chosenNote: "→ 选中结束符 EOS，停止生成（EOS 不会显示在回答文本中）",
+          generatedSoFar: "月亮像玉盘"
+        }
+      ];
+      let heroStepIndex = 0;
+      let heroStepTimer = 0;
+      let heroStepAuto = true;
+      let heroStepHovered = false;
+
+      function renderHeroStep(stepIdx) {
+        heroStepIndex = ((stepIdx % heroAutoregressiveSteps.length) + heroAutoregressiveSteps.length) % heroAutoregressiveSteps.length;
+        const stepData = heroAutoregressiveSteps[heroStepIndex];
+        $$(".hc-step-btn").forEach((btn, idx) => {
+          const active = idx === heroStepIndex;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+        const inputMeta = $("#heroStepInputMeta");
+        if (inputMeta) inputMeta.textContent = stepData.inputMeta;
+        const heroPromptTokens = $("#heroPromptTokens");
+        if (heroPromptTokens) {
+          const baseHtml = exampleTokens.map((word) =>
+            `<span class="hc-token">${word}</span>`
+          ).join("");
+          const appendedHtml = stepData.appended.map((word, idx) =>
+            `<span class="hc-token appended ${idx === stepData.appended.length - 1 ? "latest" : ""}"><span class="hc-tag">+已接回</span>${word}</span>`
+          ).join("");
+          heroPromptTokens.innerHTML = baseHtml + appendedHtml;
+        }
+        const totalTokens = exampleTokens.length + stepData.appended.length;
+        const bridge = $("#heroBridgeText");
+        if (bridge) {
+          bridge.innerHTML =
+            `<strong>② 前向计算：</strong>${totalTokens} 个位置并行经过多层 Transformer → 取当前末尾位置<strong>「${stepData.lastToken}」</strong>的输出向量 → 输出头把它变成词表概率`;
+        }
+        const probMeta = $("#heroStepProbMeta");
+        if (probMeta) probMeta.textContent = stepData.probMeta;
+        const candList = $("#heroCandidatesList");
+        if (candList) {
+          candList.innerHTML = stepData.candidates.map((cand, idx) => `
+            <div class="hc-candidate ${cand.top ? "top" : ""}">
+              <span class="hc-cand-name">${cand.name}</span>
+              <span class="hc-cand-track"><span style="--w:${cand.pct}%;--d:${(0.04 + idx * 0.05).toFixed(2)}s"></span></span>
+              <b>${cand.pct}%</b>
+            </div>
+          `).join("");
+        }
+        const chosenToken = $("#heroChosenToken");
+        if (chosenToken) chosenToken.textContent = stepData.chosen;
+        const chosenNote = $("#heroChosenNote");
+        if (chosenNote) chosenNote.textContent = stepData.chosenNote;
+        const generatedSoFar = $("#heroGeneratedSoFar");
+        if (generatedSoFar) generatedSoFar.textContent = stepData.generatedSoFar;
+      }
+      const exampleAnswerPaths = [
+        ["月亮", "像", "一只", "弯弯", "的", "小船", "。"],
+        ["月亮", "像", "一个", "大玉盘", "。"]
+      ];
+      let genPathIndex = 0;
+      const exampleAttention = [0.34, 0.16, 0.40, 0.10];
+
+      const state = {
+        target: 3,
+        scale: true,
+        head: 0,
+        mask: true
+      };
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const vec = (a) => "[" + a.map((n) => Number(n.toFixed(2))).join(", ") + "]";
+      const pct = (n, digits = 1) => (n * 100).toFixed(digits) + "%";
+
+      function dot(a, b) {
+        return a.reduce((sum, value, i) => sum + value * b[i], 0);
+      }
+
+      function softmax(scores) {
+        const finite = scores.filter(Number.isFinite);
+        const max = Math.max(...finite);
+        const exps = scores.map((s) => Number.isFinite(s) ? Math.exp(s - max) : 0);
+        const sum = exps.reduce((a, b) => a + b, 0) || 1;
+        return exps.map((e) => e / sum);
+      }
+
+      function attentionRow(queryIndex, { withMask = false, scaled = true } = {}) {
+        const raw = K.map((k) => dot(Q[queryIndex], k));
+        const scores = raw.map((s) => scaled ? s / Math.sqrt(D_K) : s);
+        const maskedScores = scores.map((s, j) => (withMask && j > queryIndex) ? -Infinity : s);
+        const weights = softmax(maskedScores);
+        const context = V[0].map((_, dim) =>
+          weights.reduce((sum, weight, j) => sum + weight * V[j][dim], 0)
+        );
+        return { raw, scores, maskedScores, weights, context };
+      }
+
+      function secondHeadRow(queryIndex) {
+        let weights = HEAD2[queryIndex].slice();
+        if (state.mask) {
+          weights = weights.map((w, j) => j > queryIndex ? 0 : w);
+          const sum = weights.reduce((a, b) => a + b, 0) || 1;
+          weights = weights.map((w) => w / sum);
+        }
+        return weights;
+      }
+
+      function currentHeadWeights() {
+        if (state.head === 0) {
+          return tokens.map((_, i) => attentionRow(i, { withMask: state.mask, scaled: state.scale }).weights);
+        }
+        return tokens.map((_, i) => secondHeadRow(i));
+      }
+
+      function setTarget(index) {
+        state.target = index;
+        renderExplorer();
+        renderQKV();
+        renderHeads();
+      }
+
+      function renderModeLabels() {
+        const mode = state.mask ? "生成式解码器（因果遮罩开）" : "编码器式（无遮罩）";
+        const shortNote = state.mask
+          ? "每个位置只能看它自己和左边的词，看不到右边未来。"
+          : "每个位置可以看整句所有位置。";
+        const modeNote = $("#modeNote");
+        if (modeNote) modeNote.textContent = shortNote;
+        const qkvNote = $("#qkvModeNote");
+        if (qkvNote) {
+          qkvNote.textContent = `当前模式：${mode}。` +
+            (state.mask
+              ? "当前位置右边的未来位置已被遮罩，权重为 0（表格中会标记“遮罩”）。"
+              : "当前位置可以看到整句所有位置，所以即使靠前的词也能看后面的词。");
+        }
+        const headsNote = $("#headsModeNote");
+        if (headsNote) {
+          headsNote.textContent = `当前模式：${mode}。` +
+            (state.mask
+              ? "靠前的位置可看的范围有限；可在上面的「注意力模式」里切换。"
+              : "每个位置可看整句；可在上面的「注意力模式」里切换。");
+        }
+        const maskToggle = $("#maskToggle");
+        if (maskToggle) maskToggle.checked = state.mask;
+      }
+
+      function renderExampleData() {
+        const tokenStrip = $("#exampleTokens");
+        if (tokenStrip) {
+          tokenStrip.innerHTML = exampleTokens.map((word, i) =>
+            `<span class="tok"><span class="tok-idx">位置 ${i} · ID ${exampleTokenIds[i]}</span>${word}</span>`
+          ).join("");
+        }
+
+        const vectorWrap = $("#exampleVectors");
+        if (vectorWrap) {
+          let html = `<table class="vector-table"><thead><tr><th></th>${[0, 1, 2, 3].map((n) => `<th>维度 ${n}</th>`).join("")}</tr></thead><tbody>`;
+          exampleVectors.forEach((values, i) => {
+            html += `<tr><td>${exampleTokens[i]}</td>${values.map((v) => `<td>${v.toFixed(2)}</td>`).join("")}</tr>`;
+          });
+          vectorWrap.innerHTML = html + "</tbody></table>";
+        }
+
+        const peAddTable = $("#examplePeAddTable");
+        if (peAddTable) {
+          const rows = exampleTokens.map((word, i) => {
+            const embedding = exampleVectors[i];
+            const position = peValues(i);
+            const input = embedding.map((value, index) => value + position[index]);
+            return `
+              <tr>
+                <td>${word}</td>
+                <td>${formatPeVector(embedding)}</td>
+                <td>${formatPeVector(position)}</td>
+                <td>${formatPeVector(input)}</td>
+              </tr>
+            `;
+          }).join("");
+          peAddTable.innerHTML = `
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>词向量 e<sub>i</sub></th>
+                <th>位置编码 PE(i)</th>
+                <th>输入 x<sub>i</sub> = e<sub>i</sub> + PE(i)</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          `;
+        }
+
+        const grid = $("#exampleCausalGrid");
+        if (grid) {
+          let html = `<thead><tr><th></th>${exampleTokens.map((word) => `<th>${word}</th>`).join("")}</tr></thead><tbody>`;
+          exampleTokens.forEach((reader, i) => {
+            html += `<tr class="${i === exampleTokens.length - 1 ? "last-row" : ""}"><th class="row-label">${reader}</th>`;
+            exampleTokens.forEach((seen, j) => {
+              const visible = j <= i;
+              html += `<td class="${visible ? "visible" : "masked"}"
+                title="${reader} ${visible ? "能看" : "不能看"} ${seen}">${visible ? "✓" : "×"}</td>`;
+            });
+            html += "</tr>";
+          });
+          grid.innerHTML = html + "</tbody>";
+        }
+
+        const bars = $("#exampleAttnBars");
+        if (bars) {
+          bars.innerHTML = exampleTokens.map((word, i) =>
+            `<div class="attn-row">
+              <span class="attn-key">${word}</span>
+              <div class="attn-track"><span style="--w:${exampleAttention[i]}"></span></div>
+              <b>${Math.round(exampleAttention[i] * 100)}%</b>
+            </div>`
+          ).join("");
+        }
+
+        const primerText = $("#primerText");
+        if (primerText) primerText.textContent = exampleTokens.join("");
+        const primerTokenCount = $("#primerTokenCount");
+        if (primerTokenCount) primerTokenCount.textContent = `${exampleTokens.length} 个 token`;
+        const primerTokens = $("#primerTokens");
+        if (primerTokens) {
+          primerTokens.innerHTML = exampleTokens.map((word, i) =>
+            `<span class="tok">${word}<span class="tok-id-sub">ID ${exampleTokenIds[i]}</span></span>`
+          ).join("");
+        }
+        const primerVectors = $("#primerVectors");
+        if (primerVectors) {
+          primerVectors.innerHTML = exampleVectors.map((values, i) => `
+            <div class="primer-vector-row">
+              <span class="primer-vector-token">${exampleTokens[i]}</span>
+              <span>${values.map((value) => value.toFixed(2)).join(", ")}</span>
+            </div>
+          `).join("");
+        }
+        renderHeroStep(heroStepIndex);
+      }
+
+      /* ---------- Positional encoding lab ---------- */
+      const PE_D_MODEL = 4;
+      const PE_POSITIONS = 4;
+      const PE_EXAMPLE_VECTOR = [0.9, 0.1, 0.2, 0.0];
+      let peSelected = 1;
+
+      function peValue(pos, dim) {
+        const pair = Math.floor(dim / 2);
+        const angle = pos / Math.pow(10000, (2 * pair) / PE_D_MODEL);
+        return dim % 2 === 0 ? Math.sin(angle) : Math.cos(angle);
+      }
+
+      function peValues(pos) {
+        return Array.from({ length: PE_D_MODEL }, (_, dim) => peValue(pos, dim));
+      }
+
+      function formatPeVector(values) {
+        return `[${values.map((value) => value.toFixed(2)).join(", ")}]`;
+      }
+
+      function renderPeLab() {
+        const table = $("#peTable");
+        const readout = $("#peReadout");
+        if (!table || !readout) return;
+
+        const header = `
+          <div class="pe-row pe-head-row">
+            <span class="pe-pos">位置</span>
+            <span>维度 0</span>
+            <span>维度 1</span>
+            <span>维度 2</span>
+            <span>维度 3</span>
+          </div>
+        `;
+        const rows = Array.from({ length: PE_POSITIONS }, (_, pos) => {
+          const selected = pos === peSelected;
+          const values = peValues(pos);
+          return `
+            <button class="pe-row pe-row-button ${selected ? "selected" : ""}" type="button"
+              data-pe-pos="${pos}" aria-pressed="${selected}" aria-label="位置 ${pos} 的位置编码">
+              <span class="pe-pos">${pos}</span>
+              ${values.map((value) => `<span>${value.toFixed(2)}</span>`).join("")}
+            </button>
+          `;
+        }).join("");
+        table.innerHTML = header + rows;
+
+        const selectedValues = peValues(peSelected);
+        const sum = PE_EXAMPLE_VECTOR.map((value, index) => value + selectedValues[index]);
+        readout.innerHTML = `
+          <span class="pe-readout-label">选一个位置，看它对应的位置向量</span>
+          <strong>位置 ${peSelected} 的 PE</strong>
+          <span class="pe-readout-values">PE(${peSelected}) = ${formatPeVector(selectedValues)}</span>
+          <div class="pe-add-row">
+            <div class="pe-add-box">
+              <small>词向量 e（示意）</small>
+              <b>${formatPeVector(PE_EXAMPLE_VECTOR)}</b>
+            </div>
+            <span class="pe-op">+</span>
+            <div class="pe-add-box">
+              <small>位置向量 PE(${peSelected})</small>
+              <b>${formatPeVector(selectedValues)}</b>
+            </div>
+            <span class="pe-op">=</span>
+            <div class="pe-add-box result">
+              <small>送进 Transformer 的输入 x</small>
+              <b>${formatPeVector(sum)}</b>
+            </div>
+          </div>
+          <p class="pe-readout-note">
+            同一个词向量 e，加上不同位置的 PE，得到的输入向量 x 就不同。
+            这里是逐项相加，不是把位置向量拼在后面；e、PE 和数值都是教学示意。
+          </p>
+        `;
+      }
+
+      let genCount = 0;
+
+      function renderGenerator() {
+        const input = $("#genInputTokens");
+        if (!input) return;
+        const answerTokens = exampleAnswerPaths[genPathIndex];
+        const generated = answerTokens.slice(0, genCount);
+        const promptChips = exampleTokens.map((word) => `<span class="gen-token">${word}</span>`).join("");
+        const generatedChips = generated.map((word, i) =>
+          `<span class="gen-token generated ${i === genCount - 1 ? "new" : ""}">${word}</span>`
+        ).join("");
+        input.innerHTML = promptChips + generatedChips;
+        const answer = $("#genAnswer");
+        if (answer) {
+          answer.innerHTML = generated.length
+            ? generated.map((word, i) =>
+                `<span class="gen-token generated ${i === genCount - 1 ? "new" : ""}">${word}</span>`
+              ).join("")
+            : `<span class="gen-empty">还没有生成任何 token</span>`;
+        }
+        const status = $("#genStatus");
+        if (status) {
+          status.textContent = genCount === 0
+            ? `第 0 次前向 · 当前输入有 ${exampleTokens.length} 个 token`
+            : genCount === answerTokens.length
+              ? `生成完成：${answerTokens.join("")}（共 ${genCount} 个 token，${genCount} 次前向计算）`
+              : `第 ${genCount} 次前向之后 · 当前输入有 ${exampleTokens.length + genCount} 个 token`;
+        }
+        const next = $("#genNext");
+        if (next) {
+          next.disabled = genCount >= answerTokens.length;
+          next.textContent = genCount >= answerTokens.length ? "生成完成 ✓" : "生成下一个 token →";
+        }
+        const demo = $("#genDemo");
+        if (demo) demo.classList.toggle("is-complete", genCount >= answerTokens.length);
+      }
+
+      let tourIndex = 0;
+
+      function setTour(index) {
+        const slides = $$(".tour-slide");
+        if (!slides.length) return;
+        const max = slides.length - 1;
+        tourIndex = Math.max(0, Math.min(max, index));
+        slides.forEach((slide, i) => {
+          const active = i === tourIndex;
+          slide.classList.toggle("active", active);
+          slide.setAttribute("aria-hidden", String(!active));
+        });
+        $$(".tour-dot").forEach((dot, i) => {
+          const active = i === tourIndex;
+          dot.classList.toggle("active", active);
+          dot.setAttribute("aria-current", active ? "step" : "false");
+        });
+        const stageMap = [0, 1, 2, 3, 3, 4, 5];
+        const stage = stageMap[tourIndex] ?? 0;
+        $$(".process-node").forEach((node) => {
+          node.classList.toggle("active", Number(node.dataset.stage) === stage);
+        });
+        $("#tourProgress").textContent = `${tourIndex + 1} / ${slides.length}`;
+        $("#tourPrev").disabled = tourIndex === 0;
+        $("#tourNext").disabled = tourIndex === max;
+      }
+
+      function renderExplorer() {
+        const { weights } = attentionRow(state.target, { withMask: state.mask, scaled: state.scale });
+        const container = $("#explorerTokens");
+        container.innerHTML = tokens.map((word, i) => {
+          const masked = state.mask && i > state.target;
+          return `
+          <button class="token-card ${i === state.target ? "selected" : ""} ${masked ? "masked" : ""}" type="button"
+            data-token="${i}" aria-pressed="${i === state.target}" style="--w:${weights[i]}">
+            <span class="word">${word}</span>
+            <span class="sub">${masked ? "因果遮罩挡住" : roles[i]}</span>
+            <span class="bar"><span></span></span>
+            <span class="pct">${pct(weights[i])}</span>
+          </button>
+        `;
+        }).join("");
+
+        const best = weights.indexOf(Math.max(...weights));
+        const second = weights
+          .map((w, i) => ({ w, i }))
+          .filter(({ i }) => i !== best)
+          .sort((a, b) => b.w - a.w)[0];
+        const readWord = tokens[state.target];
+        if (state.mask) {
+          let text =
+            `当前查看的是位置 <strong>「${readWord}」</strong> 的注意力行。` +
+            `在因果遮罩下，它只能看自己和左边的位置。`;
+          if (state.target === 0) {
+            text +=
+              ` 位置 0 没有左边的词，所以 <strong>100% 的权重都给了自己</strong>；` +
+              `它看不到后面的「追」「毛线球」「它」。这是因果遮罩的结构限制：训练时用它防止偷看未来，推理时这个遮罩也保留。`;
+          } else {
+            text +=
+              ` 这一行最大权重给了「${tokens[best]}」（${pct(weights[best])}）` +
+              (second.w > 0 ? `，其次是「${tokens[second.i]}」（${pct(second.w)}）。` : "。");
+            if (state.target === 3) text += " 位置 3 在句尾，所以能看到前面三个位置。";
+          }
+          text += " 取消上方「因果遮罩」后，才会变成每个位置都能看整句的编码器式注意力。";
+          $("#explorerCaption").innerHTML = text;
+        } else {
+          $("#explorerCaption").innerHTML =
+            `当前查看的是位置 <strong>「${readWord}」</strong> 的注意力行。` +
+            `当前无遮罩，每个位置都可以和整句所有位置打分，所以即使「小猫」在最前面，也会看到后面的词：` +
+            `最大权重是「${tokens[best]}」（${pct(weights[best])}），` +
+            `其次是「${tokens[second.i]}」（${pct(second.w)}）。` +
+            "这只是编码器式自注意力的行为；生成式解码器默认会打开因果遮罩。";
+        }
+        renderModeLabels();
+      }
+
+      function renderQKV() {
+        const target = state.target;
+        const q = Q[target];
+        const row = attentionRow(target, { withMask: state.mask, scaled: state.scale });
+
+        $("#qValue").textContent = vec(q);
+        $("#qTargetWord").textContent = `「${tokens[target]}」`;
+
+        $("#qkvChips").innerHTML = tokens.map((word, i) => `
+          <button class="chip ${i === target ? "active" : ""}" type="button" data-target="${i}"
+            aria-pressed="${i === target}">${word}${i === target ? "（当前）" : ""}</button>
+        `).join("");
+
+        $("#qkvRows").innerHTML = tokens.map((word, i) => {
+          const masked = state.mask && i > target;
+          const scoreText = masked
+            ? "-∞（已遮罩）"
+            : (state.scale ? `${row.scores[i].toFixed(2)}（÷√4）` : `${row.raw[i].toFixed(2)}（未缩放）`);
+          const dotBreakdown = q.map((qv, d) => `${qv}×${K[i][d]}`).join(" + ");
+          return `
+            <tr class="${i === target ? "row-self" : ""} ${masked ? "row-masked" : ""}">
+              <td><strong>${word}</strong>${i === target ? '<span class="small-tag">当前词</span>' : ""}${masked ? '<span class="small-tag">遮罩</span>' : ""}</td>
+              <td><code>${vec(K[i])}</code></td>
+              <td><strong>${row.raw[i].toFixed(1)}</strong><span class="dot-calc">${dotBreakdown}</span></td>
+              <td>${scoreText}</td>
+              <td>
+                <span class="wbar" style="--w:${row.weights[i]}"><span></span></span>
+                ${pct(row.weights[i])}
+              </td>
+              <td><code>${vec(V[i])}</code></td>
+            </tr>
+          `;
+        }).join("");
+
+        $("#resultVector").innerHTML = row.context.map((value, i) => `
+          <span class="vec-chip">输出维度 ${i}　<b>${value.toFixed(2)}</b></span>
+        `).join("");
+
+        const weightedParts = row.weights.map((w, i) => `${w.toFixed(4)} × ${vec(V[i])}`);
+        $("#resultSum").textContent = "≈ " + weightedParts.join("  +  ") + "  =  " + vec(row.context);
+
+        const maxWeight = Math.max(...row.weights);
+        const maxIndex = row.weights.indexOf(maxWeight);
+        const visibleWords = tokens.filter((_, i) => !state.mask || i <= target);
+        const visibilityText = state.mask
+          ? `当前因果遮罩下，它能看到这 ${visibleWords.length} 个词（${visibleWords.join("、")}）`
+          : `当前没有遮罩，它能看到整句 ${visibleWords.length} 个词（${visibleWords.join("、")}）`;
+        $("#resultBoxText").textContent =
+          `这就是当前位置「${tokens[target]}」算完注意力后得到的新表示。` +
+          `${visibilityText}，并把这些词的 V 按权重加起来。`;
+        let concentrationText;
+        if (visibleWords.length === 1) {
+          concentrationText =
+            `当前只有 1 个可见位置（其余位置被因果遮罩挡住），权重只能 100% 来自「${tokens[maxIndex]}」；` +
+            `这不是 softmax 主动偏爱某个词，而是候选范围只剩一个。`;
+        } else if (maxWeight >= 0.85) {
+          concentrationText = `权重高度集中在「${tokens[maxIndex]}」，其余可见位置只分到很少的权重。`;
+        } else if (maxWeight >= 0.6) {
+          concentrationText = `权重比较集中；其余位置仍分到一部分权重。`;
+        } else {
+          concentrationText = `权重分配相对分散，多个位置能共同贡献信息。`;
+        }
+        $("#resultNote").innerHTML = state.scale
+          ? `<span class="pill">缩放已开启</span> 最大权重：${pct(maxWeight)} →「${tokens[maxIndex]}」。${concentrationText}`
+          : visibleWords.length === 1
+            ? `<span class="pill">缩放已关闭</span> 最大权重：${pct(maxWeight)} →「${tokens[maxIndex]}」。这里只有一个可见位置，是否缩放都不会改变 100% 的权重。`
+            : `<span class="pill">缩放已关闭</span> 最大权重：${pct(maxWeight)} →「${tokens[maxIndex]}」。${concentrationText} 分数较大时，softmax 更容易集中到少数位置——这正是需要 ÷√<span class='math'>d<sub>k</sub></span> 的原因之一。`;
+        renderModeLabels();
+      }
+
+      function renderHeads() {
+        const weights = currentHeadWeights();
+        const matrix = $("#attentionMatrix");
+        const activeHead = state.head;
+        const headTag = activeHead === 0 ? "头 1（QK 计算）" : "头 2（手写示例）";
+
+        $$(".head-tab").forEach((tab) => {
+          const isActive = Number(tab.dataset.head) === activeHead;
+          tab.classList.toggle("active", isActive);
+          tab.setAttribute("aria-selected", String(isActive));
+        });
+
+        let html = `<div class="matrix-row matrix-head">
+          <div class="matrix-corner">查看 ↓<br>被看 →</div>
+          ${tokens.map((word) => `<div class="matrix-col-label">${word}</div>`).join("")}
+        </div>`;
+
+        weights.forEach((rowWeights, i) => {
+          html += `<div class="matrix-row">
+            <button class="matrix-row-label ${i === state.target ? "selected" : ""}" type="button"
+              data-target="${i}" aria-label="查看位置 ${tokens[i]} 的注意力行">${tokens[i]}</button>
+            ${rowWeights.map((weight, j) => {
+              const isMasked = state.mask && j > i;
+              return `<div class="matrix-cell ${isMasked ? "masked" : ""}"
+                style="--w:${weight}"
+                title="查看位置「${tokens[i]}」时看「${tokens[j]}」：${pct(weight, 1)}">
+                ${isMasked ? "×" : `<span>${pct(weight)}</span>`}
+              </div>`;
+            }).join("")}
+          </div>`;
+        });
+        matrix.innerHTML = html;
+
+        const targetWeights = weights[state.target];
+        const best = targetWeights.indexOf(Math.max(...targetWeights));
+        $("#headTag").textContent = headTag;
+        $("#headTitle").textContent = `查看位置「${tokens[state.target]}」时，最关注「${tokens[best]}」`;
+        $("#headDesc").innerHTML =
+          `在「${tokens[state.target]}」这一行（当前位置的 query），最大的权重给了 <strong>「${tokens[best]}」</strong>（${pct(targetWeights[best])}）。` +
+          (activeHead === 0
+            ? "头 1 的权重由本页 Q/K 计算；切到头 2 可以对比另一种分布。"
+            : "头 2 的权重是手写的示例矩阵，不是由 Q/K 算出来的，只用来展示“多头会产生不同分布”；真实模型里每个头有自己的投影矩阵。");
+
+        $("#maskCaption").innerHTML = state.mask
+          ? "已开启遮罩：矩阵右上角的未来位置被打上了 ×，权重为 0。每个位置只能看自己和左边的词，不能偷看未来。"
+          : "当前无遮罩：每个词可以看到整句话。这是编码器式自注意力；生成式解码器默认不这样，它必须打开因果遮罩，否则训练时会偷看未来。";
+        renderModeLabels();
+      }
+
+      // ---------- Architecture highlight ----------
+      const archDetails = {
+        all: {
+          kicker: "整条流水线",
+          title: "一个 Transformer Block 的完整流程",
+          body: "输入先变成带位置信息的向量，然后进入重复 N 层的 Transformer Block：每一层都做“注意力 → 残差/归一化 → FFN → 残差/归一化”，最后经过输出头，预测下一个词。",
+          formula: "输入 → Block × N → Linear → Softmax → 下一个词"
+        },
+        attn: {
+          kicker: "核心零件 · 词与词沟通",
+          title: "多头注意力（Multi-Head Attention）",
+          body: "让每个位置去“看”其他位置：Q 和 K 算出相关性，softmax 给出权重，再按权重汇总 V 的信息。如果没有它，每个词只能孤立地处理自己。",
+          formula: "Attention(<span class='math'>Q</span>, <span class='math'>K</span>, <span class='math'>V</span>) = softmax(<span class='math'>QK<sup>T</sup></span> / √<span class='math'>d<sub>k</sub></span>) <span class='math'>V</span>"
+        },
+        ffn: {
+          kicker: "核心零件 · 独立加工",
+          title: "前馈网络（Feed Forward Network）",
+          body: "注意力负责词和词交换信息；FFN 负责对每个位置独立做非线性变换——通常先扩到更宽（比如 4 倍），经过激活函数，再压回原维度。可以把它理解成每个词工位上的“深加工”。",
+          formula: "<span class='math'>FFN(x) = 激活(xW<sub>1</sub> + b<sub>1</sub>)W<sub>2</sub> + b<sub>2</sub></span>"
+        },
+        norm: {
+          kicker: "稳定器",
+          title: "残差连接 + 层归一化（Add & Norm）",
+          body: "残差把子层输入原样加回来（输出 = 输入 + 子层输出），防止信息在深层传递时丢失；层归一化把数字拉回稳定范围，防止数值过大或过小。两者一起让几十层网络能稳定训练。",
+          formula: "<span class='math'>Output = LayerNorm(x + Sublayer(x))</span>"
+        },
+        embed: {
+          kicker: "输入准备",
+          title: "词向量 + 位置信息",
+          body: "文字先切成 Token，再变成向量（Embedding）。因为注意力本身不知道先后顺序，还要加上位置编码，告诉模型每个词坐在第几个位置。",
+          formula: "输入 = Token 向量 + 位置编码"
+        },
+        head: {
+          kicker: "输出准备",
+          title: "线性层 + Softmax",
+          body: "把最后一层的向量映射到整个词表大小，给每个候选词打分，再经 Softmax 变成概率。选一个词作为下一个输出，然后把它接回输入继续下一轮——这就是自回归生成。",
+          formula: "<span class='math'>P(下一个词) = softmax(hW + b)</span>"
+        }
+      };
+
+      function highlightArch(part) {
+        const nodes = $$("#archDiagram [data-part]");
+        nodes.forEach((node) => {
+          node.classList.toggle("dim", part !== "all" && node.dataset.part !== part);
+        });
+        const detail = archDetails[part] || archDetails.all;
+        $("#detailKicker").textContent = detail.kicker;
+        $("#detailTitle").textContent = detail.title;
+        $("#detailBody").textContent = detail.body;
+        $("#detailFormula").innerHTML = detail.formula;
+        $$(".arch-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.part === part);
+        });
+      }
+
+      // ---------- Quiz ----------
+      const quizData = [
+        {
+          q: "真实模型里，注意力层中的 Q/K/V 数值是怎么来的？",
+          options: [
+            "从词表里直接查出来的固定向量",
+            "由该层的输入（第 1 层是词向量加位置编码，之后是上一层输出）乘该层训练好的 <span class='math'>W<sup>Q</sup></span>、<span class='math'>W<sup>K</sup></span>、<span class='math'>W<sup>V</sup></span> 得到",
+            "模型为每个句子手工填写的",
+            "直接等于词向量，没有任何变换",
+          ],
+          answer: 1,
+          explain: "Q/K/V 是每一层用该层的参数矩阵对当层输入做投影得到的结果。第 1 层输入来自 Embedding 表查表并加上位置编码，记为 X；第 2 层起输入是上一层 block 的输出 H。它们是中间结果，不是词表查表得到的，也不是手工设定。"
+        },
+        {
+          q: "计算注意力时，为什么要除以 <span class='math'>√d<sub>k</sub></span>？",
+          options: [
+            "为了把 Token 数量变少",
+            "为了让分数不至于过大，避免 softmax 过度集中在某一个词上",
+            "为了让 Q 和 K 完全相等",
+            "为了加快模型下载",
+          ],
+          answer: 1,
+          explain: "点积会随着维度增大而变大。分数差距太大时，softmax 会几乎把全部权重给一个词，训练时梯度也会变得很小。除以 <span class='math'>√d<sub>k</sub></span> 能把分数缩放到温和范围。"
+        },
+        {
+          q: "关于生成式模型的输出和注意力计算，下面哪句话是对的？",
+          options: [
+            "生成 token 是顺序的；一次前向计算内部可以并行；因果遮罩让每个位置只能看自己和左边",
+            "注意力层会从左到右逐个位置计算，所以不能并行",
+            "因果遮罩的作用是让模型看到未来 token",
+            "每生成一个 token，模型都会更新一次参数",
+          ],
+          answer: 0,
+          explain: "生成 token 是外层循环，每次预测下一个；一次前向计算内部，当前上下文的所有位置一起做矩阵运算。因果遮罩限制可见范围，不改变“内部并行”的事实；推理不会更新参数。"
+        },
+        {
+          q: "FFN 里的 ReLU 为什么重要？",
+          options: [
+            "它把矩阵乘法变成加法",
+            "它提供非线性；没有它，多层线性变换会合并成一层",
+            "它负责生成位置编码",
+            "它只用于缩短句子长度",
+          ],
+          answer: 1,
+          explain: "<span class='math'>ReLU(z) = max(0, z)</span> 是非线性激活。若没有非线性，连续几层线性变换 <span class='math'>W<sub>2</sub>(W<sub>1</sub>x)</span> 还是一个线性变换，深度失去意义。ReLU 导数简单，计算也便宜。"
+        },
+        {
+          q: "为什么 Transformer 还需要位置编码？",
+          options: [
+            "因为注意力只按内容算相关度，本身不感知顺序",
+            "因为位置编码可以让模型不更新参数",
+            "因为位置编码负责计算下一个 token 的概率",
+            "因为位置编码会把 token 数量变少",
+          ],
+          answer: 0,
+          explain: "自注意力不看先后顺序；位置编码用不同频率的 sin/cos（或其他变体）给每个位置生成向量，加到词向量上，模型才能区分顺序和相对位置。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+
+      function renderQuiz() {
+        const list = $("#quizList");
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-q="${qi}" data-o="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        const correct = quizData.reduce((sum, item, i) => sum + (quizRevealed[i] && quizAnswers[i] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        $("#quizScore").textContent = answered === quizData.length
+          ? `答对 ${correct} / ${quizData.length}`
+          : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+      }
+
+      // ---------- Event bindings ----------
+      document.addEventListener("click", (event) => {
+        const heroStepBtn = event.target.closest(".hc-step-btn");
+        if (heroStepBtn) {
+          heroStepAuto = false;
+          renderHeroStep(Number(heroStepBtn.dataset.heroStep));
+          const footRight = $("#heroStepFootRight");
+          if (footRight) footRight.textContent = "已定格在当前步 · 可点其它前向切换";
+          return;
+        }
+
+        const processNode = event.target.closest(".process-node");
+        if (processNode) {
+          const stageToSlide = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 6 };
+          const slide = stageToSlide[Number(processNode.dataset.stage)];
+          if (Number.isInteger(slide)) setTour(slide);
+          return;
+        }
+
+        const tourDot = event.target.closest(".tour-dot");
+        if (tourDot) {
+          setTour(Number(tourDot.dataset.slide));
+          return;
+        }
+
+        const tokenButton = event.target.closest("[data-token]");
+        if (tokenButton) {
+          setTarget(Number(tokenButton.dataset.token));
+          return;
+        }
+
+        const targetButton = event.target.closest("[data-target]");
+        if (targetButton) {
+          setTarget(Number(targetButton.dataset.target));
+          return;
+        }
+
+        const headTab = event.target.closest(".head-tab");
+        if (headTab) {
+          state.head = Number(headTab.dataset.head);
+          renderHeads();
+          return;
+        }
+
+        const archButton = event.target.closest(".arch-btn");
+        if (archButton) {
+          highlightArch(archButton.dataset.part);
+          return;
+        }
+
+        const option = event.target.closest(".option");
+        if (option) {
+          const qi = Number(option.dataset.q);
+          const oi = Number(option.dataset.o);
+          if (!quizRevealed[qi]) {
+            quizAnswers[qi] = oi;
+            quizRevealed[qi] = true;
+            renderQuiz();
+          }
+        }
+      });
+
+      $("#scaleToggle").addEventListener("change", (event) => {
+        state.scale = event.target.checked;
+        renderQKV();
+        renderExplorer();
+        renderHeads();
+      });
+
+      $("#maskToggle").addEventListener("change", (event) => {
+        state.mask = event.target.checked;
+        renderModeLabels();
+        renderExplorer();
+        renderQKV();
+        renderHeads();
+      });
+
+      $("#tourPrev").addEventListener("click", () => setTour(tourIndex - 1));
+      $("#tourNext").addEventListener("click", () => setTour(tourIndex + 1));
+
+      $("#genNext").addEventListener("click", () => {
+        if (genCount < exampleAnswerPaths[genPathIndex].length) {
+          genCount += 1;
+          renderGenerator();
+        }
+      });
+
+      $("#genReset").addEventListener("click", () => {
+        genCount = 0;
+        renderGenerator();
+      });
+
+      $("#genAlt").addEventListener("click", () => {
+        genPathIndex = (genPathIndex + 1) % exampleAnswerPaths.length;
+        genCount = 0;
+        renderGenerator();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const target = event.target;
+        if (target && target.closest && target.closest("input, textarea, select")) return;
+        const tour = $("#tour");
+        if (!tour) return;
+        const rect = tour.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        event.preventDefault();
+        setTour(tourIndex + (event.key === "ArrowRight" ? 1 : -1));
+      });
+
+      $("#quizReset").addEventListener("click", () => {
+        quizAnswers = quizData.map(() => null);
+        quizRevealed = quizData.map(() => false);
+        renderQuiz();
+      });
+
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+
+      function updateTocActive() {
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+
+      const peTableEl = $("#peTable");
+      if (peTableEl) {
+        peTableEl.addEventListener("click", (event) => {
+          const row = event.target.closest("[data-pe-pos]");
+          if (!row) return;
+          peSelected = Number(row.dataset.pePos);
+          renderPeLab();
+        });
+      }
+
+      // 初始化
+      renderExampleData();
+      renderGenerator();
+      renderPeLab();
+      setTour(0);
+      renderExplorer();
+      renderQKV();
+      renderHeads();
+      highlightArch("all");
+      renderQuiz();
+      updateTocActive();
+
+      const heroConsoleEl = $(".hero-console");
+      if (heroConsoleEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        heroConsoleEl.addEventListener("mouseenter", () => { heroStepHovered = true; });
+        heroConsoleEl.addEventListener("mouseleave", () => { heroStepHovered = false; });
+        heroStepTimer = window.setInterval(() => {
+          if (heroStepAuto && !heroStepHovered && document.visibilityState !== "hidden" &&
+              heroStepIndex < heroAutoregressiveSteps.length - 1) {
+            renderHeroStep(heroStepIndex + 1);
+            if (heroStepIndex === heroAutoregressiveSteps.length - 1) {
+              heroStepAuto = false;
+              const footRight = $("#heroStepFootRight");
+              if (footRight) footRight.textContent = "自动慢放结束 · 可点前向步骤重看";
+            }
+          }
+        }, 3000);
+      }
+
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+
+      function initReveal() {
+        const targets = $$(".section-head, .token-primer, .pe-lab, .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card, .roofline-chart, .roofline-readout, .ttft-widget, .pd-demo, .pipeline, .multi-flow, .table-wrap, .arch-layout, .quiz-list, .takeaway-row");
+        if (!targets.length) return;
+
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card, .roofline-chart, .ttft-widget, .token-primer, .pe-lab, .pd-demo");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

@@ -17,8 +17,8 @@
 
 ### Part I · 基础概念
 
-- [ ] LLM 与 Transformer 回顾
-- [ ] 推理：Prefill / Decode、compute-bound / memory-bound
+- [ ] LLM 与 Transformer 回顾 → [第 1 章互动精讲](course/chapter-1-llm-intro.html)
+- [ ] 推理：Prefill / Decode、compute-bound / memory-bound → [第 2 章互动精讲](course/chapter-2-inference-intro.html) · [Task 2 · 5 道测试题答案](course/chapter-2-inference-questions.md)
 - [ ] GPU 基础
 - [ ] KV Cache
 - [ ] Benchmark 指标：TTFT / TPOT / ITL / Goodput
