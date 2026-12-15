@@ -234,6 +234,16 @@
       font-size: .75rem;
       color: #858a90;
     }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group + a { }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
     .toc a:hover { background: #e2e4e6; color: var(--ink); }
     .toc a.active {
       background: linear-gradient(135deg, #181b20, #485567);
@@ -2239,16 +2249,21 @@
 
   <nav class="toc" aria-label="课程导航">
     <div class="wrap">
+      <span class="toc-group">总览</span>
       <a href="#example"><span class="num">01</span>自回归全流程</a>
+      <span class="toc-group">输入侧</span>
       <a href="#inputs"><span class="num">02</span>Token 与向量</a>
-      <a href="#shapes"><span class="num">02B</span>符号与维度</a>
-      <a href="#attention"><span class="num">03</span>注意力与 Q/K/V</a>
-      <a href="#qkv"><span class="num">03B</span>Q/K/V 与算术</a>
-      <a href="#heads"><span class="num">04</span>多头与遮罩</a>
-      <a href="#transformer"><span class="num">05</span>位置编码与其它零件</a>
-      <a href="#more"><span class="num">06</span>LLM、成本与生态</a>
-      <a href="#videos"><span class="num">06B</span>视频伴读</a>
-      <a href="#quiz"><span class="num">07</span>自测</a>
+      <a href="#shapes"><span class="num">03</span>符号与维度</a>
+      <span class="toc-group">注意力</span>
+      <a href="#attention"><span class="num">04</span>注意力是什么</a>
+      <a href="#qkv"><span class="num">05</span>Q/K/V 手算</a>
+      <a href="#heads"><span class="num">06</span>多头与遮罩</a>
+      <span class="toc-group">零件</span>
+      <a href="#transformer"><span class="num">07</span>其它零件</a>
+      <span class="toc-group">补充</span>
+      <a href="#more"><span class="num">08</span>LLM、成本与生态</a>
+      <a href="#videos"><span class="num">09</span>视频伴读</a>
+      <a href="#quiz"><span class="num">10</span>自测</a>
     </div>
   </nav>
 
@@ -2259,6 +2274,15 @@
       「原文 / 文章」指 DataWhale zero-to-sglang 第 1 章（<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC1%E7%AB%A0_LLM%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">章节原文</a>）。
       <br>原论文有 base / big 两套配置；本文例题采用 base（<span class="math">d<sub>model</sub> = 512</span>、<span class="math">h = 8</span>、<span class="math">d<sub>ff</sub> = 2048</span>、<span class="math">d<sub>k</sub> = d<sub>v</sub> = 64</span>），big 是 1024 / 16 / 4096。
       <br>主例子「月亮像什么？」的 token 切分和 ID 以 Qwen3-0.6B tokenizer 的实际输出为准；向量、注意力权重、概率等标为示意的数字是教学构造，不是某个真实模型的权重。
+    </div>
+    <div class="note">
+      <strong>本页阅读地图（先总览 → 再分解 → 后补充）：</strong>
+      <br><strong>01 总览</strong>：用开放问题把「预测一个词 → 接回输入 → 再预测」整条循环走一遍，再亲手做两个小实验；第一遍不求看懂每个数字。
+      <br><strong>02–03 输入侧</strong>：文字怎样变成向量，符号和维度怎样读。
+      <br><strong>04–06 注意力（本章核心）</strong>：04 建立直觉 → 05 逐行手算 → 06 扩展到多头与因果遮罩。
+      <br><strong>07 其它零件</strong>：位置编码、LayerNorm、残差、FFN，最后拼回完整结构图。
+      <br><strong>08–09 补充</strong>：原文其余概念、现代名词地图、视频伴读。　<strong>10 自测</strong>：6 道题检验。
+      <br>02–07 每节只深入 01 总览里的一个片段，是放大不是重复；目录已按阶段分组，可跳读。
     </div>
     <!-- ==================== 01 · Real example ==================== -->
     <section class="lesson" id="example">
@@ -2486,7 +2510,7 @@
             <p class="tour-line">
               这里的四根条是为了展示注意力分布而<strong>预置的教学示例</strong>，不是用本页前面的 Q/K 现场算出来的。
               <br>在真实模型里，权重来自每个 q 与 k 的点积，再经过缩放、因果遮罩和 softmax；可逐行验算的数字在
-              <a class="inline-link" href="#qkv">03B「Q/K/V」</a>。
+              <a class="inline-link" href="#qkv">05「Q/K/V 手算」</a>。
             </p>
           </article>
 
@@ -2794,10 +2818,10 @@
       </p>
     </section>
 
-    <!-- ==================== 02B · Symbols and shapes ==================== -->
+    <!-- ==================== 03 · Symbols and shapes ==================== -->
     <section class="lesson" id="shapes">
       <div class="section-head">
-        <div class="section-index">02B · Symbols &amp; shapes</div>
+        <div class="section-index">03 · Symbols &amp; shapes</div>
         <h2>先把字母和维度读明白：<span class="math">d<sub>k</sub></span> 的 k 是什么？</h2>
         <p class="lead-copy">
           这里不是新知识，而是把刚才出现的字母、下标、上标和矩阵维度逐个说明白。
@@ -2940,7 +2964,7 @@
     <!-- ==================== 03 · Attention ==================== -->
     <section class="lesson" id="attention">
       <div class="section-head">
-        <div class="section-index">03 · Attention</div>
+        <div class="section-index">04 · Attention</div>
         <h2>注意力：每个位置怎样向其它位置借信息</h2>
         <p class="lead-copy">
           在上面的问答里，最后的“？”从“月亮”“像”“什么”等位置吸收信息，
@@ -3002,16 +3026,16 @@
       </p>
     </section>
 
-    <!-- ==================== 03B · Q/K/V ==================== -->
+    <!-- ==================== 05 · Q/K/V ==================== -->
     <section class="lesson" id="qkv">
       <div class="section-head">
-        <div class="section-index">03B · Q/K/V &amp; shapes</div>
+        <div class="section-index">05 · Q/K/V, hand-calculated</div>
         <h2>Q/K/V 从哪来，<span class="math">d<sub>k</sub></span> 是什么，注意力怎么算</h2>
         <p class="lead-copy">
           这一节把“数字来源”和“注意力公式”接在一起。先认识 Q/K/V 三个角色，
           再一步步算分数、缩放、Softmax 和加权求和。下面沿用 4 位置手算小例子；
           它和上面“月亮像什么”走的是同一套机制。符号和矩阵形状可以回看
-          <a href="#shapes">02B「符号与维度」</a>。
+          <a href="#shapes">03「符号与维度」</a>。
         </p>
       </div>
 
@@ -3188,7 +3212,7 @@
     <!-- ==================== 04 · Multi-head ==================== -->
     <section class="lesson" id="heads">
       <div class="section-head">
-        <div class="section-index">04 · Multi-head & causal mask</div>
+        <div class="section-index">06 · Multi-head & causal mask</div>
         <h2>多头注意力：并行几组 Q/K/V 视角</h2>
         <p class="lead-copy">
           一组 Q/K/V 只能产生一张“关注谁”的表。但一句话里往往同时存在多种关系：
@@ -3250,7 +3274,7 @@
     <!-- ==================== 05 · Other parts ==================== -->
     <section class="lesson" id="transformer">
       <div class="section-head">
-        <div class="section-index">05 · Beyond attention</div>
+        <div class="section-index">07 · Beyond attention</div>
         <h2>注意力之外：位置编码、层归一化、残差和 FFN</h2>
         <p class="lead-copy">
           注意力只负责“位置与位置交换信息”。Transformer 还需要位置编码、残差连接、层归一化、前馈网络。
@@ -3454,7 +3478,7 @@
         <span class="math">x<sub>i</sub></span>；最上面再接 Linear + Softmax 预测下一个 token。
         <br><strong>图的范围：</strong>上图只画现代 Decoder-only 模型的一个 block（自注意力 + FFN），不是完整的 Encoder-Decoder；
         2017 原论文的解码器 block 里还多一层交叉注意力（Q 来自解码器，K/V 来自编码器输出），见
-        <a class="inline-link" href="#more">06 节</a>。
+        <a class="inline-link" href="#more">08 节</a>。
         <br><strong>Post-Norm 与现代 Pre-Norm 的区别：</strong>图中层内顺序采用原论文的 Post-Norm（先做残差相加，再过 LayerNorm）；现代主流大模型（如 LLaMA、Qwen、DeepSeek）通常改用 Pre-Norm（进入注意力和 FFN 子层之前先做 RMSNorm，子层输出直接通过残差加回主干流），让梯度顺着主干直通到底层，几十层深度的训练更稳定。
       </p>
 
@@ -3490,7 +3514,7 @@
     <!-- ==================== 06 · Rest of chapter 1 ==================== -->
     <section class="lesson" id="more">
       <div class="section-head">
-        <div class="section-index">06 · Rest of chapter 1</div>
+        <div class="section-index">08 · Rest of chapter 1</div>
         <h2>第 1 章其余内容：LLM、推理成本、现代名词与智能体概念</h2>
         <p class="lead-copy">
           这一节补齐原文第 2、3、4.5、5、6 节的主要概念：LLM 的定义与边界、应用和推理成本、
@@ -3696,10 +3720,10 @@
       </details>
     </section>
 
-    <!-- ==================== 06B · Video companion ==================== -->
+    <!-- ==================== 09 · Video companion ==================== -->
     <section class="lesson" id="videos">
       <div class="section-head">
-        <div class="section-index">06B · Video companion</div>
+        <div class="section-index">09 · Video companion</div>
         <h2>视频伴读：你发的三个视频，对应本页哪些节</h2>
         <p class="lead-copy">
           这三个视频都出自 3Blue1Brown 的 Grant Sanderson（第 3 个是他的一场可视化演讲）。
@@ -3714,7 +3738,7 @@
             用 GPT-3 的真实数字（词表 50,257、d<sub>model</sub>=12288、96 层）从里到外过一遍数据流：token → 词向量坐标（king−man+woman 例子）→ 注意力块 → 输出层 → 按温度 softmax 抽样 → 循环生成。
             <a class="inline-link" href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noreferrer">观看 ↗</a>
           </p>
-          <p class="mode-text">对应本页：「热身」卡 = 它的核心循环；02 词向量坐标；02B 符号与维度（视频里也逐项数参数）；hero 与 01 的“预测→接回”循环。</p>
+          <p class="mode-text">对应本页：「热身」卡 = 它的核心循环；02 词向量坐标；03 符号与维度（视频里也逐项数参数）；hero 与 01 的“预测→接回”循环。</p>
         </article>
         <article class="qa-card">
           <span class="tag-soft">视频 2 · 核心机制（约 26 分钟）</span>
@@ -3723,7 +3747,7 @@
             把一个注意力头一步步画出来：用“mole 的多义性”“Eiffel + tower”说明为什么需要上下文，再用“a fluffy blue creature”跑完整流程：query 提问、key 应答、点积打分 → softmax → 未来位置设为 −∞（遮罩）→ value 按权重补写回向量 → 多头并行。
             <a class="inline-link" href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noreferrer">观看 ↗</a>
           </p>
-          <p class="mode-text">对应本页：03B 的逐行手算表 + “−∞ 遮罩”说明——和它是同一条流水线；本页的例子是“它 → 小猫”，视频的例子是“creature ← fluffy/blue”。它还强调注意力矩阵大小 = 序列长度的平方，这正是第 2 章 Prefill 成本增长快的根源。</p>
+          <p class="mode-text">对应本页：05 的逐行手算表 + “−∞ 遮罩”说明——和它是同一条流水线；本页的例子是“它 → 小猫”，视频的例子是“creature ← fluffy/blue”。它还强调注意力矩阵大小 = 序列长度的平方，这正是第 2 章 Prefill 成本增长快的根源。</p>
         </article>
         <article class="qa-card">
           <span class="tag-soft">视频 3 · 可视化演讲（约 58 分钟，含 Q&A）</span>
@@ -3732,7 +3756,7 @@
             同样是 3B1B 作者做的公开演讲：把词向量、注意力（query/key 匹配、value 补写）、多头、堆叠串成一整条可视化叙事，末尾带 Q&A。内容与视频 1、2 重叠，适合作为一次性复习或拿去给别人讲解。
             <a class="inline-link" href="https://www.youtube.com/watch?v=KJtZARuO3JY" target="_blank" rel="noreferrer">观看 ↗</a>
           </p>
-          <p class="mode-text">对应本页：整体回顾 01–05；若时间有限，看完视频 1、2 即可，这个演讲可当作动画合集。</p>
+          <p class="mode-text">对应本页：整体回顾 01–07；若时间有限，看完视频 1、2 即可，这个演讲可当作动画合集。</p>
         </article>
       </div>
       <p class="note">
@@ -3744,7 +3768,7 @@
     <!-- ==================== 07 · Quiz ==================== -->
     <section class="lesson" id="quiz">
       <div class="section-head">
-        <div class="section-index">07 · Check yourself</div>
+        <div class="section-index">10 · Check yourself</div>
         <h2>6 道题，检查你是不是真的懂了</h2>
         <p class="lead-copy">先自己选，再看反馈。答错没关系，它就是为了帮你找到还没通的地方。</p>
       </div>

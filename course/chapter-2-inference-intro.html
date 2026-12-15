@@ -236,6 +236,15 @@
       color: #858a90;
     }
     .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
     .toc a.active {
       background: linear-gradient(135deg, #181b20, #485567);
       color: #fff;
@@ -2246,17 +2255,30 @@
 
   <nav class="toc" aria-label="课程导航">
     <div class="wrap">
+      <span class="toc-group">概念</span>
       <a href="#what"><span class="num">01</span>推理是什么</a>
       <a href="#train"><span class="num">02</span>训练 vs 推理</a>
+      <span class="toc-group">两阶段</span>
       <a href="#lifecycle"><span class="num">03</span>Prefill / Decode</a>
       <a href="#numbers"><span class="num">04</span>数字实验</a>
+      <span class="toc-group">诊断</span>
       <a href="#roofline"><span class="num">05</span>Roofline</a>
       <a href="#scenarios"><span class="num">06</span>Agent / 多轮 / RAG</a>
+      <span class="toc-group">检验</span>
       <a href="#quiz"><span class="num">07</span>自测</a>
     </div>
   </nav>
 
   <main class="wrap">
+    <div class="note">
+      <strong>本章主线（一条请求的追问链）：</strong>
+      <br><strong>01 是什么</strong>：推理在做什么——固定参数，逐 token 生成。
+      <br><strong>02 与训练差在哪</strong>：共享前向；训练多“损失 + 反向 + 更新”，能并行整句；推理只能逐步。成本先算一笔账。
+      <br><strong>03–04 拆开看</strong>：一次请求 = Prefill（并行读题）+ Decode（逐词作答）；再用数字实验算出两阶段各自的 FLOPs 与显存流量。
+      <br><strong>05 怎么诊断</strong>：Roofline 把“算得快”和“搬得快”画在一张图上，判断瓶颈在哪一侧。
+      <br><strong>06 真实场景</strong>：Agent、多轮对话、RAG 如何把瓶颈放大；<strong>07 自测</strong>。
+      <br>每一节都回答同一个问题的不同层面，顺序读最顺；赶时间可只看各节顶部的“先记住结论”。
+    </div>
     <!-- ==================== 01 · What is inference ==================== -->
     <section class="lesson" id="what">
       <div class="section-head">
@@ -2591,6 +2613,7 @@
         真实系统通常会把多个请求一起处理，所以实际执行顺序会和这里的单请求慢动作不同。
       </p>
 
+      <h3 class="section-subhead">先弄懂 KV Cache 的两个关键问题</h3>
       <div class="note">
         <strong>理解 KV Cache 的两个关键问题：</strong>
         <br>1. <strong>为什么前面历史 token 的 K 和 V 存下来之后永远不会变？</strong>因为因果遮罩规定前面的位置看不到后面新追加的 token，所以历史位置在每一层的输入向量和乘以 <span class="formula-inline">W<sup>K</sup>, W<sup>V</sup></span> 算出的 K、V 向量，不会因为后面新增了词而改变。
@@ -2638,6 +2661,7 @@
         </p>
       </div>
 
+      <h3 class="section-subhead">缓存有多大？一笔量级账</h3>
       <p class="note">
         <strong>KV Cache 会随生成变长。</strong>
         以 LLaMA-7B 为例：每个 token 在每层要存 K、V 各 4096 个数；

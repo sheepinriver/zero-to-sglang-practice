@@ -23,8 +23,10 @@
 
 ## 视频伴读（Transformer / LLM 直觉）
 
-- [Transformers, the tech behind LLMs](https://www.youtube.com/watch?v=wjZofJX0v4M) — 3Blue1Brown 深度学习第 5 章；预测下一个词、词向量、注意力总览，配合 course/chapter-1-llm-intro.html 的 01–04 节
-- [Attention in transformers, step-by-step](https://www.youtube.com/watch?v=eMlx5fFNoYc) — 3Blue1Brown 深度学习第 6 章；Q/K/V 逐步手算，配合第 1 章 03B 的手算表
-- [Visualizing transformers and attention](https://www.youtube.com/watch?v=KJtZARuO3JY) — Grant Sanderson 可视化演讲；嵌入/注意力/残差流的整体图景，复习用
+- [Transformers, the tech behind LLMs](https://www.youtube.com/watch?v=wjZofJX0v4M) — 3Blue1Brown 深度学习第 5 章；预测下一个词、词向量、注意力总览，配合 chapter-1 的 01–04 节
+- [Attention in transformers, step-by-step](https://www.youtube.com/watch?v=eMlx5fFNoYc) — 3Blue1Brown 深度学习第 6 章；Q/K/V 逐步手算，配合 chapter-1 第 05 节的手算表
+- [Visualizing transformers and attention](https://www.youtube.com/watch?v=KJtZARuO3JY) — Grant Sanderson TNG 大会演讲（58 分钟）；动画总复习
+
+详细对应关系见 [chapter-1 第 09 节「视频伴读」](course/chapter-1-llm-intro.html)。
 
 > 发现新资料随时往这里加，一条一行，注明它解决什么问题。
