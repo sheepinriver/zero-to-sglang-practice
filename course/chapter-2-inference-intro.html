@@ -2195,8 +2195,7 @@
         <div class="kicker">zero-to-sglang · Part I · 第 2 章互动精讲</div>
         <h1>推理，<br><span>时间花在哪里？</span></h1>
         <p class="lead">
-          同样是用模型，为什么有的回答很快，有的等很久？这一章从一次请求出发，
-          拆开 Prefill、Decode、KV Cache 和 Roofline，看看 GPU 到底在忙什么、又在等什么。
+          同样是用模型，为什么有的回答很快，有的等很久？一次生成分两步：<strong>Prefill</strong>（并行读完整段输入，产出第 1 个 token）和 <strong>Decode</strong>（一个 token 一个 token 往下写）；读过的 K/V 会缓存成 <strong>KV Cache</strong>。这一章用数字和 <strong>Roofline</strong> 图判断：GPU 到底是被“算”卡住，还是被“搬数据”卡住。
         </p>
         <div class="hero-tags">
           <span class="hero-tag">训练 vs 推理</span>
@@ -2232,13 +2231,13 @@
             </div>
           </div>
           <p class="hc-lane-note">
-            Prefill 并行读完问题，用最后一个 prompt 位置的输出采样第 1 个 token「月亮」；以后每个 Decode 步只输入上一个 token，
+            Prefill 并行读完问题（用户输入，也叫 prompt），用最后一个位置的输出采样第 1 个 token「月亮」；以后每个 Decode 步只输入上一个 token，
             读取历史 KV，并追加当前输入 token 的 K/V。
           </p>
           <div class="hc-prob">
             <span class="hc-key">KV Cache</span>
             <span class="hc-prob-track"><span></span></span>
-            <b title="4 个 prompt token + 4 个被喂回的生成 token；最后采样的「。」未再喂回，因此是 8 份而不是 9 份。">4→8 份 K/V</b>
+            <b title="4 个输入 token + 4 个已接回输入的生成 token；最后采样的「。」未再接回，因此是 8 份而不是 9 份。">4→8 份 K/V</b>
           </div>
         </div>
         <div class="hc-foot">
@@ -2246,7 +2245,7 @@
           <span><strong>Decode</strong> → 串行写 token（单请求常卡带宽）</span>
         </div>
         <p class="hc-takeaway">
-          TTFT = 从请求到第 1 个 token 的等待时间；TPOT = 之后每个输出 token 的平均耗时。
+          TTFT = 从请求发出到收到第 1 个输出 token 的等待时间；TPOT = 之后每个输出 token 的平均耗时。
           这个 4 token 的短例不能代表所有 Prefill；是否受算力限制还取决于输入长度和批处理。
         </p>
       </aside>
@@ -2277,7 +2276,7 @@
       <br><strong>03–04 拆开看</strong>：一次请求 = Prefill（并行读题）+ Decode（逐词作答）；再用数字实验算出两阶段各自的 FLOPs 与显存流量。
       <br><strong>05 怎么诊断</strong>：Roofline 把“算得快”和“搬得快”画在一张图上，判断瓶颈在哪一侧。
       <br><strong>06 真实场景</strong>：Agent、多轮对话、RAG 如何把瓶颈放大；<strong>07 自测</strong>。
-      <br>每一节都回答同一个问题的不同层面，顺序读最顺；赶时间可只看各节顶部的“先记住结论”。
+      <br>每一节都回答同一个问题的不同层面，顺序读最顺；赶时间可只看各节开头的高亮结论框（加粗的“一句话 / 核心差异 / 先记住结论”）。
     </div>
     <!-- ==================== 01 · What is inference ==================== -->
     <section class="lesson" id="what">
@@ -2339,7 +2338,7 @@
           <div>
             <h3>接回输入，继续生成</h3>
             <p>
-              选出下一个 token 后，把它接到输入末尾，再走一次流程。
+              选出下一个 token 后，把它接回输入末尾，再走一次流程。
               重复到遇到结束符（EOS）或达到最大生成长度。
             </p>
           </div>
@@ -2366,7 +2365,7 @@
       <div class="concept-grid">
         <div class="concept-card">
           <h3>Token</h3>
-          <p>模型处理文字的小块；可能是一个字、一个词、一个标点，或者词的一部分。</p>
+          <p>模型读写文本的基本单位；可能是一个词、一个字、一个标点，也可能只是词的一部分，具体由 tokenizer 决定（详见第 1 章）。</p>
         </div>
         <div class="concept-card">
           <h3>自回归</h3>
@@ -2399,6 +2398,7 @@
         推理使用固定参数，按 token 串行地往前生成。
       </div>
 
+      <p class="mode-text">下面是同一件事的两副面孔：点「训练阶段」/「推理阶段」切换对比，两边都看完再往下读。</p>
       <div class="tab-row" role="tablist" aria-label="训练与推理对比">
         <button class="tab-btn active" type="button" role="tab" id="tabTrain"
           aria-selected="true" aria-controls="panelTrain" data-mode="train">训练阶段</button>
@@ -2523,8 +2523,7 @@
       <p class="note">
         <strong>这些数字是在建立量级感，不是账单。</strong>
         FLOPs 只表示做了多少次浮点运算；实际成本还取决于 GPU 利用率、批处理、硬件价格和并发方式。
-        按 FLOPs 粗算，约 7.5 亿次这样的推理请求才相当于一次训练的计算量；
-        但真实服务每天可能有海量请求，所以推理成本依然会成为规模部署中的核心问题。
+        按 FLOPs 粗算，约 7.5 亿次这样的推理才相当于一次训练的计算量。但按原文的估算：如果每天服务 100 万次这样的请求，月度成本就是数万美元量级，一年累计会超过训练一次的投入（原文估训练一次性投入为数十万美元）——这正是“推理优化是规模化部署核心命题”的由来。
       </p>
 
       <details class="formula-details">
@@ -2563,7 +2562,7 @@
           <h3>训练决定推理的天花板</h3>
           <p>
             层数、隐藏维度决定权重大小；GQA（分组查询注意力，多个 Q 头共享一组 K/V）能减少 KV Cache；
-            QAT（量化感知训练）让模型提前适应低精度。70B 模型的 FP16 权重约有 140GB（每个数 2 字节），推理前先得放得下。
+            QAT（量化感知训练）在前向中模拟量化噪声让参数提前适应——没经过 QAT 直接量化，精度损失往往明显影响最终效果。70B 模型的 FP16 权重约有 140GB（每个数 2 字节），推理前先得放得下。
           </p>
         </div>
       </div>
@@ -2581,11 +2580,14 @@
         <div class="section-index">03 · Prefill &amp; decode</div>
         <h2>一次请求的生命周期：Prefill 先读题，Decode 再写答案</h2>
         <p class="lead-copy">
-          模型收到问题后，推理引擎先安排请求，再经过 Prefill 和 Decode 两个阶段，最后把 token 转成文本。
+          请求到达后，推理引擎先安排它排队上卡，再依次经过 Prefill 和 Decode 两个阶段，最后把生成的 token 解码成文本。
           Prefill 一次并行处理整段问题；Decode 每次只生成一个新 token。
         </p>
       </div>
 
+      <div class="big-idea">
+        <strong>先记住结论：</strong>一次请求 = Prefill（一次并行处理整段输入）+ Decode（每步只接回 1 个新 token 作输入）。步与步之间串行，单步内部并行。
+      </div>
       <div class="multi-flow" aria-label="一次请求的四个阶段">
         <div class="flow-step">
           <strong>请求到达 · 调度</strong>
@@ -2616,7 +2618,7 @@
       <h3 class="section-subhead">先弄懂 KV Cache 的两个关键问题</h3>
       <div class="note">
         <strong>理解 KV Cache 的两个关键问题：</strong>
-        <br>1. <strong>为什么前面历史 token 的 K 和 V 存下来之后永远不会变？</strong>因为因果遮罩规定前面的位置看不到后面新追加的 token，所以历史位置在每一层的输入向量和乘以 <span class="formula-inline">W<sup>K</sup>, W<sup>V</sup></span> 算出的 K、V 向量，不会因为后面新增了词而改变。
+        <br>1. <strong>为什么前面历史 token 的 K 和 V 存下来之后永远不会变？</strong>因为因果遮罩规定前面的位置看不到后面新追加的 token，所以历史位置在每一层的输入向量，以及由它乘以 <span class="formula-inline">W<sup>K</sup>、W<sup>V</sup></span> 得到的 K、V 向量，都不会因为后面新增 token 而改变。
         <br>2. <strong>为什么用了 KV Cache 后，Decode 每一步只需要往模型里输入最后 1 个新 token？</strong>因为历史位置的 K/V 已经在显存里了；当前步只需要把刚生成的 1 个 token 送进模型，算出它自己的 <span class="formula-inline">q<sub>new</sub>, k<sub>new</sub>, v<sub>new</sub></span>，把 <span class="formula-inline">k<sub>new</sub>, v<sub>new</sub></span> 追加进 KV Cache，再拿 <span class="formula-inline">q<sub>new</sub></span> 和整条 KV Cache 做注意力即可。
       </div>
 
@@ -2657,7 +2659,7 @@
         </div>
         <p class="note">
           这是慢动作示意：真实模型的切词和回答可能不同。KV Cache 里每个小块代表一个 token 的 K/V；
-          注意看：当前步刚由输出头采样出来的最新 token，要到<strong>下一步作为输入送进模型时</strong>，才会在各层算出它的 K/V 并追加进 KV Cache。
+          注意看：当前步刚由输出头采样出来的最新 token，要到<strong>下一步作为输入送进模型时</strong>，才会在各层算出它的 K/V 并追加进 KV Cache。示例回答「月亮像一只小船。」与第 1 章生成器里的「月亮像一只弯弯的小船。」是两条不同的示意路径——开放问题没有唯一答案，token 数不同是正常现象。
         </p>
       </div>
 
@@ -2666,7 +2668,7 @@
         <strong>KV Cache 会随生成变长。</strong>
         以 LLaMA-7B 为例：每个 token 在每层要存 K、V 各 4096 个数；
         32 层 × 2 × 4096 × 2 字节 ≈ <strong>0.5MB / token</strong>。
-        3000 个 token 就约有 1.5GB；如果继续生成 2000 个 token，会再增加约 1GB，总量约 2.5GB。
+        3000 个 token 就约有 1.5GB；生成 100 个后约 1.55GB；继续生成到 2000 个，总量约 2.5GB。
         长上下文会很快吃掉显存。
       </p>
 
@@ -2703,7 +2705,7 @@
             </tr>
             <tr>
               <td>计算与显存特征</td>
-              <td>FLOPs 随 N 增长，算术强度可能变高</td>
+              <td>FLOPs 随 N 增长，“算术强度”（每搬 1 字节能算几次，05 节细讲）可能变高</td>
               <td>每步计算小，但每步要读全部权重与 KV Cache；更容易受显存带宽限制</td>
             </tr>
           </tbody>
@@ -2714,7 +2716,7 @@
         <strong>步间串行、步内并行。</strong>
         生成下一个 token 必须等上一个 token 的结果，所以生成步与步之间是串行的；
         Prefill 的 N 个 prompt 位置可以并行；Decode 单步虽然只输入 1 个新 token，但它对这 1 个 query 和 S 个历史 K/V 的注意力、以及矩阵乘法内部的运算仍可并行。
-        训练时可以一次并行处理整句，并不会消除推理时“下一步依赖上一步”的关系。
+        训练能一次并行处理整句，但这不会改变推理时“下一步依赖上一步”的串行关系。
       </p>
     </section>
 
@@ -2830,7 +2832,9 @@
         当 Prefill 的 N 从小变大时，FLOPs 增长得比显存流量快，算术强度会上升；
         Decode 每一步只处理一个 token，权重和 KV Cache 却几乎照读，算术强度会一直很低。
         下面 <a class="inline-link" href="#roofline">Roofline</a> 这一节就是用来判断“现在到底是被算力卡住，还是被带宽卡住”。
-        <br><strong>按本页公式还能得到两个重要结论：</strong>batch=1 时 Prefill 的 AI 约等于 N，所以 N≈195 是拐点（N=100 在左侧，N=3000 在右侧）；Decode 的 AI 约等于 1，几乎不随 S 变化——S 增大增加的是 KV 的绝对读取量，因此每 token 更慢，而不是 AI 变低。
+        <br><strong>按本页公式还能得到两个结论：</strong>
+        <br>· batch=1 时 Prefill 的 AI ≈ N：N=100 时“等数据”，N=3000 时“等算力”——N≈195 附近正好翻转（“拐点”的定义见 05 节）。
+        <br>· Decode 的 AI ≈ 1，几乎不随 S 变化：历史变长增加的是 KV 的绝对读取量，每 token 更慢，而不是 AI 更低。
       </p>
 
       <details class="formula-details">
@@ -2896,7 +2900,7 @@
     <section class="lesson" id="roofline">
       <div class="section-head">
         <div class="section-index">05 · Roofline</div>
-        <h2>Roofline：先判断是算不过来，还是数据送不过来</h2>
+        <h2>Roofline：先判断是算力不够，还是数据送不过来</h2>
         <p class="lead-copy">
           GPU 有两个上限：每秒能做多少次浮点运算（算力），每秒能搬多少字节（显存带宽）。
           Roofline 用一张“屋顶线”把两者放在一起，用算术强度判断目前卡在哪里。
@@ -2928,6 +2932,17 @@
         </div>
       </div>
 
+      <div class="multi-flow" aria-label="三步判断流程">
+        <div class="flow-step"><strong>Step1 查硬件</strong>峰值算力、显存带宽 → 算出拐点。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>Step2 算任务</strong>针对具体阶段或算子，估算 FLOPs 与显存流量，得到 AI。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>Step3 比大小</strong>AI 在拐点左侧 → 优化搬运；右侧 → 优化计算。最后用实测验证。</div>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>AI = 每搬 1 字节能算几次。低于拐点（A100 约 195）在等数据，瓶颈是带宽；高于拐点在等算力，瓶颈是芯片。先算 AI，再谈优化。
+      </div>
       <div class="roofline-layout">
         <div class="roofline-chart">
           <h3>A100 40GB 的 Roofline（理论示意）</h3>
@@ -2990,11 +3005,17 @@
         N=3000 时 AI≈3000，已经进入 compute-bound；Decode 在 S=100 和 S=3000 时 AI 都约等于 1，
         基本一直受显存带宽限制。注意这里是 batch=1 的分析；真实服务会增加批处理，
         让同一份权重服务更多 token，从而把 AI 拉高。
-        <br><strong>批处理的收益也有上限。</strong>Decode 批量为 <span class="formula-inline">B</span> 时，AI 约为
-        <span class="formula-inline">B(24d²+4Sd) / (24d²+4Bd+4BSd)</span>。B 增大时权重读取被摊薄，但每条序列自己的 KV 读取不会被摊薄；
-        当 B→∞，AI 上限为 <span class="formula-inline">(6d+S)/(1+S)</span>。对 LLaMA-7B，S=3000 时上限约 9.2（仍远低于 195），S=100 时上限约 244。
-        所以长上下文 Decode 即使加大 batch，通常仍是 memory-bound；S 越大，batch 能带来的帮助越有限。
+        <br><strong>但批处理有上限：</strong>batch 只摊薄“同一份权重给更多 token 用”，摊不掉每条序列各自要读的 KV。LLaMA-7B 在 S=3000 时，即使 batch 开到极大，Decode 的 AI 上限也只有约 9.2——照样是 memory-bound（公式见下方折叠）。
       </p>
+      <details class="formula-details">
+        <summary>展开：batch 增大时 Decode 的 AI 上限怎么算</summary>
+        <p>
+          Decode 批量为 <span class="formula-inline">B</span> 时，FLOPs 乘 B，但权重只读一遍，AI 约为
+          <span class="formula-inline">B(24d²+4Sd) / (24d²+4Bd+4BSd)</span>；当 B→∞，上限为
+          <span class="formula-inline">(6d+S)/(1+S)</span>。代入 LLaMA-7B（d=4096）：S=3000 时 ≈9.2，S=100 时 ≈244。
+          所以“加 batch 就能翻到 compute-bound”只在短历史下成立；历史越长，batch 能帮的越少。
+        </p>
+      </details>
 
       <p class="mode-text">
         另外，上方数字实验的默认值是 N=3000、S=3000，而这里的 Roofline 默认先展示 AI=100（N=100）的一侧；
@@ -3037,14 +3058,17 @@
         <div class="section-index">06 · Real workloads</div>
         <h2>实际场景：为什么 Agent、多轮对话和 RAG 更容易慢？</h2>
         <p class="lead-copy">
-          同一个 Prefill / Decode 机制，放到 Agent 循环、多轮对话和 RAG 检索里，会被上下文增长放大。
+          同一套 Prefill / Decode 机制，放到 Agent 循环、多轮对话和 RAG 检索里，其成本会被上下文的持续增长放大。
           这时要同时看计算量、首 token 延迟和显存占用。
         </p>
       </div>
 
+      <div class="big-idea">
+        <strong>先记住结论：</strong>Agent、多轮对话、RAG 的共同放大器是“上下文越来越长”——Prefill 更贵、KV Cache 更大、并发更少，还可能叠加排队与检索等待。
+      </div>
       <h3 class="section-subhead">Agent 协作：工具调用会不断加长上下文</h3>
       <p class="mode-text">
-        Agent（智能体）是一种会规划、会调用工具的模型程序；工具可以是搜索、代码执行、数据库查询等。
+        Agent（智能体）是能自主规划、调用工具、执行步骤并根据结果调整的软件系统；工具可以是搜索、代码执行、数据库查询等。
         每次工具调用后，工具返回的结果通常会追加到上下文里，供模型下一轮继续推理。
       </p>
       <div class="multi-flow" aria-label="Agent 的工具调用循环">
@@ -3065,18 +3089,18 @@
         <div class="flow-arrow">→</div>
         <div class="flow-step">
           <strong>4. 模型再推理</strong>
-          上下文里多了新内容，需要 Prefill 新增 token；如果没有命中前缀缓存，整段输入都要重算。
+          上下文里多了新内容，需要 Prefill 新增 token；如果没有命中前缀缓存（Prefix Cache），整段输入都要重算。
         </div>
       </div>
-      <p class="loop-back">↺ 每次工具结果都让上下文变长；下一轮模型推理的 Prefill 也会跟着变长（命中相同前缀缓存时只增量处理新增部分）。</p>
+      <p class="loop-back">↺ 每次工具结果都让上下文变长；下一轮 Prefill 的输入也跟着变长（命中前缀缓存时只需增量处理新增部分）。</p>
 
       <div class="qa-grid">
         <div class="qa-card">
           <h3>重复 Prefill</h3>
           <p>
             系统提示词、工具定义、历史对话和工具返回内容，常常会随着每一轮请求一起送进模型。
-            如果没有命中前缀缓存，这些历史内容每一轮都要重新 Prefill；上下文越长，Prefill 的 FLOPs 和 TTFT 越明显。
-            命中 Prefix Cache 时，相同前缀的历史 KV 可以直接复用，只需增量 Prefill 新增部分；多个 Agent 共享相同前缀时也要看是否能复用缓存。
+            如果没有命中前缀缓存，这些历史内容每一轮都要重新 Prefill；上下文越长，Prefill 的 FLOPs 越大、TTFT 越长。
+            命中前缀缓存时，相同前缀的历史 KV 直接复用，只增量 Prefill 新增部分；多个 Agent 共享同一开头时，也要看能否命中缓存。
           </p>
         </div>
         <div class="qa-card">
@@ -3096,7 +3120,7 @@
 
       <h3 class="section-subhead">多轮对话：TTFT 为什么越来越高？</h3>
       <p class="mode-text">
-        <strong>TTFT</strong>（Time To First Token，首 token 延迟）是“从收到请求，到看见第一个 token”的等待时间。
+        <strong>TTFT</strong>（Time To First Token，首 token 延迟）是“从发出请求，到收到第 1 个输出 token”的等待时间。
         <strong>TPOT</strong>（Time Per Output Token）是首个 token 之后，平均每个输出 token 需要的时间。
         TTFT 回答“第一声等多久”，TPOT 回答“后面每一下有多快”。
         多轮对话里，第 n 轮通常要带上之前 n−1 轮的内容，所以每轮 Prefill 的输入会越来越长。
@@ -3108,7 +3132,7 @@
       </p>
 
       <div class="ttft-widget">
-        <h3 id="ttftWidgetTitle">多轮对话：重复 Prefill 计算时间（仅示意重复部分）</h3>
+        <h3 id="ttftWidgetTitle">多轮对话：Prefill 计算时间对比（只比较有无跨轮复用，不是完整 TTFT）</h3>
         <p>
           下面只比较每轮重复 Prefill 历史前缀的 token 数，固定用示意速度 1000 tokens/s；
           不包含本轮新增 token 对历史 KV 的注意力与读取、排队、检索，也不是完整 TTFT。
@@ -3117,18 +3141,18 @@
           <div class="slider-inline">
             <label for="ttftStep">每轮新增</label>
             <input type="range" id="ttftStep" min="100" max="400" step="50" value="200">
-            <output id="ttftStepVal" for="ttftStep">200 tokens</output>
+            <output id="ttftStepVal" for="ttftStep">200 个 token</output>
           </div>
           <label class="ttft-check">
             <input type="checkbox" id="ttftCacheToggle">
-            <span>开启 Prefix Cache（跨轮复用历史 KV，只 Prefill 本轮新增）</span>
+            <span>开启前缀缓存（跨轮复用历史 KV，只 Prefill 本轮新增）</span>
           </label>
         </div>
         <div class="ttft-chart" id="ttftChart" role="img"
           aria-label="多轮对话中重复 Prefill 计算时间随轮次变化示意图"></div>
         <p class="chart-note" id="ttftNote"></p>
         <div class="ttft-foot">
-          <span class="badge">示意：只比较重复 Prefill</span>
+          <span class="badge">示意：只比较 Prefill 本身</span>
           <span class="badge" id="ttftModeBadge">无缓存：每轮重算全部历史</span>
         </div>
       </div>
@@ -3138,7 +3162,7 @@
         <div class="qa-card">
           <h3>每轮检索都会拉长输入</h3>
           <p>
-            例如金融文档分析：每一轮都会检索若干个文档片段，再和此前的对话历史一起送进模型。
+            例如金融文档分析：每一轮都会检索若干个文档片段，再把它们与此前的对话历史一起送进模型。
             检索片段越多、越长，Prefill 的 N 越大；若没有命中前缀缓存，前面的历史还要整段重算，TTFT 会继续上升。
             即使命中前缀缓存，新增检索片段仍要对历史 KV 做注意力并读取它们，历史 KV 也继续占用显存。
           </p>
@@ -3164,7 +3188,7 @@
 
       <p class="note">
         <strong>实际系统会怎么缓解：</strong>
-        Prefill 侧可以用批处理、优化计算实现、提高算力利用率；
+        Prefill 侧可以用批处理、算子融合、更高效的矩阵乘实现（用满 Tensor Core）来提高算力利用率；
         Decode 侧可以通过量化（用更低精度减少显存和搬运）、复用历史 KV Cache、减少每一步读取的数据量；
         工程上还会按场景调整调度与并发策略。这些优化都建立在同一个判断上：先分清瓶颈。
         如果多个请求有相同的开头内容，缓存那部分开头，也能减少重复 Prefill。
@@ -3491,7 +3515,7 @@
 
       /* ---------- Prefill / decode simulator ---------- */
       const pdPromptTokens = ["月亮", "像", "什么", "？"];
-      const pdAnswerTokens = ["月亮", "像", "一只", "弯弯", "的", "小船", "。"];
+      const pdAnswerTokens = ["月亮", "像", "一只", "小船", "。"];
       let pdStarted = false;
       let pdGenerated = 0;
       let pdDecodeSteps = 0;
@@ -3590,7 +3614,7 @@
             status.textContent =
               `生成结束：问题 ${pdPromptTokens.length} 个 token + 生成 ${pdGenerated} 个 token；` +
               `最后一次输入「${lastFeed}」→ 生成「${lastOut}」；` +
-              `KV Cache 共 ${cacheCount} 份（${pdPromptTokens.length} 个问题 token + ${pdDecodeSteps} 个被喂回的生成 token，最后采样出的「${lastOut}」未再喂回）。Decode 每步只处理 1 个新 token，但要读取全部权重和历史 KV Cache。`;
+              `KV Cache 共 ${cacheCount} 份（${pdPromptTokens.length} 个问题 token + ${pdDecodeSteps} 个已接回输入的生成 token，最后采样出的「${lastOut}」未再接回）。Decode 每步只处理 1 个新 token，但要读取全部权重和历史 KV Cache。`;
           } else {
             const inputToken = pdAnswerTokens[pdGenerated - 2];
             const nextToken = pdAnswerTokens[pdGenerated - 1];
@@ -3798,7 +3822,7 @@
         const bars = times.map((time, index) => {
           const height = Math.max(3, (time / max) * barMax);
           return `
-            <div class="ttft-col" style="--i:${index}" title="第 ${index + 1} 轮：${time.toFixed(2)} 秒">
+            <div class="ttft-col" style="--i:${index}" title="第 ${index + 1} 轮：${time.toFixed(2)}s">
               <span class="ttft-val">${time.toFixed(2)}s</span>
               <span class="ttft-bar" style="height:${height.toFixed(1)}px"></span>
               <span class="ttft-label">${index + 1}</span>
@@ -3806,16 +3830,16 @@
           `;
         }).join("");
         ttftChart.innerHTML = bars;
-        if (ttftStepVal) ttftStepVal.textContent = `${step} tokens`;
+        if (ttftStepVal) ttftStepVal.textContent = `${step} 个 token`;
         if (ttftModeBadge) {
           ttftModeBadge.textContent = prefixCached
-            ? "Prefix Cache：只计本轮新增 Prefill"
-            : "无缓存：每轮重算全部前缀";
+            ? "前缀缓存：只计本轮新增 Prefill"
+            : "无前缀缓存：每轮重算全部历史";
         }
         if (ttftNote) {
           ttftNote.textContent = prefixCached
-            ? `已开启 Prefix Cache（复用历史前缀的 KV）：图中只计每轮新增 ${step} tokens 的重复 Prefill，第 1 轮到第 10 轮这部分都约为 ${(step / speed).toFixed(2)}s（按示意 1000 tokens/s）。历史 KV 的读取、新增 token 对历史 KV 的注意力、排队和检索未计入，所以这不是完整 TTFT。显存里的 KV Cache 仍会累积到 ${step * 10} tokens。`
-            : `无跨轮缓存：图中只计每轮从头重复 Prefill 全部历史 token 的时间（按示意 1000 tokens/s）：第 1 轮约 ${(step / speed).toFixed(2)}s，第 10 轮要重算约 ${step * 10} tokens、约 ${fullTimes[fullTimes.length - 1].toFixed(2)}s。新增 token 对历史 KV 的注意力、排队和检索同样未计入。勾选上方「开启 Prefix Cache」可对比复用历史前缀后的效果。`;
+            ? `已开启前缀缓存（复用历史前缀的 KV）：图中每轮只计新增 ${step} 个 token 的增量 Prefill，第 1 轮到第 10 轮都约为 ${(step / speed).toFixed(2)}s（按示意 1000 token/s）。但历史 KV 的读取、新增 token 对历史 KV 的注意力、排队和检索都没算进来，所以这不是完整 TTFT；显存里的 KV Cache 也仍会累积到约 ${step * 10} 个 token。`
+            : `无跨轮缓存：图中每轮从头重复 Prefill 全部历史（按示意 1000 token/s）：第 1 轮约 ${(step / speed).toFixed(2)}s，第 10 轮要重算约 ${step * 10} 个 token、约 ${fullTimes[fullTimes.length - 1].toFixed(2)}s——按原文的说法，超过约 10 轮，Prefill 就可能占总响应时间的主要部分。新增 token 对历史 KV 的注意力、排队和检索同样未计入。勾选上方「开启前缀缓存」可对比复用历史前缀后的效果。`;
         }
       }
       if (ttftStep) ttftStep.addEventListener("input", renderTtft);
