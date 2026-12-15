@@ -2715,6 +2715,7 @@
           <h3>LLaMA-7B 示意配置</h3>
           <p>
             32 层 · d = 4096 · 32 头 · BF16（每个数按 2 字节算）<br>
+            <span class="mode-text">这里的 d 就是 LLaMA-7B 的隐藏维度 <span class="math">d<sub>model</sub></span>：模型内部每个 token 位置的向量长度；32 个头各拿 d/h = 128 维。它和 text-embedding API 输出的 1536/3072 维不是一回事（见<a class="inline-link" href="chapter-1-llm-intro.html#dims-card">第 1 章维度对照表</a>）。</span><br>
             A100 40GB：峰值算力 312 TFLOP/s，显存带宽 1.6 TB/s；
             下面是 batch=1 的理论估算。
           </p>

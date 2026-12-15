@@ -36,7 +36,7 @@
 
 ## 互动精讲
 
-- [chapter-1-llm-intro.html](chapter-1-llm-intro.html) — 第 1 章 LLM 入门完整互动讲解：用开放问题“月亮像什么？”走通 Token → Embedding → Transformer → 概率 → 自回归（含 Token 入门图示、训练/推理阶段说明、逐 token 生成演示和位置编码数值小实验），再深入注意力、Q/K/V 来源、dₖ、多头与因果遮罩、位置编码、LayerNorm、FFN、现代名词地图与自测题。
+- [chapter-1-llm-intro.html](chapter-1-llm-intro.html) — 第 1 章 LLM 入门完整互动讲解：用开放问题“月亮像什么？”走通 Token → Embedding → Transformer → 概率 → 自回归（含 Token 入门图示与真实切分示例、逐 token 生成演示、概率抽样实验解释“为什么答案有时不同”、维度对照表讲清 d_model/d_k/embedding API 输出维度、位置编码数值小实验），再深入注意力、Q/K/V 来源、多头与因果遮罩、LayerNorm、FFN、现代名词地图与自测题。
 - [chapter-2-inference-intro.html](chapter-2-inference-intro.html) — 第 2 章 推理入门互动讲解：训练 vs 推理与 Teacher Forcing、Prefill/Decode 交互慢动作、KV Cache、FLOPs 与带宽计算器、Roofline 交互图、Agent/多轮对话与 RAG 场景、重复 Prefill 对比（明确指出与完整 TTFT 的边界）与自测题。
 
 ## 章节练习
