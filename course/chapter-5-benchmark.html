@@ -1049,6 +1049,29 @@
       }
       .js-ready .section-head .section-index::before { transform: scaleX(1) !important; transition: none !important; }
     }
+
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #97a1ae; font-size: .76rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #7b8492; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .14); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .16); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .18); color: #6a6045; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -1772,7 +1795,15 @@
         <p class="lead-copy">下面的 6 道选择题先自选、看反馈；再对照原文 §6.2 六道测试题的参考答案。答错没关系，它就是为了帮你找到还没通的地方。</p>
       </div>
 
-      <div class="quiz-list" id="quizList"></div>
+
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：一张树装下全章名词</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起。<span class="ctag ct-isa">一族/一种</span>=分类关系。记住主干只有三根：评什么（能力/负载）→ 看什么指标（延迟/吞吐/分布）→ 怎么测（负载×工具×流程，坑挂在旁边）。任何新看到的 benchmark 名词，先找它挂哪根枝。</p>
+        <div class="ctree"><details open><summary><span class="cterma">Benchmark</span><span class="ctfull">基准测试：固定条件下可复现、可对比的测量</span><span class="cdesc">两大分支，本书只测右边</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一支</span><span class="cterma">模型能力评测</span><span class="ctfull">MMLU / GSM8K / HumanEval / SWE-bench</span><span class="cdesc">答得好不好——知识、数学、代码、修 issue</span></div><details ><summary><span class="ctag ct-isa">本章主体</span><span class="cterma">推理负载评测</span><span class="ctfull">AI Infra benchmark</span><span class="cdesc">跑得快不快、稳不稳——本章主角</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">三族</span><span class="cterma">指标族</span><span class="ctfull">三类，别混用</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">延迟类（单请求）</span><span class="ctfull">时间怎么拆</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">TTFT</span><span class="ctfull">Time To First Token</span><span class="cdesc">排队 + Prefill；第 2 章 Prefill 的账单落点</span></div><div class="ctleaf"><span class="cterma">TPOT</span><span class="ctfull">Time Per Output Token</span><span class="cdesc">除首 token 外每 token 平均；Decode 的账单</span></div><div class="ctleaf"><span class="cterma">ITL</span><span class="ctfull">Inter-Token Latency</span><span class="cdesc">逐次相邻间隔，TPOT 的“现场版”，暴露抖动</span></div><div class="ctleaf"><span class="cterma">E2E</span><span class="ctfull">End-To-End latency</span><span class="cdesc">= TTFT + (N−1)×TPOT，原书例 5,225ms</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">吞吐类（系统）</span><span class="ctfull">单位时间产出</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Throughput</span><span class="ctfull">token/s · request/s</span><span class="cdesc">总产出，不看是否达标</span></div><div class="ctleaf"><span class="cterma">Goodput</span><span class="ctfull">有效吞吐</span><span class="cdesc">只计满足 SLA 的产出——SLA 不在，Goodput 无意义</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">分布类（读法）</span><span class="ctfull">均值会骗人</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">百分位 P50/P90/P99</span><span class="ctfull">排序取位置</span><span class="cdesc">P99=最慢 1% 的门槛</span></div><div class="ctleaf"><span class="cterma">尾延迟</span><span class="ctfull">long tail</span><span class="cdesc">对话产品的稳定性看它，不看均值</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">负载（拿什么测）</span><span class="ctfull">四类请求集</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">ShareGPT</span><span class="ctfull">真实对话痕迹</span><span class="cdesc">长度自然混合，最像线上</span></div><div class="ctleaf"><span class="cterma">random</span><span class="ctfull">长度均匀随机</span><span class="cdesc">变量最可控</span></div><div class="ctleaf"><span class="cterma">generated-shared-prefix</span><span class="ctfull">公共前缀+不同后缀</span><span class="cdesc">专测前缀缓存命中</span></div><div class="ctleaf"><span class="cterma">agentic-trace</span><span class="ctfull">Agent 调用记录</span><span class="cdesc">测真实 agent 工作流</span></div></div></details><details ><summary><span class="ctag ct-isa">四个</span><span class="cterma">工具族（sglang.bench_*）</span><span class="ctfull">四个工具=四个观察面</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">bench_serving</span><span class="ctfull">经 HTTP + 调度器</span><span class="cdesc">最接近线上，默认选它</span></div><div class="ctleaf"><span class="cterma">bench_one_batch_server</span><span class="ctfull">经 HTTP · 固定 batch</span><span class="cdesc">阶段拆解</span></div><div class="ctleaf"><span class="cterma">bench_offline_throughput</span><span class="ctfull">直调引擎</span><span class="cdesc">吞吐上限</span></div><div class="ctleaf"><span class="cterma">bench_one_batch</span><span class="ctfull">不经调度器</span><span class="cdesc">kernel/注意力视角，数值不可外推</span></div></div></details><details ><summary><span class="ctag ct-isa">步骤</span><span class="cterma">流程链</span><span class="ctfull">怎么测一次</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">定 SLA → 配负载</span><span class="ctfull">先有判据</span><span class="cdesc">否则“快”无意义</span></div><div class="ctleaf"><span class="cterma">warmup 预热</span><span class="ctfull">剔除首请求</span><span class="cdesc">CUDA Graph 捕获等一次性开销</span></div><div class="ctleaf"><span class="cterma">跑 → 读分布</span><span class="ctfull">P50/P90/P99</span><span class="cdesc">再看 Goodput 与吞吐</span></div></div></details><div class="ctleaf"><span class="ctag ct-isa">反面清单</span><span class="cterma">九大坑</span><span class="ctfull">按四类归组</span><span class="cdesc">负载不匹配 / 条件不统一 / 指标误读 / 环境差异——翻牌卡见 07 节</span></div></div></details></div></details></div>
+        <p class="ct-note"><strong>与前面章节的挂接：</strong>TTFT↔第 2 章 Prefill 账单、TPOT/ITL↔Decode 与内存墙、Goodput 的“batch 摊不掉 KV”上限↔第 2/3 章。指标不是孤立定义，是前面机制的测量端。</p>
+      </div>
+
+            <div class="quiz-list" id="quizList"></div>
       <div class="quiz-score">
         <span id="quizScore" aria-live="polite">答对 0 / 6</span>
         <button class="reset-btn" type="button" id="quizReset">重做一遍</button>

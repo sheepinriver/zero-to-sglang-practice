@@ -836,6 +836,29 @@
       .js-ready .reveal { opacity: 1 !important; transform: none !important; }
       .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
     }
+
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #97a1ae; font-size: .76rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #7b8492; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .14); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .16); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .18); color: #6a6045; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -1902,7 +1925,15 @@
         <h2>6 道题，检查硬件账算明白了没有</h2>
         <p class="lead-copy">先自己选，再看反馈。答错没关系，反馈会指出该回哪一节重看。做完看下方参考答案与术语小抄。</p>
       </div>
-      <div class="quiz-list" id="quizList"></div>
+
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：谁装在谁里面</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起每个节点。<span class="ctag ct-incl">包含</span>=物理上装在内部，<span class="ctag ct-isa">一族/另一种</span>=分类关系，<span class="ctag ct-map">映射到</span>=软件概念落到哪个硬件上。先对树、再答题；树里没出现的名词，说明它不是本章的层级节点。</p>
+        <div class="ctree"><details open><summary><span class="cterma">GPU 板卡</span><span class="ctfull">A100 PCIe 80GB</span><span class="cdesc">整张卡：芯片之外还有供电、散热、对外接口</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">GPU 芯片（die）</span><span class="ctfull">GA100 · 542 亿晶体管</span><span class="cdesc">硅片本体，硬件层级的根</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">GPC</span><span class="ctfull">Graphics Processing Cluster 图形处理簇</span><span class="cdesc">芯片下的大区，共 7 个</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">TPC</span><span class="ctfull">Texture Processing Cluster</span><span class="cdesc">纹理处理簇，全区共 54 个</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">SM</span><span class="ctfull">Streaming Multiprocessor 流式多处理器</span><span class="cdesc">真正的“车间”，共 108 个——调度与执行的基本单位</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Warp 调度器</span><span class="ctfull">×4/SM</span><span class="cdesc">每周期给名下 warp 发射指令</span></div><div class="ctleaf"><span class="cterma">CUDA 核心</span><span class="ctfull">64 FP32 + 64 INT32 /SM</span><span class="cdesc">标量 ALU；CUDA 核心是 NVIDIA 的商品名，通用学名是 SP/ALU</span></div><div class="ctleaf"><span class="cterma">Tensor Core</span><span class="ctfull">×4/SM</span><span class="cdesc">矩阵乘累加 MMA 专用电路，LLM 算力主力</span></div><div class="ctleaf"><span class="cterma">SFU</span><span class="ctfull">×4/SM</span><span class="cdesc">Special Function Unit：sin/cos/exp/倒数</span></div><div class="ctleaf"><span class="cterma">寄存器堆</span><span class="ctfull">256KB/SM</span><span class="cdesc">线程私有的“手边草稿纸”</span></div><details ><summary><span class="cterma">共享内存 / L1</span><span class="ctfull">统一 192KB/SM</span><span class="cdesc">车间内的公共黑板，程序员可显式用</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">共享内存模式</span><span class="ctfull">≤164KB</span><span class="cdesc">块内线程交换数据、做 tiling</span></div><div class="ctleaf"><span class="cterma">L1 缓存模式</span><span class="ctfull">自动</span><span class="cdesc">缓存全局内存的热点</span></div></div></details></div></details></div></details></div></details><div class="ctleaf"><span class="ctag ct-incl">包含</span><span class="cterma">L2 缓存</span><span class="ctfull">40MB · 全芯片共享</span><span class="cdesc">与 GPC 平级、挂在芯片上：跨 SM 的最后一级片上缓存</span></div><div class="ctleaf"><span class="ctag ct-incl">连到</span><span class="cterma">HBM 显存</span><span class="ctfull">80GB · ≈2TB/s</span><span class="cdesc">片外但属于内存层级第一环：权重与 KV Cache 的家</span></div></div></details><div class="ctleaf"><span class="ctag ct-incl">板卡上</span><span class="cterma">PCIe 接口</span><span class="ctfull">×16 Gen4</span><span class="cdesc">CPU↔GPU 的通道，搬不动就“CPU 成为瓶颈”</span></div><div class="ctleaf"><span class="ctag ct-incl">板卡上</span><span class="cterma">NVLink 桥</span><span class="ctfull">GPU↔GPU</span><span class="cdesc">多卡直连高带宽通道（板边那三条）</span></div></div></details><details ><summary><span class="ctag ct-isa">另一条线</span><span class="cterma">执行层级</span><span class="ctfull">软件视角（SIMT）</span><span class="cdesc">你写代码看到的三层，逐层映射到硬件</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">Grid 网格</span><span class="ctfull">一次 kernel 启动</span><span class="cdesc">映射到：芯片里所有空闲 SM</span></summary><div class="ckids"><details ><summary><span class="ctag ct-map">映射到</span><span class="cterma">Block 线程块</span><span class="ctfull">协作组 · 共享内存作用域</span><span class="cdesc">映射到：恰好一个 SM（不跨）</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">Warp</span><span class="ctfull">32 线程 · 硬件真实执行单位</span><span class="cdesc">映射到：调度器的一个发射槽位；分叉代价见 06 节</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Thread 线程</span><span class="ctfull">逻辑视角</span><span class="cdesc">拥有独立寄存器与 PC，物理上共享指令流</span></div></div></details></div></details></div></details></div></details><details ><summary><span class="cterma">数据/精度与算力</span><span class="ctfull">同一颗芯片的两套账</span><span class="cdesc">规格表里的数字都从这些层级乘出来</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一族</span><span class="cterma">精度族</span><span class="ctfull">FP64/FP32/TF32/FP16/BF16/INT8</span><span class="cdesc">位宽与用途见 05 节；BF16=8 位指数 + 7 位尾数</span></div><div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">算力口径</span><span class="ctfull">TFLOPS（稠密）</span><span class="cdesc">2:4 结构化稀疏可×2，但有前提、LLM 推理少用</span></div><div class="ctleaf"><span class="cterma">同源核对</span><span class="ctfull">108×64=6912 · 108×4=432</span><span class="cdesc">正文与本页数字都来自这两条乘法</span></div></div></details></div>
+        <p class="ct-note"><strong>两条主干不要混：</strong>“GPC→TPC→SM→核心”是<strong>硬件装配层级</strong>；“Grid→Block→Warp→Thread”是<strong>执行层级</strong>，靠右边的“映射到”关系对接（Block 永远不跨 SM，是 06 节所有结论的前提）。芯片规格（6912/432/192KB/40MB/2TB/s）都挂在这两条主干上，背数字之前先背树。</p>
+      </div>
+
+            <div class="quiz-list" id="quizList"></div>
       <div class="quiz-score">
         <span id="quizScore" aria-live="polite">答对 0 / 6</span>
         <button class="reset-btn" type="button" id="quizReset">重做一遍</button>

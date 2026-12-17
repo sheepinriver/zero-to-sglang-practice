@@ -428,6 +428,29 @@
       .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
       .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
     }
+
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #97a1ae; font-size: .76rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #7b8492; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .14); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .16); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .18); color: #6a6045; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -1326,7 +1349,15 @@
           先自己选，再看反馈。答错没关系，它就是为了帮你找到还没通的地方。后面附原文 §6.2 五道测试题的参考答案与本章术语小抄。
         </p>
       </div>
-      <div class="quiz-list" id="quizList"></div>
+
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：缓存世界的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。KV Cache 的“名词多”，其实全是这棵树的子孙：管理方式管的是它、生命周期过的是它、容量公式量的是它。</p>
+        <div class="ctree"><details open><summary><span class="cterma">KV Cache</span><span class="ctfull">Key-Value 缓存</span><span class="cdesc">一个请求、每层一份的 K/V 向量集合——本章的主角</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">按…切分</span><span class="cterma">按层存放</span><span class="ctfull">K⁽¹⁾…K⁽ᴸ⁾</span><span class="cdesc">每层一套 (K,V)：各层权重不同，缓存互不通用</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">每 token 一行</span><span class="ctfull">随序列增长</span><span class="cdesc">Prefill 一次写 N 行；Decode 每步追加 1 行、读全部行</span></div></div></details><details ><summary><span class="ctag ct-isa">怎么算</span><span class="cterma">容量公式</span><span class="ctfull">B×T×L×2×n_kv×d_h×s</span><span class="cdesc">六个因子每个都能追溯到树的上层：n_kv 来自 GQA、L 来自层数、s 来自精度</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">锚点数字</span><span class="ctfull">0.5MiB/token·LLaMA-7B</span><span class="cdesc">与第 2 章同源；Qwen3-4B 的 14.06MiB/100token 见 06 节账本</span></div></div></details><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">管理方式</span><span class="ctfull">同一份缓存的三种放法</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">朴素法</span><span class="cterma">naive 连续显存</span><span class="ctfull">每请求一整块</span><span class="cdesc">四宗罪：碎片 · 预留 · 扩容拷贝 · 碍 Continuous Batching</span></summary><div class="ckids"></div></details><div class="ctleaf"><span class="ctag ct-isa">改进法</span><span class="cterma">block/page 分页</span><span class="ctfull">固定大小小块</span><span class="cdesc">按需领块、释放归池；Part II 手搓分配器</span></div><details ><summary><span class="ctag ct-isa">改进法</span><span class="cterma">前缀复用</span><span class="ctfull">跨请求共享</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefix Caching</span><span class="ctfull">通用概念</span><span class="cdesc">公共开头只存一份，命中即跳过重算</span></div><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">RadixAttention</span><span class="ctfull">SGLang 实现</span><span class="cdesc">radix 树（基数树）：公共前缀天然只存一条路径</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">引用计数</span><span class="ctfull">借书卡</span><span class="cdesc">全部共享者都释放，块才回空闲池</span></div></div></details></div></details></div></details><details ><summary><span class="ctag ct-isa">四个阶段</span><span class="cterma">生命周期</span><span class="ctfull">一个请求的时间轴</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">① 分配</span><span class="ctfull">进入显存池</span><span class="cdesc">拿 block 挂到请求的块链上</span></div><div class="ctleaf"><span class="cterma">② Prefill 写入</span><span class="ctfull">一次性</span><span class="cdesc">整段 prompt 的 K/V 进缓存；取最后位置预测第 1 个新 token</span></div><div class="ctleaf"><span class="cterma">③ Decode 读+追加</span><span class="ctfull">每步一次</span><span class="cdesc">只算新 token 的 q/k/v；k/v 追加，q 读全部历史</span></div><div class="ctleaf"><span class="cterma">④ 结束</span><span class="ctfull">释放或保留</span><span class="cdesc">引用计数减一；命中前缀的块可能留给后续请求复用</span></div></div></details><details ><summary><span class="ctag ct-isa">上下游</span><span class="cterma">它从哪来 / 为什么只存 KV</span><span class="ctfull">计算关系</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">K/V 的生产者</span><span class="ctfull">x·W^K, x·W^V</span><span class="cdesc">隐藏状态投影而来（第 1 章 05 节）</span></div><div class="ctleaf"><span class="cterma">Q 不缓存</span><span class="ctfull">用完即弃</span><span class="cdesc">旧提问已完成，未来用不到——这正是缓存只有一半的原因</span></div><div class="ctleaf"><span class="cterma">GQA 省显存</span><span class="ctfull">缓存∝n_kv</span><span class="cdesc">Q 头多、KV 头少：n_kv 从 12 压到 2 = 省 6 倍</span></div></div></details></div></details></div>
+        <p class="ct-note"><strong>检查理解的方式：</strong>随便指一个节点，能一句话说清它和父亲的关系（例如“block 是缓存的存放单位，RadixAttention 是前缀复用的一种实现”），树就白背了；答不出就回对应小节。</p>
+      </div>
+
+            <div class="quiz-list" id="quizList"></div>
       <div class="quiz-score">
         <span id="quizScore" aria-live="polite">答对 0 / 6</span>
         <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
