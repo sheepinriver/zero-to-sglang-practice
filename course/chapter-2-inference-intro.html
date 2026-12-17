@@ -220,6 +220,7 @@
       scrollbar-width: none;
     }
     .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
     .toc a {
       flex: 0 0 auto;
       display: inline-flex; align-items: center; gap: 8px;
@@ -415,7 +416,7 @@
     .weight-legend {
       display: flex; justify-content: space-between;
       margin-top: 6px;
-      color: #797d83;
+      color: var(--muted);
       font-size: .76rem;
     }
 
@@ -2143,7 +2144,7 @@
 
     @media (max-width: 1000px) {
       .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: none; }
+      .hero-console { display: block; margin-top: 26px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -2195,19 +2196,23 @@
     .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
     .ctree summary:hover { background: #eef1f5; }
     .ctree summary::-webkit-details-marker { display: none; }
-    .ctree summary::before { content: "▸"; color: #97a1ae; font-size: .76rem; flex: 0 0 auto; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
     .ctree details[open] > summary::before { content: "▾"; }
     .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
-    .ctree .ctfull { color: #7b8492; font-size: .74rem; font-family: var(--mono); }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
     .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
     .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
     .ctree .ctleaf:hover { background: #eef1f5; }
     .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
     .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
-    .ct-incl { background: rgba(75, 97, 120, .14); color: var(--accent-deep); }
-    .ct-isa { background: rgba(95, 116, 106, .16); color: #44584d; }
-    .ct-map { background: rgba(133, 122, 90, .18); color: #6a6045; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+  
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -2221,13 +2226,13 @@
           同样是用模型，为什么有的回答很快，有的等很久？一次生成分两步：<strong>Prefill</strong>（并行读完整段输入，产出第 1 个 token）和 <strong>Decode</strong>（一个 token 一个 token 往下写）；读过的 K/V 会缓存成 <strong>KV Cache</strong>。这一章用数字和 <strong>Roofline</strong> 图判断：GPU 到底是被“算”卡住，还是被“搬数据”卡住。
         </p>
         <div class="hero-tags">
-          <span class="hero-tag">训练 vs 推理</span>
-          <span class="hero-tag">Prefill / Decode</span>
-          <span class="hero-tag">KV Cache</span>
-          <span class="hero-tag">FLOPs 与带宽</span>
-          <span class="hero-tag">Roofline</span>
-          <span class="hero-tag">Agent · 多轮对话</span>
-          <span class="hero-tag">自测题</span>
+          <a class="hero-tag" href="#train">训练 vs 推理</a>
+          <a class="hero-tag" href="#lifecycle">Prefill / Decode</a>
+          <a class="hero-tag" href="#lifecycle">KV Cache</a>
+          <a class="hero-tag" href="#numbers">FLOPs 与带宽</a>
+          <a class="hero-tag" href="#roofline">Roofline</a>
+          <a class="hero-tag" href="#scenarios">Agent · 多轮对话</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
         </div>
       </div>
       <aside class="hero-console" aria-hidden="true">
@@ -2682,7 +2687,7 @@
         </div>
         <p class="note">
           这是慢动作示意：真实模型的切词和回答可能不同。KV Cache 里每个小块代表一个 token 的 K/V；
-          注意看：当前步刚由输出头采样出来的最新 token，要到<strong>下一步作为输入送进模型时</strong>，才会在各层算出它的 K/V 并追加进 KV Cache。示例回答「月亮像一只小船。」与第 1 章生成器里的「月亮像一只弯弯的小船。」是两条不同的示意路径——开放问题没有唯一答案，token 数不同是正常现象。
+          注意看：当前步刚由输出头采样出来的最新 token，要到<strong>下一步作为输入送进模型时</strong>，才会在各层算出它的 K/V 并追加进 KV Cache。示例回答「月亮像一只小船。」、第 1 章「自己动手 1」贪心跑出的「月亮像玉盘。」、以及本章 02 节训练例里的「月亮像一只弯弯的小船。」，是三条各自独立构造的示意路径——开放问题没有唯一答案，token 数不同是正常现象。
         </p>
       </div>
 
@@ -2690,7 +2695,7 @@
       <p class="note">
         <strong>KV Cache 会随生成变长。</strong>
         以 LLaMA-7B 为例：每个 token 在每层要存 K、V 各 4096 个数；
-        32 层 × 2 × 4096 × 2 字节 ≈ <strong>0.5MB / token</strong>。
+        32 层 × 2 × 4096 × 2 字节 = 524,288 B ≈ <strong>0.5 MiB / token</strong>（写成十进制是 0.524 MB，这个单位差第 4 章 06 节专门讲）。
         3000 个 token 就约有 1.5GB；生成 100 个后约 1.55GB；继续生成到 2000 个，总量约 2.5GB。
         长上下文会很快吃掉显存。
       </p>
@@ -3204,7 +3209,7 @@
 
       <p class="note">
         <strong>长上下文的隐形成本在 KV Cache。</strong>
-        按 LLaMA-7B 每个 token 约 0.5MB 粗算，100K token 的 KV Cache 就要约 50GB，
+        按 LLaMA-7B 每个 token 约 0.5 MiB（524,288 B）粗算，100K token 的 KV Cache 就要约 50GB，
         这还没算模型权重。长上下文下，读取这份缓存的带宽压力会上升，甚至可能超过计算时间；
         显存一紧张，能同时处理的请求数（并发）也会受影响。
       </p>
@@ -3351,9 +3356,9 @@
 
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：请求→阶段→账本→诊断→场景</h3>
-        <p class="mode-text"><strong>用法：</strong>点开节点。<span class="ctag ct-incl">阶段</span>=流程位置，<span class="ctag ct-isa">类</span>=分类。本章全部概念都挂在“一次请求”这根主干上：阶段决定两本账的形态，账本决定 Roofline 上的位置，场景把账放大。</p>
-        <div class="ctree"><details open><summary><span class="cterma">一次推理请求</span><span class="ctfull">第 2 章把这条链讲透</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">阶段</span><span class="cterma">生命周期</span><span class="ctfull">排队→Prefill→Decode→结束</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefill</span><span class="ctfull">一次并行 N 个 token</span><span class="cdesc">GEMM·算力受限·决定 TTFT；产出初始 KV Cache + 第 1 个 token</span></div><div class="ctleaf"><span class="cterma">Decode</span><span class="ctfull">每步接回 1 个新 token</span><span class="cdesc">GEMV·带宽受限·决定 TPOT/ITL；每步读全部权重+历史 KV</span></div><div class="ctleaf"><span class="cterma">KV Cache</span><span class="ctfull">按层存放、历史不变</span><span class="cdesc">因果遮罩保证不重算的依据；量级 0.5MiB/token（LLaMA-7B）</span></div></div></details><details ><summary><span class="ctag ct-isa">三类开销</span><span class="cterma">成本三本账</span><span class="ctfull">任何请求都要付的三份钱</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">计算量</span><span class="ctfull">FLOPs</span><span class="cdesc">前向 ≈2×N_param/token；训练 ≈6×N_param</span></div><div class="ctleaf"><span class="cterma">显存</span><span class="ctfull">容量账</span><span class="cdesc">权重（70B FP16≈140GB）+ KV + 激活</span></div><div class="ctleaf"><span class="cterma">带宽</span><span class="ctfull">HBM 搬运</span><span class="cdesc">Decode 每步≈读 14GB 量级；Roofline 左端的原因</span></div></div></details><details ><summary><span class="ctag ct-isa">工具</span><span class="cterma">诊断工具 Roofline</span><span class="ctfull">一张图定瓶颈</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">AI 算术强度</span><span class="ctfull">= FLOPs ÷ 搬运字节</span><span class="cdesc">Decode≈1、大 GEMM≈1365、长 Prefill 在中间</span></div><div class="ctleaf"><span class="cterma">拐点</span><span class="ctfull">= 峰值算力 ÷ 带宽</span><span class="cdesc">A100：312/1.6≈195；左 memory-bound 右 compute-bound</span></div><div class="ctleaf"><span class="cterma">对照口径</span><span class="ctfull">N 个符号</span><span class="cdesc">本节 N=token 数，前文 N_param=参数量（04 节提醒）</span></div></div></details><details ><summary><span class="ctag ct-isa">三种场景</span><span class="cterma">场景放大器</span><span class="ctfull">真实业务把账变大</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Agent 循环</span><span class="ctfull">工具结果不断接回</span><span class="cdesc">上下文越来越长，无缓存则整段重 Prefill</span></div><div class="ctleaf"><span class="cterma">多轮对话</span><span class="ctfull">历史累积</span><span class="cdesc">第 n 轮输入≈前 n−1 轮之和；前缀缓存只省重复</span></div><div class="ctleaf"><span class="cterma">RAG</span><span class="ctfull">检索片段进上下文</span><span class="cdesc">检索延迟 + 输入变长 + KV 变大 三笔叠加</span></div></div></details><div class="ctleaf"><span class="ctag ct-isa">出口</span><span class="cterma">指标（05 章展开）</span><span class="ctfull">TTFT / TPOT / ITL / 吞吐 / Goodput</span><span class="cdesc">本章先建立“机制↔指标”的对应，测量细节在 Benchmark 章</span></div></div></details></div>
-        <p class="ct-note"><strong>与前后章的挂接：</strong>主干最上游是第 1 章的“自回归回路”（KV Cache 的缓存对象来自那里的逐层 K/V）；最下游是第 4 章（KV Cache 详解与容量公式）和第 5 章（这些账怎么用 benchmark 测出来）。遇到没解释透的名词，按树上的链接跳章。</p>
+        <p class="mode-text"><strong>用法：</strong>点开节点。<span class="ctag ct-incl">阶段</span>=流程位置，<span class="ctag ct-isa">类</span>=分类。阶段决定两本账的形态，账本决定 Roofline 上的位置，场景把账放大。</p>
+        <div class="ctree"><details open><summary><span class="cterma">一次推理请求</span><span class="ctfull">第 2 章把这条链讲透</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">阶段</span><span class="cterma">生命周期</span><span class="ctfull">排队→Prefill→Decode→结束</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefill</span><span class="ctfull">一次并行 N 个 token</span><span class="cdesc">GEMM·算力受限·决定 TTFT；产出初始 KV Cache + 第 1 个 token</span></div><div class="ctleaf"><span class="cterma">Decode</span><span class="ctfull">每步接回 1 个新 token</span><span class="cdesc">GEMV（GEneral Matrix-Vector，通用矩阵×向量乘法，第 3 章 08 节展开）·带宽受限·决定 TPOT/ITL；每步读全部权重+历史 KV</span></div><div class="ctleaf"><span class="cterma">KV Cache</span><span class="ctfull">按层存放、历史不变</span><span class="cdesc">因果遮罩保证不重算的依据；量级 0.5MiB/token（LLaMA-7B）</span></div></div></details><details ><summary><span class="ctag ct-isa">三类开销</span><span class="cterma">成本三本账</span><span class="ctfull">任何请求都要付的三份钱</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">计算量</span><span class="ctfull">FLOPs</span><span class="cdesc">前向 ≈2×N_param/token；训练 ≈6×N_param</span></div><div class="ctleaf"><span class="cterma">显存</span><span class="ctfull">容量账</span><span class="cdesc">权重（70B FP16≈140GB）+ KV + 激活</span></div><div class="ctleaf"><span class="cterma">带宽</span><span class="ctfull">HBM 搬运</span><span class="cdesc">Decode 每步≈读 14GB 量级；Roofline 左端的原因</span></div></div></details><details ><summary><span class="ctag ct-isa">工具</span><span class="cterma">诊断工具 Roofline</span><span class="ctfull">一张图定瓶颈</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">AI 算术强度</span><span class="ctfull">= FLOPs ÷ 搬运字节</span><span class="cdesc">Decode≈1、大 GEMM≈1365、长 Prefill 在中间</span></div><div class="ctleaf"><span class="cterma">拐点</span><span class="ctfull">= 峰值算力 ÷ 带宽</span><span class="cdesc">A100：312/1.6≈195；左 memory-bound 右 compute-bound</span></div><div class="ctleaf"><span class="cterma">对照口径</span><span class="ctfull">N 个符号</span><span class="cdesc">本节 N=token 数，前文 N_param=参数量（04 节提醒）</span></div></div></details><details ><summary><span class="ctag ct-isa">三种场景</span><span class="cterma">场景放大器</span><span class="ctfull">真实业务把账变大</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Agent 循环</span><span class="ctfull">工具结果不断接回</span><span class="cdesc">上下文越来越长，无缓存则整段重 Prefill</span></div><div class="ctleaf"><span class="cterma">多轮对话</span><span class="ctfull">历史累积</span><span class="cdesc">第 n 轮输入≈前 n−1 轮之和；前缀缓存只省重复</span></div><div class="ctleaf"><span class="cterma">RAG</span><span class="ctfull">检索片段进上下文</span><span class="cdesc">检索延迟 + 输入变长 + KV 变大 三笔叠加</span></div></div></details><div class="ctleaf"><span class="ctag ct-isa">出口</span><span class="cterma">指标（第 5 章 Benchmark 展开）</span><span class="ctfull">TTFT/TPOT/ITL 本章场景节已定义；吞吐与 Goodput（有效吞吐：只计满足延迟约束的产出）第 5 章正式讲</span><span class="cdesc">本章先建立“机制↔指标”的对应，测量细节在 Benchmark 章</span></div></div></details></div>
+        <p class="ct-note"><strong>与前后章的挂接：</strong>主干最上游是第 1 章的“自回归回路”（KV Cache 的缓存对象来自那里的逐层 K/V）；最下游是第 4 章（KV Cache 详解与容量公式）和第 5 章（这些账怎么用 benchmark 测出来）。遇到没解释透的名词，按正文里的“第 X 章”提示跳章。</p>
       </div>
 
             <div class="quiz-list" id="quizList"></div>

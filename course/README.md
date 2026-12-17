@@ -40,6 +40,8 @@ Part I 五章课件已全部完成，按编号顺序读，页脚有上一章/下
 
 - [chapter-1-llm-intro.html](chapter-1-llm-intro.html) — 第 1 章 LLM 入门完整互动讲解：用开放问题“月亮像什么？”走通 Token → Embedding → Transformer → 概率 → 自回归（含 Token 入门图示与真实切分示例、逐 token 生成演示、概率抽样实验解释“为什么答案有时不同”、维度对照表讲清 d_model/d_k/embedding API 输出维度、位置编码数值小实验），再深入注意力、Q/K/V 来源、多头与因果遮罩、LayerNorm、FFN、现代名词地图与自测题。
 - [chapter-2-inference-intro.html](chapter-2-inference-intro.html) — 第 2 章 推理入门互动讲解：训练 vs 推理与 Teacher Forcing、Prefill/Decode 交互慢动作、KV Cache、FLOPs 与带宽计算器、Roofline 交互图、Agent/多轮对话与 RAG 场景、重复 Prefill 对比（明确指出与完整 TTFT 的边界）与自测题。
+> 课件所用课程原图已镜像到 [images/](images/)（18 张，来自上游仓库 `course-material/ch/part1/images/`），离线打开也能看图；图注里保留上游原链。
+
 - [chapter-3-gpu-intro.html](chapter-3-gpu-intro.html) — 第 3 章 GPU 入门互动讲解：把第 2 章"算力 vs 带宽"的账落到硬件——GPU 简史、CPU/GPU 设计哲学、A100 逐层解剖（GPC→TPC→SM→CUDA/Tensor Core 钻取交互）、CUDA 核心与 Tensor Core 术语辨析、SIMT/Warp 分支动画、内存金字塔、Prefill=GEMM / Decode=GEMV 的硬件归因；课程 8 张插图配齐。
 - [chapter-4-kv-cache.html](chapter-4-kv-cache.html) — 第 4 章 KV Cache 互动讲解：从 Attention 公式推导为什么只缓存 K/V；用原文极简模型（词表 10、4 维、单层单头）做**分步手算器**，S→softmax→O→候选概率每格可验算；缓存生命周期四阶段动画；Qwen3-4B 显存计算器（含 MiB/MB 单位陷阱卡）；naive 连续显存管理的碎片可视化；§6.2 五道测试题参考答案。
 - [chapter-5-benchmark.html](chapter-5-benchmark.html) — 第 5 章 Benchmark 互动讲解：TTFT/TPOT/ITL/E2E 请求时间轴实验（原书 5225ms 例）；并发-吞吐-TTFT 跷跷板与 Goodput 判定；百分位数实验室（注入慢请求看均值骗人、P99 爆炸）；四类请求集与四个官方工具的场景匹配器；9 大误区翻牌卡；§6.2 六题参考答案。

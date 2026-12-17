@@ -151,6 +151,7 @@
       scrollbar-width: none;
     }
     .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
     .toc a {
       flex: 0 0 auto;
       display: inline-flex; align-items: center; gap: 8px;
@@ -805,7 +806,7 @@
     /* ---------- Responsive ---------- */
     @media (max-width: 1000px) {
       .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: none; }
+      .hero-console { display: block; margin-top: 26px; }
     }
     @media (max-width: 860px) {
       .qa-grid, .component-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
@@ -846,19 +847,23 @@
     .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
     .ctree summary:hover { background: #eef1f5; }
     .ctree summary::-webkit-details-marker { display: none; }
-    .ctree summary::before { content: "▸"; color: #97a1ae; font-size: .76rem; flex: 0 0 auto; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
     .ctree details[open] > summary::before { content: "▾"; }
     .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
-    .ctree .ctfull { color: #7b8492; font-size: .74rem; font-family: var(--mono); }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
     .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
     .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
     .ctree .ctleaf:hover { background: #eef1f5; }
     .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
     .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
-    .ct-incl { background: rgba(75, 97, 120, .14); color: var(--accent-deep); }
-    .ct-isa { background: rgba(95, 116, 106, .16); color: #44584d; }
-    .ct-map { background: rgba(133, 122, 90, .18); color: #6a6045; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+  
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -871,18 +876,18 @@
         <h1>GPU 入门，<br><span>把第 2 章的账落到硬件上</span></h1>
         <p class="lead">
           上一章我们用 Roofline 算过：<strong>A100 的拐点约 195 FLOP/Byte</strong>，Prefill 等算力、Decode 等带宽。
-          这一章打开机箱看个究竟——GPC、SM、CUDA 核心、Tensor Core、Warp、内存金字塔是什么（这些缩写的英文全称与白话解释都在对应小节首讲处展开，09 节有汇总小抄），
+          这一章打开机箱看个究竟——GPC、SM、CUDA 核心、Tensor Core、Warp、内存金字塔是什么，
           以及为什么 LLM 推理的每一步都跑在这些硬件结构上。
         </p>
         <div class="hero-tags">
-          <span class="hero-tag">GPU 简史</span>
-          <span class="hero-tag">CPU vs GPU</span>
-          <span class="hero-tag">A100 逐层解剖</span>
-          <span class="hero-tag">Tensor Core</span>
-          <span class="hero-tag">SIMT / Warp</span>
-          <span class="hero-tag">内存金字塔</span>
-          <span class="hero-tag">GEMM / GEMV</span>
-          <span class="hero-tag">自测题</span>
+          <a class="hero-tag" href="#history">GPU 简史</a>
+          <a class="hero-tag" href="#cpu-vs-gpu">CPU vs GPU</a>
+          <a class="hero-tag" href="#a100">A100 逐层解剖</a>
+          <a class="hero-tag" href="#units">Tensor Core</a>
+          <a class="hero-tag" href="#simt">SIMT / Warp</a>
+          <a class="hero-tag" href="#memory">内存金字塔</a>
+          <a class="hero-tag" href="#inference">GEMM / GEMV</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
         </div>
       </div>
       <aside class="hero-console" aria-hidden="true">
@@ -957,8 +962,8 @@
       <a class="inline-link" href="https://ar5iv.labs.arxiv.org/html/2405.11425" target="_blank" rel="noreferrer">arXiv 2405.11425</a>、
       <a class="inline-link" href="https://stasosphere.com/entrepreneur-being/262-getting-nvidia-a100-80gb-pcie-to-work-on-a-consumer-motherboard-with-custom-water-cooling/" target="_blank" rel="noreferrer">Stas Bekman A100 拆机记录</a>、
       <a class="inline-link" href="https://cs336.stanford.edu/" target="_blank" rel="noreferrer">斯坦福 CS336</a>（内存延迟示意数据）。
-      <br><strong>示意声明：</strong>本页所有动画与模拟（车道对比、Warp 分支、滑杆实验等）使用的都是<strong>构造的教学示意数字</strong>，且各交互的示意参数<strong>相互独立</strong>，不是实测；标了出处的规格数字（6912、432、40MB 等）来自上面的白皮书与数据手册。
-      <br><strong>术语约定：</strong>本章统一以 <strong>A100 PCIe 80GB</strong> 为解剖对象；沿用第 2 章 Roofline 口径时使用 <strong>A100 40GB（312 TFLOP/s、1.6 TB/s、拐点≈195）</strong>以便对照，出现处均有注明。缩写第一次出现都会展开英文全称并给白话解释，集中解释见 09 节“术语小抄”。
+      <br><strong>示意声明：</strong>动画和模拟里的数字是教学示意，不是实测；带出处的规格数（6912、432、40MB 等）来自上面的白皮书与数据手册。
+      <br><strong>术语约定：</strong>解剖对象统一用 <strong>A100 PCIe 80GB</strong>；涉及 Roofline 时沿用第 2 章的 <strong>A100 40GB（312 TFLOP/s、1.6 TB/s、拐点≈195）</strong>口径以便对照。
     </div>
     <div class="note">
       <strong>阅读地图（总 → 分 → 合）：</strong>
@@ -1049,7 +1054,7 @@
 
       <figure class="plate">
         <img loading="lazy"
-          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-1-3D%E6%A8%A1%E5%9E%8B%E5%92%8C%E4%B8%89%E8%A7%92%E5%BD%A2%E7%9A%84%E8%AE%A1%E7%AE%97.png"
+          src="images/3-1-3D%E6%A8%A1%E5%9E%8B%E5%92%8C%E4%B8%89%E8%A7%92%E5%BD%A2%E7%9A%84%E8%AE%A1%E7%AE%97.png"
           alt="图 3-1：左为 3D 模型由小三角形拼成，右为一条线只存两个端点、中间像素由插值实时计算示意">
         <figcaption><b>图 3-1 · 3D 模型与三角形的计算。</b>3D 模型 = 三角形网格；线只存两个端点，中间像素实时插值算出——这就是“海量简单乘加”需求的来源。图源：课程原文
           <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
@@ -1131,7 +1136,7 @@
       <p class="note">
         到 2010 年前后，人们开始用 GPU 做 AI 相关计算：神经网络的核心是<strong>矩阵运算</strong>，本质是大量<strong>乘法 + 加法</strong>的重复——
         与图形插值同属“简单又海量”的任务，GPU 如鱼得水。<strong>A100 属于 NVIDIA 2020 年发布的第八代架构 Ampere（安培）</strong>：7nm 工艺、542 亿晶体管，
-        是当时世界上最大的 7nm 芯片，面向数据中心 / AI / 高性能计算。下一节先看它和 CPU 的结构分野。
+        是按白皮书口径，这是 NVIDIA 当时造过最复杂的一颗芯片（542 亿晶体管、826 mm²、台积电 7nm N7 工艺），面向数据中心 / AI / 高性能计算。下一节先看它和 CPU 的结构分野。
       </p>
 
       <p class="takeaway">GPU 不是“更快的 CPU”，而是为“海量简单计算”重新设计的另一种机器——图形历史决定了它的并行体质。</p>
@@ -1173,7 +1178,7 @@
 
       <figure class="plate">
         <img loading="lazy"
-          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-2-GPU%E5%92%8CCPU%E7%9A%84%E7%BB%93%E6%9E%84.png"
+          src="images/3-2-GPU%E5%92%8CCPU%E7%9A%84%E7%BB%93%E6%9E%84.png"
           alt="图 3-2：CPU 与 GPU 芯片面积分配对比示意图——CPU 绿色计算单元少、控制与缓存占比大；GPU 绿色计算单元铺满、控制与缓存占比小">
         <figcaption><b>图 3-2 · GPU 和 CPU 的结构对比。</b>绿色 = 计算单元（ALU），黄色 = 控制（Control），其余为缓存（Cache）：CPU 的芯片面积给了控制与缓存，GPU 几乎全给了计算单元。图源：课程原文
           <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
@@ -1242,8 +1247,8 @@
         <p class="lead-copy">
           下面以 <strong>A100 PCIe 80GB</strong> 为例。先看整块板卡：中央金属加固框里是 GPU 裸片（die，未封装的硅芯片本体），
           旁边一圈是 <strong>HBM</strong>（High Bandwidth Memory，高带宽显存：多层 DRAM 芯片堆叠而成、贴着 GPU 封装的显存）堆栈；
-          板卡下沿的<strong>金手指</strong>是 <strong>PCIe</strong>（Peripheral Component Interconnect Express，高速串行扩展总线标准：
-          显卡插在主板上与主机 CPU/内存通信的通道，本卡为 PCIe 4.0 x16）接口；上沿三组<strong>NVLink</strong>
+          板卡下沿的金手指是 <strong>PCIe</strong>（Peripheral Component Interconnect Express，高速串行扩展总线标准：
+          显卡插在主板上与主机 CPU/内存通信的通道，本卡为 PCIe 4.0 x16）接口；上沿三组 NVLink
           （NVIDIA 为 GPU 之间互连设计的专用高速链路，比走 PCIe 快得多）桥接接口用于多卡并联。
           A100 面向数据中心计算，<strong>没有接显示器的视频输出口</strong>——它早就不做“显卡”这份工作了。
         </p>
@@ -1256,7 +1261,7 @@
 
       <figure class="plate">
         <img loading="lazy"
-          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-3-A100-80GB-PCB.svg"
+          src="images/3-3-A100-80GB-PCB.svg"
           alt="图 3-3：A100 80GB PCIe 拆除散热器后的 PCB 正面照片，标注 GPU 核心、HBM 显存堆栈、PCIe 金手指与 NVLink 桥接接口">
         <figcaption><b>图 3-3 · A100 80GB PCIe 拆机后的 PCB 正面。</b>中央为 GPU 裸片 + 旁边的 HBM 堆栈（经硅中介层与 GPU 同封装），外围是供电电路；下沿 PCIe 金手指、上沿三组 NVLink 桥接口。摄影：Stas Bekman（2022），旋转并添加标注，图源：课程原文
           <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>；照片出处：<a href="https://stasosphere.com/entrepreneur-being/262-getting-nvidia-a100-80gb-pcie-to-work-on-a-consumer-motherboard-with-custom-water-cooling/" target="_blank" rel="noreferrer">Stas Bekman 拆机记录</a>，板卡形态参见 <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf" target="_blank" rel="noreferrer">NVIDIA A100 产品简介</a>。</figcaption>
@@ -1342,7 +1347,7 @@
 
       <figure class="plate">
         <img loading="lazy"
-          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-4-GPU%E6%A0%B8%E5%BF%83%E7%9A%84%E6%9E%B6%E6%9E%84.png"
+          src="images/3-4-GPU%E6%A0%B8%E5%BF%83%E7%9A%84%E6%9E%B6%E6%9E%84.png"
           alt="图 3-4：完整 GA100 芯片架构图，显示 8 个 GPC、每 GPC 若干 TPC、共 128 个 SM 的拓扑，以及 L2 分区与显存控制器">
         <figcaption><b>图 3-4 · 完整 GA100 芯片设计。</b>8 个 GPC、128 个 SM 的完整拓扑；A100 产品按分拣结果启用 108 个 SM。图源：课程原文
           <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>；数据出自 <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf" target="_blank" rel="noreferrer">A100 白皮书</a> 与 <a href="https://ar5iv.labs.arxiv.org/html/2405.11425" target="_blank" rel="noreferrer">arXiv 2405.11425</a>。</figcaption>
@@ -1403,7 +1408,7 @@
 
       <figure class="plate">
         <img loading="lazy"
-          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-5-SM%E7%9A%84%E6%9E%B6%E6%9E%84.png"
+          src="images/3-5-SM%E7%9A%84%E6%9E%B6%E6%9E%84.png"
           alt="图 3-5：A100 SM 内部架构图：四个处理分区、CUDA 核心、Tensor Core、寄存器文件、L1 缓存/共享内存、Warp 调度器">
         <figcaption><b>图 3-5 · SM（流式多处理器）的架构。</b>SM 内部分为四个处理区块，各带调度器、寄存器堆、CUDA 核心与 Tensor Core；L1 缓存/共享内存和寄存器全 SM 共用。图源：课程原文
           <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
@@ -1414,7 +1419,7 @@
       <div class="concept-grid">
         <div class="concept-card">
           <h3>FP32 / FP16 / FP64</h3>
-          <p><strong>FP32</strong>（32 位单精度浮点）：1+8+23 位；<strong>FP16</strong>（半精度）：1+5+10 位，省空间但范围小；<strong>FP64</strong>（双精度）：科学计算用，A100 稠密算力 19.5 TFLOPS。</p>
+          <p><strong>FP32</strong>（32 位单精度浮点）：1+8+23 位；<strong>FP16</strong>（半精度）：1+5+10 位，省空间但范围小；<strong>FP64</strong>（双精度）：科学计算用，A100 的 FP64 Tensor Core 稠密算力 19.5 TFLOPS，非 Tensor 的 FP64 是 9.7 TFLOPS（数据手册两个数都给）。</p>
         </div>
         <div class="concept-card">
           <h3>BF16</h3>
@@ -1456,7 +1461,7 @@
               <tr><td>INT8</td><td>624 TOPS</td><td>1248 TOPS</td><td>8 位整数，主要用于 AI 推理量化，速度极快。</td></tr>
               <tr><td><strong>FP16 / BF16</strong></td><td><strong>312 TFLOPS</strong></td><td><strong>624 TFLOPS</strong></td><td>半精度，深度学习主力精度（第 2 章 Roofline 用的就是 312）。</td></tr>
               <tr><td>TF32</td><td>156 TFLOPS</td><td>312 TFLOPS</td><td>FP32 范围 + FP16 尾数，FP32 累加。</td></tr>
-              <tr><td>FP64</td><td>19.5 TFLOPS</td><td>不支持稀疏</td><td>双精度，科学计算等高精需求。</td></tr>
+              <tr><td>FP64 Tensor</td><td>19.5 TFLOPS</td><td>不支持稀疏</td><td>双精度，科学计算等高精需求。</td></tr>
             </tbody>
           </table>
         </div>
@@ -1525,7 +1530,7 @@
 
       <figure class="plate">
         <img loading="lazy"
-          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-6-SM%E7%9A%84%E6%89%A7%E8%A1%8C.png"
+          src="images/3-6-SM%E7%9A%84%E6%89%A7%E8%A1%8C.png"
           alt="图 3-6：SM 执行示意图：多个 Block 分配到不同 SM，Block 内含多个 Warp，Warp 由 32 个线程组成并在 SIMD 单元上同步执行">
         <figcaption><b>图 3-6 · SM 的执行流程。</b>多个块分给不同 SM；每个块内含多个线程束；每束 32 线程在不同数据上执行相同指令。图源：课程原文
           <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
@@ -1677,7 +1682,7 @@
           <div class="mem-meta">
             <div class="mem-meta-grid">
               <div class="mem-meta-item"><span class="v">192 KB / SM</span><span class="l">容量：L1 + 共享合计；共享内存最多可配置 164KB/SM（出自 <a class="inline-link" href="https://docs.nvidia.com/cuda/ampere-tuning-guide/" target="_blank" rel="noreferrer">CUDA Ampere 调优指南</a>）</span></div>
-              <div class="mem-meta-item"><span class="v">23–33 拍</span><span class="l">延迟（示意，采自原文图 8 的测试数据：<a class="inline-link" href="https://cs336.stanford.edu/" target="_blank" rel="noreferrer">斯坦福 CS336</a>）：L1 约 33 周期，共享内存读/写 23/19 周期</span></div>
+              <div class="mem-meta-item"><span class="v">23–33 拍</span><span class="l">延迟（示意，对应原文 3-7/3-8 两张内存模型图引用的测试数据：<a class="inline-link" href="https://cs336.stanford.edu/" target="_blank" rel="noreferrer">斯坦福 CS336</a>）：L1 约 33 周期，共享内存读/写 23/19 周期</span></div>
               <div class="mem-meta-item"><span class="v">半自动 / 手动</span><span class="l">L1 由硬件自动缓存；共享内存由程序显式声明（<code>__shared__</code>），供同一 Block 内线程交换数据</span></div>
             </div>
             <p class="mem-tip">最理想的执行模式：让一个线程块操作同一小批量数据——先从全局内存把这块数据搬进共享内存，本块线程反复取用，算完就收工。矩阵乘法的<strong>分块（Tiling：把大矩阵切成能塞进高速层的小砖块，逐块算完再拼）</strong>就是这么做的。</p>
@@ -1720,7 +1725,7 @@
 
       <figure class="plate">
         <img loading="lazy"
-          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-8-GPU%E7%9A%84%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B.png"
+          src="images/3-8-GPU%E7%9A%84%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B.png"
           alt="图 3-8：GPU 内存层次模型：左侧为寄存器、共享内存、L2、全局内存的容量与访问周期对比表，右侧为 GA100 裸片照片标注 SM 区域、L2 区域与 HBM 物理接口（PHY）">
         <figcaption><b>图 3-8 · GPU 的内存层次模型。</b>左：各层访问速度（SM 内约 20 拍量级 vs L2/全局 200–300 拍，出自课程原文引用的 CS336 数据）；右：GA100 裸片上绿色 SM 区域、蓝色 L2 区域、边缘 HBM PHY（与 HBM 通信的片上物理接口电路，不是板卡外接插座）。图源：课程原文
           <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
@@ -1836,7 +1841,7 @@
         <div class="calc-controls">
           <h3>示意实验台（LLaMA-7B 口径）</h3>
           <p>
-            沿用第 2 章的记账口径以便对照：线性权重约 <strong>13GB</strong>（FP16/BF16，每个数 2 字节）；
+            沿用第 2 章的记账口径以便对照：线性权重约 <strong>13GB</strong>——这个数是第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#numbers">数字实验</a>里每层权重 12d²（d=4096）×32 层×2 字节 ≈12.9GB 的取整（课程原文粗略记作约 14GB）；每个参数对 1 个 token 做 1 乘 1 加（2 FLOPs），所以每 token 线性层计算约 13 GFLOPs。权重是 FP16/BF16，每个数 2 字节；
             每 token 线性层计算约 <strong>13 GFLOPs</strong>；每条请求每 token 的 KV 约 <strong>524,288 B（=0.5 MiB，即第 2、4 章的同一数）</strong>；
             硬件按 <strong>A100 40GB：312 TFLOP/s、1.6 TB/s、拐点 195 FLOP/Byte</strong>。
             <br><strong>本实验台为构造示意</strong>：忽略注意力计算与激活搬运，公式比第 2 章更简化，数值只用于判断瓶颈方向。
@@ -1878,7 +1883,7 @@
               <h3>Decode · GEMV（矩阵×向量）</h3>
               <span class="badge" id="dcBadge">—</span>
             </div>
-            <p>每步每请求只输入 1 个 token——权重矩阵乘的是“列向量”，退化成 GEMV：FLOPs = B×13G，但每步仍要读 13GB 权重 + B×S×0.52 MB（524,288 B）的 KV Cache。</p>
+            <p>每步每请求只输入 1 个 token——权重矩阵乘的是“列向量”，退化成 GEMV：FLOPs = B×13G，但每步仍要读 13GB 权重 + B×S×0.5 MiB（524,288 B，十进制记是 0.524 MB；本章一律用 MiB）的 KV Cache。</p>
             <div class="calc-kpis">
               <div class="calc-kpi"><span class="v" id="dcFlops">—</span><span class="l">FLOPs（每步）</span></div>
               <div class="calc-kpi"><span class="v" id="dcBytes">—</span><span class="l">显存流量（每步）</span></div>
@@ -1897,7 +1902,7 @@
       <p class="note">
         <strong>为什么 batch 大了仍摊不掉 KV？</strong>批处理的魔法在于“同一份权重一次读进来，B 个请求共用”——权重这一项被摊薄了 B 倍。
         但 KV Cache 是<strong>每条请求自己的对话历史</strong>，请求之间互不共享（除前缀缓存命中的公共开头），B 个请求就是 B 份 KV，读多少算多少。
-        公式上看：B→∞ 时 AI 的上限 ≈ 13GB ÷（S × 0.52 MB）≈ 24,800 ÷ S。S=1024 时上限只有约 24，S=3000 时约 8.3
+        公式上看：B→∞ 时 AI 的上限 ≈ 13GB ÷（S × 0.5 MiB）≈ 24,800 ÷ S。S=1024 时上限只有约 24，S=3000 时约 8.3
         （第 2 章的公式把注意力的那部分计算量也算进去，给出 ≈9.2——口径不同、结论相同，都是远低于拐点 195）——离拐点都远得很。<strong>这就是第 2 章“批处理有上限”的硬件根源：瓶颈从“权重搬运”平移到了“KV 搬运”，而搬运都要过 HBM 这根独木桥。</strong>
         工程上的对策也由此而来：量化（每字节装更多信息）、GQA（减少 KV 份数）、PagedAttention（管好 KV 显存）、连续批处理（见缝插针提高利用率）。
       </p>
@@ -1928,9 +1933,9 @@
 
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：谁装在谁里面</h3>
-        <p class="mode-text"><strong>用法：</strong>点开/收起每个节点。<span class="ctag ct-incl">包含</span>=物理上装在内部，<span class="ctag ct-isa">一族/另一种</span>=分类关系，<span class="ctag ct-map">映射到</span>=软件概念落到哪个硬件上。先对树、再答题；树里没出现的名词，说明它不是本章的层级节点。</p>
-        <div class="ctree"><details open><summary><span class="cterma">GPU 板卡</span><span class="ctfull">A100 PCIe 80GB</span><span class="cdesc">整张卡：芯片之外还有供电、散热、对外接口</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">GPU 芯片（die）</span><span class="ctfull">GA100 · 542 亿晶体管</span><span class="cdesc">硅片本体，硬件层级的根</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">GPC</span><span class="ctfull">Graphics Processing Cluster 图形处理簇</span><span class="cdesc">芯片下的大区，共 7 个</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">TPC</span><span class="ctfull">Texture Processing Cluster</span><span class="cdesc">纹理处理簇，全区共 54 个</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">SM</span><span class="ctfull">Streaming Multiprocessor 流式多处理器</span><span class="cdesc">真正的“车间”，共 108 个——调度与执行的基本单位</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Warp 调度器</span><span class="ctfull">×4/SM</span><span class="cdesc">每周期给名下 warp 发射指令</span></div><div class="ctleaf"><span class="cterma">CUDA 核心</span><span class="ctfull">64 FP32 + 64 INT32 /SM</span><span class="cdesc">标量 ALU；CUDA 核心是 NVIDIA 的商品名，通用学名是 SP/ALU</span></div><div class="ctleaf"><span class="cterma">Tensor Core</span><span class="ctfull">×4/SM</span><span class="cdesc">矩阵乘累加 MMA 专用电路，LLM 算力主力</span></div><div class="ctleaf"><span class="cterma">SFU</span><span class="ctfull">×4/SM</span><span class="cdesc">Special Function Unit：sin/cos/exp/倒数</span></div><div class="ctleaf"><span class="cterma">寄存器堆</span><span class="ctfull">256KB/SM</span><span class="cdesc">线程私有的“手边草稿纸”</span></div><details ><summary><span class="cterma">共享内存 / L1</span><span class="ctfull">统一 192KB/SM</span><span class="cdesc">车间内的公共黑板，程序员可显式用</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">共享内存模式</span><span class="ctfull">≤164KB</span><span class="cdesc">块内线程交换数据、做 tiling</span></div><div class="ctleaf"><span class="cterma">L1 缓存模式</span><span class="ctfull">自动</span><span class="cdesc">缓存全局内存的热点</span></div></div></details></div></details></div></details></div></details><div class="ctleaf"><span class="ctag ct-incl">包含</span><span class="cterma">L2 缓存</span><span class="ctfull">40MB · 全芯片共享</span><span class="cdesc">与 GPC 平级、挂在芯片上：跨 SM 的最后一级片上缓存</span></div><div class="ctleaf"><span class="ctag ct-incl">连到</span><span class="cterma">HBM 显存</span><span class="ctfull">80GB · ≈2TB/s</span><span class="cdesc">片外但属于内存层级第一环：权重与 KV Cache 的家</span></div></div></details><div class="ctleaf"><span class="ctag ct-incl">板卡上</span><span class="cterma">PCIe 接口</span><span class="ctfull">×16 Gen4</span><span class="cdesc">CPU↔GPU 的通道，搬不动就“CPU 成为瓶颈”</span></div><div class="ctleaf"><span class="ctag ct-incl">板卡上</span><span class="cterma">NVLink 桥</span><span class="ctfull">GPU↔GPU</span><span class="cdesc">多卡直连高带宽通道（板边那三条）</span></div></div></details><details ><summary><span class="ctag ct-isa">另一条线</span><span class="cterma">执行层级</span><span class="ctfull">软件视角（SIMT）</span><span class="cdesc">你写代码看到的三层，逐层映射到硬件</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">Grid 网格</span><span class="ctfull">一次 kernel 启动</span><span class="cdesc">映射到：芯片里所有空闲 SM</span></summary><div class="ckids"><details ><summary><span class="ctag ct-map">映射到</span><span class="cterma">Block 线程块</span><span class="ctfull">协作组 · 共享内存作用域</span><span class="cdesc">映射到：恰好一个 SM（不跨）</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">Warp</span><span class="ctfull">32 线程 · 硬件真实执行单位</span><span class="cdesc">映射到：调度器的一个发射槽位；分叉代价见 06 节</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Thread 线程</span><span class="ctfull">逻辑视角</span><span class="cdesc">拥有独立寄存器与 PC，物理上共享指令流</span></div></div></details></div></details></div></details></div></details><details ><summary><span class="cterma">数据/精度与算力</span><span class="ctfull">同一颗芯片的两套账</span><span class="cdesc">规格表里的数字都从这些层级乘出来</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一族</span><span class="cterma">精度族</span><span class="ctfull">FP64/FP32/TF32/FP16/BF16/INT8</span><span class="cdesc">位宽与用途见 05 节；BF16=8 位指数 + 7 位尾数</span></div><div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">算力口径</span><span class="ctfull">TFLOPS（稠密）</span><span class="cdesc">2:4 结构化稀疏可×2，但有前提、LLM 推理少用</span></div><div class="ctleaf"><span class="cterma">同源核对</span><span class="ctfull">108×64=6912 · 108×4=432</span><span class="cdesc">正文与本页数字都来自这两条乘法</span></div></div></details></div>
-        <p class="ct-note"><strong>两条主干不要混：</strong>“GPC→TPC→SM→核心”是<strong>硬件装配层级</strong>；“Grid→Block→Warp→Thread”是<strong>执行层级</strong>，靠右边的“映射到”关系对接（Block 永远不跨 SM，是 06 节所有结论的前提）。芯片规格（6912/432/192KB/40MB/2TB/s）都挂在这两条主干上，背数字之前先背树。</p>
+        <p class="mode-text"><strong>用法：</strong>点开/收起每个节点。<span class="ctag ct-incl">包含</span>=物理上装在内部，<span class="ctag ct-isa">一族/另一种</span>=分类关系，<span class="ctag ct-map">映射到</span>=软件概念落到哪个硬件上。</p>
+        <div class="ctree"><details open><summary><span class="cterma">GPU 板卡</span><span class="ctfull">A100 PCIe 80GB</span><span class="cdesc">整张卡：芯片之外还有供电、散热、对外接口</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">GPU 芯片（die）</span><span class="ctfull">GA100 · 542 亿晶体管</span><span class="cdesc">硅片本体，硬件层级的根</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">GPC</span><span class="ctfull">Graphics Processing Cluster 图形处理簇</span><span class="cdesc">芯片下的大区，共 7 个</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">TPC</span><span class="ctfull">Texture Processing Cluster</span><span class="cdesc">纹理处理簇，全区共 54 个</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">SM</span><span class="ctfull">Streaming Multiprocessor 流式多处理器</span><span class="cdesc">真正的“车间”，共 108 个——调度与执行的基本单位</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Warp 调度器</span><span class="ctfull">×4/SM</span><span class="cdesc">每周期给名下 warp 发射指令</span></div><div class="ctleaf"><span class="cterma">CUDA 核心</span><span class="ctfull">64 FP32 + 64 INT32 /SM</span><span class="cdesc">标量 ALU；CUDA 核心是 NVIDIA 的商品名，通用学名是 SP/ALU</span></div><div class="ctleaf"><span class="cterma">Tensor Core</span><span class="ctfull">×4/SM</span><span class="cdesc">矩阵乘累加 MMA 专用电路，LLM 算力主力</span></div><div class="ctleaf"><span class="cterma">SFU</span><span class="ctfull">×4/SM</span><span class="cdesc">Special Function Unit：sin/cos/exp/倒数</span></div><div class="ctleaf"><span class="cterma">寄存器堆</span><span class="ctfull">256KB/SM</span><span class="cdesc">线程私有的“手边草稿纸”</span></div><details ><summary><span class="cterma">共享内存 / L1</span><span class="ctfull">统一 192KB/SM</span><span class="cdesc">车间内的公共黑板，程序员可显式用</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">共享内存模式</span><span class="ctfull">≤164KB</span><span class="cdesc">块内线程交换数据、做 tiling</span></div><div class="ctleaf"><span class="cterma">L1 缓存模式</span><span class="ctfull">自动</span><span class="cdesc">缓存全局内存的热点</span></div></div></details></div></details></div></details></div></details><div class="ctleaf"><span class="ctag ct-incl">包含</span><span class="cterma">L2 缓存</span><span class="ctfull">40MB · 全芯片共享</span><span class="cdesc">与 GPC 平级、挂在芯片上：跨 SM 的最后一级片上缓存</span></div><div class="ctleaf"><span class="ctag ct-incl">连到</span><span class="cterma">HBM 显存</span><span class="ctfull">80GB · ≈2TB/s</span><span class="cdesc">片外但属于内存层级第一环：权重与 KV Cache 的家</span></div></div></details><div class="ctleaf"><span class="ctag ct-incl">板卡上</span><span class="cterma">PCIe 接口</span><span class="ctfull">×16 Gen4</span><span class="cdesc">CPU↔GPU 的通道，搬不动就“CPU 成为瓶颈”</span></div><div class="ctleaf"><span class="ctag ct-incl">板卡上</span><span class="cterma">NVLink 桥</span><span class="ctfull">GPU↔GPU</span><span class="cdesc">多卡直连高带宽通道（板边那三条）</span></div></div></details><details ><summary><span class="ctag ct-isa">另一条线</span><span class="cterma">执行层级</span><span class="ctfull">软件视角（SIMT）</span><span class="cdesc">你写代码看到的三层，逐层映射到硬件</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">Grid 网格</span><span class="ctfull">一次 kernel 启动</span><span class="cdesc">映射到：芯片里所有空闲 SM</span></summary><div class="ckids"><details ><summary><span class="ctag ct-map">映射到</span><span class="cterma">Block 线程块</span><span class="ctfull">协作组 · 共享内存作用域</span><span class="cdesc">映射到：恰好一个 SM（不跨）</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">包含</span><span class="cterma">Warp</span><span class="ctfull">32 线程 · 硬件真实执行单位</span><span class="cdesc">映射到：调度器的一个发射槽位；分叉代价见 06 节</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Thread 线程</span><span class="ctfull">逻辑视角</span><span class="cdesc">拥有独立寄存器与程序计数器（PC：标记“执行到哪一行”），物理上共享指令流</span></div></div></details></div></details></div></details></div></details><details ><summary><span class="cterma">数据/精度与算力</span><span class="ctfull">同一颗芯片的两套账</span><span class="cdesc">规格表里的数字都从这些层级乘出来</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一族</span><span class="cterma">精度族</span><span class="ctfull">FP64/FP32/TF32/FP16/BF16/INT8</span><span class="cdesc">位宽与用途见 05 节；BF16=8 位指数 + 7 位尾数</span></div><div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">算力口径</span><span class="ctfull">TFLOPS（稠密）</span><span class="cdesc">2:4 结构化稀疏可×2，但有前提、LLM 推理少用</span></div><div class="ctleaf"><span class="cterma">同源核对</span><span class="ctfull">108×64=6912 · 108×4=432</span><span class="cdesc">正文与本页数字都来自这两条乘法</span></div></div></details></div>
+        <p class="ct-note"><strong>两条主干不要混：</strong>“GPC→TPC→SM→核心”是<strong>硬件装配层级</strong>；“Grid→Block→Warp→Thread”是<strong>执行层级</strong>，靠右边的“映射到”关系对接（Block 永远不跨 SM，是 06 节所有结论的前提）。芯片规格（6912/432/192KB/40MB/2TB/s）都挂在这两条主干上。</p>
       </div>
 
             <div class="quiz-list" id="quizList"></div>
@@ -2339,10 +2344,10 @@
         $("#kvW").style.width = `${(1 - kvShare) * 100}%`;
         $("#kvK").style.width = `${kvShare * 100}%`;
         $("#kvShare").textContent = `${(kvShare * 100).toFixed(kvShare * 100 >= 10 ? 0 : 1)}%`;
-        const cap = 25000 / s;
+        const cap = SIM.weightBytes / SIM.kvPerToken / s;
         $("#dcVerdict").innerHTML = dcCompute
-          ? `<strong>罕见情形：</strong>batch=${b}、历史 S=${s} 都很短时，权重被充分摊薄且 KV 很少，AI 越过拐点——但注意 B→∞ 时 AI 上限 = 25000÷S ≈ ${fmtAi(cap)}，${cap >= SIM.ridge ? "刚好够到拐点" : "仍低于 195"}。`
-          : `<strong>每步都在搬：</strong>权重 13GB（被 ${b} 个请求分摊）+ 各请求自己的 KV 共 ${fmtGb(kvBytes)}。AI=${fmtAi(dc.ai)} ${dc.ai < SIM.ridge ? "<" : "≥"} 195，瓶颈在 <strong>HBM 带宽</strong>。即使 B→∞，上限也只有 25000÷S ≈ ${fmtAi(cap)}——batch 摊不掉每条请求各自的 KV。`;
+          ? `<strong>罕见情形：</strong>batch=${b}、历史 S=${s} 都很短时，权重被充分摊薄且 KV 很少，AI 越过拐点——但注意 B→∞ 时 AI 上限 ≈ 24,800÷S ≈ ${fmtAi(cap)}，${cap >= SIM.ridge ? "刚好够到拐点" : "仍低于 195"}。`
+          : `<strong>每步都在搬：</strong>权重 13GB（被 ${b} 个请求分摊）+ 各请求自己的 KV 共 ${fmtGb(kvBytes)}。AI=${fmtAi(dc.ai)} ${dc.ai < SIM.ridge ? "<" : "≥"} 195，瓶颈在 <strong>HBM 带宽</strong>。即使 B→∞，上限也只有 ≈24,800÷S ≈ ${fmtAi(cap)}——batch 摊不掉每条请求各自的 KV。`;
       }
 
       [inferN, inferS, inferB].forEach((slider) => {
@@ -2436,7 +2441,7 @@
             "KV Cache 是全局共享的一份，所以完全不需要重复读取"
           ],
           answer: 0,
-          explain: "见 08 节：批处理摊薄的是「同一份权重给更多 token 用」，摊不掉「每条请求自己的对话历史 KV」。示意公式下 B→∞ 时 AI 上限 ≈ 25000÷S，S 稍大就远低于拐点——这正是第 2 章批处理上限的硬件解释。"
+          explain: "见 08 节：批处理摊薄的是「同一份权重给更多 token 用」，摊不掉「每条请求自己的对话历史 KV」。示意公式下 B→∞ 时 AI 上限 ≈ 24,800÷S，S 稍大就远低于拐点——这正是第 2 章批处理上限的硬件解释。"
         }
       ];
       let quizAnswers = quizData.map(() => null);

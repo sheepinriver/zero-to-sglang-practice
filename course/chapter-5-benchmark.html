@@ -177,6 +177,7 @@
       scrollbar-width: none;
     }
     .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
     .toc a {
       flex: 0 0 auto;
       display: inline-flex; align-items: center; gap: 8px;
@@ -848,7 +849,7 @@
     .ref-list li { margin: 6px 0; }
     footer {
       padding: 10px 0 40px;
-      color: #797d83;
+      color: var(--muted);
       font-size: .82rem;
     }
     footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
@@ -982,7 +983,7 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 12px; padding-top: 12px; margin-top: 2px;
       border-top: 1px solid rgba(255, 255, 255, .09);
-      color: rgba(255, 255, 255, .42); font-size: .66rem;
+      color: rgba(255, 255, 255, .6); font-size: .7rem;
     }
     .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
     .hc-takeaway { margin: 8px 0 0; color: rgba(255, 255, 255, .46); font-size: .64rem; line-height: 1.55; }
@@ -1039,7 +1040,7 @@
 
     @media (max-width: 1000px) {
       .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: none; }
+      .hero-console { display: block; margin-top: 26px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -1059,19 +1060,23 @@
     .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
     .ctree summary:hover { background: #eef1f5; }
     .ctree summary::-webkit-details-marker { display: none; }
-    .ctree summary::before { content: "▸"; color: #97a1ae; font-size: .76rem; flex: 0 0 auto; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
     .ctree details[open] > summary::before { content: "▾"; }
     .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
-    .ctree .ctfull { color: #7b8492; font-size: .74rem; font-family: var(--mono); }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
     .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
     .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
     .ctree .ctleaf:hover { background: #eef1f5; }
     .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
     .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
-    .ct-incl { background: rgba(75, 97, 120, .14); color: var(--accent-deep); }
-    .ct-isa { background: rgba(95, 116, 106, .16); color: #44584d; }
-    .ct-map { background: rgba(133, 122, 90, .18); color: #6a6045; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+  
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -1083,18 +1088,17 @@
         <h1>Benchmark：<br><span>这个“快”，你敢信吗？</span></h1>
         <p class="lead">
           前面几章说清了推理的<strong>机制</strong>：Prefill 偏 compute-bound（受算力限制）、Decode 偏 memory-bound（受显存带宽限制）。
-          但“机制上应该快”不等于“测出来快”。这一章把定性结论变成可复现的数字：一次请求的时间怎么拆（<strong>TTFT / TPOT / ITL / E2E</strong>，全称在 02 节逐个展开），
-          吞吐和 <strong>Goodput</strong>（有效吞吐）怎么分，为什么看 <strong>P50 / P90 / P99</strong> 而不是均值（百分位数：把请求按快慢排队后取位置，05 节亲手摆这条队），
-          以及 SGLang 的四个 benchmark 工具各测什么、结果怎么读、哪些坑最常见。
+          但“机制上应该快”不等于“测出来快”。这一章解决另一件事——<strong>你测到的那个“快”，能不能信</strong>：
+          先把一次请求的时间拆开，再学会用分布而不是均值读结果，最后动手用 SGLang 的四个工具测一次、把常见的坑认全。
         </p>
         <div class="hero-tags">
-          <span class="hero-tag">两类 benchmark</span>
-          <span class="hero-tag">请求时间轴</span>
-          <span class="hero-tag">吞吐 vs Goodput</span>
-          <span class="hero-tag">分位数实验室</span>
-          <span class="hero-tag">四个工具</span>
-          <span class="hero-tag">9 大误区</span>
-          <span class="hero-tag">自测题</span>
+          <a class="hero-tag" href="#why">两类 benchmark</a>
+          <a class="hero-tag" href="#timeline">请求时间轴</a>
+          <a class="hero-tag" href="#goodput">吞吐 vs Goodput</a>
+          <a class="hero-tag" href="#percentile">分位数实验室</a>
+          <a class="hero-tag" href="#design">四个工具</a>
+          <a class="hero-tag" href="#read">9 大误区</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
         </div>
       </div>
       <aside class="hero-console" aria-hidden="true">
@@ -1147,7 +1151,7 @@
       「原文」指 DataWhale zero-to-sglang 第 5 章（<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">章节原文</a>）；
       页内 8 张插图（图 5-1 ～ 图 5-8）直接引用原仓库 <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/tree/main/course-material/ch/part1/images" target="_blank" rel="noreferrer">images 目录</a>，figcaption 中标注出处。
       <br>数字约定：原文给出的数字（1000/200 token、TTFT 250ms、TPOT 25ms、E2E 5225ms、P50 202ms、均值 246ms、P99 862ms、100ms/token≈450 英文词/分钟等）保留出处；
-      本页所有<strong>交互图表里的性能曲线（吞吐饱和、TTFT 上升、分布散点、Pareto 示意）均为构造示例、非实测</strong>，各交互之间数据相互独立、只用于演示趋势。
+      <strong>交互图表里的性能曲线（吞吐饱和、TTFT 上升、分布散点、Pareto 示意）是构造示例、非实测</strong>，只用来演示趋势。
       <br>呼应关系：第 2 章讲了 TTFT/TPOT 的概念与「短任务/长任务瓶颈不同」（<a class="inline-link" href="chapter-2-inference-intro.html#numbers">数字实验</a> ·
       <a class="inline-link" href="chapter-2-inference-intro.html#roofline">Roofline</a> · <a class="inline-link" href="chapter-2-inference-intro.html#scenarios">场景</a>）；
       本章把「机制解释」升级为「怎么测、怎么读、怎么不被骗」。
@@ -1182,7 +1186,7 @@
         打开任何大模型的评测网站或论文，最先看到的通常是能力得分。例如 DeepSeek-R1 论文里，模型在一串标准化任务上报告成绩：
       </p>
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-1-Deepseek-R1%E7%9A%84%E5%9F%BA%E5%87%86%E6%80%A7%E8%83%BD.png" alt="DeepSeek-R1 在各种基准上的成绩表" loading="lazy">
+        <img src="images/5-1-Deepseek-R1%E7%9A%84%E5%9F%BA%E5%87%86%E6%80%A7%E8%83%BD.png" alt="DeepSeek-R1 在各种基准上的成绩表" loading="lazy">
         <figcaption>图 5.1 DeepSeek-R1 的基准性能（来源：原文图 5.1；数据出自 <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noreferrer">DeepSeek-R1 论文</a>）。各大模型发布时，都会在一系列标准化基准上报告得分。</figcaption>
       </figure>
       <p class="mode-text">
@@ -1198,7 +1202,7 @@
         从<strong>智能、推理速度、价格</strong>三个角度测评不同模型，做成了公开排行榜：
       </p>
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-2-%E5%89%8D%E6%B2%BF%E6%A8%A1%E5%9E%8B%E5%9C%A8Artificial_Analysis%E4%B8%8A%E7%9A%84%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94.png" alt="Artificial Analysis 智能、速度、价格三维排行榜" loading="lazy">
+        <img src="images/5-2-%E5%89%8D%E6%B2%BF%E6%A8%A1%E5%9E%8B%E5%9C%A8Artificial_Analysis%E4%B8%8A%E7%9A%84%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94.png" alt="Artificial Analysis 智能、速度、价格三维排行榜" loading="lazy">
         <figcaption>图 5.2 不同模型在 Artificial Analysis 网站上的性能排行榜（来源：原文图 5.2）。</figcaption>
       </figure>
 
@@ -1211,12 +1215,12 @@
       </p>
       <div class="widget" id="paretoWidget">
         <h3>Pareto 前沿示意（构造示例 · 非实测）</h3>
-        <p>示意轴：横轴「每百万 token 成本（假设值）」、纵轴「综合智能分（假设值）」。悬停或点击圆点查看它是否被支配。数据与本页第 04、05 节的交互数据相互独立。</p>
+        <p>示意轴：横轴「每百万 token 成本（假设值）」、纵轴「综合智能分（假设值）」。悬停或点击圆点查看它是否被支配。数值为演示构造。</p>
         <div id="paretoChart" role="img" aria-label="智能与成本的 Pareto 前沿示意图，示意曲线连接不被支配的点"></div>
         <p class="chart-note" id="paretoNote">灰色虚线是前沿的示意形状：前沿左上方的点「更强但更贵」，右下方的点「弱且贵」——后者就该被排除。</p>
       </div>
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-3-%E5%89%8D%E6%B2%BF%E6%A8%A1%E5%9E%8B%E5%9C%A8Artificial_Analysis%E4%B8%8A%E7%9A%84Pareto%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94.png" alt="Artificial Analysis 上性能与成本构成的 Pareto 前沿" loading="lazy">
+        <img src="images/5-3-%E5%89%8D%E6%B2%BF%E6%A8%A1%E5%9E%8B%E5%9C%A8Artificial_Analysis%E4%B8%8A%E7%9A%84Pareto%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94.png" alt="Artificial Analysis 上性能与成本构成的 Pareto 前沿" loading="lazy">
         <figcaption>图 5.3 不同模型在 Artificial Analysis 网站上的性能 vs 成本对比（来源：原文图 5.3）。它揭示的现实：一些前沿智能模型强大但昂贵；排名稍后的模型可能在性能和成本之间取得更好的平衡。</figcaption>
       </figure>
 
@@ -1342,7 +1346,7 @@
       </div>
 
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-4-request-timeline.png" alt="一次请求的时间轴示意，标注 TTFT、TPOT、ITL、E2E 的位置" loading="lazy">
+        <img src="images/5-4-request-timeline.png" alt="一次请求的时间轴示意，标注 TTFT、TPOT、ITL、E2E 的位置" loading="lazy">
         <figcaption>图 5.4 一次请求的时间轴（来源：原文图 5.4）。四个指标在同一条轴上的位置：TTFT 覆盖发出到首个 token；TPOT/ITL 作用在首 token 之后的每个间隔；E2E 是整段。</figcaption>
       </figure>
 
@@ -1361,7 +1365,7 @@
         把上面时间轴的输出长度拖到 20，你会看到深蓝段瞬间变厚——一次拖动就能切换到「短输出、长输入」形态。
       </p>
       <p class="note">
-        <strong>ITL 什么时候比 TPOT 重要？</strong>TPOT=25ms 说的是「平均每 token 25ms」；如果 199 个间隔里有 3 个是 300ms 的尖峰（重 batch、抢占、缓存换入），
+        <strong>ITL 什么时候比 TPOT 重要？</strong>TPOT=25ms 说的是「平均每 token 25ms」；如果 199 个间隔里有 3 个是 300ms 的尖峰（新请求凑进 batch、抢占、缓存换入），
         均值可能依然体面，但用户看到的文字流会一顿一顿。逐次观测 ITL（或其分位数）才能抓住这种抖动——这也是 SGLang 工具把 ITL 单列一行的原因。
       </p>
 
@@ -1381,7 +1385,7 @@
 
       <div class="big-idea">
         <strong>TPOT 与生成速率互为倒数：</strong>25 ms/token × 40 token/s = 1000。行业常以
-        <strong>100ms/token（即 10 token/s）作为生成速率的参考下限</strong>，低于它阅读体验会明显下降。
+        <strong>100ms/token（即 10 token/s）作为生成速率的参考下限</strong>，低于它阅读体验会明显下降（口径说明：第 1 章引用的是“人眼阅读速度约 ≤150ms/token”的上限视角，本章按原文建议用 100ms/token 作报警下限，全页计算统一取 100ms）。
       </div>
 
       <div class="widget spotlight">
@@ -1419,7 +1423,7 @@
         <a class="inline-link" href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank" rel="noreferrer">Response Times: The 3 Important Limits</a>）
         解释了为什么 <strong>TTFT 常按数百毫秒设 SLA（Service Level Agreement，服务等级协议：事先约定的性能上限）</strong>、而<strong>持续输出速率</strong>要跟得上阅读速度。两类约束对应本章两类指标：首响看 TTFT，流畅看 TPOT/ITL。
       </p>
-      <div class="one-liner"><strong>本节带走一句话：</strong>TPOT 除以 1000 就是 token/s；100ms/token ≈ 10 token/s ≈ 450 英文词/分钟是原文给出的阅读体验参考下限，比它慢就该报警。</div>
+      <div class="one-liner"><strong>本节带走一句话：</strong>1000 除以 TPOT 的毫秒数就是 token/s（TPOT 与速率互为倒数）；100ms/token ≈ 10 token/s ≈ 450 英文词/分钟是原文给出的阅读体验参考下限，比它慢就该报警。</div>
     </section>
     <!-- ==================== 04 · Throughput & Goodput ==================== -->
     <section class="lesson" id="goodput">
@@ -1428,7 +1432,7 @@
         <h2>吞吐与 Goodput：吞吐涨了，就等于有用吗？</h2>
         <p class="lead-copy">
           延迟说「单个请求多快」，吞吐说「系统整体多能干」。二者存在<strong>此消彼长</strong>的关系：
-          并发越高、batch 越大，GPU 利用率越高、吞吐越大，但每个请求排队更久、TTFT 更差。所以二者必须同时观察。
+          并发（同时挂在系统里的请求数）越高、batch（一轮前向真正一起算的请求数，即第 2 章的批处理）越大，GPU 利用率越高、吞吐越大，但每个请求排队更久、TTFT 更差。所以二者必须同时观察。
         </p>
       </div>
 
@@ -1487,7 +1491,7 @@
       </div>
 
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-5-latency-throughput.jpg" alt="吞吐与 TTFT 随并发变化的双轴曲线" loading="lazy">
+        <img src="images/5-5-latency-throughput.jpg" alt="吞吐与 TTFT 随并发变化的双轴曲线" loading="lazy">
         <figcaption>图 5.5 吞吐与 TTFT 随并发的变化（来源：原文图 5.5；<strong>图中数据为构造示例</strong>）。蓝线为吞吐、橙线为 TTFT，横轴为并发数：蓝线前期上升较快、后期趋于饱和，橙线随并发增加而上升。二者对照可见并发并非越高越好，存在一个吞吐接近上限而 TTFT 尚未失控的区间。</figcaption>
       </figure>
 
@@ -1572,7 +1576,7 @@
       </div>
 
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-8-percentiles.png" alt="一批请求 TTFT 的分布直方图，标注 P50、均值与 P99" loading="lazy">
+        <img src="images/5-8-percentiles.png" alt="一批请求 TTFT 的分布直方图，标注 P50、均值与 P99" loading="lazy">
         <figcaption>图 5.8 TTFT 分布与百分位数（来源：原文图 5.8）。原文数字：中位数 P50 约 <strong>202ms</strong>（一半请求快于该值）；均值被长尾拉高至 <strong>246ms</strong>；P99 达到 <strong>862ms</strong>，为中位数的四倍以上，意味着 1% 的请求要等待如此之久。</figcaption>
       </figure>
 
@@ -1609,7 +1613,7 @@
       </div>
 
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-6-llm_benchmarks_taxonomy.png" alt="LLM 代表性基准的分类图" loading="lazy">
+        <img src="images/5-6-llm_benchmarks_taxonomy.png" alt="LLM 代表性基准的分类图" loading="lazy">
         <figcaption>图 5.6 LLM 的代表性基准分类（来源：原文图 5.6）。先判断问题落在哪一支——知识/推理/代码（能力类），还是延迟/吞吐类——再选数据集。</figcaption>
       </figure>
 
@@ -1643,7 +1647,7 @@
 
       <h3 class="section-subhead">四个官方工具：覆盖引擎的不同层次</h3>
       <figure class="bench-fig">
-        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-7-benchmark-tools.png" alt="引擎分层与四个 benchmark 工具的覆盖范围" loading="lazy">
+        <img src="images/5-7-benchmark-tools.png" alt="引擎分层与四个 benchmark 工具的覆盖范围" loading="lazy">
         <figcaption>图 5.7 引擎分层与 benchmark 工具的覆盖范围（来源：原文图 5.7）。从上到下：HTTP 接口层 → 调度器 → kernel；工具覆盖的层越深，离线上真实越远。</figcaption>
       </figure>
       <div class="table-wrap">
@@ -1799,7 +1803,7 @@
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：一张树装下全章名词</h3>
         <p class="mode-text"><strong>用法：</strong>点开/收起。<span class="ctag ct-isa">一族/一种</span>=分类关系。记住主干只有三根：评什么（能力/负载）→ 看什么指标（延迟/吞吐/分布）→ 怎么测（负载×工具×流程，坑挂在旁边）。任何新看到的 benchmark 名词，先找它挂哪根枝。</p>
-        <div class="ctree"><details open><summary><span class="cterma">Benchmark</span><span class="ctfull">基准测试：固定条件下可复现、可对比的测量</span><span class="cdesc">两大分支，本书只测右边</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一支</span><span class="cterma">模型能力评测</span><span class="ctfull">MMLU / GSM8K / HumanEval / SWE-bench</span><span class="cdesc">答得好不好——知识、数学、代码、修 issue</span></div><details ><summary><span class="ctag ct-isa">本章主体</span><span class="cterma">推理负载评测</span><span class="ctfull">AI Infra benchmark</span><span class="cdesc">跑得快不快、稳不稳——本章主角</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">三族</span><span class="cterma">指标族</span><span class="ctfull">三类，别混用</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">延迟类（单请求）</span><span class="ctfull">时间怎么拆</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">TTFT</span><span class="ctfull">Time To First Token</span><span class="cdesc">排队 + Prefill；第 2 章 Prefill 的账单落点</span></div><div class="ctleaf"><span class="cterma">TPOT</span><span class="ctfull">Time Per Output Token</span><span class="cdesc">除首 token 外每 token 平均；Decode 的账单</span></div><div class="ctleaf"><span class="cterma">ITL</span><span class="ctfull">Inter-Token Latency</span><span class="cdesc">逐次相邻间隔，TPOT 的“现场版”，暴露抖动</span></div><div class="ctleaf"><span class="cterma">E2E</span><span class="ctfull">End-To-End latency</span><span class="cdesc">= TTFT + (N−1)×TPOT，原书例 5,225ms</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">吞吐类（系统）</span><span class="ctfull">单位时间产出</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Throughput</span><span class="ctfull">token/s · request/s</span><span class="cdesc">总产出，不看是否达标</span></div><div class="ctleaf"><span class="cterma">Goodput</span><span class="ctfull">有效吞吐</span><span class="cdesc">只计满足 SLA 的产出——SLA 不在，Goodput 无意义</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">分布类（读法）</span><span class="ctfull">均值会骗人</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">百分位 P50/P90/P99</span><span class="ctfull">排序取位置</span><span class="cdesc">P99=最慢 1% 的门槛</span></div><div class="ctleaf"><span class="cterma">尾延迟</span><span class="ctfull">long tail</span><span class="cdesc">对话产品的稳定性看它，不看均值</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">负载（拿什么测）</span><span class="ctfull">四类请求集</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">ShareGPT</span><span class="ctfull">真实对话痕迹</span><span class="cdesc">长度自然混合，最像线上</span></div><div class="ctleaf"><span class="cterma">random</span><span class="ctfull">长度均匀随机</span><span class="cdesc">变量最可控</span></div><div class="ctleaf"><span class="cterma">generated-shared-prefix</span><span class="ctfull">公共前缀+不同后缀</span><span class="cdesc">专测前缀缓存命中</span></div><div class="ctleaf"><span class="cterma">agentic-trace</span><span class="ctfull">Agent 调用记录</span><span class="cdesc">测真实 agent 工作流</span></div></div></details><details ><summary><span class="ctag ct-isa">四个</span><span class="cterma">工具族（sglang.bench_*）</span><span class="ctfull">四个工具=四个观察面</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">bench_serving</span><span class="ctfull">经 HTTP + 调度器</span><span class="cdesc">最接近线上，默认选它</span></div><div class="ctleaf"><span class="cterma">bench_one_batch_server</span><span class="ctfull">经 HTTP · 固定 batch</span><span class="cdesc">阶段拆解</span></div><div class="ctleaf"><span class="cterma">bench_offline_throughput</span><span class="ctfull">直调引擎</span><span class="cdesc">吞吐上限</span></div><div class="ctleaf"><span class="cterma">bench_one_batch</span><span class="ctfull">不经调度器</span><span class="cdesc">kernel/注意力视角，数值不可外推</span></div></div></details><details ><summary><span class="ctag ct-isa">步骤</span><span class="cterma">流程链</span><span class="ctfull">怎么测一次</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">定 SLA → 配负载</span><span class="ctfull">先有判据</span><span class="cdesc">否则“快”无意义</span></div><div class="ctleaf"><span class="cterma">warmup 预热</span><span class="ctfull">剔除首请求</span><span class="cdesc">CUDA Graph 捕获等一次性开销</span></div><div class="ctleaf"><span class="cterma">跑 → 读分布</span><span class="ctfull">P50/P90/P99</span><span class="cdesc">再看 Goodput 与吞吐</span></div></div></details><div class="ctleaf"><span class="ctag ct-isa">反面清单</span><span class="cterma">九大坑</span><span class="ctfull">按四类归组</span><span class="cdesc">负载不匹配 / 条件不统一 / 指标误读 / 环境差异——翻牌卡见 07 节</span></div></div></details></div></details></div>
+        <div class="ctree"><details open><summary><span class="cterma">Benchmark</span><span class="ctfull">基准测试：固定条件下可复现、可对比的测量</span><span class="cdesc">两大分支，本书只测右边</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一支</span><span class="cterma">模型能力评测</span><span class="ctfull">MMLU / GSM8K / HumanEval / SWE-bench</span><span class="cdesc">答得好不好——知识、数学、代码、修 issue</span></div><details ><summary><span class="ctag ct-isa">本章主体</span><span class="cterma">推理负载评测</span><span class="ctfull">AI Infra benchmark</span><span class="cdesc">跑得快不快、稳不稳——本章主角</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">三族</span><span class="cterma">指标族</span><span class="ctfull">三类，别混用</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">延迟类（单请求）</span><span class="ctfull">时间怎么拆</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">TTFT</span><span class="ctfull">Time To First Token</span><span class="cdesc">排队 + Prefill；第 2 章 Prefill 的账单落点</span></div><div class="ctleaf"><span class="cterma">TPOT</span><span class="ctfull">Time Per Output Token</span><span class="cdesc">除首 token 外每 token 平均；Decode 的账单</span></div><div class="ctleaf"><span class="cterma">ITL</span><span class="ctfull">Inter-Token Latency</span><span class="cdesc">逐次相邻间隔，TPOT 的“现场版”，暴露抖动</span></div><div class="ctleaf"><span class="cterma">E2E</span><span class="ctfull">End-To-End latency</span><span class="cdesc">= TTFT + (N−1)×TPOT，原书例 5,225ms</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">吞吐类（系统）</span><span class="ctfull">单位时间产出</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Throughput</span><span class="ctfull">token/s · request/s</span><span class="cdesc">总产出，不看是否达标</span></div><div class="ctleaf"><span class="cterma">Goodput</span><span class="ctfull">有效吞吐</span><span class="cdesc">只计满足 SLA 的产出——SLA 不在，Goodput 无意义</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">分布类（读法）</span><span class="ctfull">均值会骗人</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">百分位 P50/P90/P99</span><span class="ctfull">排序取位置</span><span class="cdesc">P99=最慢 1% 的门槛</span></div><div class="ctleaf"><span class="cterma">尾延迟</span><span class="ctfull">long tail</span><span class="cdesc">对话产品的稳定性看它，不看均值</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">负载（拿什么测）</span><span class="ctfull">四类请求集</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">ShareGPT</span><span class="ctfull">真实对话痕迹</span><span class="cdesc">长度自然混合，最像线上</span></div><div class="ctleaf"><span class="cterma">random</span><span class="ctfull">长度均匀随机</span><span class="cdesc">变量最可控</span></div><div class="ctleaf"><span class="cterma">generated-shared-prefix</span><span class="ctfull">公共前缀+不同后缀</span><span class="cdesc">专测前缀缓存命中</span></div><div class="ctleaf"><span class="cterma">agentic-trace</span><span class="ctfull">Agent 调用记录</span><span class="cdesc">测真实 agent 工作流</span></div></div></details><details ><summary><span class="ctag ct-isa">四个</span><span class="cterma">工具族（sglang.bench_*）</span><span class="ctfull">四个工具=四个观察面</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">bench_serving</span><span class="ctfull">经 HTTP + 调度器</span><span class="cdesc">最接近线上，默认选它</span></div><div class="ctleaf"><span class="cterma">bench_one_batch_server</span><span class="ctfull">经 HTTP · 固定 batch</span><span class="cdesc">阶段拆解</span></div><div class="ctleaf"><span class="cterma">bench_offline_throughput</span><span class="ctfull">直调引擎</span><span class="cdesc">吞吐上限</span></div><div class="ctleaf"><span class="cterma">bench_one_batch</span><span class="ctfull">不经调度器</span><span class="cdesc">kernel/注意力视角，数值不可外推</span></div></div></details><details ><summary><span class="ctag ct-isa">步骤</span><span class="cterma">流程链</span><span class="ctfull">怎么测一次</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">定 SLA → 配负载</span><span class="ctfull">先有判据</span><span class="cdesc">否则“快”无意义</span></div><div class="ctleaf"><span class="cterma">warmup 预热</span><span class="ctfull">剔除首请求</span><span class="cdesc">CUDA Graph 捕获等一次性开销</span></div><div class="ctleaf"><span class="cterma">跑 → 读分布</span><span class="ctfull">P50/P90/P99</span><span class="cdesc">再看 Goodput 与吞吐</span></div></div></details><div class="ctleaf"><span class="ctag ct-isa">反面清单</span><span class="cterma">九大坑</span><span class="ctfull">反面清单</span><span class="cdesc">07 节九张翻牌卡，按原文顺序编号</span></div></div></details></div></details></div>
         <p class="ct-note"><strong>与前面章节的挂接：</strong>TTFT↔第 2 章 Prefill 账单、TPOT/ITL↔Decode 与内存墙、Goodput 的“batch 摊不掉 KV”上限↔第 2/3 章。指标不是孤立定义，是前面机制的测量端。</p>
       </div>
 
@@ -1867,6 +1871,7 @@
           <div class="glossary-item"><dt>并发</dt><dd>同时挂着的请求数（in-flight requests）；<code>--max-concurrency</code> 控制它。</dd></div>
           <div class="glossary-item"><dt>请求速率</dt><dd>每秒向服务投递多少个新请求；<code>--request-rate</code> 控制它，适合模拟真实到达流量。</dd></div>
           <div class="glossary-item"><dt>P50 / P90 / P99</dt><dd>百分位数：把样本排序后取位置——一半 / 90% / 99% 的请求快于该值。</dd></div>
+          <div class="glossary-item"><dt>Batch / 批处理</dt><dd>一轮前向里一起算的请求数。并发是“在系统里排队＋在跑”的总数，两者数值可以不等：并发高但调度器凑不齐批时，batch 未必大。</dd></div>
           <div class="glossary-item"><dt>尾延迟</dt><dd>tail latency，分布右端最慢那一撮请求的延迟，用 P90/P95/P99 度量。</dd></div>
           <div class="glossary-item"><dt>Pareto 前沿</dt><dd>多目标（如智能 vs 成本）下「不被任何其他点全面支配」的点的集合，即性价比下边界。</dd></div>
           <div class="glossary-item"><dt>warmup（预热）</dt><dd>正式统计前先发一批 dummy 请求，让 CUDA Graph、KV Cache 分配器等进入稳态。</dd></div>

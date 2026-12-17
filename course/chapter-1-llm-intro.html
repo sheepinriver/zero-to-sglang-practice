@@ -219,6 +219,7 @@
       scrollbar-width: none;
     }
     .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
     .toc a {
       flex: 0 0 auto;
       display: inline-flex; align-items: center; gap: 8px;
@@ -417,7 +418,7 @@
     .weight-legend {
       display: flex; justify-content: space-between;
       margin-top: 6px;
-      color: #797d83;
+      color: var(--muted);
       font-size: .76rem;
     }
 
@@ -2010,7 +2011,7 @@
 
     @media (max-width: 1000px) {
       .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: none; }
+      .hero-console { display: block; margin-top: 26px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -2180,19 +2181,23 @@
     .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
     .ctree summary:hover { background: #eef1f5; }
     .ctree summary::-webkit-details-marker { display: none; }
-    .ctree summary::before { content: "▸"; color: #97a1ae; font-size: .76rem; flex: 0 0 auto; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
     .ctree details[open] > summary::before { content: "▾"; }
     .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
-    .ctree .ctfull { color: #7b8492; font-size: .74rem; font-family: var(--mono); }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
     .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
     .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
     .ctree .ctleaf:hover { background: #eef1f5; }
     .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
     .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
-    .ct-incl { background: rgba(75, 97, 120, .14); color: var(--accent-deep); }
-    .ct-isa { background: rgba(95, 116, 106, .16); color: #44584d; }
-    .ct-map { background: rgba(133, 122, 90, .18); color: #6a6045; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+  
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -2210,14 +2215,14 @@
           <br><span class="mode-text">走完一次 ①–② 算出概率，叫一次<strong>前向计算</strong>；每步把自己刚生成的 token 接回输入再继续生成，叫<strong>自回归</strong>。右侧面板会自动慢放 4 次前向，随时可点标签定格。</span>
         </p>
         <div class="hero-tags">
-          <span class="hero-tag">开放式问答</span>
-          <span class="hero-tag">逐 token 自回归</span>
-          <span class="hero-tag">为什么答案有时不同</span>
-          <span class="hero-tag">因果遮罩可视化</span>
-          <span class="hero-tag">注意力权重怎么算</span>
-          <span class="hero-tag">符号、维度与形状对照</span>
-          <span class="hero-tag">位置编码 · 残差 · 前馈网络</span>
-          <span class="hero-tag">自测题</span>
+          <a class="hero-tag" href="#example">开放式问答</a>
+          <a class="hero-tag" href="#example">逐 token 自回归</a>
+          <a class="hero-tag" href="#example">为什么答案有时不同</a>
+          <a class="hero-tag" href="#attention">因果遮罩可视化</a>
+          <a class="hero-tag" href="#qkv">注意力权重怎么算</a>
+          <a class="hero-tag" href="#shapes">符号、维度与形状对照</a>
+          <a class="hero-tag" href="#transformer">位置编码 · 残差 · 前馈网络</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
         </div>
       </div>
       <aside class="hero-console" aria-label="自回归逐 token 推理过程动态演示">
@@ -2312,7 +2317,7 @@
       <strong>来源与约定：</strong>
       「原论文」指 Vaswani et al. (2017) <a class="inline-link" href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noreferrer">Attention Is All You Need</a>；
       「原文 / 文章」指 DataWhale zero-to-sglang 第 1 章（<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC1%E7%AB%A0_LLM%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">章节原文</a>）。
-      <br>原论文有 base / big 两套配置：03 节的符号与维度按 base 讲（<span class="math">d<sub>model</sub> = 512</span>、<span class="math">h = 8</span>、<span class="math">d<sub>ff</sub> = 2048</span>、<span class="math">d<sub>k</sub> = d<sub>v</sub> = 64</span>，big 是 1024 / 16 / 4096）；05 节的手算例是另一套更小的教学数字（q/k 4 维、v 3 维），只为便于逐行验算，见该节说明。<br>术语约定：本文说的“词 / 下一个词”一律指 <strong>token</strong>（模型的处理单位），不是语言学上的词。
+      <br>原论文有 base / big 两套配置：03 节的符号与维度按 base 讲（<span class="math">d<sub>model</sub> = 512</span>、<span class="math">h = 8</span>、<span class="math">d<sub>ff</sub> = 2048</span>、<span class="math">d<sub>k</sub> = d<sub>v</sub> = 64</span>，big 是 1024 / 16 / 4096）；05 节的手算例是另一套更小的教学数字（q/k 4 维、v 3 维），只为便于逐行验算。<br>术语约定：本文说的“词 / 下一个词”一律指 <strong>token</strong>（模型的处理单位），不是语言学上的词。
       <br>主例子「月亮像什么？」的 token 切分和 ID 以 Qwen3-0.6B tokenizer 的实际输出为准；其余标注“示意”的向量、权重、概率都是教学构造，不是真实模型的输出。全页的显示精度约定集中在 05 节说明，不再逐处重复。
     </div>
     <div class="note">
@@ -2332,7 +2337,7 @@
         <p class="lead-copy">
           下面用这个开放问题把整条流程走一遍。它没有唯一标准答案；下面展示其中一种可能的回答。
           这里只看推理阶段：开始时模型只拿到问题，回答区是空的；点“下一步”看它怎样一步步预测，
-          后面还可以自己点击生成。这里的 token 切分和 ID 由 Qwen3-0.6B tokenizer 实际给出；向量与概率是教学示意（约定见页首）。
+          后面还可以自己点击生成。这里的 token 切分和 ID 由 Qwen3-0.6B tokenizer 实际给出；向量与概率是教学示意。
         </p>
       </div>
 
@@ -2759,7 +2764,7 @@
         </div>
       </div>
 
-      <details class="glossary">
+      <details open class="glossary">
         <summary>真实 tokenizer 切分示例（Qwen3-0.6B，本机实测）</summary>
         <div class="table-wrap" style="margin-top:12px">
           <table>
@@ -3369,7 +3374,7 @@
           <div class="pe-table-wrap">
             <div class="pe-table" id="peTable" role="group" aria-label="位置编码数值表"></div>
             <p class="pe-table-note">
-              为了看清差异，这里把向量设为 4 维；原论文 base 是 512 维。位置从 0 开始数；显示保留两位小数，精度约定见 05 节。
+              为了看清差异，这里把向量设为 4 维；原论文 base 是 512 维。位置从 0 开始数；显示保留两位小数。
             </p>
           </div>
           <div class="pe-readout" id="peReadout" aria-live="polite"></div>
@@ -3636,11 +3641,12 @@
       </p>
 
       <h3 class="section-subhead">原论文的整体结构（原文 §4 的图）</h3>
+      <p class="mode-text">原图（1-1-transformer.png）没有内嵌在本页，可回<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC1%E7%AB%A0_LLM%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">本章原文 §4</a>对照；下面把图里的关键标注用文字复述。</p>
       <p class="lead-copy">
         原论文的架构由 <strong>Encoder（编码器）</strong>和 <strong>Decoder（解码器）</strong>组成。
         编码器读输入序列：每个 block 是多头自注意力 + Add &amp; Norm + FFN + Add &amp; Norm。
         解码器看已经生成的输出：先做带因果遮罩的自注意力，再做交叉注意力（Q 来自解码器，K/V 来自编码器输出），
-        经过 FFN 后由线性层 + Softmax 输出下一个 token 的概率。图里的 <code>N×</code> 表示 block 堆叠 N 层（原论文各 6 层）。
+        经过 FFN 后由线性层 + Softmax 输出下一个 token 的概率。原图里的 <code>N×</code> 表示 block 堆叠 N 层（原论文各 6 层）。
         “Outputs (shifted right)”表示训练时把目标序列右移一位作为解码器输入。
       </p>
       <p class="note">
@@ -3822,9 +3828,9 @@
 
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：一页装下全章</h3>
-        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">步骤/包含</span>=流水线上的位置，<span class="ctag ct-isa">一种/两面/别混淆</span>=分类关系。全章几十个名词，都能挂到这棵树的某个枝上——挂不上的，说明是某个枝的别名。</p>
-        <div class="ctree"><details open><summary><span class="cterma">LLM</span><span class="ctfull">Large Language Model 大语言模型</span><span class="cdesc">本质一句话：给定上文，输出下一个 token 的概率分布</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">一种循环</span><span class="cterma">生成回路（自回归）</span><span class="ctfull">预测→选词→接回→重复</span><span class="cdesc">直到 EOS 或长度上限</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">① 输入侧</span><span class="ctfull">文字怎么变成数字</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Tokenizer / BPE</span><span class="ctfull">分词器</span><span class="cdesc">按词表切 token，编号只是索引</span></div><div class="ctleaf"><span class="cterma">Embedding 查表</span><span class="ctfull">e = E[t]</span><span class="cdesc">E 形状 [词表大小, d_model]</span></div><div class="ctleaf"><span class="cterma">位置编码 PE</span><span class="ctfull">x = e + PE(i)</span><span class="cdesc">原论文在进入 block 前加；RoPE 是现代变体</span></div><div class="ctleaf"><span class="cterma">X 矩阵</span><span class="ctfull">行=位置 列=d_model</span><span class="cdesc">4 个 token → 4×512（按原论文 base）</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">② 处理侧：Transformer</span><span class="ctfull">Block × N 层堆叠</span><span class="cdesc">每层输入输出都保持 d_model 宽</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">子层</span><span class="cterma">多头注意力</span><span class="ctfull">“按权重抄笔记”</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">每头三向量</span><span class="ctfull">q=xW^Q, k=xW^K, v=xW^V</span><span class="cdesc">每层每头都有独立投影</span></div><div class="ctleaf"><span class="cterma">打分与权重</span><span class="ctfull">q·k/√d_k → softmax</span><span class="cdesc">d_k = d_model/h；未舍入每行总和=1</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">未来位置分数=−∞</span><span class="cdesc">e^−∞=0 → 权重为 0</span></div><div class="ctleaf"><span class="cterma">多头</span><span class="ctfull">h 组并行 + 拼接 W^O</span><span class="cdesc">各看一种关系</span></div></div></details><div class="ctleaf"><span class="cterma">FFN</span><span class="ctfull">前馈网络</span><span class="cdesc">每个 token 独立的两层变换+激活</span></div><div class="ctleaf"><span class="cterma">残差连接</span><span class="ctfull">output = input + sublayer(input)</span><span class="cdesc">共享笔记：追加不撕页</span></div><div class="ctleaf"><span class="cterma">LayerNorm/RMSNorm</span><span class="ctfull">归一化</span><span class="cdesc">每层把数值拉回稳定范围</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">③ 输出侧</span><span class="ctfull">数字怎么变回 token</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">只取末尾位置</span><span class="ctfull">LM Head = W_U</span><span class="cdesc">形状 [d_model, 词表大小]</span></div><div class="ctleaf"><span class="cterma">Logits → softmax</span><span class="ctfull">词表概率</span><span class="cdesc">p_i = e^s_i / Σ e^s_j</span></div><div class="ctleaf"><span class="cterma">选词规则</span><span class="ctfull">贪心 / 按概率抽样</span><span class="cdesc">temperature、top-k、top-p 只改选词不改分布</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">两面</span><span class="cterma">参数从哪来</span><span class="ctfull">训练 vs 推理</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">训练</span><span class="ctfull">前向+损失+反向+更新</span><span class="cdesc">整句真实文本并行、teacher forcing；会反向更新参数</span></div><div class="ctleaf"><span class="cterma">推理</span><span class="ctfull">只做前向</span><span class="cdesc">参数冻结；步间串行、步内并行</span></div></div></details><details ><summary><span class="ctag ct-isa">别混淆</span><span class="cterma">维度名词对照</span><span class="ctfull">最容易混的一层</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">d_model</span><span class="ctfull">隐藏宽度 512/4096/12288</span><span class="cdesc">模型内部每 token 的向量长度</span></div><div class="ctleaf"><span class="cterma">d_k / d_v</span><span class="ctfull">每头 Q/K、V 长度</span><span class="cdesc">原论文 512/8=64；例题里是 4 和 3</span></div><div class="ctleaf"><span class="cterma">embedding API 维度</span><span class="ctfull">1536/3072</span><span class="cdesc">text-embedding-3 的输出，另一类模型</span></div></div></details><details ><summary><span class="ctag ct-isa">变体谱系</span><span class="cterma">现代演进</span><span class="ctfull">每个部件都有替代品</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">架构</span><span class="ctfull">Encoder-Decoder → Decoder-only → +MoE</span><span class="cdesc">见 08 节名词地图</span></div><div class="ctleaf"><span class="cterma">注意力</span><span class="ctfull">MHA → MQA → GQA → MLA</span><span class="cdesc">目标多为省 KV 显存</span></div><div class="ctleaf"><span class="cterma">位置/归一化/激活</span><span class="ctfull">RoPE · RMSNorm · SwiGLU</span><span class="cdesc">LLaMA/Qwen 等的组合</span></div></div></details></div></details></div>
-        <p class="ct-note"><strong>读树顺序建议：</strong>先走一遍“生成回路”①→②→③（这就是 hero 面板与 7 步导览的骨架），再看“参数从哪来”分清训练/推理，最后用“维度名词对照”挡住 d_model/d_k/embedding 维度这一类混淆。之后遇到任何新名词，先问它挂哪个枝。</p>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">步骤/包含</span>=流水线上的位置，<span class="ctag ct-isa">一种/两面/别混淆</span>=分类关系。</p>
+        <div class="ctree"><details open><summary><span class="cterma">LLM</span><span class="ctfull">Large Language Model 大语言模型</span><span class="cdesc">本质一句话：给定上文，输出下一个 token 的概率分布</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">一种循环</span><span class="cterma">生成回路（自回归）</span><span class="ctfull">预测→选词→接回→重复</span><span class="cdesc">直到 EOS 或长度上限</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">① 输入侧</span><span class="ctfull">文字怎么变成数字</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Tokenizer / BPE</span><span class="ctfull">分词器</span><span class="cdesc">按词表切 token，编号只是索引</span></div><div class="ctleaf"><span class="cterma">Embedding 查表</span><span class="ctfull">e = E[t]</span><span class="cdesc">E 形状 [词表大小, d_model]</span></div><div class="ctleaf"><span class="cterma">位置编码 PE</span><span class="ctfull">x = e + PE(i)</span><span class="cdesc">原论文在进入 block 前加；RoPE 是现代变体</span></div><div class="ctleaf"><span class="cterma">X 矩阵</span><span class="ctfull">行=位置 列=d_model</span><span class="cdesc">4 个 token → 4×512（按原论文 base）</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">② 处理侧：Transformer</span><span class="ctfull">Block × N 层堆叠</span><span class="cdesc">每层输入输出都保持 d_model 宽</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">子层</span><span class="cterma">多头注意力</span><span class="ctfull">“按权重抄笔记”</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">每头三向量</span><span class="ctfull">q=xW^Q, k=xW^K, v=xW^V</span><span class="cdesc">每层每头都有独立投影</span></div><div class="ctleaf"><span class="cterma">打分与权重</span><span class="ctfull">q·k/√d_k → softmax</span><span class="cdesc">d_k = d_model/h；未舍入每行总和=1</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">未来位置分数=−∞</span><span class="cdesc">e^−∞=0 → 权重为 0</span></div><div class="ctleaf"><span class="cterma">多头</span><span class="ctfull">h 组并行 + 拼接 W^O</span><span class="cdesc">各看一种关系</span></div></div></details><div class="ctleaf"><span class="cterma">FFN</span><span class="ctfull">前馈网络</span><span class="cdesc">每个 token 独立的两层变换+激活</span></div><div class="ctleaf"><span class="cterma">残差连接</span><span class="ctfull">output = input + sublayer(input)</span><span class="cdesc">共享笔记：追加不撕页</span></div><div class="ctleaf"><span class="cterma">LayerNorm/RMSNorm</span><span class="ctfull">归一化</span><span class="cdesc">每层把数值拉回稳定范围</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">③ 输出侧</span><span class="ctfull">数字怎么变回 token</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">只取末尾位置</span><span class="ctfull">LM Head（输出头矩阵 [d_model, 词表大小]；有的资料记作 W_U，第 4 章记作 W_LM）</span><span class="cdesc">形状 [d_model, 词表大小]</span></div><div class="ctleaf"><span class="cterma">Logits → softmax</span><span class="ctfull">词表概率</span><span class="cdesc">p_i = e^s_i / Σ e^s_j</span></div><div class="ctleaf"><span class="cterma">选词规则</span><span class="ctfull">贪心 / 按概率抽样</span><span class="cdesc">temperature、top-k、top-p 只改选词不改分布</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">两面</span><span class="cterma">参数从哪来</span><span class="ctfull">训练 vs 推理</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">训练</span><span class="ctfull">前向+损失+反向+更新</span><span class="cdesc">整句真实文本并行、把标准答案逐位当输入来算误差（teacher forcing，教师强制，第 2 章 02 节展开）；会反向更新参数</span></div><div class="ctleaf"><span class="cterma">推理</span><span class="ctfull">只做前向</span><span class="cdesc">参数冻结；步间串行、步内并行</span></div></div></details><details ><summary><span class="ctag ct-isa">别混淆</span><span class="cterma">维度名词对照</span><span class="ctfull">最容易混的一层</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">d_model</span><span class="ctfull">隐藏宽度 512/4096/12288</span><span class="cdesc">模型内部每 token 的向量长度</span></div><div class="ctleaf"><span class="cterma">d_k / d_v</span><span class="ctfull">每头 Q/K、V 长度</span><span class="cdesc">原论文 512/8=64；例题里是 4 和 3</span></div><div class="ctleaf"><span class="cterma">embedding API 维度</span><span class="ctfull">1536/3072</span><span class="cdesc">text-embedding-3 的输出，另一类模型</span></div></div></details><details ><summary><span class="ctag ct-isa">变体谱系</span><span class="cterma">现代演进</span><span class="ctfull">每个部件都有替代品</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">架构</span><span class="ctfull">Encoder-Decoder → Decoder-only → +MoE</span><span class="cdesc">见 08 节名词地图</span></div><div class="ctleaf"><span class="cterma">注意力</span><span class="ctfull">MHA → MQA → GQA → MLA</span><span class="cdesc">目标多为省 KV 显存</span></div><div class="ctleaf"><span class="cterma">位置/归一化/激活</span><span class="ctfull">RoPE · RMSNorm · SwiGLU</span><span class="cdesc">LLaMA/Qwen 等的组合</span></div></div></details></div></details></div>
+        <p class="ct-note"><strong>读树顺序建议：</strong>先走一遍“生成回路”①→②→③（这就是 hero 面板与 7 步导览的骨架），再看“参数从哪来”分清训练/推理，最后用“维度名词对照”挡住 d_model/d_k/embedding 维度这一类混淆。</p>
       </div>
 
             <div class="quiz-list" id="quizList"></div>
