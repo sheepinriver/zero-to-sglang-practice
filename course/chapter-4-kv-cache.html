@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 4 章 推理的核心数据结构：KV Cache · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; color: #43506180; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .prefix-demo .control-label, .frag-demo .control-label { white-space: normal; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    /* ---------- Calculation table / matrices ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    .matrix-panel { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .matrix-title { margin-bottom: 12px; color: #5b5f64; font-size: .86rem; }
+    .matrix-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .mini-mx { display: inline-grid; gap: 6px; margin: 4px 0; font-family: var(--mono); font-size: .8rem; }
+    .mini-mx .cell { min-width: 62px; padding: 7px 9px; text-align: center; border-radius: 9px; background: #fff; border: 1px solid #d9dde2; color: #2c333c; }
+    .mini-mx .cell.neg { color: #98a0aa; background: #eef0f2; }
+    .mini-mx .cell.hi { background: #dfe7ef; border-color: #b9c7d6; font-weight: 700; }
+    .mini-mx .cell.pop { animation: chipPop .35s ease both; }
+    .mini-mx .rowlab { display: flex; align-items: center; justify-content: flex-end; color: #68707a; font-size: .72rem; padding-right: 2px; font-family: var(--sans); white-space: nowrap; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.25rem, 2.6vw, 1.8rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    .formula-details { margin: 18px 0 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .formula-details summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-mini { margin: 10px 0; padding: 11px 13px; border-radius: 10px; background: #fff; border: 1px solid #d9dbdf; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .formula-details .formula-mini { white-space: normal; line-height: 1.65; }
+    /* ---------- QKV / qa / concept cards ---------- */
+    .qkv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0; }
+    .qkv-card { padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: #fff; }
+    .qkv-card .tag { display: inline-block; margin-bottom: 10px; border-radius: 999px; padding: 4px 10px; font-family: var(--mono); font-size: .76rem; font-weight: 700; }
+    .qkv-card.q { border-top: 4px solid var(--accent); }
+    .qkv-card.q .tag { background: #f0f1f3; color: var(--accent-deep); }
+    .qkv-card.k { border-top: 4px solid var(--blue); }
+    .qkv-card.k .tag { background: var(--blue-soft); color: var(--blue); }
+    .qkv-card.v { border-top: 4px solid var(--green); }
+    .qkv-card.v .tag { background: var(--green-soft); color: var(--green); }
+    .qkv-card h3 { margin-bottom: 6px; font-family: var(--serif); font-size: 1.25rem; }
+    .qkv-card p { margin: 0; color: #5e6671; font-size: .91rem; }
+    .qkv-card .example { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #d5d8dd; font-size: .84rem; color: #686c72; }
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Hand calculator (step machine) ---------- */
+    .handcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .hcbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
+    .hcbar .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .hcbar .pd-status { color: var(--muted); font-size: .84rem; }
+    .hcstep, .dcstep { display: none; padding: 18px; margin-top: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .hcstep.open, .dcstep.open { display: block; animation: stepIn .4s cubic-bezier(.2,.8,.2,1) both; }
+    .hcstep.done, .dcstep.done { opacity: .96; }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hcstep h3 { font-family: var(--serif); font-size: 1.22rem; margin-bottom: 4px; }
+    .hcstep .saw { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: #f2f5f8; border-radius: 0 10px 10px 0; color: #46526250; color: #465262; font-size: .88rem; }
+    .hcstep .saw strong { color: var(--accent-deep); }
+    .hcstep p { color: #5e6671; font-size: .92rem; margin: 8px 0; }
+    .mx-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    /* ---------- Cache grid ---------- */
+    .cachegrid-wrap { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+    .cachegrid { display: grid; grid-template-columns: auto repeat(4, minmax(72px, 1fr)); gap: 6px; min-width: 320px; }
+    .cachegrid .cg-corner { color: #8a919c; font-size: .72rem; display: flex; align-items: center; }
+    .cachegrid .cg-label { color: #5b6572; font-size: .78rem; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; white-space: nowrap; }
+    .cg-col { text-align: center; font-size: .74rem; color: #7a828d; font-family: var(--mono); }
+    .cg-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 11px; border: 1px solid #dfe2e6; background: #f2f3f5; color: #9aa1ab; font-family: var(--mono); font-size: .72rem; transition: background .3s ease, border-color .3s ease, color .3s ease, transform .3s ease; }
+    .cg-cell small { font-size: .64rem; color: #a3a9b2; }
+    .cg-cell.k.filled { background: #e3eaf2; border-color: #b9c8da; color: var(--accent-deep); }
+    .cg-cell.v.filled { background: #e9f0eb; border-color: #bfcec4; color: #44584d; }
+    .cg-cell.fresh { animation: cellFresh .55s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes cellFresh {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes chipPop {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .cachegrid-count { margin-top: 8px; color: var(--muted); font-size: .8rem; }
+    /* ---------- Probability bars ---------- */
+    .prob-bars { display: grid; gap: 9px; margin: 14px 0 4px; }
+    .prob-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) 56px; gap: 10px; align-items: center; font-size: .88rem; }
+    .prob-row .word { font-family: var(--serif); font-weight: 700; text-align: right; color: #454c57; }
+    .prob-row .track { height: 12px; border-radius: 999px; background: #e7e9ec; overflow: hidden; }
+    .prob-row .track span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #93a3b8, var(--accent)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+    .prob-row.win .track span { background: linear-gradient(90deg, #5c7a9b, #33475d); }
+    .prob-row.win .word { color: var(--accent-deep); }
+    .prob-row .pct { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); }
+    .prob-note { margin: 10px 0 0; color: #6c7480; font-size: .82rem; }
+    /* ---------- Memory calculator ---------- */
+    .memcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type= "range" ] { width: 100%; accent-color: var(--accent); }
+    .calc-out { display: grid; gap: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .verdict { margin-top: 4px; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .verdict strong { color: var(--accent-deep); }
+    .stackbar { margin-top: 12px; }
+    .stackbar .sb-track { display: flex; height: 30px; border-radius: 10px; overflow: hidden; border: 1px solid #cfd4da; background: #eef0f2; }
+    .stackbar .sb-w { background: linear-gradient(180deg, #4d5560, #3a424c); }
+    .stackbar .sb-k { background: linear-gradient(180deg, #7f9ab6, #5b7794); }
+    .stackbar .sb-free { background: #e7e9ec; }
+    .stackbar .sb-seg { transition: flex-grow .45s cubic-bezier(.2,.8,.2,1); position: relative; }
+    .stackbar .sb-seg span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .68rem; color: rgba(255,255,255,.9); white-space: nowrap; overflow: hidden; }
+    .stackbar .sb-seg.sb-free span { color: #8a919c; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; color: #6c7480; font-size: .76rem; }
+    .legend-row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+    .legend-row .li-w i { background: #434b55; }
+    .legend-row .li-k i { background: #6b88a8; }
+    /* ---------- Unit trap card ---------- */
+    .unit-trap { margin-top: 22px; padding: 18px 20px; border: 1px solid #d8d2c4; border-radius: 18px; background: linear-gradient(90deg, #f7f5f0, #fbfbf9 75%); }
+    .unit-trap h3 { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 8px; color: #5a5344; }
+    .unit-trap p { margin: 0 0 10px; color: #5f5a4e; font-size: .9rem; }
+    .unit-trap { overflow-x: auto; }
+    .unit-trap table { min-width: 560px; }
+    .unit-trap th { background: #efece4; color: #5f5849; }
+    .unit-trap td { border-bottom-color: #e5e1d6; color: #56584f; font-size: .85rem; }
+    .unit-trap .ut-wrap { overflow-x: auto; border: 1px solid #e0dbcd; border-radius: 13px; background: #fff; margin-top: 10px; }
+    /* ---------- Fragmentation demo ---------- */
+    .frag-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .frag-grid { display: grid; grid-template-columns: repeat(16, minmax(20px, 1fr)); gap: 5px; margin: 14px 0; }
+    .frag-cell { aspect-ratio: 1; border-radius: 7px; background: #e9ebef; border: 1px solid #dbe0e6; transition: background .3s ease, border-color .3s ease, transform .3s ease; font-family: var(--mono); font-size: .62rem; color: transparent; display: flex; align-items: center; justify-content: center; }
+    .frag-cell.ra { background: #5b7794; border-color: #4a627c; color: #fff; }
+    .frag-cell.rb { background: #748c74; border-color: #5f755f; color: #fff; }
+    .frag-cell.rc { background: #8f8368; border-color: #79705a; color: #fff; }
+    .frag-cell.rd { background: #7c7188; border-color: #675d73; color: #fff; }
+    .frag-cell.hole { background: repeating-linear-gradient(135deg, #f3dede, #f3dede 5px, #f8ebea 5px, #f8ebea 10px); border-color: #e3c6c6; color: #b06e6e; }
+    .frag-cell.ghost { background: #fff; border: 1px dashed #b7c1cd; color: #8b96a5; opacity: .45; animation: ghostBlink 1.6s ease-in-out infinite; }
+    @keyframes ghostBlink {
+      50% { opacity: 1; }
+    }
+    .frag-cell.grow { transform: translateY(-3px); }
+    .frag-caption { min-height: 3em; margin: 6px 0 0; color: #4d5866; font-size: .92rem; }
+    .frag-caption strong { color: var(--accent-deep); }
+    /* ---------- Prefix sharing demo ---------- */
+    .prefix-demo { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fafbfc; }
+    .req-rows { display: grid; gap: 10px; margin-top: 12px; }
+    .req-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .req-row .rl { width: 92px; flex: 0 0 auto; color: #5c6672; font-size: .82rem; text-align: right; }
+    .pblk { border-radius: 8px; padding: 5px 10px; font-size: .76rem; font-family: var(--mono); animation: chipPop .3s ease both; }
+    .pblk.sys { background: #cfdbe8; border: 1px solid #aebfd2; color: #33475d; }
+    .pblk.own { background: #fff; border: 1px solid #d5dade; color: #5b6572; }
+    .pblk.ref { background: #eef2f0; border: 1px solid #c4d2c8; color: #4f675d; }
+    .pblk.dup { background: #f6efee; border: 1px solid #ddc6c4; color: #8a5b56; }
+    .prefix-verdict { margin-top: 12px; color: #5a626e; font-size: .88rem; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .qkv-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+      .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+      .calc-layout { grid-template-columns: 1fr; }
+      .frag-grid { grid-template-columns: repeat(8, minmax(22px, 1fr)); }
+    }
+    .qkv-grid { grid-template-columns: 1fr; }
+    .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+    .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+    .calc-layout { grid-template-columns: 1fr; }
+    .frag-grid { grid-template-columns: repeat(8, minmax(22px, 1fr)); }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      .prob-row { grid-template-columns: 66px minmax(0, 1fr) 48px; }
+    }
+    .wrap { width: min(100% - 26px, 1120px); }
+    .hero { padding: 52px 0 44px; }
+    .lesson { border-radius: 20px; margin: 14px 0; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .glossary-grid { grid-template-columns: 1fr; }
+    .annotation-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr; }
+    .toc .wrap { padding: 9px 0; }
+    .prob-row { grid-template-columns: 66px minmax(0, 1fr) 48px; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part I · 第 4 章互动精讲</div>
+        <h1>KV Cache，<br><span>模型背下来的历史</span></h1>
+        <p class="lead">
+          第 2 章我们看到 Decode 每一步都在读一坨“历史 KV”——它到底长什么样、怎么算出来的、占多少显存？
+          这一章先用手算一个 4 维向量的小模型走通 <strong>Prefill 建缓存 → Decode 读+追加</strong>的完整过程，再用真实模型 <strong>Qwen3-4B-Thinking-2507</strong> 把显存账算清：一条 32K 上下文的请求就要 4.5&nbsp;GiB 缓存，
+          8 条并发是 36&nbsp;GiB——比 7.45&nbsp;GiB 的模型权重大得多。账算完，传统“每请求一块连续显存”的管理方式为什么撑不住，也就一目了然。
+        </p>
+        <div class="hero-tags">
+          <span class="hero-tag">Attention 推导</span>
+          <span class="hero-tag">分步手算器</span>
+          <span class="hero-tag">生命周期</span>
+          <span class="hero-tag">显存计算器</span>
+          <span class="hero-tag">单位陷阱</span>
+          <span class="hero-tag">碎片演示</span>
+          <span class="hero-tag">自测题</span>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">单请求 cache 状态 · I love AI</span>
+          </span>
+          <span class="hc-live"><i></i>追加中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">Prefill</span>
+            <div class="hc-blocks">
+              <span class="hc-block">I</span><span class="hc-block">love</span><span class="hc-block">AI</span>
+              <span class="hc-lane-tag">3 个 token 一次算完 → K/V 各存 3 份</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">Decode</span>
+            <div class="hc-blocks">
+              <span class="hc-block">very</span>
+              <span class="hc-lane-tag">每步只算 1 个新 token 的 Q/K/V，K/V 追加</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">Cache</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>3 份 → 4 份</b>
+          </div>
+          <p class="hc-lane-note">
+            下一页（02 节）就按这份“迷你模型”逐格手算：S、softmax、O 全部给出算式。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>只存 K/V</strong> Q 用完即弃</span>
+          <span><strong>按层存</strong> 每层的 K/V 不同</span>
+        </div>
+        <p class="hc-takeaway">
+          这页数字来自课程原文的极简模型（词表 10、4 维、单层单头、W<sub>Q</sub>=W<sub>K</sub>=W<sub>V</sub>=I），是教学示意，不是真实模型。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">推导</span>
+      <a href="#bridge"><span class="num">01</span>这坨历史是什么</a>
+      <a href="#prefill"><span class="num">02</span>手算器·Prefill</a>
+      <a href="#decode"><span class="num">03</span>手算器·Decode 追加</a>
+      <a href="#why-kv"><span class="num">04</span>为何只存 K/V</a>
+      <span class="toc-group">机制</span>
+      <a href="#lifecycle"><span class="num">05</span>生命周期</a>
+      <a href="#ledger"><span class="num">06</span>显存账本</a>
+      <span class="toc-group">管理</span>
+      <a href="#naive"><span class="num">07</span>朴素管理四宗罪</a>
+      <a href="#further"><span class="num">08</span>延伸讨论</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">09</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part I
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC4%E7%AB%A0_%E6%8E%A8%E7%90%86%E7%9A%84%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 4 章原文</a>
+      改编，关键公式、示例数字、测试题全部保留，出处随文标注。三条约定：① <strong>单位口径</strong>——原文把 14,745,600&nbsp;B 写作“14.06&nbsp;MB”、8&nbsp;GB 权重写作“7.45&nbsp;GB”，实际是按 2<sup>20</sup>/2<sup>30</sup> 换算，严格记法是 MiB/GiB；
+      本页跟随原文的<strong>二进制口径</strong>并把单位改写为 MiB/GiB（详见 06 节“单位陷阱”卡）。② <strong>数字属性</strong>——标“原文”的是课程给定值；标“示意”的是本页为演示构造、已经 python3 复核的续算；同一页内互不相干的示意数字不会混用。③ 02–03 节的极简模型（词表 10、4 维、单层单头）是原文 §3 的教学设定，省略了位置编码、输出投影、残差、RMSNorm，
+      不改变 KV Cache 的核心工作方式。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 2 章：Decode 每步读的那坨历史 KV 到底是什么。
+      <br><strong>02–03</strong> 跟着算一遍：用原文极简模型从 X 手算到第一个生成 token，再看 Decode 一步如何把缓存从 3 格追加到 4 格。
+      <br><strong>04</strong> 为什么偏偏是 K、V 被缓存，Q 却用完就扔。
+      <br><strong>05</strong> 一次请求里 cache 的四个阶段：分配 → 写入 → 读+追加 → 释放/保留。
+      <br><strong>06</strong> 把 cache 换算成字节：公式逐项解释 + 交互计算器 + 单位陷阱 + “KV 何时超过权重”。
+      <br><strong>07</strong> 多请求下 naive 连续管理的四宗罪（配碎片可视化）。
+      <br><strong>08</strong> 延伸：KV 放 CPU、滑窗、投机解码；<strong>09</strong> 自测与原文五题参考答案。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapter 2</div>
+        <h2>第 2 章让你“看见”了 KV Cache，这一章让你“算出”它</h2>
+        <p class="lead-copy">
+          在第 2 章的 <a class="inline-link" href="chapter-2-inference-intro.html#lifecycle">Prefill/Decode 慢动作</a>里，我们说过：Decode 每一步都要“读取历史 KV、追加当前 KV”，还按 LLaMA-7B 算过每 token 约 0.5&nbsp;MB（按 2<sup>20</sup> 换算其实是 0.5&nbsp;MiB，见 06 节）的账。
+          但当时没有回答三个问题：那坨 KV <strong>具体是怎么算出来的</strong>？它在一次请求里<strong>经历了什么</strong>？
+          多请求并发时它<strong>怎么摆放、怎么回收</strong>？本章逐个补齐。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>KV Cache 就是 Attention 里的 Key 和 Value 两份张量被按层、按 token 存下来的历史；
+        缓存它是为了<strong>不重复计算历史 token 的 K/V</strong>——而它也因此成为长上下文推理最大的显存住户。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>上一章的账，从哪来？</h3>
+          <p>
+            第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#numbers">数字实验</a>直接给了“每 token 0.5&nbsp;MB”的结论。这个数怎么从模型结构推出来（层数 × 头数 × 头维度 × 精度），06 节给出完整公式并做成计算器。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么值得单独开一章？</h3>
+          <p>
+            原文开篇的判断：对固定的模型、批大小和数据类型，KV Cache 占用随当前序列长度<strong>线性增长</strong>；
+            Agent 类长任务上下文常到 32K，甚至扩到 128K、1M，再叠加多请求并发，KV Cache 很容易吃满显存，成为吞吐和延迟的瓶颈。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li>从 Attention 公式出发，推导为什么自回归 Decode 需要 KV Cache；缓存复用了哪些计算、哪些还得算。</li>
+        <li>描述单个请求从 Prefill 到 Decode 的 Cache 生命周期：何时创建、读取、追加。</li>
+        <li>按层数、KV 头数、头维度、序列长度、Batch、数据类型，估算任意时刻的 KV Cache 显存占用。</li>
+        <li>用真实模型配置算三笔账：Prefill 结束时的占用、Decode 单步新增、达到最大上下文时的占用。</li>
+        <li>解释多请求场景下 naive Cache 管理为什么会出现显存碎片、空间浪费等问题。</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>定义</strong>KV Cache = 每层存下的 K、V（02–04 节手算验证）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>生命周期</strong>分配→写入→读+追加→释放（05 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>定量</strong>显存公式与真实模型账本（06 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>管理</strong>naive 连续分配的四个问题（07 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>伏笔</strong>分页、复用、分层——Part II 手搓（08 节）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>第 2 章把 KV Cache 当黑盒用，这一章把它拆开——先手算一遍，再算账，最后看管理为什么难。</div>
+    </section>
+    <!-- ==================== 02 · hand calculator: prefill ==================== -->
+    <section class="lesson" id="prefill">
+      <div class="section-head">
+        <div class="section-index">02 · Hand calculator, part 1</div>
+        <h2>跟着算一遍（上）：Prefill 如何建起第一块 KV Cache</h2>
+        <p class="lead-copy">
+          原文 §3 给出了一个<strong>极简 LLM</strong>：词表大小 10（整个模型只认 10 个词），每个 token 用 4 维向量表示；只有 1 层 Transformer，单头注意力。线性投影矩阵取单位矩阵 <span class="math">W<sub>Q</sub> = W<sub>K</sub> = W<sub>V</sub> = I</span>，
+          并暂时省略位置编码、输出投影、残差连接、RMSNorm。这些简化不改变 KV Cache 的核心工作方式。下面点“下一步”，把 Prefill 从输入矩阵一路算到第一个生成 token。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>Prefill 干两件事——为 Prompt 全部 token 建初始 KV Cache；
+        用 Prompt <strong>最后一个位置</strong>的隐藏状态预测第一个新 token。
+      </div>
+      <div class="handcalc" id="handcalc">
+        <div class="hcbar">
+          <button class="btn" type="button" id="hcPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="hcNext">下一步 →</button>
+          <button class="btn" type="button" id="hcReset">重新开始</button>
+          <span class="stepno" id="hcStepNo">Step 0 · 共 8 步</span>
+          <span class="hint">每步下方有“看到了什么”；数值保留 3 位小数</span>
+        </div>
+        <div class="hcstep" data-step="0">
+          <h3>Step 0 · 输入：用户说 “I love AI”</h3>
+          <p>
+            文本经 tokenizer（第 <a class="inline-link" href="chapter-1-llm-intro.html#example">1 章</a>讲过）切成 token，换成 token id
+            （词表里的编号），再经 embedding（把每个 token 映射成一个向量，这里是 4 维）得到三个向量。输入矩阵
+            <span class="math">X ∈ ℝ<sup>3×4</sup></span>（3 个 token，每个 4 维）为：
+          </p>
+          <div class="mx-grid">
+            <div class="matrix-panel">
+              <div class="matrix-title">X（行 = token）</div>
+              <div class="matrix-wrap"><div class="mini-mx">
+                <span class="rowlab">“I”</span><span class="cell">1</span><span class="cell">0</span><span class="cell">1</span><span class="cell">0</span>
+                <span class="rowlab">“love”</span><span class="cell">0</span><span class="cell">1</span><span class="cell">1</span><span class="cell">0</span>
+                <span class="rowlab">“AI”</span><span class="cell">1</span><span class="cell">1</span><span class="cell">0</span><span class="cell">1</span>
+              </div></div>
+            </div>
+            <div class="flow-step" style="max-width:300px"><strong>约定</strong>词表大小为 10，但本页只关心出现过的词和候选词；向量取自原文 §3，示意设定。</div>
+          </div>
+          <p class="saw"><strong>看到了什么：</strong>模型不认识文字，只认识“一串 token id → 一串向量”。KV Cache 要缓存的，就是这些向量再往下游一层的产物。</p>
+        </div>
+        <div class="hcstep" data-step="1">
+          <h3>Step 1 · 线性投影：Q = K = V = X（这是刻意简化）</h3>
+          <p>
+            真实模型里 <span class="math">Q = X·W<sub>Q</sub></span>、<span class="math">K = X·W<sub>K</sub></span>、<span class="math">V = X·W<sub>V</sub></span>，
+            三个权重矩阵各不相同（Q/K/V 的分工见第 <a class="inline-link" href="chapter-1-llm-intro.html#qkv">1 章 Q/K/V</a>）。本页令 <span class="math">W<sub>Q</sub> = W<sub>K</sub> = W<sub>V</sub> = I</span>（单位矩阵，乘任何向量不变），于是：
+          </p>
+          <div class="calc-line">Q₁:₃ = K₁:₃ = V₁:₃ = X（三组矩阵数值完全相同——真实模型不是这样！）</div>
+          <p class="mode-text">记号：下标 1:₃ 表示“第 1 到第 3 个位置的向量按行堆成的矩阵”；后文 K₁:₄ 同理。</p>
+          <p class="saw"><strong>看到了什么：</strong>Q、K、V 都来自同一份隐藏状态、三套投影。因为 W=I 的设定，这一例里三者恰好相等；后面所有公式对真实模型同样成立。</p>
+        </div>
+        <div class="hcstep" data-step="2">
+          <h3>Step 2 · 写入：K₁:₃、V₁:₃ 进入本请求的 KV Cache</h3>
+          <p>
+            这一步就是“建缓存”：把 Prompt 全部 3 个 token 的 K、V 各存一份（本例只有 1 层；真实模型每层都要存，见 04 节）。Q₁:₃ 只在本次 Attention 计算中用一次，用完不存。
+          </p>
+          <div class="cachegrid-wrap">
+            <div class="cachegrid" id="cgPrefill">
+              <span class="cg-corner"></span><span class="cg-col">位置1 “I”</span><span class="cg-col">位置2 “love”</span><span class="cg-col">位置3 “AI”</span><span class="cg-col">位置4 （空）</span>
+              <span class="cg-label">K 缓存</span>
+              <span class="cg-cell k filled" data-slot="1">k₁<small>[1,0,1,0]</small></span>
+              <span class="cg-cell k filled" data-slot="2">k₂<small>[0,1,1,0]</small></span>
+              <span class="cg-cell k filled" data-slot="3">k₃<small>[1,1,0,1]</small></span>
+              <span class="cg-cell k" data-slot="4">—<small>待生成</small></span>
+              <span class="cg-label">V 缓存</span>
+              <span class="cg-cell v filled" data-slot="1">v₁<small>[1,0,1,0]</small></span>
+              <span class="cg-cell v filled" data-slot="2">v₂<small>[0,1,1,0]</small></span>
+              <span class="cg-cell v filled" data-slot="3">v₃<small>[1,1,0,1]</small></span>
+              <span class="cg-cell v" data-slot="4">—<small>待生成</small></span>
+            </div>
+            <div class="flow-step" style="max-width:300px"><strong>缓存按层组织</strong>原文把 KV Cache 写成 [(K⁽¹⁾,V⁽¹⁾), …, (K⁽ᴸ⁾,V⁽ᴸ⁾)]：第 ℓ 层用第 ℓ 层的权重投影，各层内容互不相同。本例 L=1，只有一组。</div>
+          </div>
+          <p class="saw"><strong>看到了什么：</strong>“建缓存”不是复制粘贴整段文本，而是把每个位置、每一层的 K 向量和 V 向量各写入一格。此刻缓存有 3 格（K、V 各 3 份）。</p>
+        </div>
+        <div class="hcstep" data-step="3">
+          <h3>Step 3 · 分数矩阵 S = QKᵀ/√d_h + M（因果掩码）</h3>
+          <p>
+            每格是“第 i 个 token 的 q 点乘第 j 个 token 的 k，再除以 √d_h（d_h=4，即除以 2）”。上三角是未来位置，被因果掩码 <span class="math">M</span> 置为 −∞——softmax 后变 0，保证每个 token 看不到后面的内容。代入数值（原文 S）：
+          </p>
+          <div class="mx-grid">
+            <div class="matrix-panel">
+              <div class="matrix-title">S（行 = 谁在看，列 = 被看）</div>
+              <div class="matrix-wrap"><div class="mini-mx">
+                <span class="rowlab">行1 q₁</span><span class="cell">1</span><span class="cell neg">−∞</span><span class="cell neg">−∞</span>
+                <span class="rowlab">行2 q₂</span><span class="cell">0.5</span><span class="cell">1</span><span class="cell neg">−∞</span>
+                <span class="rowlab">行3 q₃</span><span class="cell">0.5</span><span class="cell">0.5</span><span class="cell hi">1.5</span>
+              </div></div>
+            </div>
+            <div style="min-width:0">
+              <div class="calc-line">s₁₁ = (1·1+0·0+1·1+0·0)/2 = 2/2 = <b>1</b></div>
+              <div class="calc-line">s₂₁ = (0·1+1·0+1·1+0·0)/2 = 1/2 = <b>0.5</b>　s₂₂ = 2/2 = <b>1</b></div>
+              <div class="calc-line">s₃₁ = (1+0+0+0)/2 = <b>0.5</b>　s₃₂ = (0+1+0+0)/2 = <b>0.5</b></div>
+              <div class="calc-line">s₃₃ = (1·1+1·1+0·0+1·1)/2 = 3/2 = <b>1.5</b>　← q₃ 最“关注”自己</div>
+            </div>
+          </div>
+          <p class="saw"><strong>看到了什么：</strong>−∞ 只存在于还没发生的位置上；可见格全部是整数除以 2，所以能精确手算。这一步就是第 1 章 <a class="inline-link" href="chapter-1-llm-intro.html#attention">注意力矩阵</a>的完整流程。</p>
+        </div>
+        <div class="hcstep" data-step="4">
+          <h3>Step 4 · 每行 softmax → 注意力权重 A</h3>
+          <p>softmax 把一行分数变成加和为 1 的概率：<strong>先对每个分数取指数，再除以行内指数总和</strong>。指数就是 e^x（e≈2.718 是一个常数，e^x 表示把它自乘 x 次——x 越大结果越大，所以高分被指数放大、低分被压低）。−∞（负无穷：比任何真实分数都小的记号）取指数后是 0，这正是遮罩的数学效果。以第 2、3 行为例（原文 A）：</p>
+          <div class="mx-grid">
+            <div class="matrix-panel">
+              <div class="matrix-title">A = softmax(S)</div>
+              <div class="matrix-wrap"><div class="mini-mx">
+                <span class="rowlab">行1</span><span class="cell hi">1</span><span class="cell">0</span><span class="cell">0</span>
+                <span class="rowlab">行2</span><span class="cell">0.378</span><span class="cell hi">0.622</span><span class="cell">0</span>
+                <span class="rowlab">行3</span><span class="cell">0.212</span><span class="cell">0.212</span><span class="cell hi">0.576</span>
+              </div></div>
+            </div>
+            <div style="min-width:0">
+              <div class="calc-line">行2：e^0.5≈1.649，e^1≈2.718，Σ=4.367</div>
+              <div class="calc-line">→ 1.649/4.367≈<b>0.378</b>，2.718/4.367≈<b>0.622</b>（未舍入值相加恰为 1）</div>
+              <div class="calc-line">行3：e^0.5≈1.649 ×2，e^1.5≈4.482，Σ=7.780</div>
+              <div class="calc-line">→ <b>0.212</b> / <b>0.212</b> / <b>0.576</b>（同上；显示值保留 3 位小数）</div>
+            </div>
+          </div>
+          <p class="saw"><strong>看到了什么：</strong>行 1 只有自己可见，所以权重全在“1”上；行 3 给自己的权重最高（0.576），但也确实分走了对前两个 token 的注意力。注意：这一步每个位置都算了全行的 softmax——这正是 Prefill 的“整段并行”。</p>
+        </div>
+        <div class="hcstep" data-step="5">
+          <h3>Step 5 · 加权求和 O = A·V</h3>
+          <p>
+            每行输出 = 该行权重对所有可见 V 向量的加权和。注意 V 的第 1、2 维恰好被“谁看谁”摊平——以第 2 行为例（原文 O）：
+          </p>
+          <div class="calc-line">o₂ = 0.378·v₁ + 0.622·v₂ = 0.378·[1,0,1,0] + 0.622·[0,1,1,0] = <b>[0.378, 0.622, 1, 0]</b></div>
+          <div class="calc-line">o₃ = 0.212·v₁ + 0.212·v₂ + 0.576·v₃ = <b>[0.788, 0.788, 0.424, 0.576]</b>（第 3 维 0.212+0.212=0.424）</div>
+          <div class="matrix-wrap" style="margin-top:10px"><div class="mini-mx">
+            <span class="rowlab">O 行1</span><span class="cell">1</span><span class="cell">0</span><span class="cell">1</span><span class="cell">0</span>
+            <span class="rowlab">O 行2</span><span class="cell">0.378</span><span class="cell">0.622</span><span class="cell">1</span><span class="cell">0</span>
+            <span class="rowlab">O 行3</span><span class="cell">0.788</span><span class="cell">0.788</span><span class="cell">0.424</span><span class="cell">0.576</span>
+          </div></div>
+          <p class="saw"><strong>看到了什么：</strong>Attention 的输出仍是“每 token 一行”的矩阵；缓存并没有被“用掉”，K、V 原样留着，下一种步骤还要读它们。</p>
+        </div>
+        <div class="hcstep" data-step="6">
+          <h3>Step 6 · 只有最后一行有用：取 h₃ 过 LM Head</h3>
+          <p>
+            真实模型中 O 还要经输出投影、残差、归一化和 FFN，得到各位置的最终隐藏状态 h₁、h₂、h₃。
+            <strong>预测下一个 token 只用最后一个位置的 h₃</strong>；h₁、h₂ 的输出在自回归推理里用不上
+            （训练时才会对每个位置算损失，第 2 章讲过 Teacher Forcing 的区别）。h₃ 经
+            LM Head（输出头，把隐藏状态映射回整个词表的线性层）得到 10 维 logits：
+          </p>
+          <div class="calc-line">z = W_LM·h₃ + b，z ∈ ℝ¹⁰（词表大小 10；每个分量对应一个候选 token 的分数）</div>
+          <p class="saw"><strong>看到了什么：</strong>Prefill 算了一整段，但“说话”只需要最后一个位置的输出。前面位置的价值，恰恰是它们留下的 K/V。</p>
+        </div>
+        <div class="hcstep" data-step="7">
+          <h3>Step 7 · Softmax → 候选概率 → 贪心选中 “very”</h3>
+          <p>logits 经 softmax 变成词表上的概率分布。原文假设其中四个候选为（构造示意，仅列 4 项，其余 6 个词的概率未列出，故相加不等于 1）：</p>
+          <div class="prob-bars" id="probBars">
+            <div class="prob-row" data-p="0.05"><span class="word">are</span><span class="track"><span></span></span><span class="pct">0.05</span></div>
+            <div class="prob-row" data-p="0.08"><span class="word">great</span><span class="track"><span></span></span><span class="pct">0.08</span></div>
+            <div class="prob-row" data-p="0.12"><span class="word">models</span><span class="track"><span></span></span><span class="pct">0.12</span></div>
+            <div class="prob-row win" data-p="0.63"><span class="word">very</span><span class="track"><span></span></span><span class="pct">0.63</span></div>
+          </div>
+          <p class="prob-note">采用<strong>贪心解码</strong>（每步取概率最高项），“very”成为第一个生成 token，即序列第 4 个 token。若改为随机采样，按分布抽样，不一定取到最高项（第 1 章讲过采样策略）。</p>
+          <p class="saw"><strong>看到了什么：</strong>Prefill 结束时：KV Cache 已有 3 格，输出文本还一个字没写。接下来轮到 03 节——把 “very” 送回去再走一步。</p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/4-1-KVCache%E7%9A%84%E6%9D%A5%E6%BA%90Prefill.png" alt="图1 Prefill 阶段 KV Cache 的创建" loading="lazy">
+        <div class="img-fallback">原文配图（课程仓库 <code>images/4-1-KVCache的来源Prefill.png</code>）尚未同步到本页目录。上方手算器已按原图流程展开：<br>文本 → token id → embedding → 每层算 Q/K/V → 保存各层 K、V 形成初始缓存。</div>
+        <figcaption>图 1 · KV Cache 的创建（Prefill 阶段）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC4%E7%AB%A0_%E6%8E%A8%E7%90%86%E7%9A%84%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">课程原文 §2.1</a>。</figcaption>
+      </figure>
+      <details class="formula-details">
+        <summary>展开：Prefill 阶段缓存复用了哪些计算、哪些必须执行？（原文 §2.1 的完整表述）</summary>
+        <div class="ans-body" style="padding:12px 0 16px; color:#565e6a; font-size:.9rem;">
+          <p>Prefill 对整个输入序列做一次前向计算：文本 → tokenizer → token id → embedding → Transformer 层。每一层根据隐藏状态计算全部 token 的 Q、K、V 并执行带因果掩码的 Attention，随后保存各层的 K 和 V，形成初始 KV Cache。</p>
+          <p>也就是说 Prefill 并没有“省掉” Prompt 的计算——整段输入都要算一遍；它省的是<strong>后面每一步 Decode</strong> 对这段历史的重算。其中 Q 无需缓存，因为它仅用于当前一次 Attention 计算，后续 Decode 不会复用。</p>
+        </div>
+      </details>
+      <div class="takeaway"><strong>本节带走一句话：</strong>Prefill = 整段并行算一遍 + 把每层每 token 的 K/V 存进网格 + 用最后一行预测第一个新 token。</div>
+    </section>
+    <!-- ==================== 03 · hand calculator: decode ==================== -->
+    <section class="lesson" id="decode">
+      <div class="section-head">
+        <div class="section-index">03 · Hand calculator, part 2</div>
+        <h2>跟着算一遍（下）：Decode 一步，缓存从 3 格长到 4 格</h2>
+        <p class="lead-copy">
+          进入 Decode 后，模型把刚得到的离散 token “very” 作为下一步输入。
+          <strong>送进模型的不是 Prefill 的 h₃，而是 “very” 的 token id 经 embedding 得到的向量</strong>。本节步骤 0–2 的设定取自原文 §3.2；步骤 3–5 的中间数值原文没有展开，是本页按其设定（q₄=k₄=v₄=x₄，d_h=4）续算并复核的<strong>示意</strong>，保留 3 位小数。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>Decode 每步只算新 token 的 q、k、v：新 K、V 追加进缓存，新 q 与<strong>全部（历史+当前）K</strong> 做注意力、再对全部 V 加权——历史 KV 只被读取，不被重算。
+      </div>
+      <div class="handcalc" id="handcalc2">
+        <div class="hcbar">
+          <button class="btn" type="button" id="dcPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="dcNext">下一步 →</button>
+          <button class="btn" type="button" id="dcReset">重新开始</button>
+          <span class="stepno" id="dcStepNo">Step 0 · 共 6 步</span>
+          <span class="hint">缓存网格会随步骤生长</span>
+        </div>
+        <div class="dcstep" data-step="0">
+          <h3>Step 0 · 新输入：embedding(“very”)</h3>
+          <p>原文设定，“very” 的 embedding 为（示意设定）：</p>
+          <div class="calc-line">x₄ = [0.82, 0.726, 0.548, 0]</div>
+          <p class="saw"><strong>看到了什么：</strong>采样得到的是 token id（词表映射已体现在 logits 的词表索引中），要再过一次 embedding 才进模型；只有最终输出文本时，才由 tokenizer 把 token id 解码回自然语言。</p>
+        </div>
+        <div class="dcstep" data-step="1">
+          <h3>Step 1 · 投影：q₄ = k₄ = v₄ = x₄</h3>
+          <p>依旧 W_Q = W_K = W_V = I，本步只需算这一个 token 的三个向量：</p>
+          <div class="calc-line">q₄ = k₄ = v₄ = x₄ = [0.82, 0.726, 0.548, 0]（真实模型中三者不同）</div>
+          <p class="saw"><strong>看到了什么：</strong>Decode 单步的输入形状是“1 行”，不像 Prefill 的 3 行——这正是 Decode 并行度低、容易受带宽限制的原因（第 2 章 Roofline 的结论）。</p>
+        </div>
+        <div class="dcstep" data-step="2">
+          <h3>Step 2 · 追加：K₁:₄ = concat(K₁:₃, k₄)，V 同理</h3>
+          <p>把新算出的 k₄、v₄ 拼接到历史缓存尾部——下面的网格会当场从 3 格长到 4 格：</p>
+          <div class="cachegrid-wrap">
+            <div class="cachegrid" id="cgDecode">
+              <span class="cg-corner"></span><span class="cg-col">位置1 “I”</span><span class="cg-col">位置2 “love”</span><span class="cg-col">位置3 “AI”</span><span class="cg-col">位置4 “very”</span>
+              <span class="cg-label">K 缓存</span>
+              <span class="cg-cell k filled">k₁<small>[1,0,1,0]</small></span>
+              <span class="cg-cell k filled">k₂<small>[0,1,1,0]</small></span>
+              <span class="cg-cell k filled">k₃<small>[1,1,0,1]</small></span>
+              <span class="cg-cell k" data-new="1">待追加<small>k₄=[0.82,0.726,0.548,0]</small></span>
+              <span class="cg-label">V 缓存</span>
+              <span class="cg-cell v filled">v₁<small>[1,0,1,0]</small></span>
+              <span class="cg-cell v filled">v₂<small>[0,1,1,0]</small></span>
+              <span class="cg-cell v filled">v₃<small>[1,1,0,1]</small></span>
+              <span class="cg-cell v" data-new="1">待追加<small>v₄=[0.82,0.726,0.548,0]</small></span>
+            </div>
+            <div class="flow-step" style="max-width:300px"><strong>历史不动，尾部追加</strong>位置 1–3 的 K/V 一个字节都没变；这就是为什么后续步骤可以放心反复读取它们。原文 K₁:₄ 矩阵：三行 Prompt 向量后接第四行 [0.82, 0.726, 0.548, 0]。</div>
+          </div>
+          <p class="saw"><strong>看到了什么：</strong>“追加”在逻辑上是 concat；在物理显存上是否真有一块连续空间随长度增长，正是 07 节的问题。</p>
+        </div>
+        <div class="dcstep" data-step="3">
+          <h3>Step 3 · 读缓存：q₄ 与 K₁:₄ 全部做点积（示意·续算）</h3>
+          <p>
+            <span class="math">score_j = q₄·k_j / √4</span>，j = 1…4。<strong>Decode 单步的 Query 只有一行，不必再加因果掩码</strong>
+            ——缓存里本来就只存了截至当前位置的 K。
+          </p>
+          <div class="calc-line">q₄·k₁/2 = (0.82·1+0.548·1)/2 = 1.368/2 = <b>0.684</b></div>
+          <div class="calc-line">q₄·k₂/2 = (0.726+0.548)/2 = 1.274/2 = <b>0.637</b></div>
+          <div class="calc-line">q₄·k₃/2 = (0.82+0.726)/2 = 1.546/2 = <b>0.773</b></div>
+          <div class="calc-line">q₄·k₄/2 = (0.82²+0.726²+0.548²)/2 = 1.49978/2 ≈ <b>0.750</b></div>
+          <p class="saw"><strong>看到了什么：</strong>四个分数全部靠“读缓存 + 一次点积”得到；k₁…k₃ 没有被重新计算。省掉的正是这份重算。</p>
+        </div>
+        <div class="dcstep" data-step="4">
+          <h3>Step 4 · softmax → a₄（示意·续算）</h3>
+          <div class="calc-line">e^0.684 : e^0.637 : e^0.773 : e^0.750 → 归一化 → a₄ ≈ [<b>0.243</b>, <b>0.232</b>, <b>0.266</b>, <b>0.260</b>]</div>
+          <div class="calc-line"><span class="dim">显示值相加 = 1.001。括号里的值已按 5 位小数舍入（相加 = 1.00001）；真正未舍入的值相加恰为 1。</span></div>
+          <p class="saw"><strong>看到了什么：</strong>新 token 把注意力大致均匀分给了四位“前辈”，甚至对自己也只有 0.260——与 Prompt 内部各位置强烈的“自关注”（0.576）不同，这正是缓存让历史随时可读的体现。</p>
+        </div>
+        <div class="dcstep" data-step="5">
+          <h3>Step 5 · 加权求和 o₄ → 预测第 5 个 token（示意·续算 + 原文假设）</h3>
+          <div class="calc-line">o₄ = 0.243·v₁ + 0.232·v₂ + 0.266·v₃ + 0.260·v₄ ≈ [<b>0.721</b>, <b>0.686</b>, <b>0.617</b>, <b>0.266</b>]</div>
+          <p>
+            o₄ 经后续处理得到 h₄，再经 LM Head 与采样得到第 5 个 token——原文假设为 “much”（构造示意）。此后每生成一个 token 都重复同一条链路：
+          </p>
+          <div class="multi-flow" aria-label="Decode 单步循环">
+            <div class="flow-step"><strong>新 token id</strong>上一步采样结果</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>embedding</strong>换成向量 x_t</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>投影 q,k,v</strong>每层各算一组</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>追加 k,v</strong>缓存 +1 格</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>q 读历史 KV</strong>注意力计算</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>预测下一个</strong>FFN→LM Head→采样 ↺</div>
+          </div>
+          <p class="saw"><strong>看到了什么：</strong>一次请求的 Decode 就是这条链的循环；缓存每步 +1 格，长度线性增长——06 节的显存公式就是把“格数”换算成字节。</p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/4-2-KVCache%E7%9A%84%E6%9D%A5%E6%BA%90Decode.png" alt="图2 Decode 阶段 KV Cache 的追加" loading="lazy">
+        <div class="img-fallback">原文配图（课程仓库 <code>images/4-2-KVCache的来源Decode.png</code>）尚未同步到本页目录。对应本页手算器：新 token 算出 k/v 追加、q 读全部历史 KV。</div>
+        <figcaption>图 2 · KV Cache 的追加（Decode 阶段）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC4%E7%AB%A0_%E6%8E%A8%E7%90%86%E7%9A%84%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">课程原文 §2.1</a>。</figcaption>
+      </figure>
+      <div class="note">
+        <strong>逻辑追加 ≠ 连续显存。</strong>原文 §3.2 特别提醒：真实系统里，前缀缓存（Prefix Caching，多个请求复用同一段开头的 KV）、滑动窗口、推测解码（投机解码）以及缓存淘汰等机制，会让缓存涉及<strong>分页、共享、回滚、回收</strong>——
+        “追加”并不总是对应一块连续增长的显存。这正是 05、07 节的主题。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>Decode 一步 = 算 1 行 q/k/v → 追加 k/v → 用 q 读全部历史 K/V → 预测下一个；缓存每步多一格。</div>
+    </section>
+    <!-- ==================== 04 · why only K/V ==================== -->
+    <section class="lesson" id="why-kv">
+      <div class="section-head">
+        <div class="section-index">04 · Why K and V only</div>
+        <h2>为什么只缓存 K、V，偏偏不缓存 Q？</h2>
+        <p class="lead-copy">
+          三个矩阵一起算出来，为什么留两个、扔一个？答案藏在各自的角色里：Q 是“当下的提问”，用完即弃；K 是“身份标签”，V 是“内容本身”，都要留着给未来的 token 查。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>历史 token 的 Q 只服务它自己那一步的注意力，之后再没人用它；
+        而它的 K、V 会被<strong>之后每一个新 token</strong>反复读取——所以值得占显存的是后者。
+      </div>
+      <div class="qkv-grid">
+        <div class="qkv-card q">
+          <span class="tag">Query · 不缓存</span>
+          <h3>“我现在想找什么”</h3>
+          <p>当前 token 希望从上下文获取的信息，用于与各 Key 计算匹配程度。</p>
+          <div class="example">每生成到位置 t，只新增一行 qₜ；q₁…qₜ₋₁ 这些旧提问已经完成，Decode 后续步骤<strong>不会再复用</strong>——缓存它们是纯浪费。02 节 Step 2 里 Q 没进网格，就是这个原因。</div>
+        </div>
+        <div class="qkv-card k">
+          <span class="tag">Key · 缓存 ✓</span>
+          <h3>“我是什么，可以被我找到”</h3>
+          <p>每个 token 的特征表示，用于计算注意力分数，判断应关注哪些历史 token。</p>
+          <div class="example">未来的每个 q 都要与全部历史 K 点积。K 若不留档，就得用 W_K 对所有历史 token 重算——03 节 Step 3 的 4 次点积里，有 3 次的 k 来自缓存。</div>
+        </div>
+        <div class="qkv-card v">
+          <span class="tag">Value · 缓存 ✓</span>
+          <h3>“选中我之后，带走的内容”</h3>
+          <p>每个 token 实际携带的信息，经注意力分数加权后汇总，形成当前 token 的上下文表示。</p>
+          <div class="example">注意力权重只决定“取多少”，取的内容在 V 里。没有 V 缓存，加权求和就没有原料。</div>
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">原文 §2.2 · 第 t+1 步的全部计算（缓存视角）</div>
+        <div class="formula">
+          q<sub>t+1</sub> = h<sub>t+1</sub>W<sub>q</sub>;
+          <span class="f-mut">K₁:ₜ₊₁ = concat(K₁:ₜ, k<sub>t+1</sub>)</span>;
+          o<sub>t+1</sub> = softmax( q<sub>t+1</sub>K₁:ₜ₊₁ᵀ / √d<sub>h</sub> ) · V₁:ₜ₊₁
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>h_t → q,k,v</b>新 token 的隐藏状态经三套线性投影得到（各层权重不同，所以每层单独算、单独存）。</div>
+          <div class="annotation"><b>K₁:ₜ · V₁:ₜ</b>从第 1 个 token 到当前位置的全部 Key/Value，即缓存本体。</div>
+          <div class="annotation"><b>√d_h</b>缩放因子：点积随维度变大而方差变大，除以 √d_h 让 softmax 不至于过分“尖锐”。本例 d_h=4。</div>
+          <div class="annotation"><b>KV Cache = [(K⁽¹⁾,V⁽¹⁾),…,(K⁽ᴸ⁾,V⁽ᴸ⁾)]</b>按 Transformer 层分别保存：第 ℓ 层用第 ℓ 层的 W_K⁽ℓ⁾、W_V⁽ℓ⁾ 投影，各层 KV 不同。</div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么每一层都要存一份？</h3>
+          <p>
+            因为每层的 W_K、W_V 不同：第 1 层存的是“词法级”特征的 K/V，第 36 层存的是“语义级”特征的 K/V。第 ℓ 层的注意力只能用第 ℓ 层的缓存；跳过任何一层都得不到正确输出。06 节公式里的因子 L 就是这么来的。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>缓存省掉的到底是什么计算？</h3>
+          <p>
+            不缓存的话，每生成一个新 token 都要“重新通过线性投影计算全部历史 token 的 K、V”，注意力部分退化为每步 O(t²·d_h)。缓存后历史 K/V 只存不重算，新步只需 1 行 q 与 t 行 K/V 交互——
+            这就是原文说的“造成大量重复计算，就会降低 Attention 的 inference 效率”的反面。
+          </p>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>追问：Q 的“一次性”在多头下还成立吗？</h3>
+          <p>成立。多头只是把 q、k、v 拆成多份并行计算（第 <a class="inline-link" href="chapter-1-llm-intro.html#heads">1 章多头</a>）；每个头的 q 行仍只在本层本步用一次。真正影响缓存量的是 K/V 头数 n_kv——下一节公式的主角。</p>
+        </div>
+        <div class="qa-card">
+          <h3>追问：那 Q 的投影矩阵还要不要？</h3>
+          <p>要。权重（W_Q/W_K/W_V/W_LM…）全模型共享、常驻显存；KV Cache 是每个请求各自的历史数据。两者是“工具”和“存货”的关系，06 节分开算账。</p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>q 是阅后即焚的提问，K/V 是供后人反复查阅的档案——所以被缓存的是 K、V，且每层一份。</div>
+    </section>
+    <!-- ==================== 05 · lifecycle ==================== -->
+    <section class="lesson" id="lifecycle">
+      <div class="section-head">
+        <div class="section-index">05 · Lifecycle</div>
+        <h2>一次请求，四段人生：分配 → 写入 → 读+追加 → 释放/保留</h2>
+        <p class="lead-copy">
+          02–03 节看完“怎么算”，这一节看“怎么管”：从请求进到引擎，到最后一个 token 落地，KV Cache 在引擎的显存池里经历了什么。原文 §3.3 给出的总括链条如下。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>缓存不是“请求结束就立刻清空”的一次性数据——它先被分配、再被写入，Decode 期间反复读取并追加，结束时要么减引用归还，要么被前缀缓存扣留下来给别人复用。
+      </div>
+      <div class="pipeline" aria-label="KV Cache 生命周期四阶段">
+        <div class="pipeline-step">
+          <span class="step-no">①</span>
+          <div>
+            <h3>分配（admission）</h3>
+            <p>
+              请求被接收时，引擎为它准备存放 KV 的显存空间。naive 做法是按预估长度分配一块连续张量；
+              现代引擎按 <strong>block/page</strong>（KV Cache 的分页管理单位：把显存切成固定大小的小块，请求按需领用若干块）分配。空间不够时请求排队等待，或者触发抢占（把别的请求的缓存先挪走/丢弃）。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">②</span>
+          <div>
+            <h3>Prefill 批量写入（命中前缀可跳过部分计算）</h3>
+            <p>
+              整段 Prompt 并行前向，各层各 token 的 K、V 写入本请求的 block。若启用了前缀缓存，Prompt 开头与别的请求相同的段落可以直接<strong>引用已有 block</strong>，跳过那部分计算——第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#scenarios">多轮对话场景</a> 的“跨轮复用”就是这个机制的受益。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">③</span>
+          <div>
+            <h3>Decode 反复读取并追加</h3>
+            <p>
+              每生成一个 token：读全部历史 KV 做注意力，写 1 格新 K/V（03 节演示）。当前 block 写满就再领一块；缓存总量随生成长度线性增加。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">④</span>
+          <div>
+            <h3>请求结束：释放回空闲池，或保留等待复用</h3>
+            <p>
+              当模型生成 EOS（End Of Sequence，结束符，词表里一个特殊 token）、达到最大输出长度，或请求被取消时，本次生成结束。引擎把该请求持有的 block/page 的<strong>引用计数</strong>减一——可以理解为“图书馆借书卡”：一块缓存可能被多个请求同时借阅，每人还书时计数 −1，降为 0 的才真正归还 GPU 全局空闲池。若启用 Prefix Caching（前缀缓存）/ RadixAttention（SGLang 的前缀缓存实现：用 radix 树——基数树，一种把公共前缀只存一份的树形索引——组织共享 KV）等优化，
+              可复用前缀对应的 block（含本请求新写入、可供后续请求命中的 KV）会继续被缓存结构引用，留在 GPU KV 池中，直到按策略淘汰后才归还。
+            </p>
+          </div>
+        </div>
+      </div>
+      <details class="formula-details">
+        <summary>展开：为什么“前缀复用”必须配引用计数？</summary>
+        <div class="ans-body" style="padding:12px 0 16px; color:#565e6a; font-size:.9rem;">
+          <p>
+            两个请求共享同一段 system prompt 的 KV block 时，这块显存同时属于两个请求。如果请求 A 结束就把这块直接还给空闲池，请求 B 再读它就是读脏数据（那块可能已被别的请求写新内容）。引用计数保证“最后一个借阅者离开时才真正回收”，共享才不会导致数据错乱——
+            这是 07 节“前缀可共享”成为可能的管理前提。
+          </p>
+        </div>
+      </details>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>block / page</h3>
+          <p>KV Cache 的分页管理单位。把显存预切成等大小块（例如每块容纳 64 个 token 的 KV），请求按需领取，释放归池。Part II 将手搓分页分配器。</p>
+        </div>
+        <div class="concept-card">
+          <h3>workspace</h3>
+          <p>计算过程中临时借用的显存（比如矩阵乘的中间结果缓冲）。它随算随弃，和“长期驻留”的 KV Cache 是两类占用。</p>
+        </div>
+        <div class="concept-card">
+          <h3>OOM（Out Of Memory）</h3>
+          <p>显存耗尽报错。真实推理服务持续运行、多请求并发，权重 + KV + workspace + 临时激活长期挤在一起，OOM 是必须靠调度避免的事故。</p>
+        </div>
+        <div class="concept-card">
+          <h3>抢占与恢复</h3>
+          <p>显存吃紧时，引擎可暂停某请求（释放或换出其 KV），之后再接着跑。被抢占的 KV 要么重算、要么先转移保存——这为 08 节 KV 放 CPU 埋下伏笔。</p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>缓存的归宿不是“删除”而是“归还或复用”——引用计数决定一块 KV 何时真正回到空闲池。</div>
+    </section>
+    <!-- ==================== 06 · memory ledger ==================== -->
+    <section class="lesson" id="ledger">
+      <div class="section-head">
+        <div class="section-index">06 · The memory ledger</div>
+        <h2>显存账本：把“格数”换算成字节</h2>
+        <p class="lead-copy">
+          02–03 节里缓存是一格一格的向量；上线上一格值多少字节，一次请求总共要多少？
+          原文 §4 给出符号与公式，并用 Qwen3-4B-Thinking-2507 算了四笔账。下面先讲公式，再用计算器自己按滑杆复现这些数。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>KV Cache 占用 = B×T×L×2×n_kv×d_h×s——每一项都只是“有几份数据”；
+        它随序列长度线性增长，长上下文 + 高并发时轻松反超模型权重。
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">原文 §4 · 理论稠密占用（不考虑 Prompt/Prefix Caching 等优化）</div>
+        <div class="formula">
+          KV<sub>bytes</sub> = B × T × L × 2 × n<sub>kv</sub> × d<sub>h</sub> × s
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>B · T</b>请求数 × 每请求有效 token 数。各请求长度不同（T₁…T_B）时，把 B×T 换成求和 ΣT_b 即可；Decode 生成长度记作 l，结束时用 T+l。</div>
+          <div class="annotation"><b>L · 2</b>层数：每层单独存（04 节）；因子 2 = K 和 V 两份张量。</div>
+          <div class="annotation"><b>n_kv · d_h</b>KV 头数 × 每头维度 = 一个 token 在一层里 K（或 V）向量的元素个数。</div>
+          <div class="annotation"><b>s</b>每个数据元素占的字节数：bf16/fp16 = 2，fp8 = 1，int4 = 0.5。</div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>n_kv 为什么可以比总头数小？——GQA（Grouped-Query Attention，分组查询注意力）</h3>
+          <p>
+            第 <a class="inline-link" href="chapter-1-llm-intro.html#heads">1 章</a>讲过注意力头的演进：MHA（Multi-Head Attention，标准多头注意力）每个 Q 头配一套独立 K/V 头；
+            MQA（Multi-Query Attention，多查询注意力）让所有 Q 头共享同一套 KV 头；
+            <strong>GQA 折中：把 Q 头分组，每组共享一套 K/V 头</strong>；MLA（Multi-head Latent Attention，DeepSeek 的多头潜在注意力）则把 K/V 压成低维 latent 再存。共享的是“被查询的档案”，不影响 Q 的表达力（每头仍有独立 q 投影），却直接砍掉缓存里 n_kv 这个因子。
+            Qwen3-4B-Thinking-2507 有 32 个 Q 头但 n_kv=8（4 个 Q 头共用 1 套 KV）——仅缓存就比 MHA 省 4 倍显存。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Prefill、Decode 单步、结束时各是什么账？</h3>
+          <p>
+            Prefill 结束：B×T×…（Prompt 全量）；Decode 每步新增：B×1×…（每请求只加 1 token，公式里的 T 换成 l=1）；
+            生成结束总占用：B×(T+l)×…。三段账分别对应“建库”“每日进货”“库房的最终库存”。
+          </p>
+        </div>
+      </div>
+      <div class="memcalc">
+        <div class="hcbar">
+          <strong>交互计算器</strong>
+          <span class="hint">拖动滑杆，复现并外推原文 §4 的每个锚点值（模型预设取自各官方 config.json，已经 python3 复核）</span>
+        </div>
+        <div class="preset-row chip-row" id="memPresets" style="margin-bottom:14px">
+          <button class="chip active" type="button" data-preset="p100">原文：T=100</button>
+          <button class="chip" type="button" data-preset="step">Decode 1 步</button>
+          <button class="chip" type="button" data-preset="l200">T=100, l=200</button>
+          <button class="chip" type="button" data-preset="k4">4K 上下文</button>
+          <button class="chip" type="button" data-preset="k32">32K 上下文</button>
+          <button class="chip" type="button" data-preset="b8k32">8×32K 并发</button>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row">
+              <label>模型 <output id="modelOut">Qwen3-4B-Thinking-2507</output></label>
+              <select class="mini" id="modelSel" style="width:100%">
+                <option value="qwen3-4b" selected>Qwen3-4B-Thinking-2507（L=36, n_kv=8, d_h=128）</option>
+                <option value="qwen2.5-1.5b">Qwen2.5-1.5B（L=28, n_kv=2, d_h=128）</option>
+                <option value="llama-7b">LLaMA-7B（L=32, n_kv=32, d_h=128，MHA）</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <label><span>Batch size B（并发请求数）</span><output id="bOut">1</output></label>
+              <input type="range" id="bSlider" min="1" max="16" step="1" value="1">
+            </div>
+            <div class="slider-row">
+              <label><span>Prompt 长度 T（token）</span><output id="tOut">100</output></label>
+              <input type="range" id="tSlider" min="0" max="32768" step="1" value="100">
+            </div>
+            <div class="slider-row">
+              <label><span>生成长度 l（Decode 已产出 token）</span><output id="lOut">0</output></label>
+              <input type="range" id="lSlider" min="0" max="4096" step="1" value="0">
+            </div>
+            <div class="slider-row">
+              <label><span>缓存精度（决定 s）</span><output id="sOut">bf16 · 2B</output></label>
+              <select class="mini" id="sSel" style="width:100%">
+                <option value="2" selected>bf16 / fp16（s=2 字节，原文口径）</option>
+                <option value="1">fp8（s=1 字节）</option>
+                <option value="0.5">int4（s=0.5 字节）</option>
+              </select>
+            </div>
+            <p class="hint" style="margin:0">int4/fp8 仅作“缓存可以变小”的直观展示，量化细节在第 3 部分课程展开。</p>
+          </div>
+          <div class="calc-out">
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">每 token 全模型 KV</div><div class="k-value" id="kpiPerTok">—</div><div class="k-sub" id="kpiPerTokB">—</div></div>
+              <div class="kpi"><div class="k-label">Decode 每步新增（×B）</div><div class="k-value" id="kpiPerStep">—</div><div class="k-sub">生成长度每 +1 就多这么多</div></div>
+              <div class="kpi"><div class="k-label">Prefill 结束时（B×T）</div><div class="k-value" id="kpiPrefill">—</div><div class="k-sub" id="kpiPrefillB">—</div></div>
+              <div class="kpi"><div class="k-label">生成 l 后总占用</div><div class="k-value" id="kpiTotal">—</div><div class="k-sub" id="kpiTotalB">—</div></div>
+            </div>
+            <div class="stackbar" aria-hidden="true">
+              <div class="sb-track">
+                <div class="sb-seg sb-w" id="segW" style="flex-grow:0"><span id="segWLabel">权重</span></div>
+                <div class="sb-seg sb-k" id="segK" style="flex-grow:0"><span id="segKLabel">KV Cache</span></div>
+                <div class="sb-seg sb-free" id="segFree" style="flex-grow:1"><span id="segFreeLabel">剩余（示意 80 GiB 卡）</span></div>
+              </div>
+              <div class="legend-row">
+                <span class="li-w"><i></i>模型权重（bf16 参数量×2B）</span>
+                <span class="li-k"><i></i>KV Cache（当前设置）</span>
+                <span class="hint">“80 GiB 卡”为示意容量（如 H100 80GB 级别），非原文数据。</span>
+              </div>
+            </div>
+            <div class="verdict" id="memVerdict">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:20px">
+        <table aria-label="原文 Qwen3-4B-Thinking-2507 锚点值">
+          <thead>
+            <tr><th>场景（原文 §4，B=1）</th><th>字节数</th><th>原文写法</th><th>二进制口径</th><th>十进制口径</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Prefill 结束 T=100</td><td>14,745,600 B</td><td>≈14.06 MB</td><td>14.06 <b>MiB</b>（÷2²⁰）✓</td><td>14.75 MB</td></tr>
+            <tr><td>Decode 每步新增 l=1</td><td>147,456 B</td><td>≈0.141 MB</td><td>0.1406 <b>MiB</b> ✓</td><td>0.147 MB</td></tr>
+            <tr><td>Decode 1 步后总占用 T=101</td><td>14,893,056 B</td><td>≈14.20 MB</td><td>14.20 <b>MiB</b> ✓</td><td>14.89 MB</td></tr>
+            <tr><td>生成到 l=200（T+l=300）</td><td>44,236,800 B</td><td>≈42.19 MB</td><td>42.19 <b>MiB</b> ✓</td><td>44.24 MB</td></tr>
+            <tr><td>T=4K</td><td>603,979,776 B</td><td>≈0.56 GB</td><td>0.5625 <b>GiB</b> ✓</td><td>0.60 GB</td></tr>
+            <tr><td>T=32K</td><td>4,831,838,208 B</td><td>≈4.50 GB</td><td>4.50 <b>GiB</b> ✓</td><td>4.83 GB</td></tr>
+            <tr><td>8 个满 32K 请求</td><td>38,654,705,664 B</td><td>≈36 GB</td><td>36.0 <b>GiB</b> ✓</td><td>38.65 GB</td></tr>
+            <tr><td>模型权重（4B 参数 bf16）</td><td>2×4×10⁹ ≈ 8,000,000,000 B</td><td>≈7.45 GB</td><td>7.45 <b>GiB</b> ✓</td><td>8.00 GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="unit-trap">
+        <h3>⚠ 单位陷阱：原文的 “MB / GB” 其实是 MiB / GiB</h3>
+        <p>
+          硬盘厂商按 1&nbsp;MB = 10⁶&nbsp;B、1&nbsp;GB = 10⁹&nbsp;B 计（十进制口径，SI 单位）；
+          操作系统与多数显存语境习惯按 1&nbsp;MiB = 2²⁰ = 1,048,576&nbsp;B、1&nbsp;GiB = 2³⁰ ≈ 1.074×10⁹&nbsp;B（二进制口径）。同一个字节数除以不同基数，会差约 4.6%～7.4%——数字越大越明显。校验方法很简单：
+          <code>14,745,600 ÷ 2²⁰ = 14.0625</code>（对上原文），而 <code>÷ 10⁶ = 14.7456</code>（对不上）。同理 <code>8×10⁹ ÷ 2³⁰ = 7.4506</code>，原文“7.45&nbsp;GB”也是二进制口径的 GiB。
+          <strong>本页约定：数值一律跟随原文（二进制口径），单位规范写作 MiB / GiB；第 2 章“0.5&nbsp;MB/token（LLaMA-7B）”同样应读作 0.5&nbsp;MiB。</strong>
+        </p>
+        <div class="ut-wrap">
+          <table>
+            <thead><tr><th>字节数</th><th>÷2²⁰（MiB）</th><th>÷10⁶（MB）</th><th>÷2³⁰（GiB）</th><th>÷10⁹（GB）</th></tr></thead>
+            <tbody>
+              <tr><td>14,745,600</td><td>14.0625 ← 原文口径</td><td>14.7456</td><td>—</td><td>—</td></tr>
+              <tr><td>524,288（LLaMA-7B 每 token）</td><td>0.5 ← 第 2 章口径</td><td>0.5243</td><td>—</td><td>—</td></tr>
+              <tr><td>4,831,838,208</td><td>4,608</td><td>4,831.8</td><td>4.5 ← 原文口径</td><td>4.83</td></tr>
+              <tr><td>8,000,000,000（权重）</td><td>7,629.4</td><td>8,000</td><td>7.45 ← 原文口径</td><td>8.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/4-2-%E5%8D%95%E8%AF%B7%E6%B1%82%E4%B8%AD%E4%B8%8D%E5%90%8CPrompt%E4%B8%ADKVCache%E5%8D%A0%E6%AF%94.png" alt="图3 单请求不同场景 KV Cache 的占比" loading="lazy">
+        <div class="img-fallback">原文配图（课程仓库 <code>images/4-2-单请求中不同Prompt中KVCache占比.png</code>）尚未同步到本页目录。要点可对照上方计算器：Prompt 越长的场景，KV Cache 相对权重占比越高，直至反超。</div>
+        <figcaption>图 3 · 单请求不同场景 KV Cache 的占比（Qwen3-4B-Thinking-2507，B=1，理论稠密占用）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC4%E7%AB%A0_%E6%8E%A8%E7%90%86%E7%9A%84%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">课程原文 §4</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么激活值不是主角？</h3>
+          <p>
+            推理时的激活值通常是<strong>临时的</strong>：优化实现只保留当前层、当前计算所需的中间结果，算完即可复用或释放。真实实现中它还受 FlashAttention（一种把注意力分块搬进片上 SRAM 边算边合并、不把巨大的中间分数矩阵完整落到显存的算子实现）、融合算子、临时 workspace 和 batch 形状影响，但规模通常远小于需要长期驻留的 KV Cache。
+            概括：激活值是“当前计算流动、规模较小的临时工作区”；KV Cache 是“每个请求都要长期占据显存的历史状态”。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>那什么时候 KV 反超权重？</h3>
+          <p>
+            Qwen3-4B：权重 7.45&nbsp;GiB ÷ 每 token 147,456&nbsp;B ≈ 5.4 万 token 才追平——单条 ≤32K 的请求追不上；
+            但服务是并发的：8 条满 32K 就 36&nbsp;GiB，约 4.8 倍权重。对单条短上下文，权重仍是主要占用；
+            <strong>上下文很长或并发很多时，KV Cache 迅速超过权重，成为显存主导</strong>——这也是长上下文成为瓶颈的定量原因。持续运行的服务里，权重、KV、workspace、临时激活一起长期占着显存，稍有不慎就 OOM。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>七个符号一条乘式就能算任意时刻的 KV 占用；记住 2 是 K/V 两份、L 是每层一份、n_kv 是 GQA 省显存的开关、单位口径别踩坑。</div>
+    </section>
+    <!-- ==================== 07 · naive management ==================== -->
+    <section class="lesson" id="naive">
+      <div class="section-head">
+        <div class="section-index">07 · Naive management</div>
+        <h2>多请求并发下，naive（朴素：最直白、没做优化的）连续分配的“四宗罪”</h2>
+        <p class="lead-copy">
+          原文 §5：单请求场景，一块连续张量很好使——分配、追加、释放都简单。但真实服务持续运行、多请求交错，若仍<strong>为每个请求单独分配一块连续显存并让它随长度增长</strong>，四类问题接踵而至。下面用演示网格逐一看见。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>碎片、重复前缀、调度复杂度、Continuous Batching（连续批处理：每轮动态把完成的请求踢出、新请求补位）阻力——四个问题同根同源：“每请求一块连续可增长的显存”这个假设，在多请求世界里不成立。
+      </div>
+      <h3 class="section-subhead">罪一 · 显存碎片与预留浪费（点“下一步”看剧本）</h3>
+      <div class="frag-demo">
+        <div class="hcbar">
+          <button class="btn" type="button" id="fragPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="fragNext">下一步 →</button>
+          <button class="btn" type="button" id="fragReset">重播</button>
+          <span class="stepno" id="fragStepNo">第 1 / 6 幕</span>
+          <button class="btn" type="button" id="fragMode">切换到“按最大长度预留”视角</button>
+        </div>
+        <div class="frag-grid" id="fragGrid" role="img" aria-label="连续显存分配示意网格"></div>
+        <p class="frag-caption" id="fragCaption"></p>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>碎片是怎么产生的？（因果链）</h3>
+          <p>
+            ① 每段分配要求<strong>连续</strong>；② 各请求长度、到达与结束时间互不相同（变长 + 并发交错）；
+            ③ 中间的请求先离开，留下两侧仍在跑的请求“夹”出一块与未来请求大小不匹配的空闲区；
+            ④ 新请求要连续空间，塞不进旧洞 → 洞越积越多：<strong>总空闲不少，连续可用很少</strong>。反过来按最大上下文预留（比如每请求先圈 32K 的位），没生成的 token 也白占着显存，两种浪费取其一。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么 block 化能缓解？（分页白话）</h3>
+          <p>
+            借鉴操作系统虚拟内存分页：把显存预切成等大的 block（如每块 64 token 的 KV），请求不再要“一段连续地址”，而是领一串任意位置的块，中间隔着一张“块表”做逻辑→物理映射。释放时整块归还，空闲单位统一，洞不再“形状不合”；追加只是多领一块，<strong>不需要搬家</strong>。代价是读 KV 要多一次查表——这正是 Part II《Paged KV Cache 与显存管理》要手搓的东西。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">罪二 · 前缀重复：同一段 system prompt 存了 N 份</h3>
+      <div class="prefix-demo">
+        <div class="hcbar">
+          <span class="control-label">三个请求共享同一段“系统提示 + 对话前缀”（各 3 块），各带不同的新问题（1 块）：</span>
+          <button class="chip active" type="button" id="prefixNaive">naive：各存各的</button>
+          <button class="chip" type="button" id="prefixShare">共享前缀（RadixAttention 思路）</button>
+        </div>
+        <div class="req-rows" id="prefixRows"></div>
+        <p class="prefix-verdict" id="prefixVerdict"></p>
+      </div>
+      <p style="color:#5e6671; font-size:.92rem; margin-top:12px">
+        多个请求往往带有相同的 system prompt 或对话前缀。彼此独立的 Cache 会重复保存同一段 K、V，<strong>公共前缀越长，重复占用越明显</strong>
+        （原文 §5）。共享之后省的是空间，成立的前提是 05 节讲的引用计数与统一组织——相关设计见参考阅读
+        <a class="inline-link" href="https://www.lmsys.org/blog/2026-08-11-unified-radix-cache" target="_blank" rel="noreferrer">Unified Radix Cache</a>。
+      </p>
+      <div class="grid-2" style="margin-top:22px">
+        <div class="qa-card">
+          <h3>罪三 · 调度与回收复杂</h3>
+          <p>
+            请求的加入、退出、抢占和恢复，都要求引擎同步维护：显存还剩多少、每个请求的 KV 放在哪、优先级与延迟目标如何排序。Cache 分散或需要扩容时，还要额外付出<strong>回收、搬移、元数据管理</strong>的开销——
+            这些都不在任何一次前向计算里，却直接决定服务能不能稳住。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>罪四 · 不利于高效支持 Continuous Batching</h3>
+          <p>
+            Continuous Batching（连续批处理）：GPU 每跑完一轮 Decode 就检查一下——有请求结束了就把它踢出批次、立刻补一个新请求进来，让批内永远坐满人，而不是等最慢的那个（概念见第 2 章<a class="inline-link" href="chapter-2-inference-intro.html#scenarios">实际场景</a>，实现细节在 Part II）。连续存储并非做不到，但每轮批成员都在变：要维护每个请求的<strong>变长地址和长度</strong>；
+            若批处理内核只吃规则的矩形张量，就得按批内最大长度<strong>填充（padding）</strong>，白算白占；
+            若为了紧凑而重排请求，又引入 gather、重排、数据搬移开销。分页 + 块表天然适配“批内进进出出”。
+          </p>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文结论</span>
+        <p>
+          这些问题说明：KV Cache 管理不能只把每个请求视为一块独立的连续张量，而需要更细粒度的 block/page 分配、回收和调度，并尽可能复用相同的前缀。
+        </p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>连续分配在“变长 × 并发 × 动态进出”三重夹击下必然漏碎；解药方向 = 分页 + 共享 + 会调度的池。</div>
+    </section>
+    <!-- ==================== 08 · further ==================== -->
+    <section class="lesson" id="further">
+      <div class="section-head">
+        <div class="section-index">08 · Where this leads</div>
+        <h2>延伸讨论：显存装不下的时候，工程上都往哪走</h2>
+        <p class="lead-copy">
+          06 节算出账本、07 节看清管理问题，自然引出三条出路。每条在这里只给白话直觉，实现细节课程后面的部分（Part II 手搓 mini 引擎 / Part III 真实 SGLang 优化）会展开。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>要么让 KV 变小（更少存、更短存、更粗地存），要么让 KV 挪窝（放更便宜的地方），要么让 KV 被更多人用（前缀共享）——三条路都已在真实引擎里落地。
+      </div>
+      <div class="component-grid" style="display:grid; grid-template-columns:1fr; gap:14px">
+        <div class="qa-card" style="background:#fff">
+          <h3>出路一 · 分层缓存：把冷的 KV 放到 CPU 内存（offload）</h3>
+          <p>
+            GPU 显存贵而小，CPU 内存便宜而大（还能继续下推到磁盘）。把暂时用不到、或可重算代价高的 KV
+            换出到 CPU 侧，需要时再搬回来。搬运走什么路很关键：<strong>NVLink</strong>（NVIDIA 高速卡间/芯片间互连总线，带宽高）与 <strong>PCIe</strong>（主机与显卡之间的通用总线，带宽低一个量级左右）体验完全不同——
+            Decode 每步都要读 KV，如果读的是 CPU 里的热数据，搬运延迟会直接拖慢吐字速度。SGLang 的 <a class="inline-link" href="https://www.lmsys.org/blog/2025-09-10-sglang-hicache" target="_blank" rel="noreferrer">HiCache</a>
+            就是这套分层缓存（GPU/CPU/磁盘三级）设计。收益与代价的完整对照见 09 节第 5 题参考答案。
+            <strong>Part III</strong> 讲 Prefill-Decode 分离与 KV 传输时会再相遇。
+          </p>
+        </div>
+        <div class="qa-card" style="background:#fff">
+          <h3>出路二 · 少存点：滑动窗口与缓存淘汰</h3>
+          <p>
+            滑动窗口注意力（Sliding Window Attention）：注意力只允许看最近 w 个 token，更早的 KV 可直接丢弃——
+            占用从“随总长线性”变成“封顶在窗口大小”。代价是远处的信息真看不到了，所以有些模型逐层交替“全注意力/滑窗”（如 Gemma 系）。更工程化的做法是按热度淘汰缓存块（LRU 等）。注意这与 04 节呼应：窗口外的历史连被读取的资格都没有，自然不必占显存。
+            <strong>Part II / III</strong> 的缓存回收策略会具体实现这类机制。
+          </p>
+        </div>
+        <div class="qa-card" style="background:#fff">
+          <h3>出路三 · 算得快：投机解码对缓存的新要求</h3>
+          <p>
+            投机解码（Speculative Decoding，又称推测解码）：先用小 draft 模型一口气草拟 k 个 token，大模型一次并行验证（把 Decode 的“每步 1 行”变成“每步 k+1 行”），接受多少算多少。对 KV Cache 的影响：验证阶段会<strong>先写入 k 份候选 KV</strong>，被拒绝的部分要<strong>回滚</strong>；
+            接受的部分继续保留。于是缓存管理器必须支持“追加-撤销”原语，分页与引用计数要更精细。
+            <strong>Part III</strong> 有专章讲投机解码。
+          </p>
+        </div>
+        <div class="qa-card" style="background:#fff">
+          <h3>顺带一提 · TP（Tensor Parallelism，张量并行）下的账怎么改</h3>
+          <p>
+            把每层的权重和注意力头切到多张卡上并行计算时，KV Cache 也随头一起被切：每张卡只存自己负责的那几组 KV 头。06 节公式不用变形，只是总账除以卡数、每卡再看自己的 n_kv。单卡装不下的超大模型与超长 KV 都靠这类横向拆分解决，<strong>Part III</strong> 展开。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>“推导 + 账本 + 管理问题”三件套齐了，后面所有章节（分页、RadixAttention、量化、分层、分离部署）都是在给这三件套打补丁。</div>
+    </section>
+    <!-- ==================== 09 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>6 道题，检查你是不是真的懂了</h2>
+        <p class="lead-copy">
+          先自己选，再看反馈。答错没关系，它就是为了帮你找到还没通的地方。后面附原文 §6.2 五道测试题的参考答案与本章术语小抄。
+        </p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原文 §6.2 五道测试题 · 参考答案</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · Full Attention 推理中，KV Cache 来源于哪些计算？作用是什么？</summary>
+          <div class="ans-body">
+            <p><strong>Prefill 阶段：</strong>对整个 Prompt 做一次前向计算，每一层由隐藏状态经线性投影得到该层全部 token 的 Q、K、V，执行带因果掩码的 Attention 后，把<strong>各层的 K、V 保存下来</strong>形成初始缓存（Q 不保存——每个位置的 q 只在自己那一步用一次）。</p>
+            <p><strong>Decode 阶段：</strong>每步只对新 token 计算 q、k、v，把新 k、v <strong>追加</strong>到对应层的缓存尾部，新 q 与缓存中全部（历史+当前）K 做注意力、再对全部 V 加权。</p>
+            <p><strong>作用：</strong>用存储换计算——避免每生成一个 token 都对全部历史重算 K、V，使 Decode 单步计算量从“整段重算”降为“一行查询”，显著提升推理效率。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 描述一个请求从接收到生成结束，KV Cache 的完整生命周期</summary>
+          <div class="ans-body">
+            <ol>
+              <li><strong>分配</strong>：请求准入时为其准备 KV 空间（naive：一块连续张量；现代引擎：领取若干 block/page）。</li>
+              <li><strong>Prefill 批量写入</strong>：整段 Prompt 并行前向，各层各 token 的 K/V 写入；若前缀缓存命中，可引用已有 block 并跳过那部分计算。</li>
+              <li><strong>Decode 反复读取并追加</strong>：每步用新 q 读全部历史 K/V 做注意力，并把新 k/v 追加一格，缓存随生成长度线性增长。</li>
+              <li><strong>请求结束</strong>：生成 EOS / 达到最大长度 / 被取消后，对其持有的 block 减引用计数，降为 0 的归还 GPU 全局空闲池；
+              若启用 Prefix Caching / RadixAttention，可复用前缀的 block 会被缓存结构继续引用，留在 KV 池中直到按策略淘汰。</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 实算：Qwen2.5-1.5B，T=200，l=100（本页已按官方 config 复核）</summary>
+          <div class="ans-body">
+            <p><strong>配置假设（来源：HuggingFace Qwen/Qwen2.5-1.5B 的 config.json，经 hf-mirror 实测拉取核对）：</strong>
+            num_hidden_layers L=28；num_key_value_heads n_kv=2（GQA）；head_dim d_h=128（Qwen2.5 系列头维固定 128；该模型 hidden_size=1536、Q 头 12 个，1536÷12=128，自洽）；
+            数据类型 bf16，s=2 字节；单请求 B=1。</p>
+            <div class="formula-mini">每 token 每层 KV = 2 × n_kv × d_h × s = 2 × 2 × 128 × 2 = 1,024 B</div>
+            <div class="formula-mini">每 token 全模型 = L × 1,024 = 28 × 1,024 = 28,672 B = 28 KiB ≈ 0.027 MiB</div>
+            <ul>
+              <li><strong>Prefill 结束（T=200）</strong>：200 × 28,672 = 5,734,400 B = <strong>5.47 MiB</strong>（按 2²⁰；若按十进制 MB=10⁶ 则为 5.73 MB）。</li>
+              <li><strong>Decode 每生成 1 个 token 新增</strong>：28,672 B = <strong>28 KiB ≈ 0.027 MiB</strong>（十进制口径 0.029 MB）。</li>
+              <li><strong>生成结束后总占用（T+l=300）</strong>：300 × 28,672 = 8,601,600 B = <strong>8.20 MiB</strong>（十进制口径 8.60 MB）。</li>
+            </ul>
+            <p><strong>这些数字说明什么：</strong>① 总量 = 每 token 常数 × token 数，Prefill 是“一次性大笔”，Decode 是“每步定额”，最终线性堆到 T+l——区分“总量 / 增量 / 终量”正是本题考点；
+            ② 同一个模型若按 MHA（12 个 KV 头）计算会膨胀 6 倍（约 49.2 MiB）——GQA 把 n_kv 从 12 压到 2，就是缓存账上最锋利的一刀；
+            ③ 1.5B 小模型、300 token 短上下文的 KV 只有几 MiB，远低于其权重（3×10⁹ B ≈ 2.79 GiB）；KV 成为主角要等到长上下文或多请求并发（对照 06 节 Qwen3-4B 的 32K×8 场景）。</p>
+            <p class="hint">注：本页数字均以二进制口径（MiB=2²⁰）为主、十进制括注为辅——这就是 06 节“单位陷阱”卡的活例：同一份 5,734,400 B，两种口径差 4.6%。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 4 题 · 多请求并发时，naive 连续分配的主要问题？</summary>
+          <div class="ans-body">
+            <ol>
+              <li><strong>显存碎片与预留浪费</strong>：长度和生命周期各异，动态分配/释放留下大小不匹配的空闲区；按最大上下文预留又为未生成的 token 提前占坑；连续区扩容还可能触发重新分配和数据复制（07 节演示网格）。</li>
+              <li><strong>无法共享重复前缀</strong>：相同 system prompt / 对话前缀被逐请求重复保存，公共前缀越长浪费越大。</li>
+              <li><strong>调度与回收复杂</strong>：加入、退出、抢占、恢复都要同步维护容量、地址、优先级与延迟目标；Cache 分散或扩容时回收、搬移、元数据开销进一步上升。</li>
+              <li><strong>不利于高效支持 Continuous Batching</strong>：每轮动态进出请求，连续存储需维护变长地址/长度；矩形张量要按最大长度 padding，紧凑布局又要 gather/重排/搬移。</li>
+            </ol>
+            <p>结论（原文）：需要更细粒度的 block/page 分配、回收和调度，并尽可能复用相同前缀。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 5 题 · 把部分或全部 KV Cache 放到 CPU 内存：收益与代价</summary>
+          <div class="ans-body">
+            <p>可行，本质是拿带宽/延迟换容量——SGLang 的 HiCache 即分层缓存方向的落地样例。结构化对照：</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:50%">潜在收益</th><th>潜在代价</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>显存压力缓解：GPU 只留“热”KV，冷历史（如超长多轮对话的早期轮次、被抢占请求）换出，同卡可容纳更长上下文或更高并发，降低 OOM 概率。</td>
+                    <td>Decode 延迟上升：注意力每步都要读全量 KV，命中的若已不在 GPU，需先经 PCIe / NVLink 搬回；搬运带宽通常远低于显存带宽，吐字速度（TPOT）被拖慢。</td>
+                  </tr>
+                  <tr>
+                    <td>容量扩展：CPU 内存大且便宜（还能继续下推到本地磁盘/远端存储），前缀缓存池可以做得更大，命中率更高。</td>
+                    <td>搬运本身占资源：拷贝与计算争抢链路和 SM；换入换出时机需要策略（预测热度），做不好会抖动。</td>
+                  </tr>
+                  <tr>
+                    <td>抢占恢复更快：被打断的请求保留 CPU 侧 KV，恢复时免去整段重算。</td>
+                    <td>一致性与管理复杂度：分层后 block 的归属、淘汰、引用计数跨设备维护，调度器状态更复杂。</td>
+                  </tr>
+                  <tr>
+                    <td>与 Prefill-Decode 分离天然搭配：Prefill 产出的 KV 本就要传给 Decode 节点，通道可复用。</td>
+                    <td>并非免费午餐：若每步都全量回读，延迟收益会抵消容量收益；通常只对冷数据/前缀采用，热 KV 仍驻留 GPU。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>KV Cache</dt><dd>Attention 中每个历史 token 在每一层的 Key、Value 向量被按层、按 token 缓存下来的集合；Decode 每步读取全部历史 KV、追加当前 KV，避免重算。</dd></div>
+          <div class="glossary-item"><dt>Prefill / Decode</dt><dd>推理两阶段：Prefill 一次并行处理整段 Prompt 并建初始缓存；Decode 逐 token 生成，每步只算 1 行 Q/K/V。概念详见第 2 章。</dd></div>
+          <div class="glossary-item"><dt>token id / embedding</dt><dd>token id 是词表编号；embedding 是“编号 → 向量”的查表结果，模型真正处理的是向量。</dd></div>
+          <div class="glossary-item"><dt>logits / LM Head</dt><dd>LM Head 是把最终隐藏状态映射到整个词表的输出头；其输出的未归一化分数即 logits，softmax 后成为候选 token 的概率。</dd></div>
+          <div class="glossary-item"><dt>EOS</dt><dd>End Of Sequence，结束符：词表中一个特殊 token，采样到它即正常收尾生成。</dd></div>
+          <div class="glossary-item"><dt>GQA（Grouped-Query Attention）</dt><dd>分组查询注意力：多个 Q 头共享一套 K/V 头（介于 MHA 每头独立与 MQA 全局共享一套之间）。缓存只随 n_kv 增长，故 KV 显存按共享倍数缩小；MLA 是另一条压缩路线（见第 1 章名词地图）。</dd></div>
+          <div class="glossary-item"><dt>n_kv / d_h</dt><dd>n_kv：KV 头数；d_h：每个注意力头的维度。一个 token 一层的一份 K 有 n_kv×d_h 个元素，V 同。</dd></div>
+          <div class="glossary-item"><dt>bf16</dt><dd>bfloat16，16 位脑浮点格式：8 位指数 + 7 位尾数，范围同 fp32、精度较低，LLM 权重与 KV 的常见存储格式，每元素 2 字节。</dd></div>
+          <div class="glossary-item"><dt>MB/MiB、GB/GiB</dt><dd>十进制口径 1 MB=10⁶ B、1 GB=10⁹ B；二进制口径 1 MiB=2²⁰ B、1 GiB=2³⁰ B。原文“14.06 MB / 7.45 GB”实为二进制口径（MiB/GiB），本章跟随其口径并规范写法。</dd></div>
+          <div class="glossary-item"><dt>block / page</dt><dd>KV Cache 的分页管理单位：把显存预切成等大块，请求按需领取与归还，替代“每请求一段连续区”。</dd></div>
+          <div class="glossary-item"><dt>Continuous Batching</dt><dd>连续批处理：每轮 Decode 动态把完成的请求踢出、新请求补位，让批次始终满员，提高吞吐。</dd></div>
+          <div class="glossary-item"><dt>OOM</dt><dd>Out Of Memory，显存耗尽。权重 + KV + workspace + 激活长期挤占显存，调度不当即触发。</dd></div>
+          <div class="glossary-item"><dt>内存碎片</dt><dd>总空闲量足够、但没有足够大的连续可用区，导致新请求“看着有空位却分配不出”。</dd></div>
+          <div class="glossary-item"><dt>引用计数</dt><dd>记录一块缓存当前被多少个使用者借阅；请求结束或前缀失效时计数减一，归零才真正回收。共享前缀安全复用的前提。</dd></div>
+          <div class="glossary-item"><dt>workspace</dt><dd>计算期间的临时缓冲显存（矩阵乘中间结果等），随算随弃，区别于长期驻留的 KV Cache。</dd></div>
+          <div class="glossary-item"><dt>FlashAttention</dt><dd>一种注意力算子实现：把 Q/K/V 分块搬进片上 SRAM 边算边合并 softmax 结果，不把完整的 T×T 分数矩阵写回显存，显著降低注意力阶段的显存峰值与搬运量。</dd></div>
+          <div class="glossary-item"><dt>NVLink / PCIe</dt><dd>芯片/卡间互连总线（NVLink，带宽高）与主机-显卡通用总线（PCIe，带宽较低）；决定 KV 在 GPU/CPU 之间换入换出的搬运代价。</dd></div>
+          <div class="glossary-item"><dt>TP（Tensor Parallelism）</dt><dd>张量并行：把每层权重与注意力头切分到多张卡上协同计算；KV 也按头分片，每卡只存自己负责的部分。</dd></div>
+          <div class="glossary-item"><dt>Prefix Caching / RadixAttention</dt><dd>前缀缓存复用：以 radix 树（基数树：公共前缀只存一份的树形索引）组织公共前缀，多请求共享同段 KV block，命中的段跳过计算。SGLang 核心特性，Part II 手搓。</dd></div>
+          <div class="glossary-item"><dt>投机解码（Speculative Decoding）</dt><dd>小模型先草拟多个 token、大模型一次并行验证；缓存需支持候选 KV 的写入与拒绝后的回滚。</dd></div>
+          <div class="glossary-item"><dt>HiCache</dt><dd>SGLang 的分层 KV 缓存设计：GPU/CPU/磁盘多级存放与调度，见 lmsys 博客。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>本章小结（原文 §6.1）：</strong>本章从 Attention 出发分析 KV Cache 的生命周期与显存占用，并认识到其在长上下文、多请求场景下带来的显存与管理压力——因此 KV Cache 的高效组织与管理，会成为推理引擎重点关注的优化方向。下一章我们把镜头拉远，看整台推理服务器的账怎么算。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part I 第 4 章</span>
+      <span class="footer-links">
+        <a href="chapter-3-gpu-intro.html">上一章：GPU 入门</a>
+        ·
+        <a href="chapter-5-benchmark.html">下一章：Benchmark 入门</a>
+        ·
+        <a href="README.md">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC4%E7%AB%A0_%E6%8E%A8%E7%90%86%E7%9A%84%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507/blob/main/config.json" target="_blank" rel="noreferrer">Qwen3-4B config</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const fmt = (n) => n.toLocaleString("en-US");
+      /* ---------- Generic step machine (hand calculators) ---------- */
+      function makeStepper(options) {
+        const steps = $$(options.stepSel, options.root);
+        const prev = $(options.prevId);
+        const next = $(options.nextId);
+        const reset = $(options.resetId);
+        const no = $(options.noId);
+        let opened = options.initial ?? 0; // index of last opened step
+        function render() {
+          steps.forEach((el, i) => {
+            el.classList.toggle("open", i <= opened);
+            el.classList.toggle("done", i < opened);
+          });
+          if (no) no.textContent = `Step ${opened} · 共 ${steps.length} 步`;
+          if (prev) prev.disabled = opened <= 0;
+          if (next) {
+            next.disabled = opened >= steps.length - 1;
+            next.textContent = opened >= steps.length - 1 ? "已完成 ✓" : "下一步 →";
+          }
+        }
+        function open(i) {
+          if (i < 0 || i >= steps.length || i === opened) return;
+          opened = i;
+          render();
+          if (options.onOpen) options.onOpen(i);
+        }
+        if (next) next.addEventListener("click", () => open(Math.min(opened + 1, steps.length - 1)));
+        if (prev) prev.addEventListener("click", () => open(Math.max(opened - 1, 0)));
+        if (reset) reset.addEventListener("click", () => {
+          opened = 0;
+          render();
+          if (options.onReset) options.onReset();
+        });
+        render();
+        return { open };
+      }
+      /* ---------- 02 · Prefill hand calculator ---------- */
+      function fillProbBars() {
+        $$("#probBars .prob-row").forEach((row) => {
+          const bar = $(".track span", row);
+          const p = Number(row.dataset.p);
+          window.requestAnimationFrame(() => { bar.style.width = `${(p * 100).toFixed(0)}%`; });
+        });
+      }
+      const prefillCalc = makeStepper({
+        root: $("#handcalc"),
+        stepSel: ".hcstep",
+        prevId: "#hcPrev", nextId: "#hcNext", resetId: "#hcReset", noId: "#hcStepNo",
+        onOpen: (i) => { if (i === 7) fillProbBars(); },
+        onReset: () => { $$("#probBars .track span").forEach((b) => { b.style.width = "0"; }); },
+      });
+      const hcStep1 = $('.hcstep[data-step="0"]');
+      if (hcStep1) hcStep1.classList.add("open");
+      /* ---------- 03 · Decode hand calculator ---------- */
+      function appendCacheCells() {
+        $$("#cgDecode .cg-cell[data-new]").forEach((cell) => {
+          const isK = cell.classList.contains("k");
+          cell.classList.add("filled", "fresh");
+          cell.innerHTML = `${isK ? "k₄" : "v₄"}<small>[0.82,0.726,0.548,0]</small>`;
+        });
+      }
+      function retractCacheCells() {
+        $$("#cgDecode .cg-cell[data-new]").forEach((cell) => {
+          cell.classList.remove("filled", "fresh");
+          cell.innerHTML = `待追加<small>k₄=[0.82,0.726,0.548,0]</small>`;
+        });
+      }
+      const decodeCalc = makeStepper({
+        root: $("#handcalc2"),
+        stepSel: ".dcstep",
+        prevId: "#dcPrev", nextId: "#dcNext", resetId: "#dcReset", noId: "#dcStepNo",
+        onOpen: (i) => { if (i >= 2) appendCacheCells(); },
+        onReset: retractCacheCells,
+      });
+      const dcStep1 = $('.dcstep[data-step="0"]');
+      if (dcStep1) dcStep1.classList.add("open");
+      /* ---------- 06 · Memory calculator ---------- */
+      const MODELS = {
+        "qwen3-4b":     { label: "Qwen3-4B-Thinking-2507", L: 36, nkv: 8,  dh: 128, params: 4e9,  qh: 32 },
+        "qwen2.5-1.5b": { label: "Qwen2.5-1.5B",           L: 28, nkv: 2,  dh: 128, params: 1.5e9, qh: 12 },
+        "llama-7b":     { label: "LLaMA-7B（MHA）",         L: 32, nkv: 32, dh: 128, params: 7e9,  qh: 32 },
+      };
+      const MIB = 2 ** 20;
+      const GIB = 2 ** 30;
+      const CAP_GIB = 80; // 示意卡容量
+      const bSlider = $("#bSlider");
+      const tSlider = $("#tSlider");
+      const lSlider = $("#lSlider");
+      const sSel = $("#sSel");
+      const modelSel = $("#modelSel");
+      const memPresets = $$("#memPresets .chip");
+      function fmtMem(bytes) {
+        if (!isFinite(bytes)) return "—";
+        if (bytes >= GIB) return `${(bytes / GIB).toFixed(2)} GiB`;
+        if (bytes >= MIB) return `${(bytes / MIB).toFixed(2)} MiB`;
+        if (bytes >= 65536) return `${(bytes / MIB).toFixed(3)} MiB`;
+        return `${(bytes / 1024).toFixed(1)} KiB`;
+      }
+      function clearPresetActive() { memPresets.forEach((b) => b.classList.remove("active")); }
+      function updateMemcalc() {
+        if (!bSlider || !tSlider || !lSlider || !modelSel) return;
+        const m = MODELS[modelSel.value] || MODELS["qwen3-4b"];
+        const B = Number(bSlider.value);
+        const T = Number(tSlider.value);
+        const l = Number(lSlider.value);
+        const s = Number(sSel.value);
+        $("#bOut").textContent = String(B);
+        $("#tOut").textContent = fmt(T);
+        $("#lOut").textContent = fmt(l);
+        $("#sOut").textContent = s === 2 ? "bf16 · 2B" : s === 1 ? "fp8 · 1B" : "int4 · 0.5B";
+        $("#modelOut").textContent = m.label;
+        const perTok = m.L * 2 * m.nkv * m.dh * s;           // 每 token 每请求
+        const prefill = B * T * perTok;
+        const perStep = B * perTok;
+        const total = B * (T + l) * perTok;
+        const weights = m.params * 2;                          // bf16 权重
+        $("#kpiPerTok").textContent = fmtMem(perTok);
+        $("#kpiPerTokB").textContent = `${fmt(Math.round(perTok))} B / token / 请求`;
+        $("#kpiPerStep").textContent = fmtMem(perStep);
+        $("#kpiPrefill").textContent = fmtMem(prefill);
+        $("#kpiPrefillB").textContent = `${fmt(Math.round(prefill))} B`;
+        $("#kpiTotal").textContent = fmtMem(total);
+        $("#kpiTotalB").textContent = `${fmt(Math.round(total))} B`;
+        // 堆叠条：权重 + KV vs 示意容量
+        const cap = CAP_GIB * GIB;
+        const wSeg = Math.min(weights, cap);
+        const kSeg = Math.min(total, Math.max(cap - wSeg, 0));
+        const kOver = Math.max(total - Math.max(cap - wSeg, 0), 0);
+        const free = Math.max(cap - wSeg - kSeg, 0);
+        $("#segW").style.flexGrow = String(wSeg / cap);
+        $("#segK").style.flexGrow = String(kSeg / cap);
+        $("#segFree").style.flexGrow = String(free / cap);
+        $("#segWLabel").textContent = fmtMem(weights);
+        $("#segKLabel").textContent = fmtMem(total) + (kOver > 0 ? " ⚠超" : "");
+        $("#segFreeLabel").textContent = kOver > 0 ? "OOM!" : `剩余 ${fmtMem(free)}`;
+        const cross = total / weights;
+        const tokensToCross = Math.ceil(weights / perTok);
+        let verdict = `<strong>${m.label}</strong>：每 token 占 ${fmtMem(perTok)}；` +
+          `B=${B}、T=${fmt(T)}${l ? `、已生成 l=${fmt(l)}` : ""} 时 KV 总量 ≈ <strong>${fmtMem(total)}</strong>，` +
+          `是 bf16 权重（${fmtMem(weights)}）的 <strong>${cross >= 10 ? Math.round(cross) : cross.toFixed(2)} 倍</strong>。`;
+        if (cross < 1) {
+          verdict += ` 单请求 B=1 时约 ${fmt(tokensToCross)} 个 token（≈${(tokensToCross / 1024).toFixed(1)}K）KV 才追平权重。`;
+        }
+        if (total + weights > cap) {
+          verdict += ` <strong>⚠ 示意 ${CAP_GIB} GiB 卡：权重 + KV 已超容量 → OOM 风险</strong>，引擎需要排队、抢占或换出（见 07、08 节）。`;
+        }
+        $("#memVerdict").innerHTML = verdict;
+      }
+      [bSlider, tSlider, lSlider].forEach((el) => el && el.addEventListener("input", () => {
+        clearPresetActive(); updateMemcalc();
+      }));
+      [sSel, modelSel].forEach((el) => el && el.addEventListener("change", () => {
+        clearPresetActive(); updateMemcalc();
+      }));
+      const MEM_PRESETS = {
+        p100:  { model: "qwen3-4b", B: 1, T: 100,   l: 0,    s: "2" },
+        step:  { model: "qwen3-4b", B: 1, T: 100,   l: 1,    s: "2" },
+        l200:  { model: "qwen3-4b", B: 1, T: 100,   l: 200,  s: "2" },
+        k4:    { model: "qwen3-4b", B: 1, T: 4096,  l: 0,    s: "2" },
+        k32:   { model: "qwen3-4b", B: 1, T: 32768, l: 0,    s: "2" },
+        b8k32: { model: "qwen3-4b", B: 8, T: 32768, l: 0,    s: "2" },
+      };
+      memPresets.forEach((button) => {
+        button.addEventListener("click", () => {
+          const p = MEM_PRESETS[button.dataset.preset];
+          if (!p) return;
+          modelSel.value = p.model;
+          bSlider.value = String(p.B);
+          tSlider.value = String(p.T);
+          lSlider.value = String(p.l);
+          sSel.value = p.s;
+          clearPresetActive();
+          button.classList.add("active");
+          updateMemcalc();
+        });
+      });
+      updateMemcalc();
+      /* ---------- 07 · Fragmentation demo ---------- */
+      const FREE = "free";
+      const SCENARIOS = {
+        dynamic: [
+          { cells: Array(32).fill(FREE), cap: "<strong>幕 1 · 开局</strong>：一段显存共 32 格（每格示意 1 个 token 的 KV）。全空，等待请求；分配的前提是<strong>连续</strong>。" },
+          { cells: ["ra","ra","ra","ra","ra", ...Array(27).fill(FREE)], cap: "<strong>幕 2 · 请求 A 来了（要 5 格）</strong>：占用 0–4。它还会边 Decode 边长，先按当前长度记账。" },
+          { cells: ["ra","ra","ra","ra","ra","rb","rb","rc","rc","rc","rc","rc","rc", ...Array(19).fill(FREE)], cap: "<strong>幕 3 · B（2 格）、C（6 格）接踵而至</strong>：依次紧排其后。空闲 13–31（19 格）。" },
+          { cells: ["ra","ra","ra","ra","ra",FREE,FREE,"rc","rc","rc","rc","rc","rc", ...Array(19).fill(FREE)], cap: "<strong>幕 4 · B 先做完，释放</strong>：5–6 号洞被 A 和 C 夹住——之后只有“≤2 格且正好要这个位置附近”的请求才用得上。碎片的种子种下了。" },
+          { cells: ["ra","ra","ra","ra","ra",FREE,FREE,"rc","rc","rc","rc","rc","rc","rd","rd","rd","rd","rd","rd", ...Array(13).fill(FREE)], cap: "<strong>幕 5 · D（6 格）来了</strong>：2 格的洞塞不下，只能去 13–18 开新段。此刻总空闲 15 格（2+13），但零散的 2 格基本作废——“空闲却不可用”就是显存碎片。" },
+          { cells: ["hole","hole","hole","hole","hole","hole","hole","rc","rc","rc","rc","rc","rc","rd","rd","rd","rd","rd","rd","ra","ra","ra","ra","ra","ra","ra","ra", ...Array(5).fill(FREE)], cap: "<strong>幕 6 · A 要扩容 +3</strong>：身后洞只有 2 格、再往后是 C——连续存储此时只剩“整段搬家”：A 复制到尾部新段（19–26），旧区留下 7 格一时用不上的洞。扩容成本 = 数据复制 + 制造更多碎片。原文：若连续区域需要扩容，还可能触发重新分配和数据复制。" },
+        ],
+        reserve: [
+          { cells: Array(32).fill(FREE), cap: "<strong>幕 1 · 换一种 naive 思路</strong>：为了不让 A 搬家，干脆按最大上下文<strong>每请求预留 16 格</strong>（示意值）。" },
+          { cells: ["ra","ra","ra","ra","ra", ...Array(11).fill("ghost"), ...Array(16).fill(FREE)], cap: "<strong>幕 2 · A 到位</strong>：实存 5 格 KV（蓝），其余 11 格是虚线“预留位”——为尚未生成的 token 提前占坑，白白占着显存。" },
+          { cells: ["ra","ra","ra","ra","ra", ...Array(11).fill("ghost"), "rb","rb", ...Array(14).fill("ghost")], cap: "<strong>幕 3 · B 再预留 16 格</strong>：32 格全部见底——B 实际也只用 2 格，14 格挂账。" },
+          { cells: ["ra","ra","ra","ra","ra", ...Array(11).fill("ghost"), "rb","rb", ...Array(14).fill("ghost")], cap: "<strong>幕 4 · C（真实只需 6 格）到了，却无位可分</strong>：只能排队甚至被拒。预留式管理把“搬家成本”换成了“并发上不去”。两条 naive 路线各漏一头，所以 07 节结语指向 block 分页 + 按需领用。" },
+        ],
+      };
+      const fragGrid = $("#fragGrid");
+      const fragCaption = $("#fragCaption");
+      const fragStepNo = $("#fragStepNo");
+      let fragMode = "dynamic";
+      let fragIdx = 0;
+      const cellMark = { ra: "A", rb: "B", rc: "C", rd: "D", hole: "洞", ghost: "预" };
+      function renderFrag() {
+        if (!fragGrid) return;
+        const sc = SCENARIOS[fragMode][fragIdx];
+        fragGrid.innerHTML = sc.cells.map((c) =>
+          `<span class="frag-cell ${c}">${cellMark[c] || ""}</span>`).join("");
+        if (fragCaption) fragCaption.innerHTML = sc.cap;
+        if (fragStepNo) fragStepNo.textContent =
+          `第 ${fragIdx + 1} / ${SCENARIOS[fragMode].length} 幕`;
+        const last = fragIdx >= SCENARIOS[fragMode].length - 1;
+        $("#fragNext").disabled = last;
+        $("#fragNext").textContent = last ? "已演完 ✓" : "下一步 →";
+        $("#fragPrev").disabled = fragIdx <= 0;
+      }
+      if (fragGrid) {
+        $("#fragNext").addEventListener("click", () => {
+          fragIdx = Math.min(fragIdx + 1, SCENARIOS[fragMode].length - 1); renderFrag();
+        });
+        $("#fragPrev").addEventListener("click", () => {
+          fragIdx = Math.max(fragIdx - 1, 0); renderFrag();
+        });
+        $("#fragReset").addEventListener("click", () => { fragIdx = 0; renderFrag(); });
+        $("#fragMode").addEventListener("click", (e) => {
+          fragMode = fragMode === "dynamic" ? "reserve" : "dynamic";
+          fragIdx = 0;
+          e.currentTarget.textContent = fragMode === "dynamic"
+            ? "切换到“按最大长度预留”视角" : "切换回“按需分配”视角";
+          renderFrag();
+        });
+        renderFrag();
+      }
+      /* ---------- 07 · Prefix sharing demo ---------- */
+      const prefixRows = $("#prefixRows");
+      const prefixVerdict = $("#prefixVerdict");
+      function renderPrefix(share) {
+        if (!prefixRows) return;
+        const names = ["R1 · “I love AI”", "R2 · “I love AI” 改写", "R3 · “I love SGLang”"];
+        const rows = names.map((n, i) => {
+          let blocks;
+          if (share) {
+            blocks = i === 0
+              ? `<span class="pblk sys">前缀块 ×3（实存）</span><span class="pblk own">新问题</span>`
+              : `<span class="pblk ref">→ 引用同一块 ×3</span><span class="pblk own">新问题</span>`;
+          } else {
+            blocks = `<span class="pblk dup">前缀副本 ×3</span><span class="pblk own">新问题</span>`;
+          }
+          return `<div class="req-row"><span class="rl">${n}</span>${blocks}</div>`;
+        }).join("");
+        prefixRows.innerHTML = rows;
+        prefixVerdict.innerHTML = share
+          ? "共享后：前缀只存 1 份（3 块），其余请求引用；实存 6 块 → <strong>3+3</strong>。引用计数保证 A 结束不会误收 B 还在读的前缀（05 节）。公共前缀越长，省的越多。"
+          : "naive：每个请求各存一份前缀，共 <strong>12 块实存，其中 9 块是内容相同的复制品</strong>——公共前缀越长，重复占用越明显（原文 §5）。";
+        $("#prefixNaive").classList.toggle("active", !share);
+        $("#prefixShare").classList.toggle("active", share);
+      }
+      if (prefixRows) {
+        $("#prefixNaive").addEventListener("click", () => renderPrefix(false));
+        $("#prefixShare").addEventListener("click", () => renderPrefix(true));
+        renderPrefix(false);
+      }
+      /* ---------- 09 · Quiz ---------- */
+      const quizData = [
+        {
+          q: "02 节手算里，Q₁:₃ 为什么没被写进 KV Cache？",
+          options: [
+            "Q 的数值太小，存不存无所谓",
+            "每个位置的 q 只在该位置那一次 Attention 中使用，后续 Decode 不会再复用，存了就是纯浪费",
+            "Q 已经隐含在 K 里",
+            "单位矩阵 W_Q=I 导致 Q 与 X 相同，所以不需要存"
+          ],
+          answer: 1,
+          explain: "Q 是“当下的提问”：q₁…q₃ 在 Prefill 各行用完即弃；未来的新 token 只会带上自己的 q，绝不会回头用旧 q。K/V 则是被未来每个 q 反复查阅的档案，才值得占显存。"
+        },
+        {
+          q: "公式 KV = B×T×L×2×n_kv×d_h×s 中，因子 2 表示什么？",
+          options: [
+            "两个 batch",
+            "K 和 V 两份张量",
+            "bf16 占 2 个字节",
+            "注意力算了两次"
+          ],
+          answer: 1,
+          explain: "每层每 token 要存一份 K 和一份 V，所以乘 2；字节数由 s（每元素字节数）单独负责——bf16 的 s 才是 2。"
+        },
+        {
+          q: "原文：Qwen3-4B-Thinking-2507 在 T=100 时 KV 为 14,745,600 B，写作“≈14.06 MB”。这个数实际用的除数是？",
+          options: [
+            "10⁶（十进制 MB）",
+            "2²⁰（即 MiB，二进制口径）",
+            "2³⁰（GiB）",
+            "1024"
+          ],
+          answer: 1,
+          explain: "14,745,600 ÷ 2²⁰ = 14.0625 ✓；若 ÷10⁶ 得 14.7456，对不上原文。原文的“MB”实为 MiB，“7.45 GB”权重实为 GiB——单位陷阱卡的经典案例。"
+        },
+        {
+          q: "Qwen3-4B 有 32 个注意力 Q 头，但公式里 n_kv 只有 8，为什么？",
+          options: [
+            "另外 24 个头的 KV 放 CPU",
+            "GQA：每 4 个 Q 头共享 1 套 KV 头，缓存只随 KV 头数增长，比 MHA 省 4 倍",
+            "n_kv 写错了，应该是 32",
+            "KV 头共享后就不需要存了"
+          ],
+          answer: 1,
+          explain: "这是 Grouped-Query Attention（分组查询注意力）：Q 每头仍有独立投影，表达力基本保住；被缓存的档案变薄，显存按共享倍数缩小（见 06 节 GQA 卡片、第 1 章 MQA/GQA/MLA 演进）。"
+        },
+        {
+          q: "07 节演示里，显存碎片产生的根本原因组合是？",
+          options: [
+            "GPU 显存本身老化",
+            "分配要求连续 × 请求变长不等 × 并发到达/结束交错",
+            "KV Cache 太多导致的",
+            "FlashAttention 不落盘"
+          ],
+          answer: 1,
+          explain: "三个条件缺一不可：只要求连续、长度又固定、还一个个来，就不会有洞。变长 + 交错让中间释放产生“大小不匹配的空闲区”；分页（block）正是打破“必须连续”的解法。"
+        },
+        {
+          q: "请求 A 与 B 共享同一段 system prompt 的 KV block。A 先结束，正确处理是？",
+          options: [
+            "立刻释放该 block 归还空闲池，谁先来谁用",
+            "把 block 的引用计数减 1；B 仍持有引用，块留在池中继续可用，计数归零才回收",
+            "复制一份给 B 再继续用",
+            "永久保留该 block"
+          ],
+          answer: 1,
+          explain: "引用计数是共享的安全阀：直接归还会让 B 读到被覆写的脏数据；复制则退回重复占用。归零才回收，兼顾复用与吞吐（05 节）。"
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .handcalc, .frag-demo, .prefix-demo, .memcalc, .table-wrap, .multi-flow, .pipeline, .formula-card, .unit-trap, .quiz-list, .takeaway, figure.course-fig");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .handcalc, .frag-demo, .prefix-demo, .memcalc, .formula-card, .unit-trap");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

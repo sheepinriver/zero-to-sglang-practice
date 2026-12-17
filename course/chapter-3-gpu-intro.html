@@ -1,0 +1,2575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 3 章 GPU 入门 · 互动精讲</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .inline-link { color: var(--accent-deep); }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .logic-note {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .logic-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .logic-note p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--accent-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Takeaway / one-liner ---------- */
+    .takeaway {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+      font-size: .96rem;
+    }
+    .takeaway::before {
+      content: "本节带走一句话";
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .1em;
+    }
+    .takeaway strong { color: var(--accent-deep); }
+    .takeaway-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .takeaway-row span {
+      padding: 8px 13px; border: 1px solid #d4d7db; border-radius: 999px;
+      background: #fff; color: #5d6570; font-size: .84rem;
+    }
+    /* ---------- Shared blocks ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .qa-card p + p { margin-top: 8px; }
+    .component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .component-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .component-card .tag {
+      display: inline-block; margin-bottom: 9px; border-radius: 999px;
+      padding: 4px 10px; background: #e4e6e8; color: #55585d;
+      font-family: var(--mono); font-size: .72rem;
+    }
+    .component-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.2rem; }
+    .component-card p { margin: 0 0 9px; color: #5e6671; font-size: .9rem; }
+    .component-card p:last-child { margin-bottom: 0; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .mini-list { margin: 10px 0 0; padding-left: 18px; color: #5e6671; font-size: .88rem; }
+    .mini-list li + li { margin-top: 5px; }
+    .mini-list strong { color: var(--ink); }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px; padding: 16px;
+      border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px; padding: 11px 13px; border-radius: 12px;
+      background: #fff; border: 1px solid #d9dbde;
+      font-size: .82rem; line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .timeline { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .timeline li {
+      display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .timeline li:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(17,18,22,.06); }
+    .timeline .year { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; font-size: .85rem; }
+    .timeline p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .timeline p strong { color: var(--ink); }
+    /* ---------- Table / formula ---------- */
+    .table-wrap {
+      overflow-x: auto; max-width: 100%;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    table { width: 100%; min-width: 660px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px; text-align: left;
+      border-bottom: 1px solid #e1e3e6; font-size: .88rem;
+    }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px;
+      border-radius: 999px; background: #edeff1; color: var(--accent-deep);
+      font-size: .72rem; vertical-align: middle;
+    }
+    .formula-details {
+      margin-top: 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; padding: 0 16px;
+    }
+    .formula-details summary { cursor: pointer; padding: 13px 0; color: #444b56; font-weight: 600; font-size: .9rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details > :last-child { margin-bottom: 14px; }
+    .formula-mini {
+      margin: 10px 0; padding: 11px 13px; border-radius: 10px;
+      background: #f3f4f5; border: 1px solid #d9dbdf;
+      font-family: var(--mono); font-size: .78rem; color: #525a64;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .formula-inline {
+      font-family: var(--mono);
+      background: #f1f2f4; border: 1px solid #dde0e5;
+      border-radius: 6px; padding: 1px 5px;
+      font-size: .85em; color: #4d5561;
+    }
+    .formula-symbols {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px; margin: 10px 0 14px;
+      color: #646c78; font-size: .82rem;
+    }
+    .formula-symbols b { color: #404853; }
+    /* ---------- Controls / badges / sliders ---------- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .kpi { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .kpi .kpi-top { color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
+    .kpi .kpi-value { display: block; margin: 6px 0 4px; color: var(--ink); font-family: var(--mono); font-size: 1.16rem; font-weight: 700; }
+    .kpi .kpi-hint { display: block; color: #6e7580; font-size: .8rem; line-height: 1.55; }
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d8dce2; border-radius: 999px;
+      padding: 5px 10px; background: #fff;
+      color: #5e6671; font-size: .78rem;
+    }
+    .badge.accent { border-color: #c5d1df; background: #eef2f6; color: var(--accent-deep); }
+    .badge.ok { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .badge.warm { border-color: #d9d3c8; background: #f5f3ee; color: #6b6254; }
+    .btn {
+      border: 1px solid #d4d9e0; border-radius: 999px;
+      background: #fff; color: #3f4753;
+      padding: 9px 15px; cursor: pointer; font-size: .86rem;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .22);
+    }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .slider-row { margin: 16px 0 0; }
+    .slider-row label {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: #48505c; font-size: .86rem; margin-bottom: 7px;
+    }
+    .slider-row output { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .preset {
+      border: 1px solid #d6dae0; border-radius: 999px; background: #fafafa;
+      padding: 6px 10px; color: #59616d; font-size: .76rem; cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .preset:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .tab-btn {
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      color: #4e5664; padding: 9px 16px; cursor: pointer; font-size: .88rem;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .mode-panel { display: none; }
+    .mode-panel.active { display: block; animation: fadeUp .25s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .mode-text { color: #5c5f64; font-size: .86rem; }
+    .interact-guide {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px;
+    }
+    .interact-guide span {
+      border: 1px dashed #c3cad4; border-radius: 999px;
+      padding: 5px 12px; background: #fbfcfd;
+      color: #4d5a6c; font-size: .8rem;
+    }
+    .interact-guide b { color: var(--accent-deep); }
+    .bottleneck-verdict {
+      margin-top: 10px; padding: 8px 11px;
+      border-radius: 10px; background: #f3f6f9;
+      border: 1px solid #d8e0e8; font-size: .78rem; color: #444e5a; line-height: 1.5;
+    }
+    .bottleneck-verdict strong { color: var(--ink); }
+    /* ---------- Figures ---------- */
+    figure.plate {
+      margin: 24px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    figure.plate img {
+      display: block; width: 100%; max-width: 860px; height: auto;
+      margin: 0 auto; border-radius: 12px; background: #f3f4f5;
+    }
+    figure.plate figcaption {
+      margin-top: 12px; color: var(--muted); font-size: .82rem; line-height: 1.65;
+    }
+    figure.plate figcaption b { color: #4c525b; }
+    figure.plate figcaption a { color: var(--accent-deep); }
+    /* ---------- 01 guess card ---------- */
+    .guess-card {
+      margin: 20px 0; padding: 22px;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9);
+    }
+    .guess-card h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.2rem; }
+    .guess-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .guess-answer { display: none; margin-top: 12px; }
+    .guess-card.revealed .guess-answer { display: block; animation: fadeUp .3s ease both; }
+    .guess-card.revealed .guess-opts .btn { opacity: .55; }
+    /* ---------- 03 lane race ---------- */
+    .race {
+      margin: 20px 0; padding: 20px;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9);
+    }
+    .race-lanes { display: grid; gap: 16px; margin-top: 14px; }
+    .race-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; }
+    .race-name { color: #48505c; font-size: .86rem; font-weight: 600; }
+    .race-name small { display: block; color: var(--muted); font-weight: 400; font-size: .72rem; }
+    .race-track { position: relative; height: 46px; border: 1px solid var(--line); border-radius: 12px; background: #f6f7f8; overflow: hidden; }
+    .race-fill {
+      position: absolute; inset: 0 auto 0 0; width: 0%;
+      background: linear-gradient(90deg, #8d9cb0, var(--accent));
+      opacity: .9;
+    }
+    .race-fill.gpu { background: linear-gradient(90deg, #6f8398, var(--accent-deep)); }
+    .race-count {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      font-family: var(--mono); font-size: .78rem; color: #3d444e; background: rgba(255,255,255,.85);
+      border: 1px solid #e0e3e8; border-radius: 8px; padding: 2px 8px;
+    }
+    .race-strip { position: absolute; bottom: 4px; left: 8px; right: 8px; display: flex; gap: 2px; }
+    .race-strip i { flex: 1; height: 5px; border-radius: 2px; background: #dfe3e8; }
+    .race-strip i.on { background: var(--accent); }
+    .race-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .race-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .race-status { color: var(--muted); font-size: .82rem; margin-left: auto; }
+    /* ---------- 04 drill ---------- */
+    .drill { margin: 18px 0; display: grid; gap: 8px; }
+    .drill-level {
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+      padding: 14px 16px; opacity: .38;
+      transition: opacity .3s ease, border-color .3s ease, box-shadow .3s ease;
+    }
+    .drill-level.open { opacity: 1; }
+    .drill-level.current { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 99, 124, .1); }
+    .drill-level-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+    .drill-level-head h3 { margin: 0; font-family: var(--serif); font-size: 1.08rem; }
+    .drill-level-head .drill-num { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); font-weight: 700; }
+    .drill-level p { margin: 6px 0 0; color: #5e6671; font-size: .88rem; }
+    .drill-children { margin: 8px 0 0; padding-left: 14px; border-left: 2px solid #e4e7eb; color: #5b6470; font-size: .84rem; }
+    .drill-children li { margin: 4px 0; }
+    .drill-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    /* ---------- 05 sparse toggle ---------- */
+    .sparse-demo {
+      margin: 18px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px; background: #f5f6f7;
+    }
+    .sparse-grid { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+    .sparse-group { display: flex; gap: 4px; }
+    .sparse-cell {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid #cfd5dc; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: .72rem; color: #454c57;
+      transition: background .25s ease, color .25s ease, border-color .25s ease;
+    }
+    .sparse-cell.zero { background: #eceef1; color: #99a0aa; border-style: dashed; }
+    .sparse-cell.skip { background: #f2f3f5; color: #b3b9c2; border-style: dashed; text-decoration: line-through; }
+    .sparse-out { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sparse-out b { font-family: var(--mono); color: var(--accent-deep); }
+    /* ---------- 06 warp bus ---------- */
+    .warp-demo {
+      margin: 18px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9);
+    }
+    .warp-grid {
+      display: grid; grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 5px; margin: 14px 0 4px;
+    }
+    .wcell {
+      aspect-ratio: 1 / 1; border-radius: 7px;
+      border: 1px solid #cfd5dc; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: .6rem; color: #6a717b;
+      transition: background .25s ease, color .25s ease, border-color .25s ease, opacity .25s ease, transform .25s ease;
+    }
+    .wcell.run { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; transform: translateY(-1px); }
+    .wcell.mask { background: #eceef1; border-style: dashed; color: #aab0b9; opacity: .6; }
+    .wcell.alt { background: linear-gradient(135deg, #56605a, var(--green)); border-color: transparent; color: #fff; }
+    .warp-phase {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-top: 10px; min-height: 34px;
+    }
+    .warp-phase .badge { font-size: .8rem; }
+    .sched-visual {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px;
+    }
+    .sched-col { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 12px; }
+    .sched-col h3 { margin: 0 0 8px; font-size: .82rem; font-family: var(--mono); color: var(--accent-deep); }
+    .sched-dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .sched-dots i {
+      aspect-ratio: 1/1; border-radius: 5px; background: #dfe3e8;
+    }
+    .sched-dots i.hot { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); }
+    .sched-foot { color: var(--muted); font-size: .76rem; margin-top: 8px; }
+    /* ---------- 07 memory tower ---------- */
+    .mem-stack { display: grid; gap: 8px; margin: 18px 0; }
+    .mem-level {
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+      padding: 14px 16px; cursor: pointer;
+      transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+    }
+    .mem-level:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(17,18,22,.06); }
+    .mem-level.open { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 99, 124, .1); }
+    .mem-level-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+    .mem-level-head h3 { margin: 0; font-family: var(--serif); font-size: 1.06rem; }
+    .mem-level-head .mem-where { color: var(--muted); font-size: .78rem; }
+    .mem-level-bar {
+      height: 7px; border-radius: 999px; background: #e6e8eb; margin-top: 9px; overflow: hidden;
+    }
+    .mem-level-bar span { display: block; height: 100%; width: calc(var(--w) * 100%); border-radius: inherit; background: linear-gradient(90deg, #8d9cb0, var(--accent)); }
+    .mem-meta { display: none; margin-top: 12px; }
+    .mem-level.open .mem-meta { display: block; animation: fadeUp .25s ease both; }
+    .mem-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .mem-meta-item { padding: 10px; border: 1px solid #e0e3e8; border-radius: 11px; background: #fbfbfc; }
+    .mem-meta-item .v { display: block; font-family: var(--mono); font-weight: 700; font-size: .84rem; color: var(--ink); }
+    .mem-meta-item .l { display: block; margin-top: 3px; color: #7c838e; font-size: .7rem; line-height: 1.4; }
+    .mem-tip { margin-top: 10px; color: #566070; font-size: .84rem; line-height: 1.65; }
+    /* ---------- 08 inference sim ---------- */
+    .infer-layout {
+      display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 16px; align-items: start; margin: 18px 0;
+    }
+    .infer-layout > * { min-width: 0; }
+    .calc-controls {
+      padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    .calc-controls h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.1rem; }
+    .calc-controls > p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+    .calc-output { display: grid; gap: 12px; }
+    .calc-card { padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .calc-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .calc-card-head h3 { margin: 0; font-family: var(--serif); font-size: 1.1rem; }
+    .calc-card > p { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+    .calc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+    .calc-kpi { padding: 10px; border: 1px solid #e0e3e8; border-radius: 11px; background: #fbfbfc; min-width: 0; }
+    .calc-kpi .v { display: block; color: var(--ink); font-family: var(--mono); font-size: .85rem; font-weight: 700; overflow-wrap: anywhere; }
+    .calc-kpi .l { display: block; margin-top: 3px; color: #7c838e; font-size: .7rem; line-height: 1.4; }
+    .kv-bar { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #525a64; font-size: .78rem; }
+    .kv-track { flex: 1; height: 12px; border-radius: 999px; background: #e6e8eb; overflow: hidden; display: flex; }
+    .kv-track i { display: block; height: 100%; }
+    .kv-track .w { background: #97a4b4; }
+    .kv-track .k { background: linear-gradient(90deg, #55606f, var(--accent-deep)); }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%; text-align: left;
+      border: 1px solid #d0d3d8; border-radius: 11px; background: #fff;
+      padding: 10px 12px; cursor: pointer; font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; color: #5e6671; font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0; border-radius: 999px; background: #fff;
+      padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answer-key ol { margin: 10px 0 0; padding-left: 1.2em; color: #525a64; font-size: .88rem; }
+    .answer-key li { margin: 8px 0; }
+    .answer-key ol ol { margin-top: 4px; font-size: .84rem; color: #67707b; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px; margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px; border-radius: 12px; background: #f5f6f7;
+      border: 1px solid #e0e2e4; font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    /* ---------- Design layer ---------- */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
+    .hc-key {
+      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
+      text-transform: uppercase;
+    }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 22px; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
+    }
+    .hc-row-gpu .hc-block {
+      animation: hcPrefillPulse 4.2s ease-in-out infinite;
+    }
+    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 74px; line-height: 1.5; }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .68rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card,
+    .guess-card, .race, .drill-level, .mem-level, .warp-demo, .sparse-demo, figure.plate {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(77, 99, 124, .35);
+      outline-offset: 2px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: none; }
+    }
+    @media (max-width: 860px) {
+      .qa-grid, .component-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .warp-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .infer-layout { grid-template-columns: 1fr; }
+      .calc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mem-meta-grid { grid-template-columns: 1fr; }
+      .sched-visual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .race-row { grid-template-columns: 1fr; gap: 6px; }
+      .toc .wrap { padding: 9px 0; }
+      .formula-symbols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .timeline li { grid-template-columns: 62px minmax(0, 1fr); }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+      .warp-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part I · 第 3 章互动精讲</div>
+        <h1>GPU 入门，<br><span>把第 2 章的账落到硬件上</span></h1>
+        <p class="lead">
+          上一章我们用 Roofline 算过：<strong>A100 的拐点约 195 FLOP/Byte</strong>，Prefill 等算力、Decode 等带宽。
+          这一章打开机箱看个究竟——GPC、SM、CUDA 核心、Tensor Core、Warp、内存金字塔是什么（这些缩写的英文全称与白话解释都在对应小节首讲处展开，09 节有汇总小抄），
+          以及为什么 LLM 推理的每一步都跑在这些硬件结构上。
+        </p>
+        <div class="hero-tags">
+          <span class="hero-tag">GPU 简史</span>
+          <span class="hero-tag">CPU vs GPU</span>
+          <span class="hero-tag">A100 逐层解剖</span>
+          <span class="hero-tag">Tensor Core</span>
+          <span class="hero-tag">SIMT / Warp</span>
+          <span class="hero-tag">内存金字塔</span>
+          <span class="hero-tag">GEMM / GEMV</span>
+          <span class="hero-tag">自测题</span>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">A100 PCIe 80GB · 芯片透视</span>
+          </span>
+          <span class="hc-live"><i></i>通电中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">GPC ×7</span>
+            <div class="hc-blocks">
+              <span class="hc-block">TPC ×54</span><span class="hc-block">SM ×108</span>
+              <span class="hc-lane-tag" style="font-family:var(--mono);font-size:.58rem;color:rgba(196,216,235,.75);margin-left:4px;">芯片的“部门 → 小组”</span>
+            </div>
+          </div>
+          <div class="hc-lane hc-row-gpu">
+            <span class="hc-key">计算单元</span>
+            <div class="hc-blocks">
+              <span class="hc-block">CUDA 核心 6,912</span><span class="hc-block">Tensor Core 432</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">存储层级</span>
+            <div class="hc-blocks">
+              <span class="hc-block">寄存器 256KB/SM</span><span class="hc-block">L1 192KB/SM</span><span class="hc-block">L2 40MB</span><span class="hc-block">HBM 80GB</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">两条通路</span>
+            <div class="hc-blocks">
+              <span class="hc-block">Prefill · 算力</span><span class="hc-block">Decode · 带宽</span>
+            </div>
+          </div>
+        </div>
+        <div class="hc-foot">
+          <span><strong>6912</strong> = 108 SM × 64</span>
+          <span><strong>432</strong> = 108 SM × 4</span>
+        </div>
+        <p class="hc-takeaway">本章把第 2 章的两个瓶颈——“等算力 / 等带宽”——落到这些具体数字上：它们分别从哪一层硬件来。</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">缘起</span>
+      <a href="#overview"><span class="num">01</span>为什么懂 GPU</a>
+      <a href="#history"><span class="num">02</span>GPU 简史</a>
+      <a href="#cpu-vs-gpu"><span class="num">03</span>两种设计哲学</a>
+      <span class="toc-group">硬件解剖</span>
+      <a href="#a100"><span class="num">04</span>A100 逐层解剖</a>
+      <a href="#units"><span class="num">05</span>两种计算单元</a>
+      <span class="toc-group">执行模型</span>
+      <a href="#simt"><span class="num">06</span>SIMT 与 Warp</a>
+      <a href="#memory"><span class="num">07</span>内存金字塔</a>
+      <span class="toc-group">落地</span>
+      <a href="#inference"><span class="num">08</span>推理落在 GPU 上</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">09</span>自测</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定：</strong>本页内容依据课程原文
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">《第 3 章 GPU 入门》</a>，
+      硬件数据出处：<a class="inline-link" href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf" target="_blank" rel="noreferrer">NVIDIA Ampere 架构白皮书</a>、
+      <a class="inline-link" href="https://images.nvidia.cn/aem-dam/en-zz/Solutions/data-center/a100/nvidia-a100-datasheet-nvidia-a4-2188504-r5-zhCN.pdf" target="_blank" rel="noreferrer">A100 数据手册（中文版）</a>、
+      <a class="inline-link" href="https://ar5iv.labs.arxiv.org/html/2405.11425" target="_blank" rel="noreferrer">arXiv 2405.11425</a>、
+      <a class="inline-link" href="https://stasosphere.com/entrepreneur-being/262-getting-nvidia-a100-80gb-pcie-to-work-on-a-consumer-motherboard-with-custom-water-cooling/" target="_blank" rel="noreferrer">Stas Bekman A100 拆机记录</a>、
+      <a class="inline-link" href="https://cs336.stanford.edu/" target="_blank" rel="noreferrer">斯坦福 CS336</a>（内存延迟示意数据）。
+      <br><strong>示意声明：</strong>本页所有动画与模拟（车道对比、Warp 分支、滑杆实验等）使用的都是<strong>构造的教学示意数字</strong>，且各交互的示意参数<strong>相互独立</strong>，不是实测；标了出处的规格数字（6912、432、40MB 等）来自上面的白皮书与数据手册。
+      <br><strong>术语约定：</strong>本章统一以 <strong>A100 PCIe 80GB</strong> 为解剖对象；沿用第 2 章 Roofline 口径时使用 <strong>A100 40GB（312 TFLOP/s、1.6 TB/s、拐点≈195）</strong>以便对照，出现处均有注明。缩写第一次出现都会展开英文全称并给白话解释，集中解释见 09 节“术语小抄”。
+    </div>
+    <div class="note">
+      <strong>阅读地图（总 → 分 → 合）：</strong>
+      <br><strong>缘起 01–03</strong>：为什么推理引擎工程师要懂 GPU → GPU 从显卡变成 AI 发动机的历史 → CPU/GPU“延迟 vs 吞吐”的设计哲学。
+      <br><strong>硬件解剖 04–05</strong>：A100 从上到下拆开（GPC→TPC→SM→核心），再看 SM 里两种计算单元的分工。
+      <br><strong>执行模型 06–07</strong>：线程怎么被调度（SIMT/Warp/分支发散），数据从哪搬（内存金字塔）。
+      <br><strong>落地 08</strong>：Prefill/Decode 分别压在“Tensor Core 算力”和“HBM 带宽”上；<strong>09 自测</strong>收尾。
+      <br>赶时间可只看每节顶部的灰色高亮结论框；每节末尾有“本节带走一句话”。
+    </div>
+
+    <!-- ==================== 01 · Overview ==================== -->
+    <section class="lesson" id="overview">
+      <div class="section-head">
+        <div class="section-index">01 · Why GPU</div>
+        <h2>总览：为什么推理引擎工程师要懂 GPU</h2>
+        <p class="lead-copy">
+          第 2 章我们把一次请求拆成了 Prefill 和 Decode，还算了一笔账：Decode 每生成一个 token，
+          都要把约 13GB 权重从显存搬一遍，算术强度只有约 1 FLOP/Byte，远低于 A100 的拐点 195——所以“等数据”。
+          这些数字背后是一个个具体的硬件结构：算力来自哪种电路？带宽瓶颈卡在哪层存储？
+          不懂 GPU，优化手段（批处理、量化、KV Cache）就只是背口诀；懂了 GPU，每个手段都能对应到“动了哪块硬件”。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>本章主线：</strong>GPU 从“游戏显卡”演化成 AI 发动机（02–03）→ 拆开 A100 看它有哪些零件（04–05）→
+        零件怎么协作执行（06–07）→ LLM 推理正好踩在这些零件的能力边界上（08）。
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>第一部分：GPU 架构基础</h3>
+          <p>从图形处理器的起源讲起，对比 CPU 与 GPU 的设计哲学（低延迟 vs 高吞吐），以 A100 为例拆解 GPC（图形处理簇）→ TPC（纹理处理簇）→ SM（流式多处理器）→ CUDA / Tensor 核心。</p>
+        </div>
+        <div class="qa-card">
+          <h3>第二、三部分：执行模型 + 推理落地</h3>
+          <p>SIMT（单指令多线程）执行模型下 Block / Warp / Thread 的三级调度，寄存器 → 共享内存 → L2 → 显存的多级内存层次；最后把 LLM 推理拆到 GPU 上：计算密集的 Prefill 与访存密集的 Decode。</p>
+        </div>
+      </div>
+
+      <div class="guess-card" id="guessCard">
+        <h3>热身：先猜一个数</h3>
+        <p class="mode-text">
+          <strong>点什么：</strong>下面三个选项里选一个你觉得最接近的；<strong>看什么：</strong>揭示后的真实数字；
+          <strong>得出什么：</strong>建立“A100 = 海量简单工人”的第一印象——第 2 章的算力数字就是从这些工人堆出来的。
+        </p>
+        <p>一块 A100 PCIe 80GB 显卡里，大约有多少个“计算工人”（FP32 CUDA 核心，即做 32 位浮点乘加的通用计算单元，与 Tensor Core 的区别见 05 节）？</p>
+        <div class="guess-opts">
+          <button class="btn" type="button" data-guess="0">A. 几十个（和 CPU 差不多量级）</button>
+          <button class="btn" type="button" data-guess="1">B. 几百个</button>
+          <button class="btn" type="button" data-guess="2">C. 几千个</button>
+        </div>
+        <div class="guess-answer">
+          <p><span class="badge accent">答案</span> <strong>C：6,912 个 FP32 CUDA 核心</strong>（真实数据，出自 NVIDIA Ampere 架构白皮书）。
+          另有 432 个 Tensor Core（矩阵乘专用单元）。对比：一颗典型服务器 CPU 大约 4–64 个核心——
+          数量级差 100 倍以上。而这 6912 个“工人”是怎么组织、怎么发号施令的，就是本章 04–07 节的全部内容。</p>
+          <p class="mode-text">提示：6,912 = 108 × 64，432 = 108 × 4。这两个“108 倍”会在 04 节逐层拆给你看。</p>
+        </div>
+      </div>
+
+      <p class="takeaway">第 2 章算的是“时间花在哪”，本章看的是“花钱的硬件长什么样”——两个瓶颈（算力、带宽）各有各的出处。</p>
+    </section>
+
+    <!-- ==================== 02 · History ==================== -->
+    <section class="lesson" id="history">
+      <div class="section-head">
+        <div class="section-index">02 · History</div>
+        <h2>GPU 简史：从“电子相框”到 AI 发动机</h2>
+        <p class="lead-copy">
+          在深度学习火起来之前，GPU 在普通人眼里就是<strong>游戏显卡</strong>。GPU 全称
+          <strong>Graphics Processing Unit（图形处理器）</strong>；CPU 全称
+          <strong>Central Processing Unit（中央处理器）</strong>。这一段历史解释了它为什么天生是“大规模并行做简单乘加”的体质——
+          这个体质恰好被深度学习捡了便宜。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>GPU 的并行“基因”来自图形渲染：画面由海量独立的像素/三角形组成，天然适合同时算一大片简单数据。
+        2006 年 CUDA 把它开放给通用计算，2012 年 AlexNet 让它变身 AI 发动机。
+      </div>
+
+      <h3 class="section-subhead">一切的起点：画面是“算”出来的插值</h3>
+      <p>
+        打开游戏里的 3D 模型，会发现它由一个个<strong>小三角形</strong>拼成。为了省存储，显卡只存三角形三个顶点的坐标：
+        一条线只存<strong>两个端点</strong>，中间的像素点是运行时由两个端点算斜率、截距，再<strong>实时插值</strong>出来的
+        （插值：已知两端、推算中间各点的位置）。这些都是大量、彼此独立的简单乘加——正适合做成专门的并行硬件。
+        人们由此造出能<strong>大量并行计算简单乘法和加法</strong>的计算单元，这就是 GPU 的原型。
+      </p>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-1-3D%E6%A8%A1%E5%9E%8B%E5%92%8C%E4%B8%89%E8%A7%92%E5%BD%A2%E7%9A%84%E8%AE%A1%E7%AE%97.png"
+          alt="图 3-1：左为 3D 模型由小三角形拼成，右为一条线只存两个端点、中间像素由插值实时计算示意">
+        <figcaption><b>图 3-1 · 3D 模型与三角形的计算。</b>3D 模型 = 三角形网格；线只存两个端点，中间像素实时插值算出——这就是“海量简单乘加”需求的来源。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
+      </figure>
+
+      <p class="note">
+        <strong>注意一个因果：</strong>CPU 也能做这些插值，但它“天生执行复杂逻辑”，逐条算，海量像素加起来非常慢。
+        不是 CPU 算不了，而是<strong>为“少量复杂任务”优化的结构，做“海量简单任务”时不划算</strong>——这正是 03 节要展开的设计哲学分野。
+      </p>
+
+      <h3 class="section-subhead">时间轴：关键节点</h3>
+      <p class="mode-text">读法：每条左边是年份；粗体是事件；括号里是新名词的白话解释。</p>
+      <ul class="timeline">
+        <li>
+          <span class="year">1981</span>
+          <p><strong>没有 GPU 的时代。</strong>IBM PC 配备的 <strong>CGA</strong>（Color Graphics Adapter，彩色图形适配器）显示卡只能显示 16 色，像个“电子相框”：它负责把画面显示出来，但所有计算仍由 CPU 完成。</p>
+        </li>
+        <li>
+          <span class="year">1985</span>
+          <p><strong>ATI 公司成立</strong>，开始用 <strong>ASIC</strong>（Application-Specific Integrated Circuit，专用集成电路：只为一种任务定制的芯片）技术做图形芯片——“把图形计算固化进硬件”的思路从此开始。</p>
+        </li>
+        <li>
+          <span class="year">1987</span>
+          <p>IBM 推出 <strong>VGA</strong>（Video Graphics Array，视频图形阵列）显示标准，能显示 256 色，但依然是纯显示功能，没有计算能力。</p>
+        </li>
+        <li>
+          <span class="year">1992</span>
+          <p>ATI 的 <strong>Mach32</strong> 图形卡首次集成<strong>图形加速</strong>功能——显示卡第一次替 CPU 分担了图形计算，被视为 GPU 的起点。</p>
+        </li>
+        <li>
+          <span class="year">1994</span>
+          <p>3DLabs 发布 <strong>GLINT 300SX</strong>：第一颗用于 PC 的 <strong>3D 加速芯片</strong>（专门算 3D 图形的芯片）诞生。</p>
+        </li>
+        <li>
+          <span class="year">1996</span>
+          <p>3dfx 的 <strong>Voodoo</strong> 芯片让普通 PC 能跑 3D 游戏，开启消费级 3D 时代。</p>
+        </li>
+        <li>
+          <span class="year">1997</span>
+          <p>富士通发布个人电脑首款 3D 几何处理器；三菱推出支持 <strong>T&amp;L</strong>（Transform &amp; Lighting，变换与光照：把 3D 坐标变换到屏幕视角、并计算光照明暗）的芯片。但各家标准混乱、互不兼容，当时只叫“3D 加速卡”，还没有 GPU 这个名词。</p>
+        </li>
+        <li>
+          <span class="year">1999</span>
+          <p><strong>NVIDIA 发布 GeForce 256，首次提出“GPU”这个概念</strong>，用它区别于传统 CPU。它把硬件 T&amp;L 集成到单芯片（整合三角形组装、裁剪、纹理、渲染），让 CPU 的 3D 计算负担减轻 80% 以上——“显卡”正式诞生。</p>
+        </li>
+        <li>
+          <span class="year">2000</span>
+          <p>市场大洗牌：3dfx、Matrox 等老厂商逐渐退出，只剩 NVIDIA GeForce 和 ATI Radeon 争霸（ATI 于 2006 年被 AMD 收购）。</p>
+        </li>
+        <li>
+          <span class="year">2001</span>
+          <p>微软 <strong>DirectX 8</strong> 引入<strong>顶点着色器、像素着色器</strong>（Shader，着色器：让开发者自定义“这个顶点/这个像素怎么算”的小程序）。GPU 从“固定流水线上的拧螺丝工人”变成能跑简单程序的处理器——<strong>可编程时代</strong>开始。</p>
+        </li>
+        <li>
+          <span class="year">2006</span>
+          <p><strong>分水岭。</strong>NVIDIA 发布 GeForce 8800 GTX（<strong>G80</strong> 核心）：首个<strong>统一渲染架构</strong> GPU——原来顶点着色器和像素着色器是分开的两组电路，现在合并成通用计算资源，可以动态分配，利用率从约 50% 提升到 90%+。同年发布 <strong>CUDA</strong>（Compute Unified Device Architecture，统一计算设备架构：NVIDIA 给 GPU 写的编程平台，让 GPU 能跑 C 语言等通用程序），“GPGPU”（General-Purpose computing on GPU，GPU 做通用计算）的大门被推开。</p>
+        </li>
+        <li>
+          <span class="year">2010</span>
+          <p><strong>Fermi</strong> 架构（代表产品 GTX 480）支持双精度计算与 <strong>ECC</strong>（Error-Correcting Code，纠错码：内存能自动发现并纠正位翻转错误，数据中心刚需）。2012 年的 <strong>Kepler</strong> 架构（GTX 680）带来动态并行与更高能效。</p>
+        </li>
+        <li>
+          <span class="year">2012</span>
+          <p><strong>第二个分水岭：AlexNet。</strong>AI 研究人员用 GPU 训练深度神经网络 AlexNet（2012 年的图像识别模型），把图像识别错误率大幅拉低、震惊学界。从此 GPU 从“游戏显卡”升级为“AI 发动机”，NVIDIA 围绕 CUDA 建起完整生态（cuDNN——CUDA Deep Neural Network library，NVIDIA 的深度学习加速库；以及 PyTorch / TensorFlow 等框架）。</p>
+        </li>
+      </ul>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么统一渲染架构重要？</h3>
+          <p>分工固定的电路，任务一偏闲忙不均；合并成通用的“计算方阵”后，同一批单元既能算顶点也能算像素——既能喂图形，也能喂任何“大量简单计算”，比如神经网络里的矩阵乘法。</p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么 CUDA 重要？</h3>
+          <p>硬件再能并行，程序员调不动也是白搭。CUDA 让开发者用 C 语言按“多线程”的方式写 GPU 程序，屏蔽底层细节，GPU 才真正从专用显卡变成通用计算机器。</p>
+        </div>
+      </div>
+
+      <p class="note">
+        到 2010 年前后，人们开始用 GPU 做 AI 相关计算：神经网络的核心是<strong>矩阵运算</strong>，本质是大量<strong>乘法 + 加法</strong>的重复——
+        与图形插值同属“简单又海量”的任务，GPU 如鱼得水。<strong>A100 属于 NVIDIA 2020 年发布的第八代架构 Ampere（安培）</strong>：7nm 工艺、542 亿晶体管，
+        是当时世界上最大的 7nm 芯片，面向数据中心 / AI / 高性能计算。下一节先看它和 CPU 的结构分野。
+      </p>
+
+      <p class="takeaway">GPU 不是“更快的 CPU”，而是为“海量简单计算”重新设计的另一种机器——图形历史决定了它的并行体质。</p>
+    </section>
+
+    <!-- ==================== 03 · CPU vs GPU ==================== -->
+    <section class="lesson" id="cpu-vs-gpu">
+      <div class="section-head">
+        <div class="section-index">03 · Latency vs Throughput</div>
+        <h2>CPU vs GPU：一个抢“最早”，一个抢“最多”</h2>
+        <p class="lead-copy">
+          CPU 要按顺序执行程序、应对大量分支和条件判断，于是把大量芯片面积花在<strong>控制逻辑、分支预测</strong>
+          （猜下一步要执行哪条指令，提前取来准备）和<strong>大缓存</strong>上：核心少（典型 4–64 个）但每个跑得极快，
+          支持乱序执行、推测执行。GPU 反过来：<strong>只用极小部分面积做控制逻辑，剩下几乎全是计算单元</strong>
+          ——图中那些绿色小方块，学名 <strong>ALU</strong>（Arithmetic Logic Unit，算术逻辑单元：做加减乘除和逻辑运算的电路）。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>CPU 优化<strong>延迟</strong>（latency：单个任务多快出结果），追求单任务最快完成；
+        GPU 优化<strong>吞吐量</strong>（throughput：单位时间完成多少任务），不关心单个任务快慢，只求所有任务整体最快。
+        二者没有优劣之分，只是为不同任务而生。
+      </div>
+
+      <div class="grid-2">
+        <div class="component-card">
+          <span class="tag">CPU · 低延迟</span>
+          <h3>少量“全能专家”</h3>
+          <p>核心少而强（4–64 个），大缓存 + 复杂控制单元：分支预测、乱序执行、推测执行一应俱全。</p>
+          <p>适合：大量分支判断、复杂控制流、要求“立刻给答案”的任务。面对 GPU 的海量并行运算，它仍需要<strong>调度权</strong>——好 GPU 也要配好 CPU 指挥。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">GPU · 高吞吐</span>
+          <h3>海量“简单工人”</h3>
+          <p>核心多而简，可达数千个（A100 有 6,912 个 FP32 CUDA 核心），大部分晶体管是 ALU。</p>
+          <p>适合：简单计算×海量重复。为隐藏访存延迟，配备大量可快速休眠/唤醒、快速切换的线程——单任务延迟反而高，但总完成时间领先。</p>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-2-GPU%E5%92%8CCPU%E7%9A%84%E7%BB%93%E6%9E%84.png"
+          alt="图 3-2：CPU 与 GPU 芯片面积分配对比示意图——CPU 绿色计算单元少、控制与缓存占比大；GPU 绿色计算单元铺满、控制与缓存占比小">
+        <figcaption><b>图 3-2 · GPU 和 CPU 的结构对比。</b>绿色 = 计算单元（ALU），黄色 = 控制（Control），其余为缓存（Cache）：CPU 的芯片面积给了控制与缓存，GPU 几乎全给了计算单元。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">交互：跑 1000 次简单乘加，看谁先“全做完”</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「开始赛跑」</span>
+        <span><b>看：</b>CPU 8 条宽车道 vs GPU 1024 条窄车道各自的完成进度</span>
+        <span><b>得：</b>第一个结果 CPU 先来（延迟低），全部做完 GPU 先完（吞吐高）</span>
+      </div>
+      <div class="race" id="raceDemo">
+        <p class="mode-text">
+          任务：1000 个互相独立的乘加。示意规则（构造）：CPU 只有 8 条宽车道，每拍合计做 8 个、单个结果延迟 1 拍；
+          GPU 有上千条窄车道，但每条节奏慢，折算下来每拍合计做 64 个、单个结果要走完 4 拍的流水线。
+          <strong>以下数字为教学示意，非实测。</strong>
+        </p>
+        <div class="race-lanes">
+          <div class="race-row">
+            <span class="race-name">CPU<small>8 条宽车道</small></span>
+            <div class="race-track"><span class="race-fill" id="raceCpuFill"></span><span class="race-count" id="raceCpuCount">0 / 1000</span></div>
+          </div>
+          <div class="race-row">
+            <span class="race-name">GPU<small>1024 条窄车道</small></span>
+            <div class="race-track"><span class="race-fill gpu" id="raceGpuFill"></span><span class="race-count" id="raceGpuCount">0 / 1000</span></div>
+          </div>
+        </div>
+        <div class="race-stats">
+          <span class="badge" id="raceFirstCpu">CPU 出第 1 个结果：—</span>
+          <span class="badge" id="raceFirstGpu">GPU 出第 1 个结果：—</span>
+          <span class="badge accent" id="raceDoneCpu">CPU 全部做完：—</span>
+          <span class="badge accent" id="raceDoneGpu">GPU 全部做完：—</span>
+        </div>
+        <div class="race-controls">
+          <button class="btn primary" type="button" id="raceGo">开始赛跑</button>
+          <button class="btn" type="button" id="raceReset">重来</button>
+          <span class="race-status" id="raceStatus" aria-live="polite">等待开始。</span>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>赛跑结论的因果链：</strong>GPU 车道多 → 单位时间完成的运算总数（吞吐）高 → 1000 个任务整体先做完；
+        但每个任务的指令要经过更多调度、数据要从更远的显存搬运 → 单个任务从提交到出结果的<strong>延迟</strong>更高。
+        所以“GPU 更快”这句话必须补全：<strong>大批同质任务，GPU 整体更快；单个复杂任务，CPU 更快。</strong>
+        第 2 章说过“LLM 推理是海量 token 的矩阵乘法”——正属于前者。
+      </p>
+
+      <details class="formula-details">
+        <summary>展开：CPU 为什么敢把面积给“分支预测”？</summary>
+        <p>
+          程序里充满 if / else 与循环：CPU 若每遇分支都停下来等结果，流水线就空转。于是它花大量晶体管做<strong>分支预测</strong>——
+          按经验猜分支走哪边，提前把后面的指令取进来；猜对了白赚时间，猜错了丢弃重做（推测执行）。
+          这套机制对“少量复杂任务”收益巨大，但晶体管开销也巨大。GPU 反其道：控制逻辑极小、每个单元极简单，
+          靠“同时开几千个线程”来填流水线——哪个线程在等数据，就立刻切别的线程上，用<strong>线程切换隐藏延迟</strong>（06 节细化）。
+        </p>
+      </details>
+
+      <p class="takeaway">问“谁更快”之前先问口径：单个任务的延迟，还是所有任务的吞吐？CPU 抢前者，GPU 抢后者。</p>
+    </section>
+
+    <!-- ==================== 04 · A100 anatomy ==================== -->
+    <section class="lesson" id="a100">
+      <div class="section-head">
+        <div class="section-index">04 · Anatomy</div>
+        <h2>A100 逐层解剖：从一块板卡数到 6,912 个核心</h2>
+        <p class="lead-copy">
+          下面以 <strong>A100 PCIe 80GB</strong> 为例。先看整块板卡：中央金属加固框里是 GPU 裸片（die，未封装的硅芯片本体），
+          旁边一圈是 <strong>HBM</strong>（High Bandwidth Memory，高带宽显存：多层 DRAM 芯片堆叠而成、贴着 GPU 封装的显存）堆栈；
+          板卡下沿的<strong>金手指</strong>是 <strong>PCIe</strong>（Peripheral Component Interconnect Express，高速串行扩展总线标准：
+          显卡插在主板上与主机 CPU/内存通信的通道，本卡为 PCIe 4.0 x16）接口；上沿三组<strong>NVLink</strong>
+          （NVIDIA 为 GPU 之间互连设计的专用高速链路，比走 PCIe 快得多）桥接接口用于多卡并联。
+          A100 面向数据中心计算，<strong>没有接显示器的视频输出口</strong>——它早就不做“显卡”这份工作了。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>A100 是一棵四层组织树：7 个 GPC → 54 个 TPC → 108 个 SM → 每 SM 64 CUDA 核心 + 4 Tensor Core。
+        6,912 和 432 这两个数字就是从这棵树乘出来的（真实数据，出自 NVIDIA Ampere 架构白皮书）。
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-3-A100-80GB-PCB.svg"
+          alt="图 3-3：A100 80GB PCIe 拆除散热器后的 PCB 正面照片，标注 GPU 核心、HBM 显存堆栈、PCIe 金手指与 NVLink 桥接接口">
+        <figcaption><b>图 3-3 · A100 80GB PCIe 拆机后的 PCB 正面。</b>中央为 GPU 裸片 + 旁边的 HBM 堆栈（经硅中介层与 GPU 同封装），外围是供电电路；下沿 PCIe 金手指、上沿三组 NVLink 桥接口。摄影：Stas Bekman（2022），旋转并添加标注，图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>；照片出处：<a href="https://stasosphere.com/entrepreneur-being/262-getting-nvidia-a100-80gb-pcie-to-work-on-a-consumer-motherboard-with-custom-water-cooling/" target="_blank" rel="noreferrer">Stas Bekman 拆机记录</a>，板卡形态参见 <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf" target="_blank" rel="noreferrer">NVIDIA A100 产品简介</a>。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">交互：一层一层往下拆</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「往下拆一层」按钮，逐层展开</span>
+        <span><b>看：</b>每层的数量关系和累计总数</span>
+        <span><b>得：</b>6,912 = 108×64、432 = 108×4 的来历，以及“芯片是分拣降级出来的”</span>
+      </div>
+      <div class="drill" id="drillTree">
+        <div class="drill-level open current" data-level="0">
+          <div class="drill-level-head">
+            <h3>芯片：GA100 裸片</h3>
+            <span class="drill-num">1 颗</span>
+          </div>
+          <p><strong>GA100</strong> 是这块芯片的物理设计：542 亿个晶体管、7nm 工艺（晶体管特征尺寸级别，越小同面积塞得越多）、裸片面积 826mm²。
+          GPU 裸片与 HBM 显存堆栈通过<strong>硅中介层</strong>（裸片下面一层布满走线的“地基”硅片）互连，共同封装后焊在 PCB 上。</p>
+          <ul class="drill-children">
+            <li>配套显存：<strong>5 个 HBM2e 堆栈</strong> = 80GB（原文标注为 HBM2，按产品规格即 HBM2e）</li>
+            <li>共享缓存：<strong>40MB L2</strong>（07 节细讲）</li>
+          </ul>
+        </div>
+        <div class="drill-level" data-level="1">
+          <div class="drill-level-head">
+            <h3>第一层：GPC（图形处理簇）</h3>
+            <span class="drill-num">× 7</span>
+          </div>
+          <p><strong>GPC（Graphics Processing Cluster，图形处理簇）</strong>：芯片内最大的分区单位，把一组计算资源打包成一个“部门”。完整 GA100 设计有 8 个 GPC，A100 产品启用 7 个。</p>
+        </div>
+        <div class="drill-level" data-level="2">
+          <div class="drill-level-head">
+            <h3>第二层：TPC（纹理处理簇）</h3>
+            <span class="drill-num">× 54（每 GPC 7 或 8 个）</span>
+          </div>
+          <p><strong>TPC（Texture Processing Cluster，纹理处理簇）</strong>：GPC 下面的“小组”。“纹理”一词同样是图形时代的遗产——纹理就是贴在 3D 模型表面的贴图。</p>
+        </div>
+        <div class="drill-level" data-level="3">
+          <div class="drill-level-head">
+            <h3>第三层：SM（流式多处理器）</h3>
+            <span class="drill-num">× 108（每 TPC 2 个）</span>
+          </div>
+          <p><strong>SM（Streaming Multiprocessor，流式多处理器）</strong>是 GPU 独立调度和执行的基本硬件单元——真正“干活”的车间。
+          线程块（Block）被分配到空闲 SM 上，由 SM 解码并派发指令。没有 SM 的调度，CUDA 核心和 Tensor Core 无法自主运行。</p>
+        </div>
+        <div class="drill-level" data-level="4">
+          <div class="drill-level-head">
+            <h3>第四层：SM 内部的计算单元</h3>
+            <span class="drill-num">64 + 4 / SM</span>
+          </div>
+          <p>每个 SM 有 <strong>64 个 FP32 CUDA 核心</strong>（另配 64 个 INT32 核心做整数运算）和 <strong>4 个第三代 Tensor Core</strong>；
+          还有 192KB L1 缓存/共享内存、256KB 寄存器文件、4 个 Warp 调度器（06、07 节细讲）。</p>
+          <p><strong>累计总数：108 × 64 = 6,912 个 FP32 CUDA 核心；108 × 4 = 432 个 Tensor Core。</strong></p>
+        </div>
+        <div class="drill-btn-row">
+          <button class="btn primary" type="button" id="drillNext">往下拆一层</button>
+          <button class="btn" type="button" id="drillReset">收回</button>
+          <span class="mode-text" id="drillStatus" aria-live="polite">当前已看到：芯片层。</span>
+        </div>
+      </div>
+
+      <div class="logic-note">
+        <span class="logic-badge">趣闻</span>
+        <p><strong>108 这个数字是“筛”出来的。</strong>完整 GA100 设计是 8 GPC / 128 SM，但制造 542 亿晶体管的芯片很难 100% 完美。
+        为了不浪费有微小缺陷的芯片，NVIDIA 会<strong>屏蔽（禁用）有问题的部分再降级出售</strong>：A100 PCIe 80GB 正是屏蔽了
+        1 个 GPC 和另外 2 个 TPC 后的产物——8×16 的完整设计因此落到 108 个 SM，而不是整齐的 112 或 128。
+        数据出自 <a class="inline-link" href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf" target="_blank" rel="noreferrer">A100 白皮书</a>。</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-top">板卡形态（80GB PCIe 版）</span>
+          <span class="kpi-value">双槽全高 · 267mm</span>
+          <span class="kpi-hint">重约 1.4 公斤；被动散热、卡上无风扇，依赖服务器机箱风道；接口为 PCIe 4.0 x16 金手指 + NVLink 桥接器。</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-top">功耗</span>
+          <span class="kpi-value">300W</span>
+          <span class="kpi-hint">80GB 版标称整卡功耗。对比：一台台式机 CPU 常见 65–125W——“电老虎”是数据中心算力的常态。</span>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-4-GPU%E6%A0%B8%E5%BF%83%E7%9A%84%E6%9E%B6%E6%9E%84.png"
+          alt="图 3-4：完整 GA100 芯片架构图，显示 8 个 GPC、每 GPC 若干 TPC、共 128 个 SM 的拓扑，以及 L2 分区与显存控制器">
+        <figcaption><b>图 3-4 · 完整 GA100 芯片设计。</b>8 个 GPC、128 个 SM 的完整拓扑；A100 产品按分拣结果启用 108 个 SM。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>；数据出自 <a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf" target="_blank" rel="noreferrer">A100 白皮书</a> 与 <a href="https://ar5iv.labs.arxiv.org/html/2405.11425" target="_blank" rel="noreferrer">arXiv 2405.11425</a>。</figcaption>
+      </figure>
+
+      <p class="takeaway">GPC→TPC→SM 是“部门→小组→车间”的层级；SM 是最小的独立调度单元，108 个 SM 乘出 6,912 个 CUDA 核心。</p>
+    </section>
+
+    <!-- ==================== 05 · Two kinds of compute units ==================== -->
+    <section class="lesson" id="units">
+      <div class="section-head">
+        <div class="section-index">05 · CUDA Core vs Tensor Core</div>
+        <h2>SM 里的两种计算单元：通才与专才</h2>
+        <p class="lead-copy">
+          车间（SM）里的工人分两类：<strong>CUDA 核心</strong>是通才，一条指令做一组标量（单个数）的浮点/整数运算；
+          <strong>Tensor Core</strong> 是专才，专为<strong>矩阵乘加</strong>而生。深度学习的地基运算恰好是矩阵乘加，
+          所以真正撑起规格表里那些 TFLOPS 数字的，多数时候是后者。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>“GPU 的计算单元 = CUDA 核心”是流行但不严谨的说法。CUDA 核心只是 NVIDIA 对 SM 内 FP32 标量流水线的<strong>商品名</strong>；
+        SM 的计算单元还包括 Tensor Core、SFU 等。矩阵运算的吞吐大头来自 Tensor Core，A100 的 312 TFLOPS（FP16 稠密）就是它的账。
+      </div>
+
+      <h3 class="section-subhead">术语辨析卡：“CUDA 核心”到底指什么（常见误解辨析）</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>商品名 vs 通用名</h3>
+          <p><strong>CUDA 核心（CUDA core）</strong>是 NVIDIA 给 SM 内 <strong>FP32 标量执行流水线</strong>起的商品名；通用体系结构学名是
+          <strong>SP（Stream Processor，流处理器）</strong>或按功能称 <strong>ALU（算术逻辑单元）</strong>。原文“GPU 的计算单元被称作 CUDA 核心”应修正为：
+          <strong>GPU 里做通用标量运算的那批单元，NVIDIA 叫它 CUDA 核心</strong>。</p>
+          <p>同类计算单元在不同厂商的叫法：AMD 叫 <strong>Stream Processor</strong>（流处理器），Apple 叫 <strong>compute cores</strong>（计算核心，你手头的 M1 Mac 的 GPU 就是这么标称的）。</p>
+        </div>
+        <div class="qa-card">
+          <h3>“计算单元”不止标量流水线</h3>
+          <p>SM 内至少还有两类计算单元：<strong>Tensor Core</strong>（矩阵乘累加专用电路，下文详讲）和
+          <strong>SFU（Special Function Unit，特殊函数单元）</strong>——专门算 sin、cos、指数、倒数这类超越函数（注意：它和 SIMT 的发音相近，是两回事）。
+          图形卡上还可能有 <strong>RT Core（Ray Tracing core，光线追踪核心）</strong>：为“追每根光线的路径”设计的专用单元；数据中心卡 A100 没有它。</p>
+        </div>
+      </div>
+
+      <div class="component-grid">
+        <div class="component-card">
+          <span class="tag">通才 · 64 / SM</span>
+          <h3>CUDA 核心（FP32 标量流水线）</h3>
+          <p>每个周期对单个浮点数做乘、加等运算，什么数值任务都能接，灵活但一次只处理一份数据。</p>
+          <p>64 个/SM × 108 SM = 6,912 个；每 SM 另有 64 个 INT32 核心做整数运算。A100 的 SM 还支持<strong>双精度 FP64</strong>（消费级 GeForce 卡没有）——科学计算的刚需。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">专才 · 4 / SM</span>
+          <h3>Tensor Core（矩阵乘累加单元）</h3>
+          <p>专为 <strong>MMA（Matrix Multiply-Accumulate，矩阵乘累加：算 D = A×B + C，其中 A、B、C、D 都是小矩阵）</strong>设计的硬件电路：
+          一拍内完成一整块小矩阵的乘加并累加，效率远超用通用 CUDA 核心逐个拼。</p>
+          <p>4 个/SM × 108 SM = 432 个，A100 为<strong>第三代 Tensor Core</strong>，支持 TF32 新精度和<strong>结构化稀疏</strong>。采用 Warp 级编程模型：一个 Warp（32 线程，06 节细讲）协同把数据从显存装进寄存器，喂给 Tensor Core。可用 CUDA、cuDNN 及 PyTorch / TensorFlow 调用，细节见 <a class="inline-link" href="https://developer.nvidia.com/blog/using-tensor-cores-in-cuda-fortran/" target="_blank" rel="noreferrer">NVIDIA 技术博客</a>。</p>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-5-SM%E7%9A%84%E6%9E%B6%E6%9E%84.png"
+          alt="图 3-5：A100 SM 内部架构图：四个处理分区、CUDA 核心、Tensor Core、寄存器文件、L1 缓存/共享内存、Warp 调度器">
+        <figcaption><b>图 3-5 · SM（流式多处理器）的架构。</b>SM 内部分为四个处理区块，各带调度器、寄存器堆、CUDA 核心与 Tensor Core；L1 缓存/共享内存和寄存器全 SM 共用。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">精度格式：TF32 是个什么数？</h3>
+      <p class="mode-text">先把这些缩写一次讲清（浮点格式：用“符号位 + 指数位 + 尾数位”表示小数；指数位决定数值范围大小，尾数位决定精度高低）：</p>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>FP32 / FP16 / FP64</h3>
+          <p><strong>FP32</strong>（32 位单精度浮点）：1+8+23 位；<strong>FP16</strong>（半精度）：1+5+10 位，省空间但范围小；<strong>FP64</strong>（双精度）：科学计算用，A100 稠密算力 19.5 TFLOPS。</p>
+        </div>
+        <div class="concept-card">
+          <h3>BF16</h3>
+          <p><strong>bfloat16</strong>（脑科学 16 位浮点，Google 提出）：1+8+7 位——砍尾数保指数，范围像 FP32、精度像 FP16，深度学习训练/推理常用（第 2 章按它每个数 2 字节记账）。</p>
+        </div>
+        <div class="concept-card">
+          <h3>TF32（TensorFloat-32）</h3>
+          <p>NVIDIA 为 Tensor Core 设计的<strong>内部计算格式</strong>：<strong>8 位指数 + 10 位尾数</strong>——FP32 的数值范围 + FP16 的尾数精度。Tensor Core 用 TF32 做乘法，结果以 <strong>FP32 累加</strong>，程序员无需改格式即可获得加速。</p>
+        </div>
+        <div class="concept-card">
+          <h3>TOPS / TFLOPS / INT8</h3>
+          <p><strong>TFLOPS</strong> = Tera Floating-point Operations Per Second（每秒万亿次浮点运算）；<strong>TOPS</strong> = Tera Operations Per Second（每秒万亿次运算），同口径但指运算次数（常标整数 <strong>INT8</strong>：8 位整型）。二者单位不同类，别拿 624 TOPS 和 312 TFLOPS 直接比大小。</p>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">A100 Tensor Core 吞吐表：稠密 vs 稀疏</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「打开 2:4 稀疏」</span>
+        <span><b>看：</b>每 4 个数里 2 个被跳过，吞吐标称翻倍</span>
+        <span><b>得：</b>624 TFLOPS 有前提——权重必须长成 2:4 的样子，LLM 推理默认吃不到</span>
+      </div>
+      <div class="sparse-demo" id="sparseDemo">
+        <p class="mode-text">
+          示意：一段权重排成 4 个一组。稠密模式下 4 个全要乘加；<strong>2:4 结构化稀疏</strong>规定每组<strong>最多保留 2 个非零值</strong>
+          （即强制至少 2 个为 0），硬件加载时只读那 2 个非零值 + 索引位置，直接跳过零——0 乘任何数都是 0，计算量减半，标称吞吐翻倍。
+          格子里的数是构造示意；表内 TFLOPS 为真实标称值。
+        </p>
+        <div class="sparse-grid" id="sparseGrid" aria-label="2:4 稀疏示意网格"></div>
+        <div class="sparse-out">
+          <button class="btn primary" type="button" id="sparseToggle">打开 2:4 稀疏</button>
+          <span class="badge" id="sparseThroughput">FP16 吞吐：稠密 312 TFLOPS</span>
+        </div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead>
+              <tr><th>精度</th><th>稠密性能</th><th>2:4 稀疏性能</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>INT8</td><td>624 TOPS</td><td>1248 TOPS</td><td>8 位整数，主要用于 AI 推理量化，速度极快。</td></tr>
+              <tr><td><strong>FP16 / BF16</strong></td><td><strong>312 TFLOPS</strong></td><td><strong>624 TFLOPS</strong></td><td>半精度，深度学习主力精度（第 2 章 Roofline 用的就是 312）。</td></tr>
+              <tr><td>TF32</td><td>156 TFLOPS</td><td>312 TFLOPS</td><td>FP32 范围 + FP16 尾数，FP32 累加。</td></tr>
+              <tr><td>FP64</td><td>19.5 TFLOPS</td><td>不支持稀疏</td><td>双精度，科学计算等高精需求。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>624 的前提条件，原文和多数人都会略过：</strong>2:4 稀疏是<strong>结构化</strong>要求——不是模型里“碰巧有很多 0”就行，
+          必须把每 4 个连续权重修剪成恰好 ≤2 个非零，且剪枝后通常要重新微调找回精度。
+          当前主流 LLM 推理默认是<strong>稠密权重</strong>，所以这一列翻倍性能<strong>很少被用满</strong>；
+          做容量规划时请以稠密列为准。数据出自
+          <a class="inline-link" href="https://images.nvidia.cn/aem-dam/en-zz/Solutions/data-center/a100/nvidia-a100-datasheet-nvidia-a4-2188504-r5-zhCN.pdf" target="_blank" rel="noreferrer">NVIDIA A100 数据手册（中文版）</a>。
+        </p>
+      </div>
+
+      <details class="formula-details">
+        <summary>展开：“两个 1024×1024 矩阵相乘 ≈ 10 亿次乘加”怎么来的？</summary>
+        <p>
+          结果矩阵每个元素 = 一行 × 一列的点积 = 1024 次乘加；结果矩阵共 1024 × 1024 个元素：
+          <span class="formula-inline">1024³ = 1,073,741,824 ≈ 10.7 亿次乘加</span>。
+          按 2 FLOPs/乘加计约 2.1 GFLOPs——A100 FP16 稠密 312 TFLOPS 名义上不到 10 微秒（≈7μs）就能做完。
+          原文举例“Tensor Core 需要执行约 10 亿次乘加，此时 FP16 算力就是 312 TFLOPS（每秒 312 万亿次）”即此量级。
+        </p>
+      </details>
+
+      <p class="takeaway">CUDA 核心管“什么都能算”，Tensor Core 管“矩阵乘加算到飞起”；TFLOPS 大表主要记 Tensor Core 的稠密列。</p>
+    </section>
+
+    <!-- ==================== 06 · SIMT ==================== -->
+    <section class="lesson" id="simt">
+      <div class="section-head">
+        <div class="section-index">06 · SIMT execution</div>
+        <h2>SIMT 执行模型：一群线程坐同一辆公交车</h2>
+        <p class="lead-copy">
+          硬件有了，指令怎么发？NVIDIA GPU 采用 <strong>SIMT（Single Instruction Multiple Threads，单指令多线程）</strong>执行模型：
+          由 SM 的 SIMT 单元负责创建、管理和调度线程；调度以 <strong>Warp（线程束）</strong>为最小单位——一组 <strong>32 个连续编号的线程</strong>，
+          <strong>同一拍执行同一条指令，但各自处理自己的数据</strong>。这套模型由 NVIDIA 在 2006 年的 G80 架构首次引入，
+          是 CUDA“让开发者按多线程逻辑编程、硬件自动映射并行”的理论基础。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>三级组织：<strong>Block（线程块）→ 一个 SM</strong>；<strong>Block 内每 32 个线程 = 一个 Warp</strong>，是调度最小单位；
+        <strong>Thread（线程）</strong>是最细执行单元。Warp 内步调必须一致——有人要拐弯，全车等它，这就是 Warp Divergence（线程束分化）。
+      </div>
+
+      <h3 class="section-subhead">三级图解：块、束、线程</h3>
+      <div class="multi-flow" aria-label="Block、Warp、Thread 三级关系">
+        <div class="flow-step">
+          <strong>Kernel（内核）</strong>
+          要交给 GPU 并行执行的那个函数。启动时按程序员指定的规模展开成线程网格（Grid），切成多个 Block。用 Triton（OpenAI 主导的 GPU 编程语言/编译器，写 kernel 时按块级思维组织）等工具编程时，操作层级就对应 Block。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>Block（线程块）</strong>
+          程序员指定的大线程组。<strong>整个 Block 必须落在同一个 SM 上</strong>，不能拆到多个 SM；独占该 SM 的共享内存和寄存器。可跨 Block 共享的信息要写全局内存。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>Warp（线程束）</strong>
+          SM 把 Block 内线程按连续 ID 每 32 个编为一束。<strong>调度的最小单位</strong>：一束 32 线程同步执行同一指令、操作各自数据。
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <strong>Thread（线程）</strong>
+          最细粒度执行单元，像“流水线上的工人”，每人负责一个数据元素；线程 ID <code>threadIdx.x</code> 决定它算哪个数；私有寄存器最多 255 个。
+        </div>
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-6-SM%E7%9A%84%E6%89%A7%E8%A1%8C.png"
+          alt="图 3-6：SM 执行示意图：多个 Block 分配到不同 SM，Block 内含多个 Warp，Warp 由 32 个线程组成并在 SIMD 单元上同步执行">
+        <figcaption><b>图 3-6 · SM 的执行流程。</b>多个块分给不同 SM；每个块内含多个线程束；每束 32 线程在不同数据上执行相同指令。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">SM 怎么“用切换隐藏延迟”</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>64 个驻留 Warp，4 个调度器</h3>
+          <p>A100 的每个 SM 最多同时<strong>驻留 64 个活跃 Warp</strong>；<strong>4 个 Warp 调度器</strong>各管 16 个 Warp，内部各有独立指令流水线，
+          每个时钟周期最多向 4 个不同的 Warp 发射 4 条指令。</p>
+        </div>
+        <div class="qa-card">
+          <h3>切换几乎零开销</h3>
+          <p>SM 不像 CPU 那样为每个线程保存大量现场，切换极轻量：某 Warp 在等显存数据（要几百拍，见 07 节），调度器立刻让另一个<strong>就绪</strong>的 Warp 上——
+          计算单元不干等。驻留 Warp 越多，越容易总有人“随时能上”，延迟就被隐藏掉。这就是 03 节“GPU 用海量线程换延迟”的具体机制。</p>
+        </div>
+      </div>
+      <div class="sched-visual" aria-label="四个 Warp 调度器示意">
+        <div class="sched-col">
+          <h3>调度器 #0</h3>
+          <div class="sched-dots"><i class="hot"></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i></div>
+          <p class="sched-foot">16 个 Warp（示意）；深色 = 本周期被发射</p>
+        </div>
+        <div class="sched-col">
+          <h3>调度器 #1</h3>
+          <div class="sched-dots"><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i></div>
+          <p class="sched-foot">谁在等数据就换谁上</p>
+        </div>
+        <div class="sched-col">
+          <h3>调度器 #2</h3>
+          <div class="sched-dots"><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i></div>
+          <p class="sched-foot">4 条流水线并行发射</p>
+        </div>
+        <div class="sched-col">
+          <h3>调度器 #3</h3>
+          <div class="sched-dots"><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i class="hot"></i><i></i><i></i><i></i><i class="hot"></i><i></i><i></i></div>
+          <p class="sched-foot">64 × 32 = 2048 个线程可同时在飞</p>
+        </div>
+      </div>
+      <p class="mode-text">上图为静态示意（构造）：深色点表示该调度器本周期挑中执行的 Warp，仅示意“多 Warp 轮流上”的概念。</p>
+
+      <h3 class="section-subhead">交互：32 格的“公交车”——制造一次 Warp Divergence</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「制造分支」让一半线程走 else</span>
+        <span><b>看：</b>两条路径<strong>串行</strong>执行，不走这条路的线程被<strong>掩码（Mask，屏蔽开关）</strong>灰掉但仍占着这拍</span>
+        <span><b>得：</b>同一束里分支越分裂，耗时越接近“两条路径相加”，性能接近减半</span>
+      </div>
+      <div class="warp-demo" id="warpDemo">
+        <p class="mode-text">一辆 Warp“公交车”：32 名乘客（线程 t0–t31）必须同站同下——执行完全相同的指令。现在让<strong>偶数号乘客去 if 分支、奇数号去 else 分支</strong>（示意条件 <code>if (tid % 2 == 0)</code>）。</p>
+        <div class="warp-grid" id="warpGrid" aria-label="32 个线程的状态网格"></div>
+        <div class="warp-phase" id="warpPhase" aria-live="polite"><span class="badge">状态：全体待命，执行公共指令。</span></div>
+        <div class="race-controls">
+          <button class="btn primary" type="button" id="warpBranch">制造分支</button>
+          <button class="btn" type="button" id="warpUniform">全体同分支</button>
+          <button class="btn" type="button" id="warpReset">复位</button>
+          <span class="race-status" id="warpCost" aria-live="polite"></span>
+        </div>
+        <p class="note">
+          <strong>为什么会这样：</strong>SM 无法让活跃与非活跃线程在同一拍执行<strong>不同</strong>指令——同束共享一条指令流。
+          它只能<strong>先执行 if 路径，用掩码屏蔽 else 线程</strong>（被屏蔽者不生效但也不释放位置），<strong>再执行 else 路径，反过来屏蔽另一批</strong>。
+          两条路径串行，Warp 花费的时间 ≈ 路径 A + 路径 B；若分歧严重，这段性能损失接近一半甚至更多。
+          所以 SIMT 程序优化的关键之一：<strong>让同一 Warp 内的线程尽量走同一分支</strong>（例如按数据重排，把要走 if 的线程和走 else 的线程分到不同的 Warp 里）。
+        </p>
+      </div>
+
+      <h3 class="section-subhead">SIMT vs SIMD：像，但不是一回事</h3>
+      <p class="mode-text"><strong>SIMD（Single Instruction Multiple Data，单指令多数据）</strong>：一条指令显式操作一排数据通道，CPU 的 <strong>AVX</strong>（Advanced Vector Extensions，英特尔的向量扩展指令集）就是典型。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>特性</th><th>SIMT（GPU）</th><th>SIMD（如 CPU 的 AVX）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>执行粒度</td>
+              <td>多线程：每个线程有<strong>独立的指令地址计数器和寄存器状态</strong></td>
+              <td>向量通道：整个向量共享<strong>单一</strong>指令地址</td>
+            </tr>
+            <tr>
+              <td>分支处理</td>
+              <td><strong>支持线程级分支</strong>（if/else、循环），代价是分叉时串行（上面实验）</td>
+              <td>所有通道必须统一执行，分支非常困难</td>
+            </tr>
+            <tr>
+              <td>硬件实现</td>
+              <td>硬件调度器<strong>动态管理线程掩码（Mask）</strong></td>
+              <td>编译器把数据<strong>打包成向量</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        一句话区分：<strong>SIMD 是“一条指令 × 一排打包好的数据”，SIMT 是“一条指令 × 一批各自有状态的线程，由硬件动态束起来同步跑”。</strong>
+        SIMT 把硬件上 SIMD 式的密集计算，封装成了 SPMD（Single Program Multiple Data，单程序多数据：每个线程跑同一份程序、处理不同数据）式的编程灵活性——
+        开发者写起来像多线程代码，硬件靠 Warp 调度、掩码与收敛机制自动变成高吞吐计算流。这正是 A100 的 SM 能协同调度 CUDA 核心与 Tensor Core 的执行基础。
+      </p>
+
+      <p class="takeaway">调度看 Warp（32 线程同指令），靠切换隐藏延迟；分支只在 Warp 内部“劈车”时才贵。</p>
+    </section>
+
+    <!-- ==================== 07 · Memory pyramid ==================== -->
+    <section class="lesson" id="memory">
+      <div class="section-head">
+        <div class="section-index">07 · Memory hierarchy</div>
+        <h2>内存金字塔：越近越快，越贵越小</h2>
+        <p class="lead-copy">
+          计算单元只是故事的一半，另一半是<strong>数据从哪来</strong>。GPU 的存储像一座金字塔：
+          离 SM 越近越快、越贵、越小；越远越慢、越便宜、越大。第 2 章 Roofline 里的“带宽”不是天上掉下来的，
+          它就卡在金字塔最底下那一层。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>寄存器（256KB/SM）→ L1 缓存/共享内存（192KB/SM）→ L2（40MB）→ HBM 显存（80GB，约 2TB/s）。
+        片内访问约 20 拍量级，L2/全局内存要 200–300 拍——差一个数量级；计算写得好不好，就看能不能少下金字塔。
+      </div>
+
+      <h3 class="section-subhead">交互：点开每一层，看容量 / 带宽 / 延迟</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>每一层卡片展开细节</span>
+        <span><b>看：</b>容量逐级放大、速度逐级变慢的“剪刀差”</span>
+        <span><b>得：</b>Decode 每步都要从最底层 HBM 搬权重和 KV——这就是带宽瓶颈的物理位置</span>
+      </div>
+      <div class="mem-stack" id="memStack">
+        <div class="mem-level" data-mem="0">
+          <div class="mem-level-head">
+            <h3>第 1 层 · 寄存器文件（Register File）</h3>
+            <span class="mem-where">SM 内，贴着每个计算核心</span>
+            <span class="badge accent">最快 · 最小</span>
+          </div>
+          <div class="mem-level-bar"><span style="--w:0.06"></span></div>
+          <div class="mem-meta">
+            <div class="mem-meta-grid">
+              <div class="mem-meta-item"><span class="v">256 KB / SM</span><span class="l">容量（A100 真实规格）；每线程最多 255 个</span></div>
+              <div class="mem-meta-item"><span class="v">≈0 拍</span><span class="l">延迟：“零延迟计算”，编译器全自动分配</span></div>
+              <div class="mem-meta-item"><span class="v">线程私有</span><span class="l">可见性：本线程独享，存局部变量与临时结果</span></div>
+            </div>
+            <p class="mem-tip">寄存器用量决定并行度：每线程用得越少，SM 能同时驻留的 Warp 越多。快，但贵——SRAM（静态随机存储器，靠触发器电路存位，不用刷新、面积大成本高）堆不出大容量。</p>
+          </div>
+        </div>
+        <div class="mem-level" data-mem="1">
+          <div class="mem-level-head">
+            <h3>第 2 层 · L1 缓存 / 共享内存（Shared Memory）</h3>
+            <span class="mem-where">每个 SM 内部，合计一块 SRAM</span>
+            <span class="badge accent">片内高速层</span>
+          </div>
+          <div class="mem-level-bar"><span style="--w:0.12"></span></div>
+          <div class="mem-meta">
+            <div class="mem-meta-grid">
+              <div class="mem-meta-item"><span class="v">192 KB / SM</span><span class="l">容量：L1 + 共享合计；共享内存最多可配置 164KB/SM（出自 <a class="inline-link" href="https://docs.nvidia.com/cuda/ampere-tuning-guide/" target="_blank" rel="noreferrer">CUDA Ampere 调优指南</a>）</span></div>
+              <div class="mem-meta-item"><span class="v">23–33 拍</span><span class="l">延迟（示意，采自原文图 8 的测试数据：<a class="inline-link" href="https://cs336.stanford.edu/" target="_blank" rel="noreferrer">斯坦福 CS336</a>）：L1 约 33 周期，共享内存读/写 23/19 周期</span></div>
+              <div class="mem-meta-item"><span class="v">半自动 / 手动</span><span class="l">L1 由硬件自动缓存；共享内存由程序显式声明（<code>__shared__</code>），供同一 Block 内线程交换数据</span></div>
+            </div>
+            <p class="mem-tip">最理想的执行模式：让一个线程块操作同一小批量数据——先从全局内存把这块数据搬进共享内存，本块线程反复取用，算完就收工。矩阵乘法的<strong>分块（Tiling：把大矩阵切成能塞进高速层的小砖块，逐块算完再拼）</strong>就是这么做的。</p>
+          </div>
+        </div>
+        <div class="mem-level" data-mem="2">
+          <div class="mem-level-head">
+            <h3>第 3 层 · L2 缓存（二级缓存）</h3>
+            <span class="mem-where">GPU 芯片内，所有 SM 共享</span>
+            <span class="badge">数据总枢纽</span>
+          </div>
+          <div class="mem-level-bar"><span style="--w:0.45"></span></div>
+          <div class="mem-meta">
+            <div class="mem-meta-grid">
+              <div class="mem-meta-item"><span class="v">40 MB</span><span class="l">容量（A100 真实规格）</span></div>
+              <div class="mem-meta-item"><span class="v">约 5 TB/s</span><span class="l">带宽（业界推算的示意值；<a class="inline-link" href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/" target="_blank" rel="noreferrer">NVIDIA 官方博客</a>只称读取带宽达 V100 的 2.3 倍）</span></div>
+              <div class="mem-meta-item"><span class="v">约 200 拍</span><span class="l">延迟（示意，<a class="inline-link" href="https://cs336.stanford.edu/" target="_blank" rel="noreferrer">CS336</a> 口径）；硬件自动管理</span></div>
+            </div>
+            <p class="mem-tip">NVIDIA 架构中，<strong>所有 SM 与显存之间的数据通信都必须经过 L2</strong>——它是整块 GPU 的数据总枢纽：缓存热点权重、跨 SM 共享数据、保证一致性，也直接缓解内存墙。</p>
+          </div>
+        </div>
+        <div class="mem-level" data-mem="3">
+          <div class="mem-level-head">
+            <h3>第 4 层 · 全局内存（Global Memory）＝ HBM 显存</h3>
+            <span class="mem-where">GPU 芯片外的 HBM2e 堆栈，经硅中介层连接</span>
+            <span class="badge warm">最慢 · 最大 · 最便宜</span>
+          </div>
+          <div class="mem-level-bar"><span style="--w:1"></span></div>
+          <div class="mem-meta">
+            <div class="mem-meta-grid">
+              <div class="mem-meta-item"><span class="v">80 GB</span><span class="l">容量（A100 80GB PCIe，5 个 HBM2e 堆栈）</span></div>
+              <div class="mem-meta-item"><span class="v">≈2 TB/s</span><span class="l">带宽（A100 80GB PCIe 标称约 1935 GB/s，出自 <a class="inline-link" href="https://images.nvidia.cn/aem-dam/en-zz/Solutions/data-center/a100/nvidia-a100-datasheet-nvidia-a4-2188504-r5-zhCN.pdf" target="_blank" rel="noreferrer">A100 数据手册</a>）</span></div>
+              <div class="mem-meta-item"><span class="v">约 290 拍</span><span class="l">延迟（示意，不同基准测得不同，原文采信 <a class="inline-link" href="https://cs336.stanford.edu/" target="_blank" rel="noreferrer">CS336</a> 口径）；手动管理（<code>cudaMalloc</code>），所有线程可见</span></div>
+            </div>
+            <p class="mem-tip">放模型全部权重、激活值、KV Cache、中间结果；CPU↔GPU 的数据也经 PCIe 通道拷贝到这里。每 GB 成本比 SRAM 低得多（原文估约 100 倍，量级示意），所以容量都堆在这层。</p>
+          </div>
+        </div>
+      </div>
+      <p class="mode-text">注：每层卡片上的“延迟”均为教学示意（CS336 口径，周期数在不同基准下不同）；容量与带宽为 A100 标称真实数据。三层对比的“快慢剪刀差”才是本节重点。</p>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/3-8-GPU%E7%9A%84%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B.png"
+          alt="图 3-8：GPU 内存层次模型：左侧为寄存器、共享内存、L2、全局内存的容量与访问周期对比表，右侧为 GA100 裸片照片标注 SM 区域、L2 区域与 HBM 物理接口（PHY）">
+        <figcaption><b>图 3-8 · GPU 的内存层次模型。</b>左：各层访问速度（SM 内约 20 拍量级 vs L2/全局 200–300 拍，出自课程原文引用的 CS336 数据）；右：GA100 裸片上绿色 SM 区域、蓝色 L2 区域、边缘 HBM PHY（与 HBM 通信的片上物理接口电路，不是板卡外接插座）。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">第 3 章</a>。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">为什么要分这么多层？——物理规律 + 两条局部性</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>物理原因：距离就是时间</h3>
+          <p>速度上限是光速/电信号传播速度：片上（On-Chip）通信延迟远低于片外（Off-Chip）。越靠近计算核心的存储越快，但芯片面积有限、SRAM 贵，容量就小；越远离核心，容量越大、速度越低。分层是用“贵的少放、便宜的堆量”同时满足速度与容量。</p>
+        </div>
+        <div class="qa-card">
+          <h3>行为原因：数据有“回头率”</h3>
+          <p><strong>时间局部性</strong>：刚访问过的数据很可能再被访问（如循环中反复用的权重）→ 交给 L2 缓存自动留住；
+          <strong>空间局部性</strong>：相邻数据很可能一起被访问（如矩阵同一行的元素）→ 交给共享内存，由程序手动把分块（Tiling）数据整批加载进来。</p>
+        </div>
+      </div>
+      <p class="note">
+        <strong>后果有多严重？</strong>原文点破了关键：如果一段计算的依赖数据都在全局内存，SM 可能<strong>无活可干</strong>——
+        矩阵乘的部分单元早已算完，只能空转等 200–300 拍外的数据，利用率上不去。
+        “思考内存架构”就是在回答：<strong>怎样让数据尽量待在金字塔上层，让计算永远有数可吃。</strong>
+        顺带一提常量内存（Constant Memory）的广播特性：一次读取可同时喂给一个 Warp 的 32 个线程。
+      </p>
+
+      <h3 class="section-subhead">GPU 内存 vs CPU 内存：还是那两种哲学</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>特性</th><th>GPU（A100）</th><th>CPU（Xeon，至强服务器 CPU）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>主存带宽</td><td><strong>2 TB/s</strong>（HBM）</td><td>数百 GB/s（Xeon 6 级别，真实量级对比）</td></tr>
+            <tr><td>缓存控制</td><td>共享内存<strong>手动控制</strong>，程序员显式搬数据</td><td>缓存完全自动（硬件与一致性协议接管）</td></tr>
+            <tr><td>线程寄存器</td><td><a class="inline-link" href="https://forums.developer.nvidia.com/t/whats-the-max-register-number-that-causes-slowdown/234969" target="_blank" rel="noreferrer">255 个/线程</a></td><td>x86-64 通用寄存器 16 个/线程</td></tr>
+            <tr><td>延迟策略</td><td>靠 Warp 切换<strong>隐藏延迟</strong>，容忍高延迟</td><td><strong>降低延迟至上</strong>（预取、大缓存、预测）</td></tr>
+            <tr><td>内存模型</td><td>共享内存<strong>显式同步</strong></td><td>缓存一致性协议自动维护</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="formula-details">
+        <summary>回扣第 2 章：内存墙是怎么从这座金字塔里长出来的</summary>
+        <p>
+          <strong>内存墙（memory wall）</strong>：历年硬件趋势里，<strong>显存带宽的增长速度远落后于算力的增长速度</strong>——
+          计算单元翻倍一代接一代，搬运数据的管道却扩得慢。于是“能不能喂饱计算单元”成为主要矛盾。
+          第 2 章的 Roofline 拐点就是这个矛盾的量化：<span class="formula-inline">拐点 = 峰值算力 ÷ 带宽 = 312 ÷ 1.6 ≈ 195 FLOP/Byte</span>
+          （A100 40GB 口径；80GB PCIe 版带宽约 1.935 TB/s，拐点 ≈ 312 ÷ 1.935 ≈ 161，同样低得可怜——LLM Decode 的算术强度 AI（Arithmetic Intensity，每搬 1 字节能做几次浮点运算；这里的 AI 不是“人工智能”）≈1，无论如何都够不着）。
+          Decode 每一步都要下到金字塔最底层把整份权重和每条请求各自的 KV Cache 搬上来，算力再强也只能等——
+          <strong>“带宽增长落后于算力”落到执行层，就是“计算单元常常因等待数据而空闲”。</strong>
+        </p>
+      </details>
+
+      <p class="takeaway">分层是物理规律的妥协：近快贵小、远慢便宜大；优化 = 让数据尽量留在上层，让带宽只搬非搬不可的东西。</p>
+    </section>
+
+    <!-- ==================== 08 · LLM inference on GPU ==================== -->
+    <section class="lesson" id="inference">
+      <div class="section-head">
+        <div class="section-index">08 · Inference on silicon</div>
+        <h2>LLM 推理落在 GPU 上：Prefill 吃算力，Decode 吃带宽</h2>
+        <p class="lead-copy">零件都认识了，把第 2 章的请求放回这台机器上跑一遍。先回答“为什么离不开 GPU”，四条理由逐条看：</p>
+        <ul class="mini-list">
+          <li><strong>① 推理的本质是海量矩阵运算</strong>：Transformer 每层都是矩阵乘法——<a class="inline-link" href="chapter-1-llm-intro.html#attention">注意力的 Q×Kᵀ</a>、加权求和、各层线性投影和 FFN（Feed-Forward Network，前馈网络：注意力之后再对每个 token 做两层变换的网络块）。简单乘加的海量重复，正对 GPU 数千计算单元的口粮；CPU 几十个重逻辑核心串行处理会慢几个数量级。</li>
+          <li><strong>② 需要极高显存带宽</strong>：70B 模型 FP16 权重约 140GB（每个参数 2 字节），每生成一个 token 都要把相关权重从显存搬到计算单元，2TB/s 的 HBM 才勉强喂得起；CPU 主存带宽差一个量级。</li>
+          <li><strong>③ 吞吐掩盖延迟的设计恰好契合推理</strong>：成百上千 token、多个请求可并行；Warp 切换在等访存时立刻调度别的线程，让计算单元和带宽持续满载。</li>
+          <li><strong>④ 生态成熟</strong>：CUDA、cuDNN、PyTorch/TensorFlow，以及针对 GPU 内存层次深度优化的 FlashAttention（减少注意力计算与显存往来的算子）、PagedAttention（像操作系统分页一样管理 KV 显存的算子）。</li>
+        </ul>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>Prefill = <strong>GEMM</strong>（GEneral Matrix-Multiply，通用矩阵×矩阵乘法）→ 算术强度高 → 卡在 <strong>Tensor Core 算力</strong>；
+        Decode（batch=1）= <strong>GEMV</strong>（GEneral Matrix-Vector，通用矩阵×向量乘法，向量是退化的矩阵）→ 每算一个数要搬一堆权重 → 卡在 <strong>HBM 带宽</strong>。
+        LLM 推理 = 计算密集 + 访存密集的双重任务，GPU 两头都占，所以谁也离不开谁。
+      </div>
+
+      <h3 class="section-subhead">一次请求在硬件上的旅程</h3>
+      <div class="multi-flow" aria-label="推理请求的硬件旅程">
+        <div class="flow-step"><strong>① CPU 预处理</strong>模型加载时权重已拷入显存；请求进来后 CPU 完成分词（tokenize，把文本切成 token 编号，第 1 章讲过），准备好 token IDs。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>② 内核启动</strong>CPU 向 GPU 发“启动 Kernel”指令，规定这次要开多大的线程网格与线程块。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>③ PCIe 传输</strong>token IDs 等输入经 PCIe 4.0 x16 通道从主机内存进入显存（全局内存）。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>④ GPU 并行计算</strong>嵌入 → 线性投影生成 Q/K/V → 注意力 → 前馈网络，中间结果留在显存继续参与后续运算。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>⑤ 输出 token</strong>得到下一个 token；自回归循环回到 ②，直到结束。</div>
+      </div>
+
+      <h3 class="section-subhead">矩阵乘法在 SM 里的四步数据流</h3>
+      <p>
+        GPU 的线程调度器先把大矩阵乘（如 <span class="formula-inline">Q×Kᵀ</span>）分解成大量可并行的小任务：
+        输出矩阵 C 切成若干块（Tiles），每块分给一个 Block，Block 内再细分给 Warp，最终每个 Thread 负责结果里的一两个元素。
+        落到一个 SM 内部，数据沿金字塔走一个来回（此过程参考
+        <a class="inline-link" href="https://web.eecs.umich.edu/~fessler/irt/irt/mex/src/fdk/fdk-cuda-wei/doc/" target="_blank" rel="noreferrer">密歇根大学 EECS 文档</a>）：
+      </p>
+      <div class="multi-flow" aria-label="矩阵乘法的四步数据流">
+        <div class="flow-step"><strong>1. 全局内存 → 共享内存</strong>把本块要用的数据从 HBM 一次搬进共享内存，避免反复访问慢速全局内存。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>2. 共享内存 → 寄存器</strong>每个线程从共享内存取自己负责的那份，放进零延迟的寄存器。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>3. 核心计算</strong>CUDA 核心或 Tensor Core 对寄存器里的数据做乘加。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>4. 原路写回</strong>结果从寄存器 → 共享内存 → 全局内存。</div>
+      </div>
+
+      <h3 class="section-subhead">交互：拖滑杆，看瓶颈在算力还是带宽</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>拖动输入长度 N、历史长度 S、并发 batch B（或点预设）</span>
+        <span><b>看：</b>两个阶段各自的算术强度 AI 与判定徽章</span>
+        <span><b>得：</b>batch 能摊薄权重，但摊不掉每条请求自己的 KV Cache——这正是第 2 章“批处理有上限”的硬件解释</span>
+      </div>
+      <div class="infer-layout">
+        <div class="calc-controls">
+          <h3>示意实验台（LLaMA-7B 口径）</h3>
+          <p>
+            沿用第 2 章的记账口径以便对照：线性权重约 <strong>13GB</strong>（FP16/BF16，每个数 2 字节）；
+            每 token 线性层计算约 <strong>13 GFLOPs</strong>；每条请求每 token 的 KV 约 <strong>524,288 B（=0.5 MiB，即第 2、4 章的同一数）</strong>；
+            硬件按 <strong>A100 40GB：312 TFLOP/s、1.6 TB/s、拐点 195 FLOP/Byte</strong>。
+            <br><strong>本实验台为构造示意</strong>：忽略注意力计算与激活搬运，公式比第 2 章更简化，数值只用于判断瓶颈方向。
+          </p>
+          <div class="slider-row">
+            <label for="inferN"><span>Prefill 输入长度 N（token）</span><output id="inferNOut">1024</output></label>
+            <input type="range" id="inferN" min="32" max="6000" step="32" value="1024">
+          </div>
+          <div class="slider-row">
+            <label for="inferS"><span>Decode 历史长度 S（token）</span><output id="inferSOut">1024</output></label>
+            <input type="range" id="inferS" min="128" max="6000" step="128" value="1024">
+          </div>
+          <div class="slider-row">
+            <label for="inferB"><span>并发 batch B（请求数）</span><output id="inferBOut">1</output></label>
+            <input type="range" id="inferB" min="1" max="128" step="1" value="1">
+          </div>
+          <div class="preset-row" aria-label="预设场景">
+            <button class="preset active" type="button" data-infer="chat">单用户问答：N=1024，S=1024，B=1</button>
+            <button class="preset" type="button" data-infer="long">长文档：N=5000，S=5000，B=1</button>
+            <button class="preset" type="button" data-infer="serving">高并发：N=2048，S=1024，B=64</button>
+          </div>
+        </div>
+        <div class="calc-output">
+          <div class="calc-card">
+            <div class="calc-card-head">
+              <h3>Prefill · GEMM（矩阵×矩阵）</h3>
+              <span class="badge" id="pfBadge">—</span>
+            </div>
+            <p>N 个 token 拼成一个大矩阵一次算完：FLOPs = N×13G，显存只搬一遍 13GB 权重 → AI ≈ N FLOP/Byte，随 N 线性增长（记号 O(N)：规模 n 翻倍、工作量也翻倍的线性增长）。</p>
+            <div class="calc-kpis">
+              <div class="calc-kpi"><span class="v" id="pfFlops">—</span><span class="l">FLOPs（一次）</span></div>
+              <div class="calc-kpi"><span class="v" id="pfBytes">—</span><span class="l">显存流量（估）</span></div>
+              <div class="calc-kpi"><span class="v" id="pfAi">—</span><span class="l">算术强度 AI</span></div>
+            </div>
+            <div class="bottleneck-verdict" id="pfVerdict">—</div>
+          </div>
+          <div class="calc-card">
+            <div class="calc-card-head">
+              <h3>Decode · GEMV（矩阵×向量）</h3>
+              <span class="badge" id="dcBadge">—</span>
+            </div>
+            <p>每步每请求只输入 1 个 token——权重矩阵乘的是“列向量”，退化成 GEMV：FLOPs = B×13G，但每步仍要读 13GB 权重 + B×S×0.52 MB（524,288 B）的 KV Cache。</p>
+            <div class="calc-kpis">
+              <div class="calc-kpi"><span class="v" id="dcFlops">—</span><span class="l">FLOPs（每步）</span></div>
+              <div class="calc-kpi"><span class="v" id="dcBytes">—</span><span class="l">显存流量（每步）</span></div>
+              <div class="calc-kpi"><span class="v" id="dcAi">—</span><span class="l">算术强度 AI</span></div>
+            </div>
+            <div class="kv-bar">
+              <span>本步搬运</span>
+              <span class="kv-track"><i class="w" id="kvW"></i><i class="k" id="kvK"></i></span>
+            </div>
+            <p class="mode-text" style="margin:6px 0 0">深色 = KV Cache（<span id="kvShare">—</span> 来自各请求自己的历史）</p>
+            <div class="bottleneck-verdict" id="dcVerdict">—</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>为什么 batch 大了仍摊不掉 KV？</strong>批处理的魔法在于“同一份权重一次读进来，B 个请求共用”——权重这一项被摊薄了 B 倍。
+        但 KV Cache 是<strong>每条请求自己的对话历史</strong>，请求之间互不共享（除前缀缓存命中的公共开头），B 个请求就是 B 份 KV，读多少算多少。
+        公式上看：B→∞ 时 AI 的上限 ≈ 13GB ÷（S × 0.52 MB）≈ 24,800 ÷ S。S=1024 时上限只有约 24，S=3000 时约 8.3
+        （第 2 章的公式把注意力的那部分计算量也算进去，给出 ≈9.2——口径不同、结论相同，都是远低于拐点 195）——离拐点都远得很。<strong>这就是第 2 章“批处理有上限”的硬件根源：瓶颈从“权重搬运”平移到了“KV 搬运”，而搬运都要过 HBM 这根独木桥。</strong>
+        工程上的对策也由此而来：量化（每字节装更多信息）、GQA（减少 KV 份数）、PagedAttention（管好 KV 显存）、连续批处理（见缝插针提高利用率）。
+      </p>
+
+      <h3 class="section-subhead">两阶段总账（原文 §4.4 总结表）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>阶段</th><th>核心任务</th><th>计算类型</th><th>GPU 瓶颈</th><th>关键优化</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Prefill</strong></td><td>处理输入 prompt</td><td><strong>计算密集型</strong>（GEMM）</td><td>Tensor Core 算力</td><td>最大化并行度，用好矩阵乘法实现</td></tr>
+            <tr><td><strong>Decode</strong></td><td>逐 token 生成</td><td><strong>内存密集型</strong>（GEMV）</td><td>显存带宽（HBM）</td><td>KV Cache、量化、Continuous Batching（连续批处理：请求随到随进批次）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="takeaway">Prefill 把 Tensor Core 算到打嗝，Decode 把 HBM 搬到喘气——同一次请求，先撞算力墙，再撞带宽墙。</p>
+    </section>
+
+    <!-- ==================== 09 · Quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>6 道题，检查硬件账算明白了没有</h2>
+        <p class="lead-copy">先自己选，再看反馈。答错没关系，反馈会指出该回哪一节重看。做完看下方参考答案与术语小抄。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+
+      <details class="formula-details answer-key">
+        <summary>原文 §5.2 三道测试题 · 参考答案（比原文更结构化的展开）</summary>
+        <ol>
+          <li>
+            <strong>LLM 推理的几个阶段分别是什么，各有什么特点？为什么 GPU 成为 LLM 推理的主要工具？</strong>
+            <ol>
+              <li><strong>预处理</strong>：CPU 分词、组织输入，经 PCIe 把 token IDs 送入显存——不在 GPU 热点路径上。</li>
+              <li><strong>Prefill</strong>：一次并行处理整段输入（GEMM，矩阵×矩阵），计算密集，吃 Tensor Core 算力，产出第 1 个 token 并建立 KV Cache；决定 TTFT（Time To First Token，首 token 等待时间，第 2 章概念）。</li>
+              <li><strong>Decode</strong>：自回归逐 token 生成（GEMV，矩阵×向量），每步读全部权重 + KV Cache，访存密集，瓶颈在 HBM 带宽；决定 TPOT（Time Per Output Token，平均每个后续 token 的耗时，第 2 章概念）。</li>
+              <li><strong>为什么是 GPU</strong>：①运算本质是海量简单乘加，对上千计算单元 + Tensor Core；②每 token 要搬的权重巨大，需要 ~2TB/s 的 HBM 带宽；③吞吐型设计 + Warp 切换正好掩盖访存延迟；④CUDA/框架/算子生态成熟。CPU 核心少、主存带宽低一个量级，慢几个数量级。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>简述 CPU 与 GPU 在架构设计上的本质区别，并说明为何 GPU 适合深度学习中的矩阵运算。</strong>
+            <ol>
+              <li><strong>面积分配</strong>：CPU 把大部分晶体管给控制逻辑（乱序、分支预测、推测执行）和大缓存；GPU 只留极少控制逻辑，其余全是 ALU/Tensor Core。</li>
+              <li><strong>优化目标</strong>：CPU 优化延迟（单任务最快），核心少而强（4–64）；GPU 优化吞吐（整体最快），核心多而简（数千），靠海量线程切换隐藏访存延迟。</li>
+              <li><strong>为何适合矩阵运算</strong>：矩阵乘 = 大量彼此独立、模式统一的乘加，无需复杂分支；能同时喂饱 CUDA 核心（通用）与 Tensor Core（MMA 专用），且大矩阵的算术强度高，能连续留在高速层里反复复用搬运进来的数据。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>描述 Prefill 和 Decode 在计算类型、瓶颈资源与典型优化手段上的不同。</strong>
+            <ol>
+              <li><strong>计算类型</strong>：Prefill 是批量 GEMM（N 个 token 一起）；Decode 是逐步 GEMV（每步 1 个向量）。</li>
+              <li><strong>瓶颈</strong>：Prefill 卡在 Tensor Core 算力（AI≈N，长输入时超过拐点 195）；Decode 卡在 HBM 带宽（AI≈1，batch 摊薄权重但摊不掉每请求 KV，第 2 章上限分析）。</li>
+              <li><strong>优化</strong>：Prefill——并行分块/高效 GEMM 实现/用满 Tensor Core、必要时切分长 prompt；Decode——KV Cache 与 PagedAttention、量化、GQA、连续批处理、投机解码（用小模型一次猜多个 token）。</li>
+            </ol>
+          </li>
+        </ol>
+      </details>
+
+      <div class="takeaway-row">
+        <span>GPU = 海量简单工人的吞吐机器</span>
+        <span>108 SM → 6912 CUDA + 432 Tensor</span>
+        <span>Warp：32 线程一辆公交车</span>
+        <span>金字塔越深越慢越便宜</span>
+        <span>Prefill 吃算力 · Decode 吃带宽</span>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>GPU / CPU</dt><dd>Graphics Processing Unit 图形处理器 / Central Processing Unit 中央处理器。GPU 从显卡演化而来，现为 AI 计算主力。</dd></div>
+          <div class="glossary-item"><dt>GPC / TPC / SM</dt><dd>GPU 的三级组织：图形处理簇 → 纹理处理簇 → 流式多处理器（Streaming Multiprocessor）。SM 是独立调度的基本单元。</dd></div>
+          <div class="glossary-item"><dt>CUDA 核心</dt><dd>NVIDIA 对 SM 内 FP32 标量流水线的商品名；通用学名 SP（流处理器）/ALU。AMD 称 Stream Processor，Apple 称 compute cores。</dd></div>
+          <div class="glossary-item"><dt>Tensor Core</dt><dd>矩阵乘累加（MMA）专用电路。A100 为第三代，支持 TF32 与 2:4 结构化稀疏。</dd></div>
+          <div class="glossary-item"><dt>MMA</dt><dd>Matrix Multiply-Accumulate，矩阵乘累加：D = A×B + C，一次完成一小块矩阵的乘和加。</dd></div>
+          <div class="glossary-item"><dt>SFU / RT Core</dt><dd>特殊函数单元（算 sin/exp 等超越函数）/ 光线追踪核心（图形卡专用，A100 没有）。</dd></div>
+          <div class="glossary-item"><dt>SIMT / SIMD</dt><dd>单指令多线程（GPU 执行模型，线程各有状态，Warp 同步发射）/ 单指令多数据（CPU 向量指令如 AVX，共享一条指令地址）。</dd></div>
+          <div class="glossary-item"><dt>Warp / Block / Thread</dt><dd>32 线程的调度束 / 程序员指定、整体落在一个 SM 上的线程组 / 最细执行单元（threadIdx.x 定分工）。</dd></div>
+          <div class="glossary-item"><dt>Warp Divergence</dt><dd>线程束分化：同束内走了不同分支，硬件只能按路径串行执行、掩码屏蔽非活跃线程，耗时≈两路径之和。</dd></div>
+          <div class="glossary-item"><dt>Mask（掩码）</dt><dd>硬件里的“开关位图”：标记本拍哪些线程真正生效，被屏蔽的线程不执行也不写回。</dd></div>
+          <div class="glossary-item"><dt>Kernel（内核）</dt><dd>提交给 GPU 并行执行的函数；启动时规定线程网格/线程块规模。</dd></div>
+          <div class="glossary-item"><dt>HBM / DRAM / SRAM</dt><dd>高带宽显存（多层 DRAM 堆叠、贴近 GPU 封装）/ 动态随机存储器（需刷新、密度高）/ 静态随机存储器（快、贵，用于寄存器与缓存）。</dd></div>
+          <div class="glossary-item"><dt>PCIe / NVLink</dt><dd>主机↔显卡的总线标准 / NVIDIA 的 GPU↔GPU 高速互连。A100 用 PCIe 4.0 x16 + NVLink 桥。</dd></div>
+          <div class="glossary-item"><dt>L1 / L2 / 共享内存</dt><dd>片上缓存层级：L1+共享 192KB/SM（共享最多配 164KB，程序手动用）；L2 40MB 全芯片共享（数据总枢纽）。</dd></div>
+          <div class="glossary-item"><dt>Tiling（分块）</dt><dd>把大矩阵切成能装进共享内存/寄存器的小砖块逐块计算，减少对全局内存的重复访问。</dd></div>
+          <div class="glossary-item"><dt>时间 / 空间局部性</dt><dd>刚用过的还会再用（缓存权重）/ 相邻的会一起用（整行加载）。多级存储存在的理由。</dd></div>
+          <div class="glossary-item"><dt>TF32 / BF16 / FP16 / FP32 / FP64 / INT8</dt><dd>数值格式：TF32=8 位指数+10 位尾数（Tensor Core 内部）；BF16=1+8+7；FP16=1+5+10；FP32=1+8+23；FP64 双精度；INT8 8 位整数。</dd></div>
+          <div class="glossary-item"><dt>TOPS / TFLOPS</dt><dd>每秒万亿次运算（常指标整数）/ 每秒万亿次浮点运算。量口径不同，别直接混比。</dd></div>
+          <div class="glossary-item"><dt>2:4 结构化稀疏</dt><dd>每 4 个连续权重最多 2 个非零，硬件跳过零值使标称吞吐翻倍；需按模式剪枝+微调，LLM 推理少用。</dd></div>
+          <div class="glossary-item"><dt>ECC / ASIC</dt><dd>Error-Correcting Code 纠错码内存（数据中心刚需）/ 专用集成电路（为单一任务定制的芯片，早期图形芯片即此类）。</dd></div>
+          <div class="glossary-item"><dt>T&amp;L / CGA / VGA</dt><dd>Transform &amp; Lighting 几何变换与光照计算 / 1981 年 16 色显示卡 / 1987 年 256 色显示标准——都是历史名词。</dd></div>
+          <div class="glossary-item"><dt>CUDA / GPGPU / cuDNN</dt><dd>NVIDIA 的 GPU 通用计算平台（2006）/ 用 GPU 做通用计算的思想 / NVIDIA 深度神经网络加速库。</dd></div>
+          <div class="glossary-item"><dt>GEMM / GEMV</dt><dd>GEneral Matrix-Multiply 通用矩阵×矩阵 / GEneral Matrix-Vector 通用矩阵×向量。Prefill 偏 GEMM，Decode 偏 GEMV。</dd></div>
+          <div class="glossary-item"><dt>O(N) / O(N²)</dt><dd>大 O 记号：描述工作量随规模 N 的增长趋势。O(N) 线性，O(N²) 平方（如注意力对 N 个 token 两两打分）。</dd></div>
+          <div class="glossary-item"><dt>Roofline / 拐点 / AI</dt><dd>第 2 章工具：性能上限 = min(峰值算力, AI×带宽)；拐点 = 312/1.6 ≈ 195 FLOP/Byte（A100 40GB 口径）。</dd></div>
+          <div class="glossary-item"><dt>内存墙（memory wall）</dt><dd>显存带宽增长长期落后于算力增长，使“喂数据”而非“算”成为瓶颈——Decode 慢的物理根源。</dd></div>
+          <div class="glossary-item"><dt>KV Cache / GQA / PagedAttention</dt><dd>历史 token 的 K/V 缓存（第 2 章）/ 多头共享 K/V 以减小缓存 / 像操作系统分页一样管理 KV 显存的算子。</dd></div>
+          <div class="glossary-item"><dt>Continuous Batching</dt><dd>连续批处理：请求完成即退出、新请求随时补入同一批次，提高 SM 与带宽利用率。</dd></div>
+          <div class="glossary-item"><dt>投机解码</dt><dd>用小模型/草稿一次猜多个 token，大模型并行验证——把 Decode 的若干 GEMV 步骤攒成类 GEMM，缓解带宽瓶颈（后续章节详讲）。</dd></div>
+        </dl>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part I 第 3 章</span>
+      <span class="footer-links">
+        <a href="chapter-2-inference-intro.html">上一章：推理入门</a>
+        ·
+        <a href="chapter-4-kv-cache.html">下一章：KV Cache</a>
+        ·
+        <a href="README.md">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://datawhalechina.github.io/diy-llm/chapter6/chapter6_GPU%E5%92%8CGPU%E7%9B%B8%E5%85%B3%E7%9A%84%E4%BC%98%E5%8C%96.html" target="_blank" rel="noreferrer">延伸阅读：GPU 相关优化</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      /* ---------- 01 · warm-up guess ---------- */
+      const guessCard = $("#guessCard");
+      if (guessCard) {
+        $$("[data-guess]", guessCard).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            guessCard.classList.add("revealed");
+            $$("[data-guess]", guessCard).forEach((b) => b.setAttribute("disabled", ""));
+            if (btn.dataset.guess === "2") {
+              btn.style.opacity = "1";
+              btn.style.borderColor = "var(--accent)";
+            }
+          });
+        });
+      }
+
+      /* ---------- 03 · lane race (教学示意) ---------- */
+      const RACE_TOTAL = 1000;
+      const RACE = {
+        cpu: { perTick: 8, latency: 1 },
+        gpu: { perTick: 64, latency: 4 }
+      };
+      const raceGo = $("#raceGo");
+      const raceResetBtn = $("#raceReset");
+      const raceStatus = $("#raceStatus");
+      let raceTimer = 0;
+
+      function raceDone(model) {
+        return Math.ceil(RACE_TOTAL / model.perTick) - 1 + model.latency;
+      }
+      function raceCount(model, tick) {
+        if (tick < model.latency) return 0;
+        return Math.min(RACE_TOTAL, (tick - model.latency + 1) * model.perTick);
+      }
+
+      function renderRace(tick) {
+        const cpuDone = raceDone(RACE.cpu);
+        const gpuDone = raceDone(RACE.gpu);
+        const cpuCount = raceCount(RACE.cpu, tick);
+        const gpuCount = raceCount(RACE.gpu, tick);
+        $("#raceCpuFill").style.width = `${(cpuCount / RACE_TOTAL) * 100}%`;
+        $("#raceGpuFill").style.width = `${(gpuCount / RACE_TOTAL) * 100}%`;
+        $("#raceCpuCount").textContent = `${cpuCount} / ${RACE_TOTAL}`;
+        $("#raceGpuCount").textContent = `${gpuCount} / ${RACE_TOTAL}`;
+        if (tick >= RACE.cpu.latency) $("#raceFirstCpu").textContent = `CPU 出第 1 个结果：第 ${RACE.cpu.latency} 拍`;
+        if (tick >= RACE.gpu.latency) $("#raceFirstGpu").textContent = `GPU 出第 1 个结果：第 ${RACE.gpu.latency} 拍`;
+        if (tick >= cpuDone) $("#raceDoneCpu").textContent = `CPU 全部做完：第 ${cpuDone} 拍`;
+        if (tick >= gpuDone) $("#raceDoneGpu").textContent = `GPU 全部做完：第 ${gpuDone} 拍`;
+        return tick >= cpuDone && tick >= gpuDone;
+      }
+
+      function stopRace() {
+        if (raceTimer) { window.clearInterval(raceTimer); raceTimer = 0; }
+      }
+
+      function startRace() {
+        stopRace();
+        renderRace(0);
+        raceStatus.textContent = "赛跑中：注意「第 1 个结果」和「全部做完」两个徽章出现的先后。";
+        raceGo.disabled = true;
+        let tick = 0;
+        raceTimer = window.setInterval(() => {
+          tick += 1;
+          const finished = renderRace(tick);
+          if (finished) {
+            stopRace();
+            raceStatus.textContent = "CPU 先交出第一个结果（延迟低），GPU 先交出全部结果（吞吐高）。";
+            raceGo.disabled = false;
+          }
+        }, 40);
+      }
+
+      function resetRace() {
+        stopRace();
+        $("#raceCpuFill").style.width = "0%";
+        $("#raceGpuFill").style.width = "0%";
+        $("#raceCpuCount").textContent = `0 / ${RACE_TOTAL}`;
+        $("#raceGpuCount").textContent = `0 / ${RACE_TOTAL}`;
+        $("#raceFirstCpu").textContent = "CPU 出第 1 个结果：—";
+        $("#raceFirstGpu").textContent = "GPU 出第 1 个结果：—";
+        $("#raceDoneCpu").textContent = "CPU 全部做完：—";
+        $("#raceDoneGpu").textContent = "GPU 全部做完：—";
+        raceStatus.textContent = "等待开始。";
+        raceGo.disabled = false;
+      }
+
+      if (raceGo) raceGo.addEventListener("click", startRace);
+      if (raceResetBtn) raceResetBtn.addEventListener("click", resetRace);
+      if (raceGo) renderRace(0);
+
+      /* ---------- 04 · A100 drill ---------- */
+      const drillLevels = $$("#drillTree .drill-level");
+      const drillNext = $("#drillNext");
+      const drillResetBtn = $("#drillReset");
+      const drillStatus = $("#drillStatus");
+      let drillIdx = 0;
+      const drillStatusText = [
+        "当前已看到：芯片层（1 颗 GA100，542 亿晶体管）。",
+        "当前已看到：GPC 层 —— 7 个图形处理簇。",
+        "当前已看到：TPC 层 —— 54 个纹理处理簇（每 GPC 7 或 8 个）。",
+        "当前已看到：SM 层 —— 54 × 2 = 108 个流式多处理器。",
+        "拆到底了：108 × 64 = 6,912 个 CUDA 核心；108 × 4 = 432 个 Tensor Core。"
+      ];
+      function renderDrill() {
+        drillLevels.forEach((level, idx) => {
+          level.classList.toggle("open", idx <= drillIdx);
+          level.classList.toggle("current", idx === drillIdx);
+        });
+        drillStatus.textContent = drillStatusText[drillIdx];
+        drillNext.disabled = drillIdx >= drillLevels.length - 1;
+      }
+      if (drillNext) {
+        drillNext.addEventListener("click", () => {
+          if (drillIdx < drillLevels.length - 1) { drillIdx += 1; renderDrill(); }
+        });
+        drillResetBtn.addEventListener("click", () => { drillIdx = 0; renderDrill(); });
+        renderDrill();
+      }
+
+      /* ---------- 05 · 2:4 sparse toggle ---------- */
+      const sparseGroups = [
+        [0.72, 0, 0.31, 0],
+        [0, 0.55, 0, 0.18],
+        [0.44, 0.09, 0, 0],
+        [0, 0, 0.63, 0.27],
+        [0.81, 0, 0, 0.46],
+        [0.12, 0.67, 0, 0]
+      ];
+      const sparseGrid = $("#sparseGrid");
+      const sparseToggle = $("#sparseToggle");
+      const sparseThroughput = $("#sparseThroughput");
+      let sparseOn = false;
+      function renderSparse() {
+        if (!sparseGrid) return;
+        sparseGrid.innerHTML = sparseGroups.map((group) => `
+          <div class="sparse-group">
+            ${group.map((value) => {
+              const isZero = value === 0;
+              let cls = "sparse-cell";
+              let label = value === 0 ? "0" : value.toFixed(2);
+              if (isZero) cls += sparseOn ? " skip" : " zero";
+              if (isZero && sparseOn) label = "跳过";
+              return `<span class="${cls}">${label}</span>`;
+            }).join("")}
+          </div>
+        `).join("");
+        sparseThroughput.textContent = sparseOn
+          ? "FP16 吞吐：2:4 稀疏标称 624 TFLOPS（前提是权重真的长成 2:4）"
+          : "FP16 吞吐：稠密 312 TFLOPS（默认模式，0 也参与乘加）";
+        sparseToggle.textContent = sparseOn ? "关闭稀疏，回到稠密" : "打开 2:4 稀疏";
+      }
+      if (sparseToggle) {
+        sparseToggle.addEventListener("click", () => { sparseOn = !sparseOn; renderSparse(); });
+        renderSparse();
+      }
+
+      /* ---------- 06 · warp bus ---------- */
+      const warpGrid = $("#warpGrid");
+      const warpPhase = $("#warpPhase");
+      const warpCost = $("#warpCost");
+      const warpBranch = $("#warpBranch");
+      const warpUniform = $("#warpUniform");
+      const warpReset = $("#warpReset");
+      let warpTimers = [];
+      let warpBusy = false;
+
+      function warpCells() {
+        if (!warpGrid) return [];
+        warpGrid.innerHTML = Array.from({ length: 32 }, (_, i) =>
+          `<span class="wcell" data-t="${i}">t${i}</span>`).join("");
+        return $$("span", warpGrid);
+      }
+      function setWarpCells(cells, predicate, cls) {
+        cells.forEach((cell, i) => {
+          if (predicate(i)) cell.classList.add(cls);
+        });
+      }
+      function clearWarpState() {
+        warpTimers.forEach((t) => window.clearTimeout(t));
+        warpTimers = [];
+        warpBusy = false;
+        warpCells();
+        warpPhase.innerHTML = `<span class="badge">状态：全体待命，执行公共指令。</span>`;
+        warpCost.textContent = "";
+        [warpBranch, warpUniform, warpReset].forEach((b) => { if (b) b.disabled = false; });
+      }
+      function warpLock() {
+        warpBusy = true;
+        [warpBranch, warpUniform].forEach((b) => { if (b) b.disabled = true; });
+      }
+      function runDivergence() {
+        if (warpBusy) return;
+        warpLock();
+        const cells = warpCells();
+        warpPhase.innerHTML = `<span class="badge accent">第 1 阶段：执行 if 路径</span><span class="mode-text">奇数线程 t1/t3/… 被掩码屏蔽（灰虚线），不生效但仍占这一拍。</span>`;
+        setWarpCells(cells, (i) => i % 2 === 0, "run");
+        setWarpCells(cells, (i) => i % 2 === 1, "mask");
+        warpTimers.push(window.setTimeout(() => {
+          cells.forEach((cell, i) => {
+            cell.classList.remove("run", "mask");
+            cell.classList.add(i % 2 === 1 ? "alt" : "mask");
+          });
+          warpPhase.innerHTML = `<span class="badge ok">第 2 阶段：串行执行 else 路径</span><span class="mode-text">这回轮到偶数线程被掩码屏蔽。</span>`;
+        }, 1100));
+        warpTimers.push(window.setTimeout(() => {
+          warpPhase.innerHTML = `<span class="badge accent">if 路径</span><span class="mode-text">＋</span><span class="badge ok">else 路径</span><span class="mode-text">串行相加</span>`;
+          warpCost.textContent = "本 Warp 耗时 ≈ 两条路径之和；两条路径一样长时，性能接近减半（示意）。";
+          [warpBranch, warpUniform].forEach((b) => { if (b) b.disabled = false; });
+          warpBusy = false;
+        }, 2200));
+      }
+      function runUniform() {
+        if (warpBusy) return;
+        warpLock();
+        const cells = warpCells();
+        setWarpCells(cells, () => true, "run");
+        warpPhase.innerHTML = `<span class="badge accent">单一路径：32 线程同拍执行同一分支</span>`;
+        warpTimers.push(window.setTimeout(() => {
+          warpCost.textContent = "对照组：同分支时耗时 = 一条路径。与「制造分支」对比即知分岔的代价。";
+          [warpBranch, warpUniform].forEach((b) => { if (b) b.disabled = false; });
+          warpBusy = false;
+        }, 900));
+      }
+      if (warpBranch) {
+        warpBranch.addEventListener("click", runDivergence);
+        warpUniform.addEventListener("click", runUniform);
+        warpReset.addEventListener("click", clearWarpState);
+        warpCells();
+      }
+
+      /* ---------- 07 · memory tower ---------- */
+      $$("#memStack .mem-level").forEach((level) => {
+        level.setAttribute("tabindex", "0");
+        level.setAttribute("role", "button");
+        level.setAttribute("aria-expanded", "false");
+        const flip = () => {
+          const open = level.classList.toggle("open");
+          level.setAttribute("aria-expanded", String(open));
+        };
+        level.addEventListener("click", flip);
+        level.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(); }
+        });
+      });
+
+      /* ---------- 08 · inference simulator ---------- */
+      const SIM = { weightBytes: 13e9, flopsPerToken: 13e9, kvPerToken: 524288, ridge: 195 };
+      const inferN = $("#inferN");
+      const inferS = $("#inferS");
+      const inferB = $("#inferB");
+      const inferPresets = $$("[data-infer]");
+
+      function fmtGf(x) {
+        if (x >= 1e12) return `${(x / 1e12).toFixed(x / 1e12 >= 100 ? 0 : 1)} TFLOPs`;
+        return `${(x / 1e9).toFixed(1)} GFLOPs`;
+      }
+      function fmtGb(x) { return `${(x / 1e9).toFixed(2)} GB`; }
+      function fmtAi(ai) {
+        if (ai >= 1000) return Math.round(ai).toLocaleString("en-US");
+        if (ai >= 100) return ai.toFixed(0);
+        if (ai >= 10) return ai.toFixed(1);
+        return ai.toFixed(2);
+      }
+
+      function renderInfer() {
+        if (!inferN) return;
+        const n = Number(inferN.value);
+        const s = Number(inferS.value);
+        const b = Number(inferB.value);
+        $("#inferNOut").textContent = String(n);
+        $("#inferSOut").textContent = String(s);
+        $("#inferBOut").textContent = String(b);
+
+        const pf = { flops: n * SIM.flopsPerToken, bytes: SIM.weightBytes };
+        pf.ai = pf.flops / pf.bytes;
+        $("#pfFlops").textContent = fmtGf(pf.flops);
+        $("#pfBytes").textContent = fmtGb(pf.bytes);
+        $("#pfAi").textContent = fmtAi(pf.ai);
+        const pfCompute = pf.ai >= SIM.ridge;
+        const pfBadge = $("#pfBadge");
+        pfBadge.textContent = pfCompute ? "compute-bound：等算力" : "memory-bound：等数据";
+        pfBadge.className = `badge ${pfCompute ? "warm" : "accent"}`;
+        $("#pfVerdict").innerHTML = pfCompute
+          ? `<strong>N=${n} ≥ 拐点 195：</strong>矩阵×矩阵（GEMM）算术强度足够高，每搬 1 字节能算 ${fmtAi(pf.ai)} 次，瓶颈在 <strong>Tensor Core 算力</strong>——优化方向是用好矩阵乘法并行度。`
+          : `<strong>N=${n} < 拐点 195：</strong>prompt 太短，一遍权重的搬运相对计算量太贵，此时 Prefill 也<strong>受带宽限制</strong>——“Prefill 必是计算密集”只对长输入成立。`;
+
+        const dc = {
+          flops: b * SIM.flopsPerToken,
+          bytes: SIM.weightBytes + b * s * SIM.kvPerToken
+        };
+        dc.ai = dc.flops / dc.bytes;
+        $("#dcFlops").textContent = fmtGf(dc.flops);
+        $("#dcBytes").textContent = fmtGb(dc.bytes);
+        $("#dcAi").textContent = fmtAi(dc.ai);
+        const dcCompute = dc.ai >= SIM.ridge;
+        const dcBadge = $("#dcBadge");
+        dcBadge.textContent = dcCompute ? "compute-bound：等算力" : "memory-bound：等带宽";
+        dcBadge.className = `badge ${dcCompute ? "warm" : "accent"}`;
+        const kvBytes = b * s * SIM.kvPerToken;
+        const kvShare = kvBytes / dc.bytes;
+        $("#kvW").style.width = `${(1 - kvShare) * 100}%`;
+        $("#kvK").style.width = `${kvShare * 100}%`;
+        $("#kvShare").textContent = `${(kvShare * 100).toFixed(kvShare * 100 >= 10 ? 0 : 1)}%`;
+        const cap = 25000 / s;
+        $("#dcVerdict").innerHTML = dcCompute
+          ? `<strong>罕见情形：</strong>batch=${b}、历史 S=${s} 都很短时，权重被充分摊薄且 KV 很少，AI 越过拐点——但注意 B→∞ 时 AI 上限 = 25000÷S ≈ ${fmtAi(cap)}，${cap >= SIM.ridge ? "刚好够到拐点" : "仍低于 195"}。`
+          : `<strong>每步都在搬：</strong>权重 13GB（被 ${b} 个请求分摊）+ 各请求自己的 KV 共 ${fmtGb(kvBytes)}。AI=${fmtAi(dc.ai)} ${dc.ai < SIM.ridge ? "<" : "≥"} 195，瓶颈在 <strong>HBM 带宽</strong>。即使 B→∞，上限也只有 25000÷S ≈ ${fmtAi(cap)}——batch 摊不掉每条请求各自的 KV。`;
+      }
+
+      [inferN, inferS, inferB].forEach((slider) => {
+        if (slider) slider.addEventListener("input", () => {
+          inferPresets.forEach((p) => p.classList.remove("active"));
+          renderInfer();
+        });
+      });
+      const INFER_PRESETS = {
+        chat: { n: 1024, s: 1024, b: 1 },
+        long: { n: 5000, s: 5000, b: 1 },
+        serving: { n: 2048, s: 1024, b: 64 }
+      };
+      inferPresets.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = INFER_PRESETS[btn.dataset.infer];
+          if (!preset) return;
+          inferPresets.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          inferN.value = String(preset.n);
+          inferS.value = String(preset.s);
+          inferB.value = String(preset.b);
+          renderInfer();
+        });
+      });
+      renderInfer();
+
+      /* ---------- 09 · quiz ---------- */
+      const quizData = [
+        {
+          q: "关于 CPU 与 GPU 的设计目标，下面哪句最准确？",
+          options: [
+            "GPU 是更快的 CPU，单任务延迟也更低",
+            "CPU 优化延迟（单任务最快完成），GPU 优化吞吐（所有任务整体最快），GPU 单任务延迟反而更高",
+            "GPU 因为控制逻辑多，所以擅长复杂分支",
+            "CPU 核心数量通常比 GPU 多，只是每个核心更强"
+          ],
+          answer: 1,
+          explain: "见 03 节：CPU 把面积给控制逻辑/分支预测/大缓存以压低单任务延迟；GPU 只留极少控制逻辑、堆数千个简单 ALU，靠海量线程切换隐藏延迟换总吞吐。"
+        },
+        {
+          q: "A100 PCIe 80GB 为什么是 108 个 SM，而不是完整设计的 128 个？",
+          options: [
+            "为了降低功耗故意少留 20 个 SM",
+            "芯片分拣：542 亿晶体管难以 100% 良率，NVIDIA 屏蔽有缺陷的 1 个 GPC 和 2 个 TPC，降级出售",
+            "剩下 20 个 SM 留给了图形渲染",
+            "HBM 堆栈数量限制，只能连 108 个 SM"
+          ],
+          answer: 1,
+          explain: "见 04 节：完整 GA100 设计为 8 GPC / 128 SM；A100 产品禁用 1 个 GPC 与另外 2 个 TPC 后得到 7 GPC / 54 TPC / 108 SM（白皮书口径）。"
+        },
+        {
+          q: "一个 Warp（32 线程）里遇到 if/else 各走一半，硬件实际会发生什么？",
+          options: [
+            "硬件把 Warp 拆成两个 Warp 并行执行，没有损失",
+            "两条路径串行执行：先跑 if、用掩码屏蔽 else 线程，再反过来——Warp 耗时接近两条路径之和，性能接近减半",
+            "GPU 报错，内核崩溃",
+            "非活跃线程自动迁移到其他 SM 上继续跑"
+          ],
+          answer: 1,
+          explain: "见 06 节实验：SM 无法让同一 Warp 一拍执行两条不同指令，只能按路径串行 + 掩码（Mask）屏蔽，这就是 Warp Divergence 的代价来源。"
+        },
+        {
+          q: "关于 A100 的内存层次，下列哪项是正确的？",
+          options: [
+            "共享内存对整块 GPU 所有线程可见，由硬件自动管理",
+            "寄存器文件 256KB/SM，其中每个线程最多可用 255 个寄存器，容量占用直接影响 SM 能驻留的 Warp 数",
+            "L2 缓存（40MB）是每个 SM 私有的",
+            "HBM 带宽约 2TB/s，延迟比 L1 更低"
+          ],
+          answer: 1,
+          explain: "见 07 节：寄存器线程私有（255 个/线程），用量越少可驻留 Warp 越多；共享内存是 Block 级、手动管理；L2 全芯片共享、所有显存流量必经；越远越快是反的——HBM 延迟约 290 拍，远高于 L1。"
+        },
+        {
+          q: "Prefill 与 Decode 在 GPU 上的瓶颈分别是？",
+          options: [
+            "两者都卡在 CPU 调度",
+            "Prefill 卡 HBM 带宽；Decode 卡 Tensor Core 算力",
+            "Prefill 是批量 GEMM、算术强度高，卡 Tensor Core 算力；Decode 是逐步 GEMV、算术强度≈1，卡 HBM 带宽",
+            "两者都卡 Tensor Core 算力，只是时间长短不同"
+          ],
+          answer: 2,
+          explain: "见 08 节：GEMM（矩阵×矩阵）每搬 1 字节能算很多次（AI≈N），越过拐点 195 后是 compute-bound；GEMV（矩阵×向量）每步都要重读整份权重和 KV，AI≈1，是 memory-bound。"
+        },
+        {
+          q: "把 Decode 的 batch 从 1 提到 64，最主要的效果与限制是？",
+          options: [
+            "权重读取被 64 个请求分摊，吞吐上升；但每条请求的 KV Cache 仍要各自读取，长历史下依然是 memory-bound",
+            "所有显存流量都被摊薄 64 倍，Decode 变成 compute-bound",
+            "batch 只影响 Prefill，对 Decode 没有任何作用",
+            "KV Cache 是全局共享的一份，所以完全不需要重复读取"
+          ],
+          answer: 0,
+          explain: "见 08 节：批处理摊薄的是「同一份权重给更多 token 用」，摊不掉「每条请求自己的对话历史 KV」。示意公式下 B→∞ 时 AI 上限 ≈ 25000÷S，S 稍大就远低于拐点——这正是第 2 章批处理上限的硬件解释。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .kpi, .guess-card, .race, .drill, .sparse-demo, .warp-demo, .mem-stack, .infer-layout, .multi-flow, .table-wrap, .timeline, .quiz-list, .takeaway-row, figure.plate");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card, .guess-card, .race, .sparse-demo, .warp-demo, .mem-level, figure.plate");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

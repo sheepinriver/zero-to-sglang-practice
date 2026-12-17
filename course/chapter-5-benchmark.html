@@ -1,0 +1,2727 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 5 章 Benchmark 入门 · 互动精讲</title>
+  <style>
+
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .nowrap { white-space: nowrap; }
+    a { color: var(--accent-deep); }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .formula-inline {
+      font-family: var(--mono);
+      background: #f1f2f4; border: 1px solid #dde0e5;
+      border-radius: 6px; padding: 1px 5px;
+      font-size: .85em; color: #4d5561;
+    }
+    .math {
+      font-family: "Times New Roman", "STIX Two Text", Georgia, serif;
+      font-style: italic;
+      white-space: nowrap;
+    }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .inline-link { text-decoration: none; border-bottom: 1px solid rgba(75, 97, 120, .4); }
+    .inline-link:hover { border-bottom-color: var(--accent-deep); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: ""; width: 26px; height: 1px; background: currentColor;
+    }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.4rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 28px;
+    }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: #858a90;
+    }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      line-height: 1.45;
+    }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .mode-text { color: #5c5f64; font-size: .92rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .howto {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .howto-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .howto p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .one-liner {
+      margin-top: 22px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+      font-size: .98rem;
+    }
+    .one-liner strong { color: var(--accent-deep); }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+
+    /* ---------- Badges & chips ---------- */
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d8dce2; border-radius: 999px;
+      padding: 5px 10px; background: #fff;
+      color: #5e6671; font-size: .78rem;
+    }
+    .badge.accent { border-color: #c5d1df; background: #eef2f6; color: var(--accent-deep); }
+    .badge.ok { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .badge.warm { border-color: #d9d3c8; background: #f5f3ee; color: #6b6254; }
+    .badge.bad { border-color: #d8b9b5; background: #f6efee; color: #7a5550; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid #ccd0d5;
+      border-radius: 999px;
+      background: #fff;
+      padding: 6px 14px;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    /* ---------- Tables ---------- */
+    .table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e1e3e6;
+      font-size: .88rem;
+    }
+    th {
+      background: #eff0f2;
+      color: #5b5f64;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #edeff1;
+      color: var(--accent-deep);
+      font-size: .72rem;
+      vertical-align: middle;
+    }
+    .yes { color: #4f675d; font-weight: 700; }
+    .no { color: #8c8f94; font-weight: 700; }
+
+    /* ---------- Figures ---------- */
+    figure.bench-fig {
+      margin: 24px 0;
+      padding: 18px 18px 14px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fbfbfc, #f4f5f7);
+    }
+    figure.bench-fig img {
+      display: block;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      border-radius: 12px;
+      border: 1px solid #e1e4e8;
+      background: #fff;
+    }
+    figure.bench-fig figcaption {
+      margin-top: 11px;
+      text-align: center;
+      color: #6a7180;
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+    figure.bench-fig figcaption a { color: var(--accent-deep); text-decoration: none; }
+    figure.bench-fig figcaption a:hover { text-decoration: underline; }
+
+    /* ---------- Triage cards ---------- */
+    .triage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .triage-card {
+      position: relative;
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .triage-card .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: .74rem;
+      font-weight: 700;
+    }
+    .triage-card.cap { border-top: 4px solid var(--violet); }
+    .triage-card.cap .tag { background: #f1f0f3; color: var(--violet); }
+    .triage-card.load { border-top: 4px solid var(--accent); }
+    .triage-card.load .tag { background: var(--blue-soft); color: var(--accent-deep); }
+    .triage-card h3 { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 6px; }
+    .triage-card p { margin: 0 0 8px; color: #5e6671; font-size: .9rem; }
+    .triage-card .qa {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #d5d8dd;
+      font-size: .84rem;
+      color: #686c72;
+    }
+    .triage-card .qa b { color: var(--ink); }
+    .triage-verdict {
+      display: grid; gap: 8px; margin: 12px 0 0;
+    }
+    .triage-verdict button {
+      text-align: left;
+      border: 1px solid #d6dae0; border-radius: 12px;
+      background: #fafafa; padding: 10px 13px;
+      color: #59616d; font-size: .86rem; cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, color .2s ease;
+    }
+    .triage-verdict button:hover { border-color: var(--accent); }
+    .triage-verdict button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .triage-result {
+      margin: 12px 0 0; padding: 13px 15px;
+      border-radius: 13px; background: #f3f6f9; border: 1px solid #d8e0e8;
+      color: #414c5c; font-size: .88rem; line-height: 1.6; min-height: 3em;
+    }
+    .triage-result b { color: var(--accent-deep); }
+
+    /* ---------- Q&A cards / flow ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.12rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #d9dbde;
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow {
+      display: flex; align-items: center;
+      color: #85898f;
+      font-size: 1.1rem;
+    }
+
+    /* ---------- Controls & sliders ---------- */
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 12px 18px; margin: 14px 0 16px;
+    }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .check {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #535a64; font-size: .88rem; cursor: pointer; user-select: none;
+    }
+    .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .slider-row { margin: 16px 0 0; }
+    .slider-row label {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: #48505c; font-size: .86rem; margin-bottom: 7px;
+    }
+    .slider-row output { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .slider-row input[type="range"]:disabled { opacity: .4; cursor: not-allowed; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .preset {
+      border: 1px solid #d6dae0; border-radius: 999px;
+      background: #fafafa; padding: 6px 10px;
+      color: #59616d; font-size: .76rem; cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .preset:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* ---------- Widget shell ---------- */
+    .widget {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+      margin: 20px 0;
+    }
+    .widget h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.12rem; }
+    .widget > p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+    .widget .chart-note { margin-top: 10px; color: #7f8792; font-size: .78rem; line-height: 1.6; }
+    .widget svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 8px; color: var(--muted); font-size: .75rem;
+    }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch {
+      width: 12px; height: 12px; border-radius: 3px;
+      display: inline-block; background: var(--accent);
+    }
+    .legend-swatch.decode { background: #8d9cb0; }
+    .legend-swatch.gray { background: #cfd3d9; }
+    .legend-swatch.line { height: 3px; border-radius: 2px; background: #a9803f; }
+    .calc-kpis {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px; margin-top: 13px;
+    }
+    .calc-kpis.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .calc-kpi {
+      padding: 10px; border: 1px solid #e0e3e8;
+      border-radius: 11px; background: #fbfbfc; min-width: 0;
+    }
+    .calc-kpi .v {
+      display: block; color: var(--ink); font-family: var(--mono);
+      font-size: .85rem; font-weight: 700; overflow-wrap: anywhere;
+    }
+    .calc-kpi .l {
+      display: block; margin-top: 3px; color: #7c838e;
+      font-size: .7rem; line-height: 1.4;
+    }
+    .split-meter {
+      display: flex; height: 12px; border-radius: 999px; overflow: hidden;
+      margin-top: 12px; border: 1px solid #dde0e5; background: #eef0f2;
+    }
+    .split-meter i { display: block; height: 100%; transition: width .25s ease; }
+    .split-meter i.a { background: linear-gradient(90deg, var(--accent-deep), var(--accent)); }
+    .split-meter i.b { background: linear-gradient(90deg, #97a6b8, #c3cdd9); }
+    .split-meter-label {
+      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-top: 5px; color: #6a7180; font-size: .74rem; font-family: var(--mono);
+    }
+
+    /* ---------- Formula card ---------- */
+    .formula-card {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--navy);
+      color: #f1f2f4;
+    }
+    .formula-card .formula-label {
+      color: #adb2b8; font-size: .78rem; letter-spacing: .08em;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .formula {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+      line-height: 1.7;
+      letter-spacing: .01em;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+    .formula .f-accent { color: #bfc6cf; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula-card .fc-note { margin: 10px 0 0; color: #a9afb7; font-size: .8rem; line-height: 1.6; }
+
+    .formula-details {
+      margin-top: 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; padding: 0 16px;
+    }
+    .formula-details summary {
+      cursor: pointer; padding: 13px 0;
+      color: #444b56; font-weight: 600; font-size: .9rem;
+    }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details .detail-body { padding: 12px 0 16px; color: #545c68; font-size: .9rem; }
+    .formula-details .detail-body p { margin: 0 0 10px; }
+    .formula-details .detail-body ol, .formula-details .detail-body ul { margin: 0 0 10px; padding-left: 1.3em; }
+    .formula-details .detail-body li { margin: 5px 0; }
+    .answer-kpis {
+      display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 10px;
+    }
+    .answer-kpis .badge { font-family: var(--mono); }
+
+    /* ---------- Tool picker ---------- */
+    .tp-layout {
+      display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+      gap: 16px; align-items: start; margin-top: 16px;
+    }
+    .tp-scenarios { display: grid; gap: 9px; }
+    .tp-btn {
+      text-align: left;
+      border: 1px solid #d0d3d8; border-radius: 14px;
+      background: #fafafa; padding: 12px 14px;
+      cursor: pointer; transition: border-color .2s ease, background .2s ease;
+    }
+    .tp-btn strong { display: block; font-size: .92rem; }
+    .tp-btn span { display: block; margin-top: 2px; color: #79808b; font-size: .78rem; line-height: 1.5; }
+    .tp-btn:hover { border-color: var(--accent); }
+    .tp-btn.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      border-color: transparent; color: #fff;
+    }
+    .tp-btn.active span { color: #c4cbd5; }
+    .tp-detail {
+      padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff;
+      min-height: 100%;
+    }
+    .tp-detail .tool-name {
+      display: inline-block; margin-bottom: 8px;
+      font-family: var(--mono); font-size: .8rem; font-weight: 700;
+      color: var(--accent-deep); background: var(--blue-soft);
+      border: 1px solid #c5d1df; border-radius: 8px; padding: 3px 8px;
+    }
+    .tp-detail h3 { font-family: var(--serif); font-size: 1.2rem; }
+    .tp-flags { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .tp-detail ul { margin: 8px 0; padding-left: 1.25em; color: #545c68; font-size: .88rem; }
+    .tp-detail li { margin: 5px 0; }
+    .tp-detail .verdict {
+      margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+      background: #f3f6f9; border: 1px solid #d8e0e8;
+      color: #414c5c; font-size: .85rem; line-height: 1.6;
+    }
+
+    /* ---------- Checklist ---------- */
+    .checklist { margin: 16px 0 0; display: grid; gap: 9px; }
+    .check-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 13px 15px; border: 1px solid #d9dfe7; border-radius: 14px;
+      background: #fafbfc; cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, opacity .2s ease;
+    }
+    .check-item input { margin-top: 5px; accent-color: var(--accent); width: 16px; height: 16px; flex: 0 0 auto; }
+    .check-item b { display: block; font-size: .92rem; }
+    .check-item small { display: block; margin-top: 2px; color: #6b7380; font-size: .8rem; line-height: 1.55; }
+    .check-item.done { background: #eef3ef; border-color: #c8d2ca; opacity: .92; }
+    .check-item.done b { text-decoration: line-through; text-decoration-color: rgba(79, 103, 93, .5); color: #4f675d; }
+    .check-progress {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 14px; color: #5e6671; font-size: .85rem;
+    }
+    .check-progress .bar {
+      flex: 1 1 160px; max-width: 320px; height: 8px; border-radius: 999px;
+      background: #e3e4e6; overflow: hidden;
+    }
+    .check-progress .bar span {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--green), #7d9488);
+      border-radius: inherit; transition: width .3s ease;
+    }
+
+    /* ---------- Flip cards ---------- */
+    .flip-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .flip-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px; margin-top: 16px;
+    }
+    .flip-card {
+      perspective: 1200px;
+      min-height: 218px;
+      cursor: pointer;
+      border: 0; padding: 0; background: transparent; text-align: left;
+    }
+    .flip-inner {
+      position: relative; width: 100%; height: 100%; min-height: 218px;
+      transform-style: preserve-3d;
+      transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      overflow: hidden;
+    }
+    .flip-face .no {
+      font-family: var(--mono); font-size: .7rem; color: #979db0; background: transparent;
+      letter-spacing: .1em;
+    }
+    .flip-front {
+      border: 1px solid #d8b9b5; background: linear-gradient(180deg, #f8f2f1, #f4edec);
+      color: #5c4a48;
+    }
+    .flip-front .quote { font-family: var(--serif); font-size: 1.02rem; font-weight: 700; line-height: 1.5; color: #6e4f4a; }
+    .flip-front .hint { margin-top: auto; color: #97847f; font-size: .74rem; }
+    .flip-back {
+      transform: rotateY(180deg);
+      border: 1px solid #c5d1df; background: linear-gradient(180deg, #f2f5f9, #edf1f6);
+      color: #3f4a59; font-size: .8rem; line-height: 1.6;
+    }
+    .flip-back b { color: var(--accent-deep); }
+    .flip-back .fix { margin-top: auto; color: #4f675d; font-weight: 600; font-size: .78rem; }
+    .flip-back .scroll { overflow-y: auto; }
+
+    /* ---------- Percentile lab ---------- */
+    .pl-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .55fr); gap: 16px; align-items: start; margin-top: 16px; }
+    .pl-chart {
+      padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    .pl-side { display: grid; gap: 10px; }
+    .pl-stat {
+      padding: 12px 14px; border: 1px solid #e0e3e8; border-radius: 13px; background: #fbfbfc;
+    }
+    .pl-stat .l { color: #7c838e; font-size: .72rem; letter-spacing: .02em; }
+    .pl-stat .v {
+      display: block; font-family: var(--mono); font-size: 1.15rem; font-weight: 700; color: var(--ink);
+    }
+    .pl-stat .d { display: inline-block; margin-top: 2px; font-size: .7rem; font-family: var(--mono); }
+    .d-up { color: #8a5a4f; } .d-flat { color: #6f7a86; }
+    .pl-msg {
+      padding: 13px 15px; border-radius: 13px; background: #f3f6f9; border: 1px solid #d8e0e8;
+      color: #414c5c; font-size: .82rem; line-height: 1.65;
+    }
+    .pl-msg strong { color: var(--accent-deep); }
+    .pl-dot { transition: cx .3s ease; }
+
+    /* ---------- Seesaw ---------- */
+    .ss-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(250px, .55fr); gap: 16px; align-items: start; margin-top: 16px; }
+    .ss-chart { padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .ss-side { display: grid; gap: 10px; }
+    .ss-readout {
+      padding: 14px; border: 1px solid var(--line); border-radius: 16px;
+      background: linear-gradient(135deg, #fbfbfc, #fff 60%, #f5f7f9);
+    }
+    .ss-readout .readout-label { color: var(--muted); font-size: .78rem; }
+    .ss-readout .readout-value {
+      display: block; margin: 4px 0; color: var(--ink);
+      font-family: var(--mono); font-size: 1.35rem; font-weight: 700;
+    }
+    .ss-readout .readout-line { display: block; color: #58606c; font-size: .82rem; line-height: 1.65; }
+    .ss-zone {
+      margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid #d9dfe7; background: #f6f8fb;
+      color: #47505c; font-size: .78rem; line-height: 1.6;
+    }
+
+    /* ---------- Principles ---------- */
+    .principle-list { display: grid; gap: 12px; margin: 18px 0; counter-reset: pc; }
+    .principle {
+      display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px;
+      padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    .principle .step-no {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff; font-family: var(--mono); font-weight: 700; font-size: 1rem;
+    }
+    .principle h3 { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 5px; }
+    .principle p { margin: 0; color: #5e6671; font-size: .88rem; }
+
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #f6f6f7;
+    }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #d0d3d8;
+      border-radius: 11px;
+      background: #fff;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #d4d7db;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px;
+      color: #5e6671;
+      font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0;
+      border-radius: 999px;
+      background: #fff;
+      padding: 7px 13px;
+      cursor: pointer;
+      color: #5d6570;
+      font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #f5f6f7;
+      border: 1px solid #e0e2e4;
+      font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    .ref-list { margin: 14px 0 0; padding-left: 1.2em; color: #5e6671; font-size: .88rem; }
+    .ref-list li { margin: 6px 0; }
+    footer {
+      padding: 10px 0 40px;
+      color: #797d83;
+      font-size: .82rem;
+    }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px) {
+      .pl-layout, .ss-layout, .tp-layout { grid-template-columns: 1fr; }
+      .flip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .triage-grid, .qa-grid, .qa-grid.cols-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .flip-grid { grid-template-columns: 1fr; }
+      .calc-kpis, .calc-kpis.cols-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+      .calc-kpis, .calc-kpis.cols-4 { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       Design layer: hero console, motion, reveal, progress
+       ============================================================ */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4rem); }
+    .hero-copy > .kicker,
+    .hero-copy > h1,
+    .hero-copy > .lead,
+    .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, .9);
+      border-color: rgba(75, 97, 120, .28);
+    }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both,
+                 consoleShift 16s ease-in-out infinite alternate;
+      font-family: var(--mono);
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(226, 236, 247, .75);
+      font-size: .6rem; white-space: nowrap;
+    }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    .hc-body { display: grid; gap: 8px; padding: 14px 0 8px; }
+    .hc-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+      font-size: .72rem; color: rgba(236, 240, 244, .8);
+      animation: hcTokenIn .55s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hc-row:nth-child(2) { animation-delay: .12s; }
+    .hc-row:nth-child(3) { animation-delay: .24s; }
+    .hc-row:nth-child(4) { animation-delay: .36s; }
+    .hc-row:nth-child(5) { animation-delay: .48s; }
+    .hc-row b { color: #fff; font-weight: 600; }
+    .hc-row.dim b { color: rgba(255, 255, 255, .62); font-weight: 500; }
+    .hc-row.tail b {
+      color: #ffd9c4;
+      animation: p99Pulse 2.6s ease-in-out infinite;
+    }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .66rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 8px 0 0; color: rgba(255, 255, 255, .46); font-size: .64rem; line-height: 1.55; }
+
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes hcTokenIn {
+      from { opacity: 0; transform: translateY(7px) scale(.94); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes p99Pulse {
+      0%, 100% { opacity: 1; }
+      45% { opacity: .55; }
+    }
+
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1),
+                  transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1,
+      .hero-copy > .lead, .hero-copy > .hero-tags, .hc-row, .hc-live i, .hc-row.tail b {
+        animation: none !important;
+      }
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part I · 第 5 章互动精讲</div>
+        <h1>Benchmark：<br><span>这个“快”，你敢信吗？</span></h1>
+        <p class="lead">
+          前面几章说清了推理的<strong>机制</strong>：Prefill 偏 compute-bound（受算力限制）、Decode 偏 memory-bound（受显存带宽限制）。
+          但“机制上应该快”不等于“测出来快”。这一章把定性结论变成可复现的数字：一次请求的时间怎么拆（<strong>TTFT / TPOT / ITL / E2E</strong>，全称在 02 节逐个展开），
+          吞吐和 <strong>Goodput</strong>（有效吞吐）怎么分，为什么看 <strong>P50 / P90 / P99</strong> 而不是均值（百分位数：把请求按快慢排队后取位置，05 节亲手摆这条队），
+          以及 SGLang 的四个 benchmark 工具各测什么、结果怎么读、哪些坑最常见。
+        </p>
+        <div class="hero-tags">
+          <span class="hero-tag">两类 benchmark</span>
+          <span class="hero-tag">请求时间轴</span>
+          <span class="hero-tag">吞吐 vs Goodput</span>
+          <span class="hero-tag">分位数实验室</span>
+          <span class="hero-tag">四个工具</span>
+          <span class="hero-tag">9 大误区</span>
+          <span class="hero-tag">自测题</span>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">bench_serving · 输出样例</span>
+          </span>
+          <span class="hc-live"><i></i>示意</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-row dim"><span>requests / concurrency</span><b>100 / 16</b></div>
+          <div class="hc-row dim"><span>output token throughput</span><b>516 tok/s</b></div>
+          <div class="hc-row"><span>mean TTFT</span><b>246 ms</b></div>
+          <div class="hc-row"><span>median TTFT (P50)</span><b>202 ms</b></div>
+          <div class="hc-row tail"><span>P99 TTFT</span><b>862 ms ⚠</b></div>
+        </div>
+        <div class="hc-foot">
+          <span><strong>P99 ≈ 4 × P50</strong>：1% 的请求在等它</span>
+          <span>TTFT 三行取自原文图 5-8；吞吐/请求数为构造样例</span>
+        </div>
+        <p class="hc-takeaway">
+          同一份报告：均值 246ms 看着还行，P99 862ms 才是稳定性要守住的线。这一章教你读懂这行小字。
+        </p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">定位</span>
+      <a href="#why"><span class="num">01</span>为什么要 benchmark</a>
+      <span class="toc-group">指标体系</span>
+      <a href="#timeline"><span class="num">02</span>请求时间轴</a>
+      <a href="#convert"><span class="num">03</span>指标换算</a>
+      <a href="#goodput"><span class="num">04</span>吞吐与 Goodput</a>
+      <a href="#percentile"><span class="num">05</span>分位数与尾延迟</a>
+      <span class="toc-group">实操</span>
+      <a href="#design"><span class="num">06</span>设计一次测试</a>
+      <a href="#read"><span class="num">07</span>解读与误区</a>
+      <a href="#bridge"><span class="num">08</span>本章与后续</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">09</span>自测</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定：</strong>
+      「原文」指 DataWhale zero-to-sglang 第 5 章（<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">章节原文</a>）；
+      页内 8 张插图（图 5-1 ～ 图 5-8）直接引用原仓库 <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/tree/main/course-material/ch/part1/images" target="_blank" rel="noreferrer">images 目录</a>，figcaption 中标注出处。
+      <br>数字约定：原文给出的数字（1000/200 token、TTFT 250ms、TPOT 25ms、E2E 5225ms、P50 202ms、均值 246ms、P99 862ms、100ms/token≈450 英文词/分钟等）保留出处；
+      本页所有<strong>交互图表里的性能曲线（吞吐饱和、TTFT 上升、分布散点、Pareto 示意）均为构造示例、非实测</strong>，各交互之间数据相互独立、只用于演示趋势。
+      <br>呼应关系：第 2 章讲了 TTFT/TPOT 的概念与「短任务/长任务瓶颈不同」（<a class="inline-link" href="chapter-2-inference-intro.html#numbers">数字实验</a> ·
+      <a class="inline-link" href="chapter-2-inference-intro.html#roofline">Roofline</a> · <a class="inline-link" href="chapter-2-inference-intro.html#scenarios">场景</a>）；
+      本章把「机制解释」升级为「怎么测、怎么读、怎么不被骗」。
+    </div>
+    <div class="note">
+      <strong>本页阅读地图（先建指标 → 再学测量 → 后学解读）：</strong>
+      <br><strong>01</strong>：benchmark 是什么、评的是「能力」还是「负载」，Pareto 前沿长什么样。
+      <br><strong>02–03</strong>：把一次请求拆到时间轴上，四个延迟指标互相换算（原书例题 5225ms 会亲手算出来）。
+      <br><strong>04–05</strong>：吞吐与 Goodput 的跷跷板；分位数实验室——亲手注入一个慢请求，看均值怎样骗人。
+      <br><strong>06–07</strong>：自己设计一次可复现的测试（数据集、四工具、参数固定清单），再用三条原则和 9 张误区翻牌卡检验解读。
+      <br><strong>08</strong>：这套方法在后续 mini-sglang / SGLang 章节怎么用。　<strong>09</strong>：6 道自测题 + 原文测试题参考答案 + 术语小抄。
+    </div>
+
+    <!-- ==================== 01 · Why benchmark ==================== -->
+    <section class="lesson" id="why">
+      <div class="section-head">
+        <div class="section-index">01 · Why benchmark</div>
+        <h2>为什么要 benchmark：从「感觉变快了」到「测出来变快了」</h2>
+        <p class="lead-copy">
+          第 2–4 章分析了推理过程，区分了 Prefill 与 Decode 的计算与访存特征，指出二者分别更接近 compute-bound 与 memory-bound。
+          但这些结论仍停留在定性层面。要验证系统优化、对比引擎、规划容量，需要<strong>量化</strong>的性能数据。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>benchmark（基准测试）</strong>= 在<strong>固定条件</strong>下做一次<strong>可复现、可对比</strong>的测量。
+        三个词缺一不可：条件不固定，数字没有对手；不可复现，没人敢信；不可对比，就只是孤立的数字。
+      </div>
+
+      <h3 class="section-subhead">先分诊：你测的是「能力」还是「负载」？</h3>
+      <p class="mode-text">
+        打开任何大模型的评测网站或论文，最先看到的通常是能力得分。例如 DeepSeek-R1 论文里，模型在一串标准化任务上报告成绩：
+      </p>
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-1-Deepseek-R1%E7%9A%84%E5%9F%BA%E5%87%86%E6%80%A7%E8%83%BD.png" alt="DeepSeek-R1 在各种基准上的成绩表" loading="lazy">
+        <figcaption>图 5.1 DeepSeek-R1 的基准性能（来源：原文图 5.1；数据出自 <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noreferrer">DeepSeek-R1 论文</a>）。各大模型发布时，都会在一系列标准化基准上报告得分。</figcaption>
+      </figure>
+      <p class="mode-text">
+        表里这些名字逐个解释：<strong>MMLU</strong>（Massive Multitask Language Understanding，大规模多任务知识理解，覆盖几十学科的多选题，考「知识」）；
+        <strong>GSM8K</strong>（Grade School Math 8K，8K 道小学数学应用题，考「多步算术推理」）；
+        <strong>HumanEval</strong>（164 道手写编程题，让模型补全函数并用单元测试判对错，考「代码生成」）；
+        <strong>SWE-bench</strong>（SWE = software engineering，软件工程基准：从真实 Python 仓库的 GitHub issue 出题，让模型改代码并用单元测试判定，比前三个接近真实工程）。
+        注意：这类测试回答的是「答得好不好」，不看速度。
+      </p>
+      <p class="mode-text">
+        当然，评估不能只看能力，成本和推理速度也是评价的关键维度。第三方网站
+        <a class="inline-link" href="https://artificialanalysis.ai/" target="_blank" rel="noreferrer">Artificial Analysis</a>
+        从<strong>智能、推理速度、价格</strong>三个角度测评不同模型，做成了公开排行榜：
+      </p>
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-2-%E5%89%8D%E6%B2%BF%E6%A8%A1%E5%9E%8B%E5%9C%A8Artificial_Analysis%E4%B8%8A%E7%9A%84%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94.png" alt="Artificial Analysis 智能、速度、价格三维排行榜" loading="lazy">
+        <figcaption>图 5.2 不同模型在 Artificial Analysis 网站上的性能排行榜（来源：原文图 5.2）。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">Pareto 前沿：没有免费的午餐线</h3>
+      <p class="mode-text">
+        <strong>Pareto 前沿（Pareto Frontier，帕累托前沿）</strong>这个名字来自意大利经济学家 Vilfredo Pareto（帕累托）。
+        白话讲：把每个模型按「智能 vs 成本」画成一个点，如果某个点在<strong>所有维度上都不比它差、且至少一个维度更好</strong>的点存在，它就「被支配」、出局；
+        剩下的「不被任何其他点全面支配」的集合，就是 Pareto 前沿——可以把它想象成一条「花钱买智能」的下边界：前沿上的点是「这个价位上最聪明 / 这个智能上最便宜」，
+        前沿右下方的点则是「又贵又没更强」，属于多花了冤枉钱。
+      </p>
+      <div class="widget" id="paretoWidget">
+        <h3>Pareto 前沿示意（构造示例 · 非实测）</h3>
+        <p>示意轴：横轴「每百万 token 成本（假设值）」、纵轴「综合智能分（假设值）」。悬停或点击圆点查看它是否被支配。数据与本页第 04、05 节的交互数据相互独立。</p>
+        <div id="paretoChart" role="img" aria-label="智能与成本的 Pareto 前沿示意图，示意曲线连接不被支配的点"></div>
+        <p class="chart-note" id="paretoNote">灰色虚线是前沿的示意形状：前沿左上方的点「更强但更贵」，右下方的点「弱且贵」——后者就该被排除。</p>
+      </div>
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-3-%E5%89%8D%E6%B2%BF%E6%A8%A1%E5%9E%8B%E5%9C%A8Artificial_Analysis%E4%B8%8A%E7%9A%84Pareto%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94.png" alt="Artificial Analysis 上性能与成本构成的 Pareto 前沿" loading="lazy">
+        <figcaption>图 5.3 不同模型在 Artificial Analysis 网站上的性能 vs 成本对比（来源：原文图 5.3）。它揭示的现实：一些前沿智能模型强大但昂贵；排名稍后的模型可能在性能和成本之间取得更好的平衡。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">两类 benchmark，别混着谈</h3>
+      <div class="triage-grid">
+        <div class="triage-card cap">
+          <span class="tag">A · 模型能力 Benchmark</span>
+          <h3>Model Capability Benchmark</h3>
+          <p>评估<strong>模型本身的能力</strong>：通过 MMLU、GSM8K、HumanEval、SWE-bench 等标准化任务，衡量模型在知识理解、数学推理、代码生成等方面的<strong>输出质量</strong>。</p>
+          <div class="qa"><b>关注：</b>模型「答得好不好」。<br><b>输入：</b>任务 + 标准答案。<br><b>输出：</b>得分 / 通过率。</div>
+        </div>
+        <div class="triage-card load">
+          <span class="tag">B · 推理负载 Benchmark</span>
+          <h3>Inference Workload Benchmark</h3>
+          <p>评估<strong>已经部署的推理服务</strong>：在给定请求负载下测量 TTFT、TPOT、吞吐量、P99 延迟等<strong>工程指标</strong>，也常被称为 AI Infra Benchmark。</p>
+          <div class="qa"><b>关注：</b>模型「运行得快不快、稳不稳」。<br><b>输入：</b>真实或构造的请求集。<br><b>输出：</b>延迟分布 + 吞吐曲线。</div>
+        </div>
+      </div>
+      <div class="triage-verdict" role="group" aria-label="分诊练习：这些说法各属于哪类 benchmark">
+        <button type="button" data-triage="cap">「这道数学题模型做对了吗」</button>
+        <button type="button" data-triage="load">「一半请求 202ms 内收到首 token」</button>
+        <button type="button" data-triage="cap">「HumanEval 通过率 72%」</button>
+        <button type="button" data-triage="load">「并发 32 时 30% 请求 TTFT 超过 500ms」</button>
+      </div>
+      <p class="triage-result" id="triageResult">点上面任意一句话，看它属于哪类 benchmark。</p>
+      <p class="note">
+        <strong>本章范围声明（原文）：</strong>LLM 基准测试（能力评测）的内容不是本课程重点，本章如无特别说明，benchmark 一词指
+        <strong>LLM 推理基准测试</strong>。想深入了解能力评测，可继续阅读
+        <a class="inline-link" href="https://github.com/datawhalechina/diy-llm/blob/main/docs/zh/chapter12/chapter12_%E8%AF%84%E4%BC%B0%E4%B8%8E%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95.md" target="_blank" rel="noreferrer">diy-llm 第十二章：评估与基准测试</a>。
+        两类 benchmark 的评测对象、输入形式和指标都不同：前者向模型提供任务并检查答案质量，后者向推理服务发送请求并观察系统性能，<strong>不能混为一谈</strong>。
+      </p>
+
+      <h3 class="section-subhead">benchmark 的三个作用</h3>
+      <div class="qa-grid cols-3">
+        <div class="qa-card">
+          <h3>① 摸清性能边界与瓶颈</h3>
+          <p>了解推理服务或硬件平台的性能边界和瓶颈特征。对系统做了一处改动后，「主观感觉变快了」不足以说明问题：要用<strong>同一份请求集</strong>在改动前后各测一次，用可量化的数据差异判断收益。</p>
+        </div>
+        <div class="qa-card">
+          <h3>② 量化评估优化效果</h3>
+          <p>两个实现、两种硬件或两个版本孰优孰劣，只有在<strong>同等条件</strong>下运行同一份负载才有定论。</p>
+        </div>
+        <div class="qa-card">
+          <h3>③ 支撑容量规划</h3>
+          <p>单张 GPU 能承载的并发数、给定并发下的延迟水平，需要<strong>部署前</strong>测得，而不是等线上反馈。</p>
+        </div>
+      </div>
+      <p class="note">
+        <strong>本章学习目标（原文 §1）：</strong>
+        ① 明确延迟与吞吐两类指标，理解 TTFT、TPOT、ITL、吞吐、Goodput 各自含义；
+        ② 理解百分位数与尾延迟的意义，学会用分布而非均值评估延迟；
+        ③ 掌握如何根据评测对象选择合适的 benchmark 数据集，设计可复现、可对比的测试；
+        ④ 能用 SGLang 的 benchmark 工具运行测试并解读结果。接下来 02–07 节按这个顺序展开。
+      </p>
+
+      <div class="one-liner"><strong>本节带走一句话：</strong>benchmark 的价值不在数字本身，而在「固定条件下的可复现、可对比」——先分清你测的是答得好的「能力」，还是跑得快的「负载」。</div>
+    </section>
+
+    <!-- ==================== 02 · Request timeline ==================== -->
+    <section class="lesson" id="timeline">
+      <div class="section-head">
+        <div class="section-index">02 · Request timeline</div>
+        <h2>一次请求的时间轴：TTFT、TPOT、ITL、E2E</h2>
+        <p class="lead-copy">
+          推理服务的指标分两类：描述单个请求响应速度的<strong>延迟</strong>，和描述系统总体产出能力的<strong>吞吐</strong>。
+          二者回答不同的问题，不能相互替代。本节先把延迟拆到一根时间轴上。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住分工：</strong>TTFT 管「第一声等多久」（排队 + Prefill），TPOT 管「后面每一下多快」（Decode 的均值），
+        ITL 逐次观测每个间隔、专抓抖动，E2E 是整段的总和。
+      </div>
+
+      <ul class="def-list">
+        <li><strong>TTFT（Time to First Token，首 token 延迟）</strong>：从请求发出到生成第一个 token 的时间，<strong>包含排队与 Prefill</strong>——首个 token 由 Prefill 的前向计算直接产出。它体现用户从发出请求到看见首个输出之间的等待。</li>
+        <li><strong>TPOT（Time Per Output Token，每输出 token 时间）</strong>：除首个 token 外，平均每个 token 的生成时间，主要由 Decode 阶段决定，反映生成速率。</li>
+        <li><strong>ITL（Inter-Token Latency，token 间延迟）</strong>：相邻两个 token 之间的间隔。与 TPOT 描述同一现象，区别在于 TPOT 是均值、ITL 可逐次观测，更容易暴露生成过程中的<strong>抖动</strong>（比如某一步突然卡 800ms）。</li>
+        <li><strong>E2E Latency（End-to-End，端到端延迟）</strong>：单个请求从发出到全部完成的总时长。</li>
+      </ul>
+
+      <div class="howto">
+        <span class="howto-badge">动手</span>
+        <p>拖动下面四个滑杆，横条会实时重算分段：<strong>深蓝 = TTFT 段</strong>（排队+Prefill），<strong>浅蓝 = Decode 段</strong>（剩余 token 逐个生成）。
+        默认值就是原书例题：输入 1000 token、输出 200 token、TTFT 250ms、TPOT 25ms → E2E 5225ms。
+        勾掉「自动估算 TTFT」可以单独拖 TTFT；打开「模拟 ITL 抖动」看 token 刻度间距变得不均匀——那就是 TPOT 均值看不到的毛刺。
+        本图算术关系来自原书例题；分段模型为教学简化（把排队+Prefill 合并成一个 TTFT 块）。</p>
+      </div>
+
+      <div class="widget spotlight">
+        <h3>请求时间轴实验室（默认 = 原书例题 1000 / 200 / 250ms / 25ms）</h3>
+        <div class="slider-row">
+          <label for="tlIn">输入长度 <output id="tlInVal">1000 token</output></label>
+          <input type="range" id="tlIn" min="100" max="8000" step="100" value="1000">
+        </div>
+        <div class="slider-row">
+          <label for="tlOut">输出长度 <output id="tlOutVal">200 token</output></label>
+          <input type="range" id="tlOut" min="10" max="2000" step="10" value="200">
+        </div>
+        <div class="slider-row">
+          <label for="tlTtft">TTFT（自动估算时由输入长度决定） <output id="tlTtftVal">250 ms</output></label>
+          <input type="range" id="tlTtft" min="50" max="3000" step="10" value="250">
+        </div>
+        <div class="slider-row">
+          <label for="tlTpot">TPOT <output id="tlTpotVal">25 ms/token</output></label>
+          <input type="range" id="tlTpot" min="5" max="200" step="1" value="25">
+        </div>
+        <div class="controls" style="margin-top:14px">
+          <label class="check"><input type="checkbox" id="tlAuto" checked><span>自动估算 TTFT = 输入 × 0.25ms/token（教学简化速率）</span></label>
+          <label class="check"><input type="checkbox" id="tlJitter"><span>模拟 ITL 抖动（刻度间距不均）</span></label>
+          <button class="preset" type="button" id="tlReset">回到原书例题</button>
+        </div>
+        <div id="tlChart" role="img" aria-label="一次请求的时间轴分段图：TTFT 段与 Decode 段按比例变化"></div>
+        <div class="split-meter" aria-hidden="true"><i class="a" id="tlShareA"></i><i class="b" id="tlShareB"></i></div>
+        <div class="split-meter-label"><span id="tlShareT">TTFT 段占比</span><span id="tlShareD">Decode 段占比</span></div>
+        <div class="calc-kpis cols-4">
+          <div class="calc-kpi"><span class="v" id="tlKpiRemain">4975 ms</span><span class="l">剩余生成时间 = TPOT × (输出−1)</span></div>
+          <div class="calc-kpi"><span class="v" id="tlKpiE2e">5225 ms</span><span class="l">E2E = TTFT + 剩余生成时间</span></div>
+          <div class="calc-kpi"><span class="v" id="tlKpiRate">40 token/s</span><span class="l">生成速率 = 1000 ÷ TPOT</span></div>
+          <div class="calc-kpi"><span class="v" id="tlKpiShare">95.2%</span><span class="l">Decode 段占 E2E 的比例</span></div>
+        </div>
+        <p class="chart-note" id="tlNote"></p>
+      </div>
+
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-4-request-timeline.png" alt="一次请求的时间轴示意，标注 TTFT、TPOT、ITL、E2E 的位置" loading="lazy">
+        <figcaption>图 5.4 一次请求的时间轴（来源：原文图 5.4）。四个指标在同一条轴上的位置：TTFT 覆盖发出到首个 token；TPOT/ITL 作用在首 token 之后的每个间隔；E2E 是整段。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">把原书例题算一遍</h3>
+      <div class="formula-card">
+        <div class="formula-label">原书例题 · 输入 1000 token · 生成 200 token · TTFT 250ms · TPOT 25ms</div>
+        <div class="formula">剩余生成时间 = 25 × (200 − 1) = 25 × 199 = <span class="f-accent">4975 ms</span></div>
+        <div class="formula">E2E = TTFT + 剩余生成时间 = 250 + 4975 = <span class="f-accent">5225 ms ≈ 5.2 s</span></div>
+        <p class="fc-note">为什么是 199 而不是 200？因为第 1 个 token 已经包含在 TTFT 里，TPOT 只统计「除首个 token 外」的平均生成时间——这正是上面公式的口径。</p>
+      </div>
+      <p class="mode-text" style="margin-top:16px">
+        由上式可见，5.2s 中 Prefill 只占 250ms（约 <strong>4.8%</strong>），其余 <strong>95% 以上</strong>来自 Decode。
+        因此对<strong>长输出</strong>场景，优化 TPOT 收益更大；对<strong>短输出、长输入</strong>场景（如文档问答），TTFT 才是主要矛盾。
+        这一结论与第 2 章对 compute-bound / memory-bound 的分析一致——
+        <a class="inline-link" href="chapter-2-inference-intro.html#roofline">Roofline</a> 里 Prefill 偏算力受限、Decode 偏带宽受限，「瓶颈在哪一段」决定了「优化哪一段划算」。
+        把上面时间轴的输出长度拖到 20，你会看到深蓝段瞬间变厚——一次拖动就能切换到「短输出、长输入」形态。
+      </p>
+      <p class="note">
+        <strong>ITL 什么时候比 TPOT 重要？</strong>TPOT=25ms 说的是「平均每 token 25ms」；如果 199 个间隔里有 3 个是 300ms 的尖峰（重 batch、抢占、缓存换入），
+        均值可能依然体面，但用户看到的文字流会一顿一顿。逐次观测 ITL（或其分位数）才能抓住这种抖动——这也是 SGLang 工具把 ITL 单列一行的原因。
+      </p>
+
+      <div class="one-liner"><strong>本节带走一句话：</strong>E2E = TTFT + TPOT × (输出 token 数 − 1)；长输出的等待几乎全是 Decode 的账，优化 TPOT 才打在大头（250ms / 5225ms ≈ 4.8%）。</div>
+    </section>
+
+    <!-- ==================== 03 · Unit conversion lab ==================== -->
+    <section class="lesson" id="convert">
+      <div class="section-head">
+        <div class="section-index">03 · Conversion lab</div>
+        <h2>指标换算实验室：25ms/token 到底是快是慢？</h2>
+        <p class="lead-copy">
+          「TPOT 25ms」不直观，换成「40 token/s」「每分钟多少个英文单词」就有体感了。
+          这一节把延迟 ↔ 速率 ↔ 阅读体验三个口径来回换算。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>TPOT 与生成速率互为倒数：</strong>25 ms/token × 40 token/s = 1000。行业常以
+        <strong>100ms/token（即 10 token/s）作为生成速率的参考下限</strong>，低于它阅读体验会明显下降。
+      </div>
+
+      <div class="widget spotlight">
+        <h3>TPOT ⇄ token/s ⇄ 阅读速率换算尺</h3>
+        <p>拖动 TPOT：左边看数值换算链，右边看它落在体验区间的哪里。词/分钟按原文口径（10 token/s ≈ 450 英文词/分钟，即平均 1 token ≈ 0.75 个英文词，构造换算）。</p>
+        <div class="slider-row">
+          <label for="cvTpot">TPOT <output id="cvTpotVal">25 ms/token</output></label>
+          <input type="range" id="cvTpot" min="5" max="200" step="1" value="25">
+        </div>
+        <div class="calc-kpis cols-4">
+          <div class="calc-kpi"><span class="v" id="cvRate">40.0 token/s</span><span class="l">= 1000 ÷ TPOT</span></div>
+          <div class="calc-kpi"><span class="v" id="cvWpm">1800 词/分</span><span class="l">≈ token/s × 45（原文口径换算）</span></div>
+          <div class="calc-kpi"><span class="v" id="cvTokMin">2400 token/分</span><span class="l">一分钟写多少 token</span></div>
+          <div class="calc-kpi"><span class="v" id="cvPage">≈ 2.4 页/分</span><span class="l">按每页 1000 token（假设）</span></div>
+        </div>
+        <div id="cvScale" role="img" aria-label="生成速率体验标尺：参考下限 100ms/token 到高速区间"></div>
+        <p class="chart-note" id="cvNote"></p>
+      </div>
+
+      <details class="formula-details">
+        <summary>手算演示：为什么 25ms/token → 40 token/s → E2E 5225ms（点开逐步核对）</summary>
+        <div class="detail-body">
+          <ol>
+            <li><strong>速率换算：</strong>每秒 1000ms ÷ 每 token 25ms = <strong>40 token/s</strong>；反过来 100ms/token ⇒ 1000 ÷ 100 = 10 token/s。</li>
+            <li><strong>阅读口径：</strong>原文按 10 token/s ≈ <strong>每分钟 450 个英文单词</strong>折算（相当于平均每个 token 携带 0.75 个英文词）——这就是「100ms/token 是体验参考下限」的由来：低于它，文字涌出的速度慢过多数人的阅读速度，界面显得「卡」。</li>
+            <li><strong>剩余生成：</strong>目标输出 200 token，第 1 个已在 TTFT 内，剩 199 个 ⇒ 199 × 25ms = <strong>4975ms</strong>。</li>
+            <li><strong>E2E：</strong>250 + 4975 = <strong>5225ms ≈ 5.2s</strong>；期间共输出 200 token，平均整体速率约 200 ÷ 5.225s ≈ <strong>38.3 token/s</strong>（比纯 Decode 的 40 略低，因为 TTFT 段没有产出）。</li>
+          </ol>
+          <p>出处说明：1000/200、250ms、25ms、4975ms、5225ms、40 token/s、100ms/token≈450 词/分钟均为原书数字；「每页 1000 token」是本页为直观化补充的假设。</p>
+        </div>
+      </details>
+
+      <p class="note">
+        <strong>体验数字从哪来？</strong>人机交互经典的 NN/g「响应时间三阈值」（0.1 秒无感、1 秒不打断思路、10 秒流失注意力，
+        <a class="inline-link" href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank" rel="noreferrer">Response Times: The 3 Important Limits</a>）
+        解释了为什么 <strong>TTFT 常按数百毫秒设 SLA（Service Level Agreement，服务等级协议：事先约定的性能上限）</strong>、而<strong>持续输出速率</strong>要跟得上阅读速度。两类约束对应本章两类指标：首响看 TTFT，流畅看 TPOT/ITL。
+      </p>
+      <div class="one-liner"><strong>本节带走一句话：</strong>TPOT 除以 1000 就是 token/s；100ms/token ≈ 10 token/s ≈ 450 英文词/分钟是原文给出的阅读体验参考下限，比它慢就该报警。</div>
+    </section>
+    <!-- ==================== 04 · Throughput & Goodput ==================== -->
+    <section class="lesson" id="goodput">
+      <div class="section-head">
+        <div class="section-index">04 · Throughput vs Goodput</div>
+        <h2>吞吐与 Goodput：吞吐涨了，就等于有用吗？</h2>
+        <p class="lead-copy">
+          延迟说「单个请求多快」，吞吐说「系统整体多能干」。二者存在<strong>此消彼长</strong>的关系：
+          并发越高、batch 越大，GPU 利用率越高、吞吐越大，但每个请求排队更久、TTFT 更差。所以二者必须同时观察。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>Throughput（吞吐）</strong>是单位时间内的产出（<code>token/s</code> 或 <code>request/s</code>，即每秒处理的 token 数 / 请求数）；
+        <strong>Goodput（有效吞吐）</strong>是<strong>满足延迟约束前提下</strong>的吞吐。若规定 TTFT 不得超过 500ms，超过此限的请求不计入，剩余的才计入 Goodput。
+        单纯提高并发可以拉高 Throughput，但若延迟已全面超限，该吞吐并不具有实际价值。
+      </div>
+
+      <div class="howto">
+        <span class="howto-badge">动手</span>
+        <p>这是「跷跷板」交互：拖<strong>并发（同时挂在系统里的请求数）</strong>滑杆，观察吞吐柱（蓝）与 TTFT 曲线（棕）同时变化。
+        切换 <strong>SLA</strong>（Service Level Agreement，服务等级协议：事先约定的延迟上限，这里指 TTFT 上限）为 300 / 500 / 1000ms，
+        超过 SLA 的柱子会变灰——那些产出「不计入 Goodput」。曲线数据为<strong>构造示例（非实测）</strong>，形状参考原文图 5.5 的描述（吞吐先快速上升后饱和、TTFT 随并发上升）。</p>
+      </div>
+
+      <div class="widget spotlight">
+        <h3>并发 ⇄ 吞吐 ⇄ TTFT 跷跷板（构造示例 · 非实测）</h3>
+        <div class="slider-row">
+          <label for="ssC">并发数 <output id="ssCVal">16</output></label>
+          <input type="range" id="ssC" min="1" max="128" step="1" value="16">
+        </div>
+        <div class="controls">
+          <span class="control-label">SLA（TTFT 上限）：</span>
+          <div class="chip-row" role="group" aria-label="选择 SLA">
+            <button class="chip" type="button" data-sla="300">300ms</button>
+            <button class="chip active" type="button" data-sla="500">500ms（原文示例）</button>
+            <button class="chip" type="button" data-sla="1000">1000ms</button>
+            <button class="chip" type="button" data-sla="0">不设限</button>
+          </div>
+        </div>
+        <div class="ss-layout">
+          <div class="ss-chart">
+            <div id="ssChart" role="img" aria-label="并发改大时吞吐先升后饱和、TTFT 持续上升的双轴示意图，超限柱子变灰"></div>
+            <div class="chart-legend">
+              <span><i class="legend-swatch"></i>吞吐 token/s（计入 Goodput 部分）</span>
+              <span><i class="legend-swatch gray"></i>吞吐 token/s（超 SLA · 不计入）</span>
+              <span><i class="legend-swatch line"></i>TTFT 中位数 ms（右轴）</span>
+              <span><i class="legend-swatch" style="background:#a9803f;height:3px;border-radius:2px"></i>SLA 线</span>
+            </div>
+            <p class="chart-note">每根柱子是一个离散并发档（1…128）；高亮柱 = 当前滑杆位置。示意模型：吞吐 = 1000 × c/(c+15)，TTFT 中位 = 130 × (1 + c/20)^1.5，超限比例按对数正态分布估算（对数正态：多数值聚在中位数附近、少数值拖出很长右尾，模拟延迟抖动的常用形状；σ≈0.45 是控制尾巴胖瘦的参数）——均为构造数字，不是实测。</p>
+          </div>
+          <div class="ss-side">
+            <div class="ss-readout">
+              <span class="readout-label">当前并发下</span>
+              <span class="readout-value" id="ssThr">516 token/s</span>
+              <span class="readout-line">Throughput（总吞吐，示意）</span>
+              <span class="readout-value" id="ssGood">438 token/s</span>
+              <span class="readout-line">Goodput = Throughput × 达标比例</span>
+            </div>
+            <div class="calc-kpi"><span class="v" id="ssTtft">314 ms</span><span class="l">TTFT 中位数（示意）</span></div>
+            <div class="calc-kpi"><span class="v" id="ssOver">15%</span><span class="l">估算超 SLA 的请求比例</span></div>
+            <div class="ss-zone" id="ssZone"></div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-5-latency-throughput.jpg" alt="吞吐与 TTFT 随并发变化的双轴曲线" loading="lazy">
+        <figcaption>图 5.5 吞吐与 TTFT 随并发的变化（来源：原文图 5.5；<strong>图中数据为构造示例</strong>）。蓝线为吞吐、橙线为 TTFT，横轴为并发数：蓝线前期上升较快、后期趋于饱和，橙线随并发增加而上升。二者对照可见并发并非越高越好，存在一个吞吐接近上限而 TTFT 尚未失控的区间。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">为什么并发大了延迟会变差？（回扣第 2 章）</h3>
+      <p class="mode-text">
+        两个来源：一是<strong>排队</strong>——请求要在调度器里等位置，这段等待直接计入 TTFT；
+        二是<strong>prefill 挤占</strong>——新请求进 batch 要做整段 Prefill，会打断正在逐 token Decode 的老请求，把 ITL 尖峰带进生成流。
+        第 2 章<a class="inline-link" href="chapter-2-inference-intro.html#numbers">数字实验</a>算过：单请求 Decode 时 GPU 带宽远未用满，
+        组大 batch 才能摊薄权重读取——所以「加并发换吞吐」本质是把<strong>闲置算力换成排队时间</strong>，跷跷板的两端由此而来。
+        近年业界更倾向以 Goodput 而非 Throughput 作为衡量标准，正是因为这个 trade-off（权衡）躲不掉。
+      </p>
+
+      <h3 class="section-subhead">不同场景盯不同指标（原文表格）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>场景</th><th>重点指标</th><th>白话理由</th></tr></thead>
+          <tbody>
+            <tr><td>对话 / 聊天</td><td><strong>TTFT</strong></td><td>用户先等「第一声」，首响慢＝界面死掉；输出速率达标即可。</td></tr>
+            <tr><td>长文生成 / 写作</td><td><strong>TPOT</strong></td><td>由 §02 的算术：输出越长，Decode 段在 E2E 里占比越大（例：95.2%）。</td></tr>
+            <tr><td>离线批处理 / 评测</td><td><strong>吞吐</strong></td><td>没有人在屏幕前等，单位时间产出越多越好。</td></tr>
+            <tr><td>实时语音 / Agent 多步推理</td><td><strong>TTFT 与尾延迟</strong></td><td>语音要求连续低延迟；Agent 一步接一步，任何一步的长尾都会串进整条链路（呼应第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#scenarios">Agent / 多轮场景</a>）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <strong>口径提醒：</strong>token/s 的「token」由模型自己的 tokenizer（分词器，把文本切成 token 的程序，见
+        <a class="inline-link" href="chapter-1-llm-intro.html#inputs">第 1 章「Token 与向量」</a>）决定——不同模型的 token 粒度不同，跨模型直接比 token/s 会失真（详见 §07 误区 6，A=1000 / B=1500 的分词例子）。
+      </p>
+
+      <div class="one-liner"><strong>本节带走一句话：</strong>并发换吞吐、吞吐吃延迟；有 SLA 时只有达标请求才算数——比 Goodput，别只比 Throughput。</div>
+    </section>
+
+    <!-- ==================== 05 · Percentiles ==================== -->
+    <section class="lesson" id="percentile">
+      <div class="section-head">
+        <div class="section-index">05 · Percentiles & tail</div>
+        <h2>分位数与尾延迟：均值为什么会骗人</h2>
+        <p class="lead-copy">
+          报告延迟指标时，均值无法反映分布的尾部。这一节先用白话讲清「百分位数」，再亲手把长尾注入一批请求里，看四个统计量各自的反应。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>百分位数（P50 / P90 / P99）这样读：</strong>把 100 个请求的耗时<strong>从小到大排好队</strong>，
+        P50 就是排在第 50 位的那个值——一半请求比它快；P90 是第 90 位——90% 的请求比它快；
+        P99 是第 99 位——99% 的请求比它快、<strong>最慢的 1% 比它慢</strong>。
+        <strong>尾延迟（tail latency）</strong>就是指分布右端那一小撮最慢的请求。
+      </div>
+
+      <div class="howto">
+        <span class="howto-badge">动手</span>
+        <p>下图像素点 = 一批示意请求的 TTFT（横轴对数刻度），基线约 97% 的样本落在 100–300ms、约 3% 是天然长尾（数值量级取自原书图 5-8 的范围：P50≈202 至 P99≈862ms；本页构造样本的均值略低于原书报告的 246ms，属示意，不是重现实测）。
+        点「注入 1 个慢请求（2000ms）」，观察四个标记：均值被缓慢拉走、中位数几乎不动、P99 在注入第 2 个后跳到 2000ms。
+        这正是「99 快 + 1 慢，平均看不出来」——但服务稳定性要守住的恰恰是那 1%。</p>
+      </div>
+
+      <div class="widget spotlight">
+        <h3>百分位数实验室（构造示例 · 非实测）</h3>
+        <div class="controls" style="margin-top:12px">
+          <button class="preset" type="button" id="plInject">＋ 注入 1 个慢请求（2000ms）</button>
+          <button class="preset" type="button" id="plClear">恢复基线分布</button>
+          <label class="check"><input type="checkbox" id="plSort"><span>把请求按快慢排好队（看 P99 落在哪个位置）</span></label>
+          <select id="plN" aria-label="样本数">
+            <option value="100" selected>100 个请求</option>
+            <option value="500">500 个请求</option>
+            <option value="2000">2000 个请求</option>
+          </select>
+        </div>
+        <div class="pl-layout">
+          <div class="pl-chart">
+            <div id="plChart" role="img" aria-label="100 个请求的 TTFT 散点分布图，带均值、中位数、P90、P99 四条标记线"></div>
+            <p class="chart-note" id="plTick"></p>
+          </div>
+          <div class="pl-side">
+            <div class="pl-stat"><span class="l">均值 mean</span><span class="v" id="plMean">—</span><span class="d d-flat" id="plMeanD">基线</span></div>
+            <div class="pl-stat"><span class="l">中位数 median = P50</span><span class="v" id="plMed">—</span><span class="d d-flat" id="plMedD">基线</span></div>
+            <div class="pl-stat"><span class="l">P90</span><span class="v" id="plP90">—</span><span class="d d-flat" id="plP90D">基线</span></div>
+            <div class="pl-stat"><span class="l">P99（尾延迟）</span><span class="v" id="plP99">—</span><span class="d d-flat" id="plP99D">基线</span></div>
+            <p class="pl-msg" id="plMsg"></p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-8-percentiles.png" alt="一批请求 TTFT 的分布直方图，标注 P50、均值与 P99" loading="lazy">
+        <figcaption>图 5.8 TTFT 分布与百分位数（来源：原文图 5.8）。原文数字：中位数 P50 约 <strong>202ms</strong>（一半请求快于该值）；均值被长尾拉高至 <strong>246ms</strong>；P99 达到 <strong>862ms</strong>，为中位数的四倍以上，意味着 1% 的请求要等待如此之久。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">P50 与 P99 相差 4 倍意味着什么</h3>
+      <p class="mode-text">
+        均值 246ms 比 P50 202ms 高，说明分布在向右侧拖尾；P99 862ms ≈ 4 × P50，说明<strong>最慢的 1% 用户</strong>等待时间是中位用户的四倍多。
+        「100 个请求 99 个在 100–300ms、1 个要 2s」的例子里（原文误区 2），平均值几乎不动，但那 1 个用户的体验已经崩了——
+        在线服务通常需要同时关注 P50、P95、P99 等分位数。<strong>SGLang 的 benchmark 工具默认输出 mean、median、P90、P95、P99</strong>，
+        解读时先看 P99 是否可接受，再看均值是否有误导性偏离。
+      </p>
+      <p class="note">
+        <strong>为什么小样本的 P99 不稳？</strong>100 个样本时，P99 只由最慢的 1–2 个点决定，注入/撤掉一个请求就能让它跳变；
+        样本到 1000+，P99 才由「最慢 10 个」共同决定，读数才稳。所以上面把样本数改成 500 / 2000 再注入同一个慢请求，
+        会看到 P99 不再立刻爆炸——<strong>报告分位数必须同时报告请求总数</strong>，这就是 §06「充分预热 + 足够请求数」的又一个理由。
+      </p>
+
+      <div class="one-liner"><strong>本节带走一句话：</strong>分位数 = 排序后取位置，P50 管「大多数人」、P99 管「最惨的 1%」；均值对长尾几乎无感，稳定性要盯尾延迟。</div>
+    </section>
+
+    <!-- ==================== 06 · Design a benchmark ==================== -->
+    <section class="lesson" id="design">
+      <div class="section-head">
+        <div class="section-index">06 · Design your run</div>
+        <h2>设计一次 benchmark：测什么 → 用什么数据 → 用哪个工具 → 固定什么</h2>
+        <p class="lead-copy">
+          设计 benchmark 的首要问题是<strong>明确你要测什么</strong>，其次才是选择对应的数据集和固定运行参数。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>评测对象与数据集必须对应：</strong>模型能力评测选综合知识、数学推理、代码生成等任务；
+        推理服务评测选与目标业务相符的<strong>请求分布</strong>——真实对话、固定长度请求、共享前缀请求或带工具调用的多轮 trace（trace：把一段真实运行记录下来的请求序列）。
+        用对话数据去衡量代码能力，得到的结果没有意义；两类 benchmark 的结果也不能直接互相替代。
+      </div>
+
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-6-llm_benchmarks_taxonomy.png" alt="LLM 代表性基准的分类图" loading="lazy">
+        <figcaption>图 5.6 LLM 的代表性基准分类（来源：原文图 5.6）。先判断问题落在哪一支——知识/推理/代码（能力类），还是延迟/吞吐类——再选数据集。</figcaption>
+      </figure>
+
+      <h3 class="section-subhead">bench_serving 内置的四类请求集</h3>
+      <div class="qa-grid cols-3">
+        <div class="qa-card">
+          <h3>sharegpt</h3>
+          <p><strong>真实对话数据</strong>（ShareGPT 社区分享的对话语料）：长度参差、话题自然，接近聊天场景的真实分布，最适合评估线上对话服务的体感。</p>
+        </div>
+        <div class="qa-card">
+          <h3>random</h3>
+          <p><strong>固定长度的随机请求</strong>：输入输出长度都由你指定，用来测「这套配置的极限在哪」；因为分布不真实，<strong>不反映真实负载</strong>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>generated-shared-prefix</h3>
+          <p><strong>带共享前缀的请求</strong>：一批请求开头相同（如统一系统提示词），专门度量<strong>前缀复用</strong>（Prefix Caching，缓存相同开头的 KV）的收益。</p>
+        </div>
+        <div class="qa-card">
+          <h3>agentic-trace</h3>
+          <p><strong>多轮、带工具调用的 trace</strong>：把 Agent 场景一次真实运行的请求序列录下来回放，对应第 2 章讲的 Agent 长上下文负载。</p>
+        </div>
+        <div class="qa-card">
+          <h3>怎么选？</h3>
+          <p>看你的业务像谁：对话产品 → sharegpt；容量压极限 → random（可控变量最多）；验证 RadixAttention（前缀缓存复用，机制见第 4 章 07 节）类优化 → generated-shared-prefix；Agent 产品 → agentic-trace。</p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么「相同请求集」才可比？</h3>
+          <p>输入的 token 数决定 Prefill 计算量、输出长度决定 Decode 步数（§02 的算术）。换请求集=换了工作量本身，两次数字差的来源就说不清是「优化」还是「题目变简单」。</p>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">四个官方工具：覆盖引擎的不同层次</h3>
+      <figure class="bench-fig">
+        <img src="https://raw.githubusercontent.com/datawhalechina/zero-to-sglang/main/course-material/ch/part1/images/5-7-benchmark-tools.png" alt="引擎分层与四个 benchmark 工具的覆盖范围" loading="lazy">
+        <figcaption>图 5.7 引擎分层与 benchmark 工具的覆盖范围（来源：原文图 5.7）。从上到下：HTTP 接口层 → 调度器 → kernel；工具覆盖的层越深，离线上真实越远。</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>工具</th><th>经 HTTP</th><th>经调度器</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>bench_serving</code></td><td class="yes">是</td><td class="yes">是</td><td>最接近线上场景，输出 TTFT / TPOT / ITL / 吞吐与分位数</td></tr>
+            <tr><td><code>bench_one_batch_server</code></td><td class="yes">是</td><td class="yes">是</td><td>单 batch 端到端延迟，含 HTTP 与调度开销</td></tr>
+            <tr><td><code>bench_offline_throughput</code></td><td class="no">否</td><td class="yes">是</td><td>去除网络开销，测试最大吞吐</td></tr>
+            <tr><td><code>bench_one_batch</code></td><td class="no">否</td><td class="no">否</td><td>直接调用 kernel，用于 kernel 级分析</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mode-text" style="margin-top:12px">
+        多数情况下使用 <code>bench_serving</code> 即可。「经 HTTP / 经调度器」两列的含义：
+        <strong>经 HTTP</strong>=请求真的走一遍网络协议栈与服务端解析；<strong>经调度器</strong>=请求进入 Continuous Batching（连续批处理，边生成边换入换出请求的调度机制）的排队与组 batch 逻辑。
+        每少经过一层，那一层的开销就不在数字里。下面的选择器帮你把「场景 → 工具 → 数值会怎么偏」串起来：
+      </p>
+      <div class="tp-layout">
+        <div class="tp-scenarios" role="group" aria-label="选择测试场景">
+          <button class="tp-btn active" type="button" data-tool="serving"><strong>线上服务体感评估</strong><span>想知道用户点下发送后多久见到首字、文字流是否连续</span></button>
+          <button class="tp-btn" type="button" data-tool="onebatch-server"><strong>调度器 / 组 batch 实验</strong><span>改的是单批调度逻辑，想保留 HTTP 与调度开销看全貌</span></button>
+          <button class="tp-btn" type="button" data-tool="offline"><strong>极限吞吐 / 容量规划</strong><span>没有交互用户，只关心单位时间最多产出多少 token</span></button>
+          <button class="tp-btn" type="button" data-tool="onebatch"><strong>kernel 级性能分析</strong><span>优化了一个矩阵乘 / attention kernel，想剔除一切干扰量它本身</span></button>
+        </div>
+        <div class="tp-detail" id="tpDetail" aria-live="polite"></div>
+      </div>
+
+      <h3 class="section-subhead">运行层面的参数固定（checklist）</h3>
+      <p class="mode-text">选定数据集后，运行层面的参数必须固定，否则结果不可比。逐条点掉，模拟你开测前的自检（前 4 条为原文 §4.2，后 2 条按 §5 解读要求补充）：</p>
+      <div class="checklist" id="benchChecklist">
+        <label class="check-item"><input type="checkbox"><span><b>固定并发数或请求速率</b><small>按场景选：<code>--max-concurrency</code>（同时挂着的请求数恒定，适合测容量上限）或 <code>--request-rate</code>（每秒到达的请求数恒定，适合模拟真实流量）。二者测出的延迟结构不同。</small></span></label>
+        <label class="check-item"><input type="checkbox"><span><b>固定硬件、模型、精度与量化方式</b><small>FP16（16 位浮点）和 INT8（8 位整数）的吞吐差异可能达到 2 倍以上；换卡、换精度都不算「同一条件」。</small></span></label>
+        <label class="check-item"><input type="checkbox"><span><b>充分预热（warmup）</b><small>先发送若干 dummy 请求再统计，让 CUDA Graph（把一串 GPU kernel 启动打包成一张图重放，减少逐次下发开销）、KV Cache 分配器进入稳态。首跑的 CUDA 初始化、内存分配是一次性开销，混进统计会虚高延迟。</small></span></label>
+        <label class="check-item"><input type="checkbox"><span><b>固定输出长度或长度分布</b><small>对比两个版本时，若输出长度分布不同（平均输入 500/输出 100 vs 输入 4000/输出 500），token/s 数字没有可比性。</small></span></label>
+        <label class="check-item"><input type="checkbox"><span><b>固定随机种子</b><small>来自误区 9：某些采样 kernel（如 top-p sampling）依赖随机数，不同种子可能触发不同执行分支，波动可超 5%。</small></span></label>
+        <label class="check-item"><input type="checkbox"><span><b>报告完整指标与条件</b><small>mean / median / P90 / P95 / P99 + 吞吐 + 请求数 + 上述所有固定条件——缺一项，别人就无法复现或对比。</small></span></label>
+      </div>
+      <div class="check-progress">
+        <span id="checkCount">0 / 6 项已核对</span>
+        <span class="bar"><span id="checkBar"></span></span>
+        <button class="preset" type="button" id="checkReset">全部清空</button>
+      </div>
+
+      <div class="one-liner"><strong>本节带走一句话：</strong>先定评测对象，再选匹配的请求集（sharegpt / random / generated-shared-prefix / agentic-trace），工具按「离线上有多远」选，运行参数逐项钉死——benchmark 的可信度全在「同一条件」四个字。</div>
+    </section>
+
+    <!-- ==================== 07 · Reading results & pitfalls ==================== -->
+    <section class="lesson" id="read">
+      <div class="section-head">
+        <div class="section-index">07 · Read the results</div>
+        <h2>解读结果与 9 大误区：先看延迟，再看吞吐</h2>
+        <p class="lead-copy">
+          benchmark 跑完之后，你手里会有一张结果表。解读只需要三条原则——难的是每次都忍住不抄近路。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>解读三原则（原文 §5.1）：</strong>① 先定延迟目标（SLA）；② 看分布而非只看均值，P50 与 P99 同时观察；
+        ③ 对比时逐项核对条件。顺序不能反——先看延迟是否满足要求，再看吞吐。
+      </div>
+
+      <div class="principle-list">
+        <div class="principle">
+          <span class="step-no">1</span>
+          <div>
+            <h3>先确定延迟目标（SLA）</h3>
+            <p>SLA（Service Level Agreement，服务等级协议）= 服务方与使用方事先书面约定的性能承诺。开测前就明确 TTFT 与 TPOT 分别需满足的上限（比如对话产品定 TTFT ≤ 500ms），否则「快」没有判据，Goodput 也无从算起。</p>
+          </div>
+        </div>
+        <div class="principle">
+          <span class="step-no">2</span>
+          <div>
+            <h3>看分布而非只看均值</h3>
+            <p>P50 与 P99 应同时观察。P99 代表最慢的那部分请求，是服务稳定性需要守住的线。原书图 5.8 的例子：P50 202ms、均值 246ms、P99 862ms——只看均值会把「四倍于中位数的长尾」完全藏起来（§05 实验室里你亲手注入过）。</p>
+          </div>
+        </div>
+        <div class="principle">
+          <span class="step-no">3</span>
+          <div>
+            <h3>对比时逐项核对条件</h3>
+            <p>模型、精度、硬件、并发、请求集、输出长度——任一项不一致，对比即失去意义。这一步最枯燥，也最容易在「看起来涨了 20%」的兴奋中被跳过。</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">常见误区翻牌：9 张卡，先猜错在哪，再翻开</h3>
+      <p class="mode-text">正面是一句「最容易犯的错误做法」；点击（或回车）翻到背面，看它为什么错、怎么做对。对应原文 §5.2 的 9 条误区，编号一致。</p>
+      <div class="flip-toolbar">
+        <button class="preset" type="button" id="flipAll">全部翻开</button>
+        <button class="preset" type="button" id="flipNone">全部扣回</button>
+        <span class="badge" id="flipCount">已翻开 0 / 9</span>
+      </div>
+      <div class="flip-grid" id="flipGrid"></div>
+
+      <div class="one-liner"><strong>本节带走一句话：</strong>先 SLA、再分布、后核条件——任何跳过这三步的「性能提升了」，都只是故事。</div>
+    </section>
+
+    <!-- ==================== 08 · Chapter bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">08 · What's next</div>
+        <h2>本章与后续：这套方法在 Part II 怎么用</h2>
+        <p class="lead-copy">
+          本课程后续会从零实现 <strong>mini-sglang</strong>，并对 <strong>SGLang</strong> 进行深入分析。这一过程中，每一步改动是否有效，都需要用基准测试来量化验证。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>后续每一章的改动，都走同一条验证回路：</strong>改一处 → 同一请求集 + 同一固定参数 → 跑 <code>bench_serving</code> → 对比 P50 / P99 / 吞吐 / Goodput → 才下结论。
+      </div>
+
+      <div class="multi-flow" aria-label="改动到验证的工作流">
+        <div class="flow-step"><strong>改动</strong>例如：调度策略、RadixAttention 前缀复用（第 4 章）、算子融合、量化（低精度权重）、PD 分离（Prefill 与 Decode 拆开部署）。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>钉条件</strong>§06 的 checklist：请求集、并发/速率、精度、种子、warmup 全固定。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>跑 bench_serving</strong>取 TTFT / TPOT / ITL / 吞吐 / 分位数全套输出。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>按三原则解读</strong>SLA → 分布 → 逐项核对；警惕 §07 的 9 个坑。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>留下可比记录</strong>把「条件 + 结果」写进改动说明，下次改动才有对手。</div>
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>与第 2 章的呼应</h3>
+          <p>第 2 章用 <a class="inline-link" href="chapter-2-inference-intro.html#numbers">FLOPs/带宽估算</a> 和 <a class="inline-link" href="chapter-2-inference-intro.html#roofline">Roofline</a> 解释了「为什么 Decode 慢、batch 大才划算」，用 <a class="inline-link" href="chapter-2-inference-intro.html#train">训练 vs 推理</a> 划清场景，用 <a class="inline-link" href="chapter-2-inference-intro.html#scenarios">Agent/多轮/RAG</a> 说明长上下文的放大效应；本章把这些「应该」变成「测出来」：跷跷板曲线对应 batch-延迟 trade-off，四类请求集对应第 2 章的场景分类。</p>
+        </div>
+        <div class="qa-card">
+          <h3>与第 1 章的呼应</h3>
+          <p>token/s 口径之争的根源在 <a class="inline-link" href="chapter-1-llm-intro.html#inputs">第 1 章「Token 与向量」</a>：token 是 tokenizer 切出来的，不同模型切法不同，所以跨模型比 token/s 前先想清楚单位是否同一把尺（误区 6）。</p>
+        </div>
+      </div>
+      <p class="note">
+        <strong>Part II 预告：</strong>第 5 章是 Part I（LLM、推理、GPU、KV Cache、Benchmark 基础）的最后一章。进入 Part II（mini-sglang 从零实现与 SGLang 深入分析）后，
+        你每做一类改动都会回到本章的工具表：kernel 级验证用 <code>bench_one_batch</code>，调度实验用 <code>bench_one_batch_server</code>，
+        容量与线上外推用 <code>bench_serving</code>（别忘了误区 4：20ms 的 kernel 时间不等于线上的 20ms）。多卡部署还会引入 NVLink（GPU 间高带宽互联总线）/ RDMA（Remote Direct Memory Access，远程直接内存访问，网卡绕过 CPU 直接读写对方内存）的通信开销——单机结论外推前，先按误区 8 重新测。
+      </p>
+
+      <div class="one-liner"><strong>本节带走一句话：</strong>Part II 的每次「我优化了」，都要能用 bench_serving 的同条件前后对照来回答——这是本章存在的意义。</div>
+    </section>
+
+    <!-- ==================== 09 · Quiz & answers ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>6 道题检验 + 原文测试题参考答案</h2>
+        <p class="lead-copy">下面的 6 道选择题先自选、看反馈；再对照原文 §6.2 六道测试题的参考答案。答错没关系，它就是为了帮你找到还没通的地方。</p>
+      </div>
+
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+
+      <h3 class="section-subhead">原文 §6.2 测试题 · 参考答案（点开对照）</h3>
+      <details class="formula-details">
+        <summary>题 1 · TTFT、TPOT、ITL 分别衡量什么？为何长输出场景下优化 TPOT 比优化 TTFT 收益更大？</summary>
+        <div class="detail-body">
+          <div class="answer-kpis"><span class="badge">250ms / 5225ms ≈ 4.8%</span><span class="badge">199 × 25 = 4975ms</span></div>
+          <p>TTFT 衡量「请求发出 → 收到第 1 个 token」的等待（含排队与 Prefill）；TPOT 衡量首 token 之后平均每个 token 的生成时间；ITL 逐次衡量相邻 token 的间隔，暴露抖动。长输出下 TPOT 收益大，因为 E2E = TTFT + TPOT × (输出−1)：原书例子里 Decode 段 4975ms 占 E2E 5225ms 的 95% 以上，TTFT 只占 4.8%——TPOT 每省 1ms 就是 199ms，TTFT 省 1ms 只有 1ms。</p>
+        </div>
+      </details>
+      <details class="formula-details">
+        <summary>题 2 · 均值与 P99 相差一个数量级说明了什么？为何服务稳定性要关注 P99 而非均值？</summary>
+        <div class="detail-body">
+          <div class="answer-kpis"><span class="badge">P50 202ms</span><span class="badge">均值 246ms</span><span class="badge">P99 862ms</span></div>
+          <p>说明分布有严重右偏长尾：绝大多数请求很快、少数请求极慢，均值被多数快请求稀释、只被尾部轻微拉高（图 5.8：均值 246ms 离 P50 202ms 不远，但 P99 862ms 已是四倍）。1% 的请求落在 P99 之上——对单次会话这 1% 就是 100% 的糟糕体验；均值恰恰对这撮请求最不敏感（§05 注入实验：一个 2000ms 请求只把均值抬高约 9%），所以稳定性要以 P99 这类尾延迟为守住线。</p>
+        </div>
+      </details>
+      <details class="formula-details">
+        <summary>题 3 · 用户反馈「发出请求后长时间无响应，但一旦开始输出便很快」，对应哪个指标异常？优化方向？</summary>
+        <div class="detail-body">
+          <div class="answer-kpis"><span class="badge">TTFT 异常</span><span class="badge">TPOT/ITL 正常</span></div>
+          <p>「长时间无响应」= 首 token 等太久 → <strong>TTFT</strong> 异常；「一旦开始便很快」说明 Decode 侧 TPOT/ITL 没问题。方向全在 TTFT 的构成里：排队（并发过高、调度等待，看 §04 跷跷板）、Prefill 本身慢（输入长、算力受限——第 2 章 compute-bound 分析）、可复用的前缀没有命中缓存（上 generated-shared-prefix 请求集验证前缀复用收益）。先测分位数定位，再动刀。</p>
+        </div>
+      </details>
+      <details class="formula-details">
+        <summary>题 4 · 为何跨模型直接比较 token/s 不可信？</summary>
+        <div class="detail-body">
+          <div class="answer-kpis"><span class="badge">同 1000 汉字</span><span class="badge">A = 1000 tokens</span><span class="badge">B = 1500 tokens</span></div>
+          <p>token 的数量由各自的 tokenizer 决定，不是同一把尺。原文例子：同一段 1000 个中文字符，模型 A 切成 1000 tokens、模型 B 切成 1500 tokens——B 的 token/s 天然「虚高」50%，只说明它的 token 更碎，不说明它处理文本更快。要跨模型比，应固定同一段文本（或同一时间预算下的字符数/词数），比较处理完相同内容所需的时间。</p>
+        </div>
+      </details>
+      <details class="formula-details">
+        <summary>题 5 · 评测一个以数学推理为主的语言模型与一个语音合成模型，应分别选择哪类 benchmark？为何不能共用同一份数据集？</summary>
+        <div class="detail-body">
+          <p>数学推理语言模型：能力侧用 <strong>GSM8K</strong>（小学数学应用题）这类数学 benchmark 答「解得对不对」；工程侧再用推理负载 benchmark（如 sharegpt 对话或 agentic-trace 请求集）答「跑得快不快」。语音合成（TTS，Text-to-Speech，文本转语音）模型：两类都不适用——它的「能力」是音质/可懂度/说话人相似度等感知指标，「负载」是实时率（RTF，生成一秒音频所需时间）、首包延迟等，输入输出根本不是文本 token 流。共用数据集不行，因为<strong>评测对象与数据集必须对应</strong>（原文 §4.1）：拿 GSM8K 的题测 TTS 没有可判定的输出；拿语音音频测推理语言模型则输入形式根本不匹配——结果没有意义，也不能互相替代。</p>
+        </div>
+      </details>
+      <details class="formula-details">
+        <summary>题 6 · 列出一次可复现、可对比的 benchmark 所需的注意点。</summary>
+        <div class="detail-body">
+          <div class="answer-kpis"><span class="badge">并发/速率</span><span class="badge">硬件/精度</span><span class="badge">warmup</span><span class="badge">长度分布</span><span class="badge">种子</span><span class="badge">全套指标</span></div>
+          <p>① 固定并发（<code>--max-concurrency</code>）或请求速率（<code>--request-rate</code>），按场景二选一；② 固定硬件、模型、精度与量化方式（FP16 vs INT8 吞吐可差 2 倍以上）；③ 充分预热：先跑 dummy 请求让 CUDA Graph、KV Cache 分配器进入稳态，请求数要足够多以免一次性开销主导；④ 固定输出长度或长度分布，对比双方用同一份请求集；⑤ 固定随机种子（top-p 等采样 kernel 的执行路径受它影响，波动可超 5%）；⑥ 报告 TTFT/TPOT/ITL 的 mean、median、P90、P95、P99，加上吞吐（以及有 SLA 时的 Goodput）与请求总数；⑦ 多卡/多机场景单独重测（NVLink/RDMA 通信开销不在单机数字里）。</p>
+        </div>
+      </details>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>benchmark（基准测试）</dt><dd>在固定条件下做的可复现、可对比的测量；本章特指 LLM 推理负载的 benchmark。</dd></div>
+          <div class="glossary-item"><dt>模型能力 benchmark</dt><dd>用 MMLU / GSM8K / HumanEval / SWE-bench 等标准化任务衡量「答得好不好」。</dd></div>
+          <div class="glossary-item"><dt>SLA</dt><dd>Service Level Agreement，服务等级协议：事先约定的延迟/可用性上限，如 TTFT ≤ 500ms。</dd></div>
+          <div class="glossary-item"><dt>TTFT</dt><dd>Time to First Token，请求发出到第 1 个输出 token 的时间，含排队与 Prefill。</dd></div>
+          <div class="glossary-item"><dt>TPOT</dt><dd>Time Per Output Token，除首 token 外每个输出 token 的平均时间，≈ 1 ÷ 生成速率。</dd></div>
+          <div class="glossary-item"><dt>ITL</dt><dd>Inter-Token Latency，相邻两个 token 的间隔；可逐次观测，暴露 TPOT 均值掩盖的抖动。</dd></div>
+          <div class="glossary-item"><dt>E2E Latency</dt><dd>端到端延迟：单请求从发出到全部完成的总时长 = TTFT + TPOT × (输出−1)（简化模型）。</dd></div>
+          <div class="glossary-item"><dt>Throughput（吞吐）</dt><dd>单位时间产出，token/s 或 request/s；跨模型比较时注意 tokenizer 口径。</dd></div>
+          <div class="glossary-item"><dt>Goodput（有效吞吐）</dt><dd>只统计满足延迟约束（如 TTFT ≤ 500ms）的请求的吞吐；有 SLA 时比 Throughput 更真实。</dd></div>
+          <div class="glossary-item"><dt>并发</dt><dd>同时挂着的请求数（in-flight requests）；<code>--max-concurrency</code> 控制它。</dd></div>
+          <div class="glossary-item"><dt>请求速率</dt><dd>每秒向服务投递多少个新请求；<code>--request-rate</code> 控制它，适合模拟真实到达流量。</dd></div>
+          <div class="glossary-item"><dt>P50 / P90 / P99</dt><dd>百分位数：把样本排序后取位置——一半 / 90% / 99% 的请求快于该值。</dd></div>
+          <div class="glossary-item"><dt>尾延迟</dt><dd>tail latency，分布右端最慢那一撮请求的延迟，用 P90/P95/P99 度量。</dd></div>
+          <div class="glossary-item"><dt>Pareto 前沿</dt><dd>多目标（如智能 vs 成本）下「不被任何其他点全面支配」的点的集合，即性价比下边界。</dd></div>
+          <div class="glossary-item"><dt>warmup（预热）</dt><dd>正式统计前先发一批 dummy 请求，让 CUDA Graph、KV Cache 分配器等进入稳态。</dd></div>
+          <div class="glossary-item"><dt>CUDA Graph</dt><dd>把一串 GPU kernel（GPU 上的计算函数）启动打包成一张图重放，减少每步下发调度的开销。</dd></div>
+          <div class="glossary-item"><dt>trace</dt><dd>记录下来的真实请求序列；agentic-trace 请求集即回放带工具调用的多轮 Agent trace。</dd></div>
+          <div class="glossary-item"><dt>sharegpt / random / generated-shared-prefix / agentic-trace</dt><dd>bench_serving 的四类请求集：真实对话 / 固定长度随机 / 共享前缀 / 多轮工具调用 trace。</dd></div>
+          <div class="glossary-item"><dt>NVLink / RDMA</dt><dd>NVLink 是 NVIDIA GPU 间的高带宽互联总线；RDMA（Remote Direct Memory Access）让网卡绕过 CPU 直接读写远端内存。多卡多机并行的通信开销来源。</dd></div>
+          <div class="glossary-item"><dt>Tensor Parallelism（张量并行）</dt><dd>把单层权重矩阵切开摆到多张 GPU 上协同计算；由此产生每层都要做的跨卡通信。</dd></div>
+          <div class="glossary-item"><dt>MMLU / GSM8K / HumanEval / SWE-bench</dt><dd>知识理解 / 小学数学应用题 / 代码生成 / 修 GitHub issue 级编程任务，四类代表性能力 benchmark。</dd></div>
+          <div class="glossary-item"><dt>tokenizer（分词器）</dt><dd>把文本切成 token 的程序；不同模型切法不同，导致 token/s 跨模型不可直接比。</dd></div>
+        </dl>
+      </details>
+
+      <details class="formula-details">
+        <summary>参考资料（原文列出的全部链接）</summary>
+        <div class="detail-body">
+          <ol class="ref-list">
+            <li><a class="inline-link" href="https://docs.sglang.io/docs/developer_guide/benchmark_and_profiling#benchmark" target="_blank" rel="noreferrer">SGLang Documentation — Benchmark &amp; Profiling</a></li>
+            <li><a class="inline-link" href="https://github.com/datawhalechina/diy-llm/blob/main/docs/zh/chapter12/chapter12_%E8%AF%84%E4%BC%B0%E4%B8%8E%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95.md" target="_blank" rel="noreferrer">diy-llm 第十二章：评估与基准测试</a></li>
+            <li><a class="inline-link" href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank" rel="noreferrer">NN/g — Response Times: The 3 Important Limits</a></li>
+            <li><a class="inline-link" href="https://arxiv.org/abs/2110.14168" target="_blank" rel="noreferrer">GSM8K: Training Verifiers to Solve Math Word Problems</a></li>
+            <li><a class="inline-link" href="https://arxiv.org/abs/2009.03300" target="_blank" rel="noreferrer">Measuring Massive Multitask Language Understanding (MMLU)</a></li>
+            <li><a class="inline-link" href="https://docs.nvidia.com/nim/benchmarking/llm/latest/overview.html" target="_blank" rel="noreferrer">NVIDIA NIM LLMs Benchmarking</a></li>
+            <li><a class="inline-link" href="https://rudeigerc.dev/posts/llm-inference-benchmarking/" target="_blank" rel="noreferrer">浅谈 LLM 推理基准测试</a></li>
+            <li><a class="inline-link" href="https://arxiv.org/abs/2508.15361v1" target="_blank" rel="noreferrer">A Survey on Large Language Model Benchmarks</a></li>
+            <li><a class="inline-link" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noreferrer">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a></li>
+          </ol>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part I 第 5 章（Part I 末章）</span>
+      <span class="footer-links">
+        <a href="chapter-4-kv-cache.html">上一章：KV Cache</a>
+        ·
+        <a href="#bridge">下一章：Part II（mini-sglang 与 SGLang，说明见 §08）</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">原文</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const fmt = (n, digits = 0) => n.toLocaleString("en-US", {
+        minimumFractionDigits: digits, maximumFractionDigits: digits
+      });
+
+      /* ---------- 01 · Pareto 前沿示意（构造示例） ---------- */
+      (function pareto() {
+        const host = $("#paretoChart");
+        if (!host) return;
+        // 构造示例点：[成本(相对), 智能分, 名称]——非实测，形状致敬图 5.3 的表达方式
+        const pts = [
+          { x: 62, y: 92, name: "旗舰 A（强而贵）", on: true },
+          { x: 46, y: 86, name: "旗舰 B", on: true },
+          { x: 33, y: 78, name: "均衡款 C", on: true },
+          { x: 21, y: 66, name: "性价比款 D", on: true },
+          { x: 12, y: 50, name: "轻量款 E（便宜但弱）", on: true },
+          { x: 55, y: 70, name: "被支配款 F：比 A 弱还比 C 贵", on: false },
+          { x: 30, y: 55, name: "被支配款 G：同价不如 C", on: false },
+          { x: 44, y: 48, name: "被支配款 H", on: false },
+          { x: 16, y: 38, name: "被支配款 I", on: false }
+        ];
+        const W = 900, H = 360, padL = 56, padB = 46, padT = 18, padR = 18;
+        const sx = (v) => padL + (v / 70) * (W - padL - padR);
+        const sy = (v) => H - padB - ((v - 30) / 70) * (H - padB - padT);
+        const front = pts.filter(p => p.on);
+        const line = front.map((p, i) => `${i ? "L" : "M"} ${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(" ");
+        const dots = pts.map(p => `
+          <g class="pareto-pt" data-name="${p.name}" data-on="${p.on ? 1 : 0}">
+            <circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${p.on ? 9 : 7}"
+              fill="${p.on ? "url(#pgOn)" : "#cfd3d9"}" stroke="${p.on ? "#33475d" : "#b6bbc2"}" stroke-width="1.4" style="cursor:pointer"></circle>
+            <title>${p.name}</title>
+          </g>`).join("");
+        host.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" role="img">
+            <defs>
+              <linearGradient id="pgOn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#5f7891"/><stop offset="1" stop-color="#33475d"/>
+              </linearGradient>
+            </defs>
+            ${[40, 60, 80, 100].map(v => `<line x1="${padL}" y1="${sy(v)}" x2="${W - padR}" y2="${sy(v)}" stroke="#eceef1"/><text x="${padL - 10}" y="${sy(v) + 4}" text-anchor="end" font-size="12" fill="#8b929c">${v}</text>`).join("")}
+            ${[10, 20, 30, 40, 50, 60].map(v => `<line x1="${sx(v)}" y1="${padT}" x2="${sx(v)}" y2="${H - padB}" stroke="#f1f2f4"/><text x="${sx(v)}" y="${H - padB + 20}" text-anchor="middle" font-size="12" fill="#8b929c">$${v}/M</text>`).join("")}
+            <path d="${line}" fill="none" stroke="#33475d" stroke-width="2" stroke-dasharray="7 5" opacity=".75"/>
+            ${dots}
+            <text x="${(padL + W - padR) / 2}" y="${H - 8}" text-anchor="middle" font-size="12.5" fill="#6b727d">每百万 token 成本（假设值 →）</text>
+            <text x="16" y="${H / 2}" font-size="12.5" fill="#6b727d" transform="rotate(-90 16 ${H / 2})" text-anchor="middle">综合智能分（假设值 →）</text>
+          </svg>`;
+        const note = $("#paretoNote");
+        host.addEventListener("pointerover", (event) => {
+          const g = event.target.closest(".pareto-pt");
+          if (!g || !note) return;
+          const on = g.dataset.on === "1";
+          note.textContent = on
+            ? `${g.dataset.name}：在前沿上——这个成本档里智能最高（或这个智能档里最便宜），找不到全面比它好的点。`
+            : `${g.dataset.name}：不在前沿上——存在某个点比它又强又便宜（或至少一项更好、另一项不差），选它不如选前沿上的替代者。`;
+        });
+        host.addEventListener("pointerleave", () => {
+          if (note) note.textContent = "灰色虚线是前沿的示意形状：前沿左上方的点「更强但更贵」，右下方的点「弱且贵」——后者就该被排除。";
+        });
+      })();
+
+      /* ---------- 01 · 分诊按钮 ---------- */
+      const triageBox = $("#triageResult");
+      const triageText = {
+        cap: "这属于 <b>模型能力 Benchmark</b>：向模型提供任务、检查答案质量，回答「答得好不好」。",
+        load: "这属于 <b>推理负载 Benchmark</b>：向推理服务发送请求、观察系统性能，回答「跑得快不快、稳不稳」。"
+      };
+      $$(".triage-verdict button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $$(".triage-verdict button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (triageBox) triageBox.innerHTML = `「${btn.textContent}」→ ${triageText[btn.dataset.triage]}`;
+        });
+      });
+
+      /* ---------- 02 · 请求时间轴实验室 ---------- */
+      (function timelineLab() {
+        const inS = $("#tlIn"), outS = $("#tlOut"), ttftS = $("#tlTtft"), tpotS = $("#tlTpot");
+        if (!inS || !outS || !ttftS || !tpotS) return;
+        const autoC = $("#tlAuto"), jitterC = $("#tlJitter"), chart = $("#tlChart");
+        const note = $("#tlNote");
+
+        function state() {
+          const input = Number(inS.value), output = Number(outS.value);
+          const tpot = Number(tpotS.value);
+          const auto = autoC ? autoC.checked : false;
+          const ttft = auto ? Math.round(input * 0.25) : Number(ttftS.value);
+          return { input, output, tpot, ttft, auto };
+        }
+        function render() {
+          const s = state();
+          const remain = Math.max(0, (s.output - 1) * s.tpot);
+          const e2e = s.ttft + remain;
+          const rate = 1000 / s.tpot;
+          const shareD = e2e > 0 ? remain / e2e : 0;
+          const shareT = 1 - shareD;
+          if (autoC) { ttftS.disabled = s.auto; }
+
+          $("#tlInVal").textContent = `${fmt(s.input)} token`;
+          $("#tlOutVal").textContent = `${fmt(s.output)} token`;
+          $("#tlTtftVal").textContent = `${fmt(s.ttft)} ms`;
+          $("#tlTpotVal").textContent = `${fmt(s.tpot)} ms/token`;
+
+          const W = 900, x0 = 18, x1 = 882, y = 52, h = 52;
+          const total = x1 - x0;
+          const wT = Math.max(6, total * (s.ttft / Math.max(1, e2e)));
+          const wD = total - wT;
+          const jitterOn = jitterC ? jitterC.checked : false;
+          let ticks = "";
+          const nTicks = Math.min(48, Math.max(0, s.output - 1));
+          if (nTicks > 1) {
+            let acc = 0;
+            const spacing = [];
+            for (let i = 0; i < nTicks; i += 1) {
+              const f = jitterOn ? 0.55 + 0.9 * Math.abs(Math.sin(i * 2.399 + 1.7)) : 1;
+              spacing.push(f);
+              acc += f;
+            }
+            let px = 0;
+            for (let i = 1; i < nTicks; i += 1) {
+              px += (spacing[i - 1] / acc) * wD;
+              const th = jitterOn && spacing[i] > 1.15 ? 16 : 10;
+              ticks += `<line x1="${(x0 + wT + px).toFixed(1)}" y1="${y + h}" x2="${(x0 + wT + px).toFixed(1)}" y2="${y + h + th}" stroke="${jitterOn && spacing[i] > 1.15 ? "#a9803f" : "#93a0b0"}" stroke-width="1.2" opacity=".7"/>`;
+            }
+          }
+          chart.innerHTML = `
+            <svg viewBox="0 0 ${W} ${y + h + 62}" role="img">
+              <text x="${x0}" y="26" font-size="12" fill="#6b727d">t = 0（请求发出）</text>
+              <rect x="${x0}" y="${y}" width="${wT.toFixed(1)}" height="${h}" rx="8" fill="url(#tlDeep)">
+                <title>TTFT 段（排队 + Prefill）= ${fmt(s.ttft)} ms</title>
+              </rect>
+              <rect x="${x0 + wT}" y="${y}" width="${Math.max(0, wD).toFixed(1)}" height="${h}" rx="8" fill="url(#tlSoft)">
+                <title>Decode 段 = TPOT × (${fmt(s.output)}−1) = ${fmt(remain)} ms</title>
+              </rect>
+              <defs>
+                <linearGradient id="tlDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42586f"/><stop offset="1" stop-color="#33475d"/></linearGradient>
+                <linearGradient id="tlSoft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7b4c4"/><stop offset="1" stop-color="#8d9cb0"/></linearGradient>
+              </defs>
+              ${ticks}
+              <text x="${x0 + wT / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="12" fill="#eef2f6" font-weight="600">TTFT ${fmt(s.ttft)}ms</text>
+              ${wD > 150 ? `<text x="${x0 + wT + wD / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="12" fill="#2c3742" font-weight="600">Decode ${fmt(remain)}ms · ${fmt(s.output - 1)} 个间隔</text>` : ""}
+              <line x1="${x0 + wT}" y1="${y - 12}" x2="${x0 + wT}" y2="${y + h + 26}" stroke="#33475d" stroke-dasharray="4 4" opacity=".55"/>
+              <text x="${x0 + wT}" y="${y + h + 44}" text-anchor="middle" font-size="11.5" fill="#33475d">第 1 个 token ↗ ${fmt(s.ttft)}ms</text>
+              <text x="${x1}" y="${y + h + 44}" text-anchor="end" font-size="11.5" fill="#6b727d">E2E = ${fmt(e2e)} ms ≈ ${(e2e / 1000).toFixed(2)} s</text>
+              ${jitterOn ? `<text x="${x0 + wT + Math.min(wD, 220)}" y="${y - 8}" font-size="11" fill="#a9803f">长刻度 = ITL 尖峰（TPOT 均值看不见它们）</text>` : ""}
+            </svg>`;
+
+          $("#tlShareA").style.width = `${(shareT * 100).toFixed(2)}%`;
+          $("#tlShareB").style.width = `${(shareD * 100).toFixed(2)}%`;
+          $("#tlShareT").textContent = `TTFT 段 ${(shareT * 100).toFixed(1)}%`;
+          $("#tlShareD").textContent = `Decode 段 ${(shareD * 100).toFixed(1)}%`;
+          $("#tlKpiRemain").textContent = `${fmt(remain)} ms`;
+          $("#tlKpiE2e").textContent = `${fmt(e2e)} ms`;
+          $("#tlKpiRate").textContent = `${rate >= 10 ? fmt(rate) : rate.toFixed(1)} token/s`;
+          $("#tlKpiShare").textContent = `${(shareD * 100).toFixed(1)}%`;
+          if (note) {
+            if (shareD >= 0.7) {
+              note.innerHTML = `当前配置是「长输出主导」：E2E 的 <b>${(shareD * 100).toFixed(1)}%</b> 花在逐 token 生成上，TPOT 每省 1ms 就省 ${fmt(s.output - 1)}ms——优化 TPOT 收益更大（原书例 1000/200/250/25 即此形态：4975 / 5225 ≈ 95.2%）。`;
+            } else if (shareT > 0.5) {
+              note.innerHTML = `当前配置是「短输出、长输入」形态：TTFT 占 E2E 的 <b>${(shareT * 100).toFixed(1)}%</b>，主要矛盾是排队与 Prefill——对应原文说的文档问答类场景，优先优化 TTFT。`;
+            } else {
+              note.innerHTML = `两种成本相当：TTFT 占 ${(shareT * 100).toFixed(1)}%、Decode 占 ${(shareD * 100).toFixed(1)}%，优化哪边要看 SLA 先卡住哪个指标。`;
+            }
+          }
+        }
+        [inS, outS, ttftS, tpotS].forEach((el) => el.addEventListener("input", render));
+        if (autoC) autoC.addEventListener("change", render);
+        if (jitterC) jitterC.addEventListener("change", render);
+        const reset = $("#tlReset");
+        if (reset) reset.addEventListener("click", () => {
+          inS.value = "1000"; outS.value = "200"; ttftS.value = "250"; tpotS.value = "25";
+          if (autoC) autoC.checked = true;
+          if (jitterC) jitterC.checked = false;
+          render();
+        });
+        render();
+      })();
+
+      /* ---------- 03 · 换算实验室 ---------- */
+      (function convertLab() {
+        const sl = $("#cvTpot");
+        if (!sl) return;
+        const scale = $("#cvScale");
+        const render = () => {
+          const tpot = Number(sl.value);
+          const rate = 1000 / tpot;
+          $("#cvTpotVal").textContent = `${tpot} ms/token`;
+          $("#cvRate").textContent = `${rate >= 10 ? fmt(rate) : rate.toFixed(1)} token/s`;
+          $("#cvWpm").textContent = `≈ ${fmt(rate * 45)} 词/分`;
+          $("#cvTokMin").textContent = `${fmt(rate * 60)} token/分`;
+          $("#cvPage").textContent = `≈ ${(rate * 60 / 1000).toFixed(1)} 页/分`;
+          const W = 860, x0 = 30, x1 = 830;
+          // 横轴：TPOT 从 200（左，慢）到 4（右，快），log2 刻度
+          const sx = (t) => x0 + (Math.log2(200 / Math.min(200, Math.max(4, t)))) / Math.log2(200 / 4) * (x1 - x0);
+          const marks = [
+            { t: 100, label: "100ms/token ≈ 10 token/s ≈ 450 英文词/分", sub: "原文参考下限", color: "#8a5a4f" },
+            { t: 25, label: "25ms/token = 40 token/s", sub: "原书例题", color: "#33475d" }
+          ];
+          scale.innerHTML = `
+            <svg viewBox="0 0 ${W} 118" role="img" style="margin-top:10px">
+              <defs><linearGradient id="cvGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#e5d9d5"/><stop offset="0.37" stop-color="#efe9df"/>
+                <stop offset="0.62" stop-color="#e6ebe4"/><stop offset="1" stop-color="#dde5df"/>
+              </linearGradient></defs>
+              <rect x="${x0}" y="26" width="${x1 - x0}" height="16" rx="8" fill="url(#cvGrad)" stroke="#d8dce1"/>
+              ${marks.map(m => `
+                <line x1="${sx(m.t).toFixed(1)}" y1="20" x2="${sx(m.t).toFixed(1)}" y2="48" stroke="${m.color}" stroke-width="2"/>
+                <text x="${sx(m.t).toFixed(1)}" y="66" text-anchor="middle" font-size="11.5" fill="${m.color}" font-weight="600">${m.label}</text>
+                <text x="${sx(m.t).toFixed(1)}" y="80" text-anchor="middle" font-size="10.5" fill="#8b929c">${m.sub}</text>`).join("")}
+              <g transform="translate(${sx(tpot).toFixed(1)},0)">
+                <path d="M 0 14 L -7 3 L 7 3 Z" fill="#17181c"/>
+                <circle cy="34" r="9" fill="#17181c" opacity=".85"/>
+                <text y="38" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">今</text>
+              </g>
+              <text x="${x0}" y="108" font-size="11" fill="#98a0aa">慢 ← 200ms/token</text>
+              <text x="${x1}" y="108" text-anchor="end" font-size="11" fill="#98a0aa">4ms/token → 快</text>
+            </svg>`;
+          const note = $("#cvNote");
+          if (tpot > 100) {
+            note.innerHTML = `当前 <b>${tpot}ms/token</b>：已超过 100ms/token——也就是生成<strong>速度</strong>掉到了参考下限（10 token/s）之下，文字涌出跟不上多数人的阅读速度，按 NN/g 响应时间研究（0.1s / 1s / 10s 三阈值）的口径属于「明显卡顿」区间。`;
+          } else if (tpot > 40) {
+            note.innerHTML = `当前 <b>${tpot}ms/token</b>：速度刚够过参考下限（40–100ms/token 区间），勉强可读；流式界面仍会有可感知的顿挫（第 2 章讲过的 ITL 抖动会放大这种感受）。`;
+          } else {
+            note.innerHTML = `当前 <b>${tpot}ms/token</b>：流畅区间。原书例题的 25ms/token = 40 token/s（≈1800 英文词/分钟的换算口径）就落在这里——比参考下限（450 词/分）快约 4 倍。`;
+          }
+        };
+        sl.addEventListener("input", render);
+        render();
+      })();
+
+      /* ---------- 04 · 并发跷跷板（构造模型） ---------- */
+      (function seesaw() {
+        const cs = $("#ssC");
+        if (!cs) return;
+        const chart = $("#ssChart");
+        let sla = 500;
+        const levels = [1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128];
+        const thrModel = (c) => 1000 * c / (c + 15);
+        const ttftModel = (c) => 130 * Math.pow(1 + c / 20, 1.5);
+        const SIGMA = 0.45;
+        const erf = (x) => { // Abramowitz-Stegun 近似，|误差|<1.5e-7
+          const s = x < 0 ? -1 : 1; x = Math.abs(x);
+          const t = 1 / (1 + 0.3275911 * x);
+          const y = 1 - (((((1.06142843 * t - 1.45315203) * t) + 1.42141374) * t - 0.28449674) * t + 0.25482959) * t * Math.exp(-x * x);
+          return s * y;
+        };
+        const phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+        const overRate = (c) => { // 估算超 SLA 比例（对数正态长尾，构造）
+          if (!sla) return 0;
+          const m = ttftModel(c);
+          return Math.min(1, Math.max(0, 1 - phi(Math.log(sla / m) / SIGMA)));
+        };
+
+        function render() {
+          const c = Number(cs.value);
+          const thr = thrModel(c);
+          const med = ttftModel(c);
+          const over = overRate(c);
+          const good = thr * (1 - over);
+          $("#ssCVal").textContent = c;
+          $("#ssThr").textContent = `${fmt(thr)} token/s`;
+          $("#ssGood").textContent = sla ? `${fmt(good)} token/s` : "（不设 SLA）";
+          $("#ssTtft").textContent = `${fmt(med)} ms`;
+          $("#ssOver").textContent = sla ? `${(over * 100).toFixed(1)}%` : "—";
+
+          const W = 880, H = 340, x0 = 56, x1 = 852, y0 = 18, y1 = 288;
+          const thrMax = 1000, ttftMax = 3000;
+          const bw = (x1 - x0) / levels.length;
+          const syT = (v) => y1 - (v / thrMax) * (y1 - y0);
+          const syL = (v) => y1 - (Math.min(v, ttftMax) / ttftMax) * (y1 - y0);
+          let bars = "";
+          levels.forEach((lv, i) => {
+            const x = x0 + i * bw + bw * 0.18;
+            const w = bw * 0.64;
+            const total = thrModel(lv);
+            const keep = sla ? total * (1 - overRate(lv)) : total;
+            const cut = total - keep;
+            const isCur = lv === c || (i < levels.length - 1 && lv < c && c <= levels[i + 1]);
+            bars += `
+              <rect x="${x.toFixed(1)}" y="${syT(keep).toFixed(1)}" width="${w.toFixed(1)}" height="${(y1 - syT(keep)).toFixed(1)}" rx="4"
+                fill="${isCur ? "url(#ssOn)" : "#7f93a9"}" opacity="${isCur ? 1 : 0.86}"/>
+              ${cut > 0.5 ? `<rect x="${x.toFixed(1)}" y="${(syT(total) - 0).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(2, syT(keep) - syT(total)).toFixed(1)}" rx="4" fill="#cfd3d9" opacity=".9"/>` : ""}
+              <text x="${(x + w / 2).toFixed(1)}" y="${y1 + 18}" text-anchor="middle" font-size="11" fill="${isCur ? "#33475d" : "#8b929c"}" font-weight="${isCur ? 700 : 400}">${lv}</text>`;
+          });
+          const poly = levels.map((lv, i) => `${(x0 + i * bw + bw / 2).toFixed(1)},${syL(ttftModel(lv)).toFixed(1)}`).join(" ");
+          const curPx = (() => {
+            for (let i = 0; i < levels.length - 1; i += 1) {
+              if (c <= levels[i + 1]) {
+                const t = (c - levels[i]) / (levels[i + 1] - levels[i]);
+                return x0 + i * bw + bw * (0.5 + t);
+              }
+            }
+            return x0 + (levels.length - 0.5) * bw;
+          })();
+          chart.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H + 42}" role="img">
+              <defs><linearGradient id="ssOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a728c"/><stop offset="1" stop-color="#33475d"/></linearGradient></defs>
+              ${[250, 500, 750, 1000].map(v => `<line x1="${x0}" y1="${syT(v)}" x2="${x1}" y2="${syT(v)}" stroke="#eef0f2"/><text x="${x0 - 8}" y="${syT(v) + 4}" text-anchor="end" font-size="10.5" fill="#98a0aa">${v}</text>`).join("")}
+              ${[1000, 2000, 3000].map(v => `<text x="${x1 + 8}" y="${syL(v) + 4}" font-size="10.5" fill="#b08a55">${v}ms</text>`).join("")}
+              ${bars}
+              <polyline points="${poly}" fill="none" stroke="#a9803f" stroke-width="2.4" stroke-linejoin="round"/>
+              ${levels.map((lv, i) => `<circle cx="${(x0 + i * bw + bw / 2).toFixed(1)}" cy="${syL(ttftModel(lv)).toFixed(1)}" r="3" fill="#a9803f"/>`).join("")}
+              ${sla ? `
+                <line x1="${x0}" y1="${syL(sla)}" x2="${x1}" y2="${syL(sla)}" stroke="#c0392b" stroke-dasharray="6 5" opacity=".62"/>
+                <text x="${x1}" y="${syL(sla) - 7}" text-anchor="end" font-size="11" fill="#8a5a4f" font-weight="700">SLA · TTFT ${sla}ms</text>` : ""}
+              <line x1="${curPx.toFixed(1)}" y1="${y0 - 6}" x2="${curPx.toFixed(1)}" y2="${y1}" stroke="#17181c" stroke-width="1.4" opacity=".55" stroke-dasharray="3 3"/>
+              <text x="${curPx.toFixed(1)}" y="${y0 - 10}" text-anchor="middle" font-size="11" fill="#17181c" font-weight="700">c=${c}</text>
+              <text x="${(x0 + x1) / 2}" y="${H + 36}" text-anchor="middle" font-size="11.5" fill="#6b727d">并发数 →</text>
+            </svg>`;
+          const zone = $("#ssZone");
+          if (zone) {
+            if (!sla) {
+              zone.innerHTML = "当前<strong>不设 SLA</strong>：只比 Throughput 是危险的习惯——这正是 §07 误区 1 与误区 7 的场景。把 SLA 打开，看灰掉的柱子去哪了。";
+            } else {
+              let best = 0;
+              levels.forEach((lv) => { if (overRate(lv) <= 0.05) best = lv; });
+              if (over <= 0.05) {
+                zone.innerHTML = `并发 ${c}：达标率 ${((1 - over) * 100).toFixed(1)}%，Goodput ≈ Throughput——这条跷跷板还站在你有利的这边。该 SLA 下示意模型的「安全区」约到并发 ${best}。`;
+              } else {
+                zone.innerHTML = `并发 ${c}：已有 <b>${(over * 100).toFixed(1)}%</b> 请求超 SLA，这些产出灰掉不计——<b>吞吐涨 ≠ 有用</b>。示意模型中该 SLA 的达标率 ≤95% 上限约在并发 ${best || "—"}；再加并发只是把更多产出搬进灰色区。`;
+              }
+            }
+          }
+        }
+        cs.addEventListener("input", render);
+        $$(".chip-row .chip[data-sla]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            $$(".chip-row .chip[data-sla]").forEach((b) => b.classList.remove("active"));
+            chip.classList.add("active");
+            sla = Number(chip.dataset.sla);
+            render();
+          });
+        });
+        render();
+      })();
+
+      /* ---------- 05 · 百分位数实验室 ---------- */
+      (function percentileLab() {
+        const chart = $("#plChart");
+        if (!chart) return;
+        const sortC = $("#plSort"), nSel = $("#plN");
+        const INJECT_MS = 2000;
+        let n = 100;
+        let injects = 0;
+        const mulberry = (seed) => () => {
+          seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        let baseline = [];
+        function makeBaseline(count) {
+          const rnd = mulberry(20261217);
+          const tailCount = Math.max(3, Math.round(count * 0.03));
+          const mainCount = count - tailCount;
+          const vals = [];
+          for (let i = 0; i < mainCount; i += 1) vals.push(100 + rnd() * 200); // 97% 在 100–300ms
+          // 长尾标定到图 5-8 量级（P99≈862ms）：其余长尾铺在 420–880ms
+          for (let i = 0; i < tailCount; i += 1) vals.push(420 + rnd() * 460);
+          vals[vals.length - 3] = 590;
+          vals[vals.length - 2] = 745;
+          vals[vals.length - 1] = 862; // 锚定接近原书 P99 的最慢点
+          return vals;
+        }
+        function allValues() {
+          const vals = baseline.slice();
+          const keepTail = 3; // 保留基线长尾锚点，注入落在「主体」区
+          for (let i = 0; i < injects; i += 1) {
+            const idx = vals.length - 1 - keepTail - i;
+            if (idx >= 0) vals[idx] = INJECT_MS; // 注入 = 把慢请求换成 2000ms
+          }
+          return vals;
+        }
+        function stats(vals) {
+          const sorted = vals.slice().sort((a, b) => a - b);
+          const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
+          const pick = (p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))];
+          return { mean, p50: pick(50), p90: pick(90), p99: pick(99), sorted };
+        }
+        let baseStats = null;
+        function delta(el, now, base, unit) {
+          const d = now - base;
+          const pct = base ? (d / base) * 100 : 0;
+          el.textContent = Math.abs(d) < 0.5 ? "与基线几乎持平" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}${unit}（${d > 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%）`;
+          el.className = Math.abs(pct) >= 25 ? "d d-up" : "d d-flat";
+        }
+        function render() {
+          const vals = allValues();
+          const st = stats(vals);
+          const sortedOn = sortC ? sortC.checked : false;
+          const W = 900, H = 300, x0 = 16, x1 = 884, yT = 22, yB = H - 44;
+          const lx = (v) => x0 + (Math.log2(Math.min(2400, Math.max(80, v)) - 0) - Math.log2(80)) / (Math.log2(2400) - Math.log2(80)) * (x1 - x0);
+          const ticks = [100, 200, 300, 500, 1000, 2000];
+          let dots = "";
+          const stride = Math.max(1, Math.ceil(vals.length / 240));
+          const dotColor = (v) => v >= INJECT_MS ? "#8a5a4f" : v > 400 ? "#a9803f" : "rgba(75, 97, 120, .55)";
+          if (sortedOn) {
+            // 排序视图：按名次排队（自下而上越来越慢），直观展示「P50/P90/P99 = 排在第几」
+            const arr = st.sorted;
+            for (let i = 0; i < arr.length; i += stride) {
+              const v = arr[i];
+              const py = yB - ((i + 1) / arr.length) * (yB - yT);
+              dots += `<circle class="pl-dot" cx="${lx(v).toFixed(1)}" cy="${py.toFixed(1)}" r="${v >= INJECT_MS ? 6 : 4}" fill="${dotColor(v)}" stroke="${v >= INJECT_MS ? "#5c3a31" : "none"}" stroke-width="1.5"/>`;
+            }
+          } else {
+            for (let i = 0; i < vals.length; i += stride) {
+              const v = vals[i];
+              const px = lx(v) + ((i * 7919) % 31) - 15;
+              const py = yT + 30 + ((i * 104729) % (yB - yT - 60));
+              dots += `<circle class="pl-dot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${v >= INJECT_MS ? 6 : 4}" fill="${dotColor(v)}" stroke="${v >= INJECT_MS ? "#5c3a31" : "none"}" stroke-width="1.5"/>`;
+            }
+          }
+          const marker = (v, label, color, dy) => {
+            const px = lx(v);
+            return `<g>
+              <line x1="${px.toFixed(1)}" y1="${yT - 8}" x2="${px.toFixed(1)}" y2="${yB + 6}" stroke="${color}" stroke-width="${color === "#8a5a4f" ? 2.4 : 1.8}" ${color === "#33475d" ? "" : 'stroke-dasharray="5 4"'}/>
+              <rect x="${(px - 46).toFixed(1)}" y="${yT - 20 + dy}" width="92" height="15" rx="7" fill="${color}"/>
+              <text x="${px.toFixed(1)}" y="${yT - 9 + dy}" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="700">${label} ${fmt(v)}ms</text>
+            </g>`;
+          };
+          chart.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" role="img">
+              ${ticks.map(t => `<line x1="${lx(t).toFixed(1)}" y1="${yT - 4}" x2="${lx(t).toFixed(1)}" y2="${yB + 6}" stroke="#f0f1f3"/><text x="${lx(t).toFixed(1)}" y="${yB + 24}" text-anchor="middle" font-size="11" fill="#8b929c">${t}ms</text>`).join("")}
+              ${dots}
+              ${marker(st.p50, "P50", "#33475d", 0)}
+              ${marker(st.mean, "均值", "#5f746a", 18)}
+              ${marker(st.p90, "P90", "#a9803f", 36)}
+              ${marker(st.p99, "P99", "#8a5a4f", 54)}
+              <text x="${x1}" y="${yB + 24}" text-anchor="end" font-size="10.5" fill="#b3b9c1">对数刻度 →（右 = 更慢）</text>
+            </svg>`;
+          $("#plMean").textContent = `${fmt(st.mean)} ms`;
+          $("#plMed").textContent = `${fmt(st.p50)} ms`;
+          $("#plP90").textContent = `${fmt(st.p90)} ms`;
+          $("#plP99").textContent = `${fmt(st.p99)} ms`;
+          if (baseStats) {
+            delta($("#plMeanD"), st.mean, baseStats.mean, "ms");
+            delta($("#plMedD"), st.p50, baseStats.p50, "ms");
+            delta($("#plP90D"), st.p90, baseStats.p90, "ms");
+            delta($("#plP99D"), st.p99, baseStats.p99, "ms");
+          }
+          const tick = $("#plTick");
+          if (tick) {
+            tick.textContent = sortedOn
+              ? `排序视图：每个点按 TTFT 从小到大「排队」——纵轴就是名次，越靠上越慢。看 P99 那条线钉在第 ${Math.ceil(st.sorted.length * 0.99)} 名附近：n=${fmt(st.sorted.length)} 时它只由最慢的几个点决定。`
+              : `散点视图：1 个点 = 1 个请求的 TTFT（n=${fmt(st.sorted.length)}${stride > 1 ? `，画了每第 ${stride} 个` : ""}）。点「＋注入」把最慢的点换成 ${INJECT_MS}ms 的长尾请求。`;
+          }
+          const msg = $("#plMsg");
+          if (msg) {
+            if (!injects) {
+              msg.innerHTML = `<strong>基线</strong>：97% 的请求落在 100–300ms，少量长尾把 P99 顶到约 ${fmt(st.p99)}ms（量级标定自原书图 5-8 的 862ms）。均值 ${fmt(st.mean)}ms 看着「还行」——先记住这个感觉。`;
+            } else {
+              const meanPct = baseStats ? ((st.mean - baseStats.mean) / baseStats.mean) * 100 : 0;
+              const jumped = st.p99 >= INJECT_MS;
+              msg.innerHTML = `<strong>已注入 ${injects} 个 ${INJECT_MS}ms 慢请求。</strong>均值只挪了 ${meanPct.toFixed(1)}%（+${fmt(st.mean - (baseStats ? baseStats.mean : 0))}ms）、中位数几乎没动——这就是「99 快 + 1 慢，平均看不出来」。P99 ${jumped ? `已跳到 <b>${fmt(st.p99)}ms</b>：那 ${Math.max(1, Math.round(n * 0.01))}% 的用户等的是这个数` : `还停在 ${fmt(st.p99)}ms——再注入一个试试，n=100 时它卡在倒数第 2 位上，第 2 个慢请求就会把它顶爆`}。`;
+            }
+          }
+        }
+        function rebuild() {
+          n = Number(nSel ? nSel.value : 100);
+          baseline = makeBaseline(n);
+          baseStats = stats(baseline);
+          render();
+        }
+        $("#plInject").addEventListener("click", () => {
+          const cap = Math.max(2, Math.round(n * 0.05));
+          if (injects < cap) injects += 1;
+          render();
+        });
+        $("#plClear").addEventListener("click", () => { injects = 0; render(); });
+        if (sortC) sortC.addEventListener("change", render);
+        if (nSel) nSel.addEventListener("change", rebuild);
+        rebuild();
+      })();
+
+      /* ---------- 06 · 工具选择器 ---------- */
+      (function toolPicker() {
+        const detail = $("#tpDetail");
+        if (!detail) return;
+        const DATA = {
+          serving: {
+            tool: "bench_serving", http: true, sched: true,
+            title: "线上服务体感 → bench_serving",
+            points: [
+              "整链路计费：HTTP 接收与解析 → 排队 → 调度组 batch → Prefill/Decode → 流式回包，每一层开销都算进 TTFT/TPOT。",
+              "内置 sharegpt / random / generated-shared-prefix / agentic-trace 四类请求集，直接输出 TTFT / TPOT / ITL / 吞吐与分位数。",
+              "数值是四个工具里「最难看」的——但正因如此，它离用户真实体感最近，报告线上性能只认它。"
+            ],
+            bias: "方向：最保守（数值最大），因为包含全部开销。可外推性：同机型同配置下可直接支撑容量规划；换硬件/换并行规模需重测（误区 8）。"
+          },
+          "onebatch-server": {
+            tool: "bench_one_batch_server", http: true, sched: true,
+            title: "调度实验 → bench_one_batch_server",
+            points: [
+              "单 batch 端到端延迟：请求经 HTTP 和调度器，但聚焦「一个 batch 从头到尾」的表现。",
+              "适合比较不同的组 batch 尺寸、调度策略改动——变量比 bench_serving 少，噪声小。",
+              "缺了线上「多请求交错到达 + 连续批处理换入换出」的排队结构。"
+            ],
+            bias: "方向：排队成分缺失，多轮高并发场景下比线上乐观。可外推性：能推断「单批处理成本」，不能直接当线上 TTFT。"
+          },
+          offline: {
+            tool: "bench_offline_throughput", http: false, sched: true,
+            title: "极限吞吐 / 容量规划 → bench_offline_throughput",
+            points: [
+              "不经 HTTP，直接喂给调度器：去除网络与服务层开销，把系统灌满测最大吞吐。",
+              "回答「这张卡最多每秒能产多少 token」，是容量规划的上界依据。",
+              "没有到达过程就没有 TTFT 的故事——它测的是产能，不是体验。"
+            ],
+            bias: "方向：吞吐数值偏高（省了 HTTP 开销），延迟类数值无意义（无排队）。可外推性：线上真实吞吐必然 ≤ 此值，差值就是服务层成本。"
+          },
+          onebatch: {
+            tool: "bench_one_batch", http: false, sched: false,
+            title: "kernel 级分析 → bench_one_batch",
+            points: [
+              "绕过调度器与 HTTP 层，直接调用 kernel（GPU 上的计算函数），剔除一切干扰量一个 batch 的纯计算/访存时间。",
+              "对应第 2 章的 Roofline 分析：这是「离硬件最近」的一层，用来验证算子与 kernel 改动本身。",
+              "误区 4 警告：某模型在 bench_one_batch 测得 20ms，不代表线上请求只要 20ms——真实请求还有排队、调度、网络通信与其他服务层开销。"
+            ],
+            bias: "方向：数值显著偏高估性能（显著「乐观」），仅用于 kernel 级分析。可外推性：不能外推成线上性能，两个数字之间隔着整条服务链。"
+          }
+        };
+        function show(key) {
+          const d = DATA[key];
+          if (!d) return;
+          detail.innerHTML = `
+            <span class="tool-name">${d.tool}</span>
+            <h3>${d.title}</h3>
+            <div class="tp-flags">
+              <span class="badge ${d.http ? "ok" : "bad"}">经 HTTP：${d.http ? "是" : "否"}</span>
+              <span class="badge ${d.sched ? "ok" : "bad"}">经调度器：${d.sched ? "是" : "否"}</span>
+              <span class="badge accent">覆盖层数 ${Number(d.http) + Number(d.sched) + 1} / 3</span>
+            </div>
+            <ul>${d.points.map(p => `<li>${p}</li>`).join("")}</ul>
+            <div class="verdict"><b>数值会怎么偏 · 能不能外推：</b>${d.bias}</div>`;
+        }
+        $$(".tp-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            $$(".tp-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            show(btn.dataset.tool);
+          });
+        });
+        show("serving");
+      })();
+
+      /* ---------- 06 · checklist ---------- */
+      (function checklist() {
+        const box = $("#benchChecklist");
+        if (!box) return;
+        const items = $$("input", box);
+        const update = () => {
+          let done = 0;
+          items.forEach((cb) => {
+            cb.closest(".check-item").classList.toggle("done", cb.checked);
+            if (cb.checked) done += 1;
+          });
+          $("#checkCount").textContent = `${done} / ${items.length} 项已核对`;
+          $("#checkBar").style.width = `${(done / items.length) * 100}%`;
+        };
+        items.forEach((cb) => cb.addEventListener("change", update));
+        const reset = $("#checkReset");
+        if (reset) reset.addEventListener("click", () => { items.forEach((cb) => { cb.checked = false; }); update(); });
+        update();
+      })();
+
+      /* ---------- 07 · 误区翻牌 ---------- */
+      (function flips() {
+        const grid = $("#flipGrid");
+        if (!grid) return;
+        const PITFALLS = [
+          { wrong: "只看吞吐，不看延迟。", why: "并发 64 的吞吐可能高于并发 16，但 P99 TTFT 可能已从 300ms 恶化到 3s，实时业务直接出局——你只是把用户排进了更长的队。", fix: "吞吐与 P50/P99 延迟成对报告；有 SLA 时看 Goodput。" },
+          { wrong: "只看均值，不看尾延迟。", why: "100 个请求 99 个在 100～300ms、1 个要 2s：平均值几乎不动，但那 1 个用户的体验已经崩了。均值对长尾天然无感（§05 已亲手验证）。", fix: "同时关注 P50、P95、P99 等分位数，尤其尾延迟。" },
+          { wrong: "不预热、少请求，直接开测。", why: "首跑掺着 CUDA 初始化、模型加载、内存分配等一次性开销；只发几个请求，结果被这些噪声主导。", fix: "先跑一段 warmup 进稳态，再正式统计；请求量要足够撑得起分位数。" },
+          { wrong: "把 bench_one_batch 的数字当线上性能。", why: "它绕过调度器和 HTTP 层，数值显著偏高。测得 20ms ≠ 线上 20ms：还有排队、调度、网络通信与服务层开销。", fix: "kernel 级分析用它；线上结论用 bench_serving。" },
+          { wrong: "用不同长度的负载对比吞吐。", why: "输入 500/输出 100 和输入 4000/输出 500 的工作量根本不同，同 GPU 上 token/s 也不可直比——比的是题目难度不是解法优劣。", fix: "对比两个方案用相同请求集、相近的输入输出长度分布。" },
+          { wrong: "跨模型直接比 token/s。", why: "tokenizer 不同：同一段 1000 个中文字符，模型 A 切 1000 tokens、模型 B 切 1500 tokens——B 的数字天然「虚高」，不代表处理文本更快。", fix: "固定同一段文本/相同内容量，比完成时间；token 口径注明。" },
+          { wrong: "只报 token/s，不看 Goodput。", why: "SLA 规定 TTFT ≤ 500ms 而 30% 请求已超限时，那部分吞吐不具备业务价值，只是产能幻觉。", fix: "有延迟约束就报 Goodput（达标请求的贡献）。" },
+          { wrong: "单机测完直接外推多卡多机。", why: "多卡 TP（张量并行）要走 NVLink/RDMA 传中间激活值，多机还有网络延迟。单机最优并发 16 外推到 8 卡部署，延迟往往恶化。", fix: "目标拓扑上重测；通信开销计入结论。" },
+          { wrong: "不固定随机种子就下「变快了」的结论。", why: "top-p 等采样 kernel 依赖随机数，不同种子可能触发不同执行分支或内存访问模式，两次测试波动可超 5%——分不清是优化还是噪声。", fix: "固定种子，重复多次取分布，再对比。" }
+        ];
+        grid.innerHTML = PITFALLS.map((p, i) => `
+          <button class="flip-card" type="button" aria-pressed="false" data-idx="${i}">
+            <span class="flip-inner">
+              <span class="flip-face flip-front">
+                <span class="no">误区 ${i + 1} / 9</span>
+                <span class="quote">✗ ${p.wrong}</span>
+                <span class="hint">点卡片看「为什么错、怎么做对」↺</span>
+              </span>
+              <span class="flip-face flip-back">
+                <span class="no" style="color:#7c8898">为什么错</span>
+                <span class="scroll">${p.why}</span>
+                <span class="fix">✓ ${p.fix}</span>
+              </span>
+            </span>
+          </button>`).join("");
+        const count = $("#flipCount");
+        const tally = () => {
+          const open = $$(".flip-card.flipped", grid).length;
+          if (count) count.textContent = `已翻开 ${open} / 9`;
+        };
+        grid.addEventListener("click", (event) => {
+          const card = event.target.closest(".flip-card");
+          if (!card) return;
+          card.classList.toggle("flipped");
+          card.setAttribute("aria-pressed", card.classList.contains("flipped") ? "true" : "false");
+          tally();
+        });
+        const all = $("#flipAll"), none = $("#flipNone");
+        if (all) all.addEventListener("click", () => {
+          $$(".flip-card", grid).forEach((c) => { c.classList.add("flipped"); c.setAttribute("aria-pressed", "true"); });
+          tally();
+        });
+        if (none) none.addEventListener("click", () => {
+          $$(".flip-card", grid).forEach((c) => { c.classList.remove("flipped"); c.setAttribute("aria-pressed", "false"); });
+          tally();
+        });
+      })();
+
+      /* ---------- 09 · Quiz ---------- */
+      const quizData = [
+        {
+          q: "一个请求的 TTFT 里包含哪些环节？",
+          options: [
+            "只有 Prefill 的前向计算时间",
+            "排队 + Prefill，直到第 1 个 token 生成",
+            "排队 + Prefill + 全部 Decode",
+            "HTTP 传输时间，与调度无关"
+          ],
+          answer: 1,
+          explain: "TTFT 从请求发出算起，包含在调度器里排队和 Prefill 的整段时间；第 1 个 token 正是由 Prefill 的前向计算直接产出的。"
+        },
+        {
+          q: "输入 1000 token、生成 200 token，测得 TTFT 250ms、TPOT 25ms，E2E 约为？",
+          options: ["250 + 200 × 25 = 5250ms", "199 × 25 = 4975ms", "250 + 199 × 25 = 5225ms", "1000 × 25 + 250 = 25250ms"],
+          answer: 2,
+          explain: "第 1 个 token 已在 TTFT 内，剩余 199 个 token 各花 TPOT 25ms：250 + 199 × 25 = 5225ms ≈ 5.2s——原书例题。其中 Decode 段 4975ms 占 95% 以上，所以长输出优先优化 TPOT。"
+        },
+        {
+          q: "结果表显示 TTFT 的 P50 = 202ms、P99 = 862ms。P99 的正确读法是？",
+          options: [
+            "99% 的请求恰好等 862ms",
+            "99 个请求比它快，最慢的约 1% 请求不比它快——尾延迟要守住的线",
+            "平均等待时间是 862ms",
+            "最快的请求是 202ms，最慢的是 862ms"
+          ],
+          answer: 1,
+          explain: "把请求按耗时排序，P99 在第 99 个位置：99% 的请求不慢于它、最慢 1% 可能比它还久。均值（该例被长尾拉到 246ms）反映不了这条尾巴。"
+        },
+        {
+          q: "SLA 规定 TTFT ≤ 500ms，当前配置吞吐 800 token/s 但 30% 请求超限。Goodput 应该怎么看？",
+          options: [
+            "Goodput 仍是 800 token/s",
+            "Goodput 只统计满足 TTFT ≤ 500ms 的那 70% 请求贡献的吞吐，约 560 token/s 量级",
+            "Goodput 等于 P50 延迟",
+            "超限请求算两倍权重"
+          ],
+          answer: 1,
+          explain: "Goodput（有效吞吐）= 满足延迟约束的产出。超限的 30% 虽有产出却不具业务价值；按此近似 800 × 70% = 560 token/s。这就是近年业界更倾向用 Goodput 的原因。"
+        },
+        {
+          q: "测得某模型在 bench_one_batch 里一步只要 20ms，可以说「线上请求 20ms 一个 token」吗？",
+          options: [
+            "可以，kernel 时间就是真实时间",
+            "不可以：它绕过调度器和 HTTP 层，数值显著偏高估，只能用于 kernel 级分析",
+            "不可以：应该用 bench_offline_throughput 测线上",
+            "可以，只要请求集换成 sharegpt"
+          ],
+          answer: 1,
+          explain: "误区 4。bench_one_batch 不经调度器与 HTTP，20ms 里没有排队、网络通信和服务层开销；线上性能要用最接近真实的 bench_serving 测。"
+        },
+        {
+          q: "为什么不能拿「模型 A 900 token/s」和「模型 B 1200 token/s」直接断定 B 更快？",
+          options: [
+            "因为 token/s 只能离线测",
+            "因为两模型的 tokenizer 不同：同样的 1000 个中文字符，A 可能切 1000 tokens、B 切 1500 tokens，单位不一样",
+            "因为 B 一定是量化模型",
+            "因为 P99 没算进去"
+          ],
+          answer: 1,
+          explain: "误区 6。token 是各模型 tokenizer 切出来的，不是同一把尺；跨模型比较应固定同一段文本内容，比完成时间，否则数字差异可能只是分词粒度差异。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+
+      function initReveal() {
+        const targets = $$(".section-head, .big-idea, .widget, .triage-card, .qa-card, figure.bench-fig, .table-wrap, .principle, .flip-card, .tp-detail, .formula-card, .formula-details, .checklist, .multi-flow, .quiz-list, .one-liner, .ss-chart, .pl-chart");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) el.classList.add("in-view");
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => { if (!el.classList.contains("in-view")) observer.observe(el); });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+
+      function initSpotlight() {
+        const targets = $$(".hero-console, .widget, .qa-card, .triage-card, .tp-detail, .ss-chart, .pl-chart, .pl-side .pl-stat, .ss-readout");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

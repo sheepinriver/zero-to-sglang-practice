@@ -19,9 +19,9 @@
 
 - [ ] LLM 与 Transformer 回顾 → [第 1 章互动精讲](course/chapter-1-llm-intro.html)
 - [ ] 推理：Prefill / Decode、compute-bound / memory-bound → [第 2 章互动精讲](course/chapter-2-inference-intro.html) · [Task 2 · 5 道测试题答案](course/chapter-2-inference-questions.md)
-- [ ] GPU 基础
-- [ ] KV Cache
-- [ ] Benchmark 指标：TTFT / TPOT / ITL / Goodput
+- [ ] GPU 基础 → [第 3 章互动精讲](course/chapter-3-gpu-intro.html)
+- [ ] KV Cache → [第 4 章互动精讲](course/chapter-4-kv-cache.html)
+- [ ] Benchmark 指标：TTFT / TPOT / ITL / Goodput → [第 5 章互动精讲](course/chapter-5-benchmark.html)
 
 ### Part II · 手搓 mini-sglang
 

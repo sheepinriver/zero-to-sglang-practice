@@ -1003,7 +1003,8 @@
       color: #797d83;
       font-size: .82rem;
     }
-    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer .wrap {
+      display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 
     /* ---------- Responsive ---------- */
     @media (max-width: 860px) {
@@ -2168,6 +2169,7 @@
     .guess-body { margin-top: 12px; display: grid; gap: 10px; }
     .guess-note { margin: 0; color: #525b67; font-size: .86rem; line-height: 1.65; }
     .guess-note strong { color: var(--accent-deep); }
+  .footer-links a { color: inherit; }
   </style>
 </head>
 <body>
@@ -3804,8 +3806,14 @@
 
   <footer>
     <div class="wrap">
-      <span>配套 DataWhale zero-to-sglang · Part I 第 1 章</span>
-      <span>token 切分/ID 来自 Qwen3-0.6B tokenizer；向量、权重和概率为教学示意，真实模型权重由训练得到。</span>
+      <span>配套 DataWhale zero-to-sglang · Part I 第 1 章 · token 切分/ID 来自 Qwen3-0.6B tokenizer，其余示意数字为教学构造</span>
+      <span class="footer-links">
+        <a href="chapter-2-inference-intro.html">下一章：推理入门</a>
+        ·
+        <a href="README.md">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC1%E7%AB%A0_LLM%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">本章原文</a>
+      </span>
     </div>
   </footer>
 
