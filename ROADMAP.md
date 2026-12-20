@@ -40,11 +40,13 @@
 
 ### Part III · 深入真实 SGLang
 
-- [ ] Attention 后端
-- [ ] 量化与低精度推理
-- [ ] 分层缓存
-- [ ] DP Attention / EP / PP
-- [ ] Prefill-Decode 分离
+[互动课件目录](course/index.html#part3) · 第 16–20 章课件、互动演示与原章习题参考答案已完成
+
+- [x] Attention 后端 → [第 16 章互动精讲](course/chapter-16-attention-backends.html)
+- [x] 量化与低精度推理 → [第 17 章互动精讲](course/chapter-17-quantization.html)
+- [x] 分层缓存 → [第 18 章互动精讲](course/chapter-18-hierarchical-cache.html)
+- [x] DP Attention / EP / PP → [第 19 章互动精讲](course/chapter-19-scaling-out.html)
+- [x] Prefill-Decode 分离 → [第 20 章互动精讲](course/chapter-20-pd-disaggregation.html)
 
 ### Part IV · 参与开源
 

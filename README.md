@@ -25,6 +25,7 @@
 - [零基础预习](course/attention-from-zero.html) · 从一句话看懂注意力。
 - [第一部分 · 基础概念](course/index.html#part1) · 第 1–5 章，从模型生成到性能测试。
 - [第二部分 · 动手实现 mini-sglang](course/index.html#part2) · 第 6–15 章，从请求进入引擎到投机解码。
+- [第三部分 · 深入真实 SGLang](course/index.html#part3) · 第 16–20 章，注意力后端、量化、分层缓存、横向扩展与 PD 分离。
 - [本机部署实践](environment/mac-mlx-setup.md) · 在 M1 Mac 上跑通 Qwen3-0.6B，配套 [服务脚本](scripts/)。
 
 ## 组织原则

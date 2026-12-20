@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 16 章 注意力后端 互动精讲">
+<title>第 16 章 注意力后端 · 互动精讲</title>
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#f5f6f7;color:#1c2229;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#365775;text-underline-offset:3px}a:hover{color:#173b5c}header{padding:64px 0 48px;background:linear-gradient(135deg,#edf1f4,#fafbfc);border-bottom:1px solid #dce2e8}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.crumb{font-size:.88rem;color:#687888}.crumb a{text-decoration:none}.eyebrow{margin-top:34px;color:#55708c;font:600 .8rem ui-monospace,monospace;letter-spacing:.11em}.hero h1{margin:8px 0;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.04em}.english{color:#718196;font-size:.87rem;letter-spacing:.12em}.lead{max-width:800px;color:#4c5967;font-size:1.14rem}.tags,.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tags span{padding:5px 11px;border:1px solid #d3dce4;border-radius:99px;background:#fff;color:#526477;font-size:.85rem}.toc{position:sticky;top:0;z-index:4;background:#f7f8f9ed;border-bottom:1px solid #dce2e8;backdrop-filter:blur(12px)}.toc .wrap{display:flex;gap:6px;overflow:auto;padding:9px 0;scrollbar-width:thin}.toc a{white-space:nowrap;padding:6px 11px;text-decoration:none;color:#596877;border-radius:8px;font-size:.9rem}.toc a:hover{background:#e4e9ee}main{padding:24px 0 60px}.card{margin:18px 0;padding:clamp(22px,4vw,42px);background:white;border:1px solid #e0e5e9;border-radius:20px;box-shadow:0 14px 38px #1b29350a;scroll-margin-top:70px}.card h2{margin:0 0 14px;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3}.card h3{margin:22px 0 8px;font-size:1.12rem}.card p{margin:10px 0}.grid{display:grid;gap:14px;margin:18px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:17px;border:1px solid #e4e8ec;border-radius:14px;background:#fafbfc}.grid article h3{margin:0 0 5px}.grid article p{margin:0;color:#56616d}.formula{margin:18px auto;padding:16px;text-align:center;border-radius:12px;background:#f0f3f5;color:#20364a;font:1.25rem ui-monospace,monospace}.formula.inline{display:inline;margin:0;padding:2px 6px;font-size:.95em}.callout{margin:16px 0;padding:14px 18px;border-left:4px solid #66809b;background:#f1f4f6;border-radius:0 10px 10px 0}figure{margin:22px 0;text-align:center}figure img{display:block;max-width:min(100%,900px);max-height:600px;object-fit:contain;margin:auto;border:1px solid #e7eaed;border-radius:10px}figcaption{margin:7px auto 0;max-width:900px;color:#697580;font-size:.9rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px 12px;border-bottom:1px solid #e6e9ec;text-align:left;vertical-align:top}th{background:#f5f7f8;color:#394a5a}.demo{margin:24px 0;padding:20px;border:1px solid #ced8e1;border-radius:16px;background:#f6f8fa}.demo h3{margin:0 0 10px}.demo label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0;color:#394b5d}.demo input,.demo select{padding:7px 9px;border:1px solid #bbc8d3;border-radius:8px;background:white;color:#18232d}.demo input{width:110px}.demo button{padding:8px 14px;border:0;border-radius:8px;background:#385b7b;color:#fff;cursor:pointer}.demo button:hover{background:#284764}.demo p{padding:10px 12px;background:#fff;border-radius:9px}.muted{color:#677481;font-size:.92rem}.chips code{padding:5px 8px;border:1px solid #dbe1e6;border-radius:7px;background:#f5f7f8;font: .8rem ui-monospace,monospace}.tree{padding:16px 18px;background:#f8f9fa;border:1px solid #e2e7eb;border-radius:14px}.tree ul{padding-left:24px;margin:6px}.tree li{padding:3px}.tree strong{color:#304c67}.questions>details,.source-list>details{margin:10px 0;border:1px solid #e0e5e9;border-radius:12px;background:#fff;overflow:hidden}.questions summary,.source-list summary{cursor:pointer;padding:13px 15px;font-weight:600}.questions details p{margin:0;padding:0 16px 16px;color:#43505d}.sources{font-size:.92rem}.sources li{margin:6px 0}.page-nav{display:flex;justify-content:space-between;gap:12px;margin:24px 0}.page-nav a{flex:1;padding:14px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-decoration:none}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:#74808c}footer{padding:30px 0 52px;color:#71808d;font-size:.88rem}.objectives{padding-left:21px}.objectives li{margin:5px 0}@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}.card{padding:22px 18px}.page-nav{flex-direction:column}.page-nav a:last-child{text-align:left}table{font-size:.86rem}th,td{padding:8px}.lead{font-size:1.03rem}}</style>
+</head>
+<body data-chapter="16">
+<header>
+<div class="wrap">
+<div class="crumb">
+<a href="index.html">课程目录</a>　/　<a href="index.html#part3">Part III</a>　/　第 16 章</div>
+<div class="eyebrow">PART III · 第 16 章</div>
+<h1>注意力后端</h1>
+<div class="english">ATTENTION BACKENDS</div>
+<p class="lead">同一个 Attention 公式可以由不同 GPU kernel 执行。后端负责把请求、KV Cache 和模型结构组织起来，再调用合适的 kernel。</p>
+<div class="tags">
+<span>Attention 机制</span>
+<span>GPU kernel</span>
+<span>FlashInfer / Triton / FA3 / FlashMLA</span>
+</div>
+</div>
+</header>
+<nav class="toc">
+<div class="wrap">
+<a href="#role">后端职责</a>
+<a href="#shapes">阶段形状</a>
+<a href="#families">实现取舍</a>
+<a href="#choose">筛选验证</a>
+<a href="#quiz">原文习题</a>
+</div>
+</nav>
+<main class="wrap">
+<section class="card">
+<h2>本章学习目标</h2>
+<p>区分 Attention 机制、kernel、backend；解释阶段形状与 SplitKV；比较四类实现；按兼容性与工作负载验证。</p>
+<p class="muted">对应 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC1%E7%AB%A0_%E6%B3%A8%E6%84%8F%E5%8A%9B%E5%90%8E%E7%AB%AF.md" target="_blank" rel="noreferrer">Datawhale 上游原章材料 ↗</a>。正文按本地互动课件顺序组织，章末保留原章全部测试题及参考答案。</p>
+</section>
+<section class="card" id="role">
+<h2>后端在推理链路中的位置</h2>
+<p>先把三个容易混在一起的词分开。<strong>Attention 机制</strong>规定 Q、K、V 怎样产生和共享，例如 MHA、GQA、MLA；<strong>kernel</strong>是 GPU 上实际执行的程序；<strong>backend</strong>处在模型算子和 kernel 之间，准备请求元数据、KV 地址与计算任务，并选择调用哪条实现路径。</p>
+<div class="formula">O = softmax(QK<sup>T</sup> / √d<sub>h</sub> + M)V</div>
+<p>公式描述数学关系。后端不会因为改用另一种实现就把模型的 MHA 改成 MLA。它要确保每个请求读到自己的历史 KV、正确写入新 KV，并按模型要求处理 mask、head 维度和数据类型。</p>
+<figure>
+<img src="images/16-1-Attention后端的职责.png" alt="模型 Attention 算子经过后端准备元数据并调用 GPU kernel" loading="lazy">
+<figcaption>模型算子提供 Q/K/V 和请求状态；后端准备元数据与缓存地址，再由 kernel 完成计算。</figcaption>
+</figure>
+<div class="grid two">
+<article>
+<h3>Attention 机制</h3>
+<p>模型怎样组织 Query、Key、Value。它决定缓存形状和共享关系。</p>
+</article>
+<article>
+<h3>Attention backend</h3>
+<p>服务怎样组织数据并调用 kernel。可换实现，但必须兼容模型和运行配置。</p>
+</article>
+</div>
+</section>
+<section class="card" id="shapes">
+<h2>Prefill、Decode 与 SplitKV</h2>
+<p>Prefill 同时处理一段输入，单请求有许多 Query 行；Decode 每轮通常只为每个活跃请求处理一个新 Query，却要读取该请求已有的长 KV。于是 Prefill 常能形成较大的矩阵计算，Decode 则常受 KV 读取带宽和并行度限制。</p>
+<figure>
+<img src="images/16-2-Prefill与Decode的Query形状.png" alt="Prefill 多行 Query 与 Decode 单行 Query 的对照" loading="lazy">
+<figcaption>相同模型在不同阶段产生不同的计算形状。实际批次还会合并多个请求。</figcaption>
+</figure>
+<p>长上下文 Decode 的 Query 很少，若一个任务独自读完整段 KV，GPU 可能没有足够并行工作。SplitKV 把 KV 分成若干片段并行计算，再用每片的局部归一化统计量合并输出。它提升可用并行度，但片段仍然覆盖全部相关 KV，拆分与合并还会增加开销。</p>
+<figure>
+<img src="images/16-3-SplitKV分段计算与合并.png" alt="KV 被分成多段并行计算后使用归一化统计量合并" loading="lazy">
+<figcaption>是否启用或拆成多少份，需要结合请求长度、并发与实现评估。</figcaption>
+</figure>
+<div class="callout">
+<strong>检查时分开看：</strong>长输入先看 Prefill/TTFT；长输出和高并发再看 Decode 的 TPOT、ITL、吞吐及显存。</div>
+</section>
+<section class="card" id="families">
+<h2>四类实现怎样取舍</h2>
+<figure>
+<img src="images/16-4-四种后端的实现层次.png" alt="FlashInfer、Triton、FlashAttention 3 和 FlashMLA 的实现定位比较" loading="lazy">
+<figcaption>四个名字代表不同的工程取向和适用条件。</figcaption>
+</figure>
+<h3>从完整矩阵到分块计算</h3>
+<p>直接形成完整的 QK<sup>T</sup> 分数矩阵和 softmax 概率矩阵，会产生随序列长度平方增长的中间存储。FlashAttention 类算法按 tile 分块，利用片上存储逐块计算，并在线累计 softmax 统计量，避免把完整矩阵写回显存。它减少中间存储和显存往返，但全量 Prefill Attention 的计算量仍随序列长度平方增长。</p>
+<figure>
+<img src="images/16-5-1-朴素Attention矩阵计算.png" alt="朴素 Attention 物化分数矩阵和概率矩阵" loading="lazy">
+<figcaption>朴素实现会写出较大的中间矩阵。</figcaption>
+</figure>
+<figure>
+<img src="images/16-5-2-Attention分块计算.png" alt="分块读取 Q K V 并逐 tile 计算 Attention" loading="lazy">
+<figcaption>分块限制中间数据的驻留范围。</figcaption>
+</figure>
+<figure>
+<img src="images/16-5-3-Attention边算边归一化.png" alt="在线 softmax 统计量让分块结果可以精确合并" loading="lazy">
+<figcaption>在线归一化让各块结果保持与完整 softmax 一致。</figcaption>
+</figure>
+<div class="grid two">
+<article>
+<h3>FlashInfer</h3>
+<p>面向推理服务的变长请求、分页 KV 和多种计算形状。Plan 阶段依据请求长度和 page 索引规划工作；Run 阶段执行 kernel，适合时可用 SplitKV 提高并行度。规划复用、负载不均和拆分开销都要结合场景看。</p>
+<figure>
+<img src="images/16-6-FlashInfer的Plan与Run.png" alt="FlashInfer 先规划任务再运行分页 KV Attention" loading="lazy">
+<figcaption>Plan 组织任务，Run 按页读取 KV 并执行计算。</figcaption>
+</figure>
+</article>
+<article>
+<h3>Triton</h3>
+<p>GPU 编程语言与编译器，可用来编写和调整 kernel。灵活性有利于针对形状调优；配置、编译预热和硬件适配会影响上线表现。</p>
+</article>
+<article>
+<h3>FlashAttention 3</h3>
+<p>针对 Hopper GPU 的异步执行能力设计，利用数据搬运和矩阵计算流水线重叠。其收益依赖 GPU 架构、数据类型和具体形状。</p>
+<figure>
+<img src="images/16-7-FA3搬运与计算流水线.png" alt="Hopper 上异步搬运与矩阵计算交错运行" loading="lazy">
+<figcaption>异步搬运可与计算重叠，减少部分等待。</figcaption>
+</figure>
+</article>
+<article>
+<h3>FlashMLA</h3>
+<p>为 MLA 的压缩 latent KV 表示和 Decode 路径专门适配。它依赖模型结构与支持条件，不能直接替代任意 MHA/GQA kernel；Prefill 也可能由另一条实现负责。</p>
+<figure>
+<img src="images/16-8-MHA与MLA缓存结构示意.png" alt="MHA 按头存 K V，MLA 保存压缩 latent 状态供多个 Query head 使用" loading="lazy">
+<figcaption>缓存布局由模型 Attention 结构决定。</figcaption>
+</figure>
+</article>
+</div>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th>优先了解</th>
+<th>验证重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FlashInfer</td>
+<td>变长批次、分页 KV、Plan/Run</td>
+<td>长短请求混合、拆分成本</td>
+</tr>
+<tr>
+<td>Triton</td>
+<td>可调整 kernel 与编译</td>
+<td>冷启动、形状调优、稳定性</td>
+</tr>
+<tr>
+<td>FA3</td>
+<td>Hopper 异步执行</td>
+<td>硬件和 dtype 兼容性</td>
+</tr>
+<tr>
+<td>FlashMLA</td>
+<td>MLA latent cache</td>
+<td>架构匹配和阶段覆盖</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="card" id="choose">
+<h2>筛选、测速与版本速查</h2>
+<p>先查模型是 MHA/GQA 还是 MLA，再查 GPU、KV dtype、滑动窗口、投机解码等设置是否受支持。自动选择可作为基线。若分别配置 Prefill 与 Decode 后端，也要确认两侧对 KV 布局和功能的约定兼容。</p>
+<p>对比时固定模型、硬件、请求长度、并发、KV 类型和采样设置，完成预热后检查正确性。TTFT/Prefill、TPOT/ITL/Decode、吞吐、显存都要按目标负载分别看。</p>
+<div class="demo" id="demo">
+<h3>后端匹配练习</h3>
+<label>关注阶段 <select id="stage">
+<option value="prefill">长输入 Prefill</option>
+<option value="decode">长上下文 Decode</option>
+</select>
+</label>
+<label>模型结构 <select id="arch">
+<option value="mha">MHA / GQA</option>
+<option value="mla">MLA</option>
+</select>
+</label>
+<button id="match">查看筛选思路</button>
+<p id="demo-output" aria-live="polite">先筛掉结构或硬件不兼容的实现，再在真实请求上测量。</p>
+</div>
+<h3>课程原文引用版本中的 backend 名称</h3>
+<p class="muted">这份速查对应 SGLang 源码提交 1d019ce，含已弃用别名；当前可选项会随版本和设备变化。线性 Attention 与多模态 Attention 使用独立配置。</p>
+<div class="chips">
+<code>flashinfer</code>
+<code>triton</code>
+<code>fa3</code>
+<code>fa4</code>
+<code>flashmla</code>
+<code>torch_native</code>
+<code>flex_attention</code>
+<code>trtllm_mha</code>
+<code>trtllm_mla</code>
+<code>cutedsl_mla</code>
+<code>tokenspeed_mla</code>
+<code>hpc_ops</code>
+<code>dsa</code>
+<code>qsa</code>
+<code>dsv4</code>
+<code>minicpm_flashattn</code>
+<code>minicpm_flashinfer</code>
+<code>aiter</code>
+<code>wave</code>
+<code>ascend</code>
+<code>intel_amx</code>
+<code>intel_xpu</code>
+<code>nsa (deprecated)</code>
+<code>compressed (deprecated)</code>
+</div>
+</section>
+<section class="card" id="concepts">
+<h2>概念层级树</h2>
+<p>先确认概念之间的包含关系，再做题。</p>
+<div class="tree">
+<strong>模型 Attention 结构 → 决定 Q/K/V 与缓存形状；Attention backend → 准备元数据与调 kernel；GPU kernel → 执行分块计算；Prefill / Decode → 两类请求形状。</strong>
+</div>
+</section>
+<section class="card" id="quiz">
+<h2>原文测试题参考答案</h2>
+<p>每道题对应上游本章测试题。先自己作答，再展开核对。</p>
+<div class="questions">
+<details>
+<summary>1. Attention 机制、kernel 和 backend 分别承担什么职责？为什么切换 backend 通常不会改变模型结构？</summary>
+<p>机制规定 Q/K/V 的组织与计算关系；kernel 是 GPU 上的具体计算程序；backend 负责准备元数据、KV 读写和调用路径。换 backend 是换实现，只要兼容同一模型规定的布局与语义，就不改变模型结构。</p>
+</details>
+<details>
+<summary>2. 同一个请求在 Prefill 与普通 Decode 阶段的 Query 数量有什么区别？这种区别怎样影响 kernel 设计？</summary>
+<p>Prefill 一次处理多个输入位置，产生多行 Query；普通 Decode 每条请求每轮通常只有一个新 Query。前者常适合较大的矩阵计算，后者要高效读取长 KV，并可能通过批处理或 SplitKV 增加并行度。</p>
+</details>
+<details>
+<summary>3. FlashAttention 为什么不需要保存完整的注意力矩阵？这是否意味着完整 Prefill 的 Attention 计算量变为线性？</summary>
+<p>它分块计算并在线累计 softmax 统计量，避免把完整分数和概率矩阵写入显存。Q 与 K 的配对计算仍然随序列长度平方增长，因此完整 Prefill Attention 并未变成线性复杂度。</p>
+</details>
+<details>
+<summary>4. FlashInfer、Triton、FA3 和 FlashMLA 各自重点解决什么问题？为什么不能把 FlashMLA 直接用于任意 MHA 模型？</summary>
+<p>FlashInfer 面向服务中的变长/分页 KV 与任务规划；Triton 提供可调整的 GPU kernel 编程；FA3 利用 Hopper 异步流水；FlashMLA 适配 MLA latent cache。MHA 的 KV 形状与 MLA 不同，专用实现并不满足任意 MHA 的数据布局。</p>
+</details>
+<details>
+<summary>5. 长输入 TTFT 更低，但高并发长输出吞吐更低，应该检查什么？</summary>
+<p>确认基线配置和正确性后，分阶段检查 Prefill 与 Decode 延迟、ITL/TPOT、并发吞吐、长短请求混合、SplitKV 开销、显存/workspace、负载均衡及功能回退。目标服务的请求比例决定权重。</p>
+</details>
+</div>
+</section>
+<section class="card sources">
+<h2>继续阅读</h2>
+<ul>
+<li>
+<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC1%E7%AB%A0_%E6%B3%A8%E6%84%8F%E5%8A%9B%E5%90%8E%E7%AB%AF.md" target="_blank" rel="noreferrer">Datawhale Part III 第 1 章原文</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/attention_backend" target="_blank" rel="noreferrer">SGLang Attention Backend 文档</a>
+</li>
+<li>
+<a href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/python/sglang/srt/arg_groups/choices.py" target="_blank" rel="noreferrer">课程原文引用版本的 backend 源码</a>
+</li>
+<li>
+<a href="../ROADMAP.md">学习进度与待办</a>
+</li>
+</ul>
+</section>
+<nav class="page-nav">
+<a href="chapter-15-speculative-decoding.html">
+<small>上一章</small>投机解码</a>
+<a href="chapter-17-quantization.html">
+<small>下一步</small>量化与低精度推理</a>
+</nav>
+</main>
+<footer>
+<div class="wrap">第 16 章 · Part III 深入真实 SGLang · <a href="index.html">返回课程目录</a>
+</div>
+</footer>
+<script>
+const ch=document.body.dataset.chapter;
+const out=document.querySelector('#demo-output');
+if(ch==='16') document.querySelector('#match')?.addEventListener('click',()=>{const s=document.querySelector('#stage').value,a=document.querySelector('#arch').value;out.textContent=a==='mla'?'先核对 MLA 专用支持，如 FlashMLA；不要假定通用 MHA kernel 可直接兼容。再按 Prefill/Decode 和 GPU 条件查支持表。':s==='decode'?'关注 KV 布局、上下文长度和分页请求。FlashInfer 的服务形状与 SplitKV 可作为候选方向；仍须按设备/版本验证。':'关注输入长度、Prefill 计算形状和硬件。可将支持该模型布局的 Triton/FlashAttention 类实现纳入对照；先查兼容矩阵，再实测。'});
+if(ch==='17'){const update=()=>{const p=Number(document.querySelector('#params').value)||0,b=Number(document.querySelector('#bits').value)||16;out.textContent=`理想裸权重约 ${(p*1e9*b/8/1e9).toFixed(2)} GB。未计入保留张量、scale、对齐和文件开销。`;};document.querySelectorAll('#params,#bits').forEach(x=>x.addEventListener('input',update));update();}
+if(ch==='18') document.querySelector('#level')?.addEventListener('change',e=>{out.textContent={l1:'直接从 GPU 复用前缀，新增部分继续计算。',l2:'先把命中的 Host KV 恢复到 GPU，再处理未命中部分。',l3:'从可选存储读到 Host，再恢复到 GPU；是否比重算快要看总恢复时间。',miss:'没有可用连续前缀，重新计算缺失部分并建立 KV。'}[e.target.value]});
+if(ch==='19') document.querySelector('#bottleneck')?.addEventListener('change',e=>{out.textContent={matrix:'TP 可切分层内矩阵；先核算节省的计算是否覆盖层内通信。',kv:'DP Attention 可按请求分配 KV，先确认原方案确有可消除的重复缓存。',experts:'EP 可分散专家权重；一起检查 dispatch/combine 通信与专家热点。',layers:'PP 可把连续模型层放进不同 stage；评估气泡、阶段均衡和跨段传输。'}[e.target.value]});
+if(ch==='20'){const update=()=>{const s=Math.max(0,Number(document.querySelector('#size').value)||0),b=Number(document.querySelector('#bandwidth').value)||0;out.textContent=b>0?`约 ${(s/b*1000).toFixed(0)} ms，尚未计入协议和排队开销。`:'带宽需大于 0 才能估算。'};document.querySelectorAll('#size,#bandwidth').forEach(x=>x.addEventListener('input',update));update();}
+</script>
+</body>
+</html>

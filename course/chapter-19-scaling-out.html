@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 19 章 横向扩展 互动精讲">
+<title>第 19 章 横向扩展 · 互动精讲</title>
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#f5f6f7;color:#1c2229;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#365775;text-underline-offset:3px}a:hover{color:#173b5c}header{padding:64px 0 48px;background:linear-gradient(135deg,#edf1f4,#fafbfc);border-bottom:1px solid #dce2e8}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.crumb{font-size:.88rem;color:#687888}.crumb a{text-decoration:none}.eyebrow{margin-top:34px;color:#55708c;font:600 .8rem ui-monospace,monospace;letter-spacing:.11em}.hero h1{margin:8px 0;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.04em}.english{color:#718196;font-size:.87rem;letter-spacing:.12em}.lead{max-width:800px;color:#4c5967;font-size:1.14rem}.tags,.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tags span{padding:5px 11px;border:1px solid #d3dce4;border-radius:99px;background:#fff;color:#526477;font-size:.85rem}.toc{position:sticky;top:0;z-index:4;background:#f7f8f9ed;border-bottom:1px solid #dce2e8;backdrop-filter:blur(12px)}.toc .wrap{display:flex;gap:6px;overflow:auto;padding:9px 0;scrollbar-width:thin}.toc a{white-space:nowrap;padding:6px 11px;text-decoration:none;color:#596877;border-radius:8px;font-size:.9rem}.toc a:hover{background:#e4e9ee}main{padding:24px 0 60px}.card{margin:18px 0;padding:clamp(22px,4vw,42px);background:white;border:1px solid #e0e5e9;border-radius:20px;box-shadow:0 14px 38px #1b29350a;scroll-margin-top:70px}.card h2{margin:0 0 14px;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3}.card h3{margin:22px 0 8px;font-size:1.12rem}.card p{margin:10px 0}.grid{display:grid;gap:14px;margin:18px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:17px;border:1px solid #e4e8ec;border-radius:14px;background:#fafbfc}.grid article h3{margin:0 0 5px}.grid article p{margin:0;color:#56616d}.formula{margin:18px auto;padding:16px;text-align:center;border-radius:12px;background:#f0f3f5;color:#20364a;font:1.25rem ui-monospace,monospace}.formula.inline{display:inline;margin:0;padding:2px 6px;font-size:.95em}.callout{margin:16px 0;padding:14px 18px;border-left:4px solid #66809b;background:#f1f4f6;border-radius:0 10px 10px 0}figure{margin:22px 0;text-align:center}figure img{display:block;max-width:min(100%,900px);max-height:600px;object-fit:contain;margin:auto;border:1px solid #e7eaed;border-radius:10px}figcaption{margin:7px auto 0;max-width:900px;color:#697580;font-size:.9rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px 12px;border-bottom:1px solid #e6e9ec;text-align:left;vertical-align:top}th{background:#f5f7f8;color:#394a5a}.demo{margin:24px 0;padding:20px;border:1px solid #ced8e1;border-radius:16px;background:#f6f8fa}.demo h3{margin:0 0 10px}.demo label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0;color:#394b5d}.demo input,.demo select{padding:7px 9px;border:1px solid #bbc8d3;border-radius:8px;background:white;color:#18232d}.demo input{width:110px}.demo button{padding:8px 14px;border:0;border-radius:8px;background:#385b7b;color:#fff;cursor:pointer}.demo button:hover{background:#284764}.demo p{padding:10px 12px;background:#fff;border-radius:9px}.muted{color:#677481;font-size:.92rem}.chips code{padding:5px 8px;border:1px solid #dbe1e6;border-radius:7px;background:#f5f7f8;font: .8rem ui-monospace,monospace}.tree{padding:16px 18px;background:#f8f9fa;border:1px solid #e2e7eb;border-radius:14px}.tree ul{padding-left:24px;margin:6px}.tree li{padding:3px}.tree strong{color:#304c67}.questions>details,.source-list>details{margin:10px 0;border:1px solid #e0e5e9;border-radius:12px;background:#fff;overflow:hidden}.questions summary,.source-list summary{cursor:pointer;padding:13px 15px;font-weight:600}.questions details p{margin:0;padding:0 16px 16px;color:#43505d}.sources{font-size:.92rem}.sources li{margin:6px 0}.page-nav{display:flex;justify-content:space-between;gap:12px;margin:24px 0}.page-nav a{flex:1;padding:14px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-decoration:none}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:#74808c}footer{padding:30px 0 52px;color:#71808d;font-size:.88rem}.objectives{padding-left:21px}.objectives li{margin:5px 0}@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}.card{padding:22px 18px}.page-nav{flex-direction:column}.page-nav a:last-child{text-align:left}table{font-size:.86rem}th,td{padding:8px}.lead{font-size:1.03rem}}</style>
+</head>
+<body data-chapter="19">
+<header>
+<div class="wrap">
+<div class="crumb">
+<a href="index.html">课程目录</a>　/　<a href="index.html#part3">Part III</a>　/　第 19 章</div>
+<div class="eyebrow">PART III · 第 19 章</div>
+<h1>横向扩展</h1>
+<div class="english">SCALING OUT</div>
+<p class="lead">TP 切分同一层，DP Attention 切分请求的 Attention，EP 切分专家，PP 切分模型层；并行度增加也会引入通信和等待。</p>
+<div class="tags">
+<span>DP Attention</span>
+<span>Expert Parallelism</span>
+<span>Pipeline Parallelism</span>
+</div>
+</div>
+</header>
+<nav class="toc">
+<div class="wrap">
+<a href="#limits">TP 边界</a>
+<a href="#dpa">DP Attention</a>
+<a href="#ep">EP</a>
+<a href="#pp">PP</a>
+<a href="#compose">组合选择</a>
+<a href="#quiz">原文习题</a>
+</div>
+</nav>
+<main class="wrap">
+<section class="card">
+<h2>本章学习目标</h2>
+<p>解释 TP 通信与 KV 切分边界；掌握 DP Attention、EP、PP 分工；分析通信、负载和流水线空泡；理解组合部署。</p>
+<p class="muted">对应 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.md" target="_blank" rel="noreferrer">Datawhale 上游原章材料 ↗</a>。正文按本地互动课件顺序组织，章末保留原章全部测试题及参考答案。</p>
+</section>
+<section class="card" id="limits">
+<h2>TP 的收益边界</h2>
+<p>Tensor Parallelism 把同一层的矩阵切给多张 GPU，局部结果要用 All-Reduce 等通信合并。GPU 越多，每卡的矩阵工作减少，但层内通信、同步和调度仍在；小 batch Decode 尤其可能没有足够计算掩盖通信。</p>
+<figure>
+<img src="images/19-1-TP层内通信.png" alt="TP 将一层计算切分后在多个位置合并局部结果" loading="lazy">
+<figcaption>扩展前后都要比较省下的计算时间和新增通信开销。</figcaption>
+</figure>
+<p>KV 切分也受模型结构约束。GQA 多个 Q head 共用较少 KV head，例如 8 个 KV head 到 TP8 可以每卡分一个；到 TP16 时不能假定每卡 KV 再减半，部分 KV 可能需要复制。MLA 保存供多个 Q head 使用的压缩 latent 状态，具体实现也可能在 TP rank 之间复制缓存。</p>
+<figure>
+<img src="images/19-2-GQA与MLA缓存共享及TP切分.png" alt="GQA KV head 数少于 Query head，MLA 的 latent cache 被多个 Query head 共用" loading="lazy">
+<figcaption>KV 显存是否继续下降，要查模型结构与实际并行实现。</figcaption>
+</figure>
+</section>
+<section class="card" id="dpa">
+<h2>DP Attention：按请求分工</h2>
+<p>Attention 请求之间相互独立，可把请求分配到不同 GPU 组，各组只保存负责请求的 KV。若旧方案在 4 张卡上重复保留 A、B、C、D 四份缓存，按请求分配后每卡只保存自己的请求，示例中的总 KV 副本可从 16 份降到 4 份。</p>
+<figure>
+<img src="images/19-3-DPAttention请求与KV分工.png" alt="四个请求从每卡重复保存改为分别由四张卡处理和保存 KV" loading="lazy">
+<figcaption>示例展示复制缓存可被消除时的容量变化。</figcaption>
+</figure>
+<p>示例容量变四倍不表示吞吐也必定变四倍：还要扣除注意力权重副本、临时缓冲区，关注请求负载是否均匀以及后续 FFN/MoE 的通信。DP Attention 是 Attention 按请求分工，后续模块仍可使用 TP/EP；它不等同于每组 GPU 各跑一份完整模型。</p>
+</section>
+<section class="card" id="ep">
+<h2>EP：按专家分工</h2>
+<p>MoE router 为每个 token 选择少数专家。EP 把专家权重分布到多张卡。比如 GPU0 上的 token 选中 GPU1 上的 E2 和 GPU3 上的 E7：先 dispatch 激活到两卡，分别计算，再 combine 返回结果并按路由权重合并。</p>
+<figure>
+<img src="images/19-4-EP分发计算与合并.png" alt="token 激活被发到远端专家计算，结果返回来源 GPU 合并" loading="lazy">
+<figcaption>跨卡传输的是当前 token 的激活和专家输出，不需搬走完整历史 KV。</figcaption>
+</figure>
+<p>EP 分摊专家权重，但每批 token 可能触发多对多通信。即使每张卡放相同数量专家，router 的负载也可能集中在少数专家；要一起观察每个专家接收的 token 数、通信时间和等待。</p>
+</section>
+<section class="card" id="pp">
+<h2>PP：按层形成流水线</h2>
+<p>Pipeline Parallelism 把连续模型层放在不同 stage。每个 stage 保存自己负责层的权重和 KV，完成后把中间激活传给下一段。单个 micro-batch 依次经过三段时，其他 stage 会空闲，形成流水线 bubble。</p>
+<p>把不同请求分为 micro-batch 后可交错处理：A 从 stage1 进入 stage2 时，stage1 可以处理 B，stage3 也可能处理更早批次。头尾仍会有气泡。micro-batch 太小会降低 GPU 利用率并增加调度；stage 耗时不均会让快的 stage 等最慢的 stage。</p>
+<figure>
+<img src="images/19-5-PP层划分与流水线气泡.png" alt="模型分为多个 stage，微批次交错执行并留下首尾流水线气泡" loading="lazy">
+<figcaption>A、B、C 等是不同请求。自回归请求要先得到当前 token，才能计算自身下一 token。</figcaption>
+</figure>
+<p>PP 能帮助分布权重，但只有一个 Decode 请求时，它仍须依次经过所有 stage，stage 数增加不保证单 token 延迟降低。</p>
+</section>
+<section class="card" id="compose">
+<h2>组合并行与选择</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>按什么分工</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TP</td>
+<td>同一层权重与计算维度</td>
+<td>层内通信与同步</td>
+</tr>
+<tr>
+<td>DP Attention</td>
+<td>不同请求的 Attention 和 KV</td>
+<td>请求负载、权重副本与跨模块交换</td>
+</tr>
+<tr>
+<td>EP</td>
+<td>MoE 专家</td>
+<td>dispatch/combine 通信与专家热点</td>
+</tr>
+<tr>
+<td>PP</td>
+<td>连续模型层</td>
+<td>stage 传输与流水线气泡</td>
+</tr>
+</tbody>
+</table>
+<p>实际系统可以按层段部署，再对 Attention、MoE 和部分矩阵计算采用不同并行方式。先确认每个并行组由哪些设备构成；有的卡会在多个模块承担不同分工，因此不能把所有并行度不加分析地相乘。</p>
+<div class="demo" id="demo">
+<h3>按瓶颈选分工</h3>
+<label>当前主要瓶颈 <select id="bottleneck">
+<option value="matrix">单层权重/矩阵放不下</option>
+<option value="kv">KV 有重复副本</option>
+<option value="experts">MoE 专家权重或热点</option>
+<option value="layers">模型层跨节点部署</option>
+</select>
+</label>
+<p id="demo-output" aria-live="polite">TP 可以切分层内矩阵；需要一起核算通信。</p>
+</div>
+</section>
+<section class="card" id="concepts">
+<h2>概念层级树</h2>
+<p>先确认概念之间的包含关系，再做题。</p>
+<div class="tree">
+<strong>GPU 映射策略 → TP 层内、DP Attention 按请求、EP 按专家、PP 按层；收益 → 分摊权重/缓存/计算；代价 → 通信、热点、流水线气泡。</strong>
+</div>
+</section>
+<section class="card" id="quiz">
+<h2>原文测试题参考答案</h2>
+<p>每道题对应上游本章测试题。先自己作答，再展开核对。</p>
+<div class="questions">
+<details>
+<summary>1. 分别为以下场景匹配 TP、DP Attention、EP、PP，并写出一项代价：共同承担线性层；消除重复 MLA KV；分摊专家权重；连续模型层跨机器。</summary>
+<p>依次是 TP（层内通信）、DP Attention（KV/请求分配及后续模块交换）、EP（激活 dispatch/combine 与热点）、PP（阶段间传输和气泡）。</p>
+</details>
+<details>
+<summary>2. 某 GQA 模型有 8 个 KV head，为什么从 8 路 TP 到 16 路不能认定每卡 KV 减半？</summary>
+<p>切分单位是 KV head 而非 Query head；8 个 KV head 已不足以给 16 卡各分一个不同 head，具体实现可能在多个 rank 复制 KV。</p>
+</details>
+<details>
+<summary>3. 消除四重 KV 复制后可容纳等长请求数四倍，为什么吞吐不一定四倍？</summary>
+<p>KV 容量只是一个约束。新增请求仍需计算，且有调度、Attention 权重副本、临时缓冲、通信和负载均衡开销。</p>
+</details>
+<details>
+<summary>4. token 在 GPU0 完成 Attention 后选中 GPU1 的 E2 和 GPU3 的 E7。怎样完成计算？完整 KV 是否跟着搬？</summary>
+<p>把 token 激活 dispatch 到两张专家卡，分别计算后将输出返回 GPU0，按路由权重 combine。历史 KV 留在负责 Attention 的位置，不需要随激活一起搬到专家。</p>
+</details>
+<details>
+<summary>5. 每张卡各放两个专家是否保证同样忙？还要观察什么？</summary>
+<p>不保证。router 可能把更多 token 发给某些专家。观察各专家 token 数、计算时长、通信量和其他卡等待时间。</p>
+</details>
+<details>
+<summary>6. 三阶段 PP 仅有 A、B 两个 micro-batch 时怎样看气泡？为什么同一请求未生成的下一个 token 不能作为新 micro-batch？</summary>
+<p>时间表中 A 先从 stage1→stage2→stage3，B 随后进入；启动与收尾时有 stage 空闲，气泡占比高于更多 micro-batch。一个请求的下个 token 依赖前一轮模型输出，尚未生成时无法提前独立进入流水线。</p>
+</details>
+</div>
+</section>
+<section class="card sources">
+<h2>继续阅读</h2>
+<ul>
+<li>
+<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.md" target="_blank" rel="noreferrer">Datawhale Part III 第 4 章原文</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/dp_dpa_smg_guide" target="_blank" rel="noreferrer">SGLang DP Attention 文档</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/expert_parallelism" target="_blank" rel="noreferrer">SGLang Expert Parallelism</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/pipeline_parallelism" target="_blank" rel="noreferrer">SGLang Pipeline Parallelism</a>
+</li>
+<li>
+<a href="../ROADMAP.md">学习进度与待办</a>
+</li>
+</ul>
+</section>
+<nav class="page-nav">
+<a href="chapter-18-hierarchical-cache.html">
+<small>上一章</small>分层缓存</a>
+<a href="chapter-20-pd-disaggregation.html">
+<small>下一步</small>Prefill-Decode 分离</a>
+</nav>
+</main>
+<footer>
+<div class="wrap">第 19 章 · Part III 深入真实 SGLang · <a href="index.html">返回课程目录</a>
+</div>
+</footer>
+<script>
+const ch=document.body.dataset.chapter;
+const out=document.querySelector('#demo-output');
+if(ch==='16') document.querySelector('#match')?.addEventListener('click',()=>{const s=document.querySelector('#stage').value,a=document.querySelector('#arch').value;out.textContent=a==='mla'?'先核对 MLA 专用支持，如 FlashMLA；不要假定通用 MHA kernel 可直接兼容。再按 Prefill/Decode 和 GPU 条件查支持表。':s==='decode'?'关注 KV 布局、上下文长度和分页请求。FlashInfer 的服务形状与 SplitKV 可作为候选方向；仍须按设备/版本验证。':'关注输入长度、Prefill 计算形状和硬件。可将支持该模型布局的 Triton/FlashAttention 类实现纳入对照；先查兼容矩阵，再实测。'});
+if(ch==='17'){const update=()=>{const p=Number(document.querySelector('#params').value)||0,b=Number(document.querySelector('#bits').value)||16;out.textContent=`理想裸权重约 ${(p*1e9*b/8/1e9).toFixed(2)} GB。未计入保留张量、scale、对齐和文件开销。`;};document.querySelectorAll('#params,#bits').forEach(x=>x.addEventListener('input',update));update();}
+if(ch==='18') document.querySelector('#level')?.addEventListener('change',e=>{out.textContent={l1:'直接从 GPU 复用前缀，新增部分继续计算。',l2:'先把命中的 Host KV 恢复到 GPU，再处理未命中部分。',l3:'从可选存储读到 Host，再恢复到 GPU；是否比重算快要看总恢复时间。',miss:'没有可用连续前缀，重新计算缺失部分并建立 KV。'}[e.target.value]});
+if(ch==='19') document.querySelector('#bottleneck')?.addEventListener('change',e=>{out.textContent={matrix:'TP 可切分层内矩阵；先核算节省的计算是否覆盖层内通信。',kv:'DP Attention 可按请求分配 KV，先确认原方案确有可消除的重复缓存。',experts:'EP 可分散专家权重；一起检查 dispatch/combine 通信与专家热点。',layers:'PP 可把连续模型层放进不同 stage；评估气泡、阶段均衡和跨段传输。'}[e.target.value]});
+if(ch==='20'){const update=()=>{const s=Math.max(0,Number(document.querySelector('#size').value)||0),b=Number(document.querySelector('#bandwidth').value)||0;out.textContent=b>0?`约 ${(s/b*1000).toFixed(0)} ms，尚未计入协议和排队开销。`:'带宽需大于 0 才能估算。'};document.querySelectorAll('#size,#bandwidth').forEach(x=>x.addEventListener('input',update));update();}
+</script>
+</body>
+</html>

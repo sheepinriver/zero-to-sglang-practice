@@ -67,6 +67,18 @@ Part I 五章课件已全部完成，按编号顺序读，页脚有上一章/下
 | [第 14 章 · 多进程与张量并行](chapter-14-multiprocess-tp.html) | [把同一个矩阵按行、按列切开再合并](chapter-14-multiprocess-tp.html#split) | [自测与答案](chapter-14-multiprocess-tp.html#quiz) |
 | [第 15 章 · 投机解码](chapter-15-speculative-decoding.html) | [调节猜中的概率，找出提速的条件](chapter-15-speculative-decoding.html#speed) | [自测与答案](chapter-15-speculative-decoding.html#quiz) |
 
+### Part III · 深入真实 SGLang
+
+第 16–20 章对应上游 Part III 五章。每章含逐节讲解、课程插图、概念层级树、互动练习和全部原章测试题参考答案。
+
+| 章节 | 动手试一试 | 练习 |
+| --- | --- | --- |
+| [第 16 章 · 注意力后端](chapter-16-attention-backends.html) | [按阶段与模型结构筛选 backend](chapter-16-attention-backends.html#choose) | [自测与答案](chapter-16-attention-backends.html#quiz) |
+| [第 17 章 · 量化与低精度推理](chapter-17-quantization.html) | [估算位宽对权重体积的影响](chapter-17-quantization.html#benefits) | [自测与答案](chapter-17-quantization.html#quiz) |
+| [第 18 章 · 分层缓存](chapter-18-hierarchical-cache.html) | [追踪不同层级的恢复路径](chapter-18-hierarchical-cache.html#tiers) | [自测与答案](chapter-18-hierarchical-cache.html#quiz) |
+| [第 19 章 · 横向扩展](chapter-19-scaling-out.html) | [按瓶颈选择并行方式](chapter-19-scaling-out.html#compose) | [自测与答案](chapter-19-scaling-out.html#quiz) |
+| [第 20 章 · Prefill-Decode 分离](chapter-20-pd-disaggregation.html) | [估算 KV 交接时间](chapter-20-pd-disaggregation.html#cost) | [自测与答案](chapter-20-pd-disaggregation.html#quiz) |
+
 ## 章节练习
 
 - [chapter-2-inference-questions.md](chapter-2-inference-questions.md) — **Task 2**：第 2 章原文 §7.2 五道测试题的参考答案，覆盖训练与推理的区别和联系、Prefill/Decode 的瓶颈、Roofline model 的意义与使用方法，以及 RAG + 长多轮对话金融分析场景。

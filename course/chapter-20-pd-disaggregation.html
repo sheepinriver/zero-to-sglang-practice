@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 20 章 Prefill-Decode 分离 互动精讲">
+<title>第 20 章 Prefill-Decode 分离 · 互动精讲</title>
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#f5f6f7;color:#1c2229;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#365775;text-underline-offset:3px}a:hover{color:#173b5c}header{padding:64px 0 48px;background:linear-gradient(135deg,#edf1f4,#fafbfc);border-bottom:1px solid #dce2e8}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.crumb{font-size:.88rem;color:#687888}.crumb a{text-decoration:none}.eyebrow{margin-top:34px;color:#55708c;font:600 .8rem ui-monospace,monospace;letter-spacing:.11em}.hero h1{margin:8px 0;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.04em}.english{color:#718196;font-size:.87rem;letter-spacing:.12em}.lead{max-width:800px;color:#4c5967;font-size:1.14rem}.tags,.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tags span{padding:5px 11px;border:1px solid #d3dce4;border-radius:99px;background:#fff;color:#526477;font-size:.85rem}.toc{position:sticky;top:0;z-index:4;background:#f7f8f9ed;border-bottom:1px solid #dce2e8;backdrop-filter:blur(12px)}.toc .wrap{display:flex;gap:6px;overflow:auto;padding:9px 0;scrollbar-width:thin}.toc a{white-space:nowrap;padding:6px 11px;text-decoration:none;color:#596877;border-radius:8px;font-size:.9rem}.toc a:hover{background:#e4e9ee}main{padding:24px 0 60px}.card{margin:18px 0;padding:clamp(22px,4vw,42px);background:white;border:1px solid #e0e5e9;border-radius:20px;box-shadow:0 14px 38px #1b29350a;scroll-margin-top:70px}.card h2{margin:0 0 14px;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3}.card h3{margin:22px 0 8px;font-size:1.12rem}.card p{margin:10px 0}.grid{display:grid;gap:14px;margin:18px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:17px;border:1px solid #e4e8ec;border-radius:14px;background:#fafbfc}.grid article h3{margin:0 0 5px}.grid article p{margin:0;color:#56616d}.formula{margin:18px auto;padding:16px;text-align:center;border-radius:12px;background:#f0f3f5;color:#20364a;font:1.25rem ui-monospace,monospace}.formula.inline{display:inline;margin:0;padding:2px 6px;font-size:.95em}.callout{margin:16px 0;padding:14px 18px;border-left:4px solid #66809b;background:#f1f4f6;border-radius:0 10px 10px 0}figure{margin:22px 0;text-align:center}figure img{display:block;max-width:min(100%,900px);max-height:600px;object-fit:contain;margin:auto;border:1px solid #e7eaed;border-radius:10px}figcaption{margin:7px auto 0;max-width:900px;color:#697580;font-size:.9rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px 12px;border-bottom:1px solid #e6e9ec;text-align:left;vertical-align:top}th{background:#f5f7f8;color:#394a5a}.demo{margin:24px 0;padding:20px;border:1px solid #ced8e1;border-radius:16px;background:#f6f8fa}.demo h3{margin:0 0 10px}.demo label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0;color:#394b5d}.demo input,.demo select{padding:7px 9px;border:1px solid #bbc8d3;border-radius:8px;background:white;color:#18232d}.demo input{width:110px}.demo button{padding:8px 14px;border:0;border-radius:8px;background:#385b7b;color:#fff;cursor:pointer}.demo button:hover{background:#284764}.demo p{padding:10px 12px;background:#fff;border-radius:9px}.muted{color:#677481;font-size:.92rem}.chips code{padding:5px 8px;border:1px solid #dbe1e6;border-radius:7px;background:#f5f7f8;font: .8rem ui-monospace,monospace}.tree{padding:16px 18px;background:#f8f9fa;border:1px solid #e2e7eb;border-radius:14px}.tree ul{padding-left:24px;margin:6px}.tree li{padding:3px}.tree strong{color:#304c67}.questions>details,.source-list>details{margin:10px 0;border:1px solid #e0e5e9;border-radius:12px;background:#fff;overflow:hidden}.questions summary,.source-list summary{cursor:pointer;padding:13px 15px;font-weight:600}.questions details p{margin:0;padding:0 16px 16px;color:#43505d}.sources{font-size:.92rem}.sources li{margin:6px 0}.page-nav{display:flex;justify-content:space-between;gap:12px;margin:24px 0}.page-nav a{flex:1;padding:14px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-decoration:none}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:#74808c}footer{padding:30px 0 52px;color:#71808d;font-size:.88rem}.objectives{padding-left:21px}.objectives li{margin:5px 0}@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}.card{padding:22px 18px}.page-nav{flex-direction:column}.page-nav a:last-child{text-align:left}table{font-size:.86rem}th,td{padding:8px}.lead{font-size:1.03rem}}</style>
+</head>
+<body data-chapter="20">
+<header>
+<div class="wrap">
+<div class="crumb">
+<a href="index.html">课程目录</a>　/　<a href="index.html#part3">Part III</a>　/　第 20 章</div>
+<div class="eyebrow">PART III · 第 20 章</div>
+<h1>Prefill-Decode 分离</h1>
+<div class="english">PREFILL–DECODE DISAGGREGATION</div>
+<p class="lead">Prefill 与 Decode 的工作特性不同。将它们交给不同 GPU 组能减少长输入对流式输出的干扰，但需要传 KV 并部署模型副本。</p>
+<div class="tags">
+<span>Prefill / Decode</span>
+<span>KV transfer</span>
+<span>TTFT / ITL / TPOT</span>
+</div>
+</div>
+</header>
+<nav class="toc">
+<div class="wrap">
+<a href="#interference">阶段干扰</a>
+<a href="#handoff">P 到 D</a>
+<a href="#cost">传输代价</a>
+<a href="#fit">评测配合</a>
+<a href="#quiz">原文习题</a>
+</div>
+</nav>
+<main class="wrap">
+<section class="card">
+<h2>本章学习目标</h2>
+<p>解释长 Prefill 对 Decode 的干扰；追踪 P→D 的 KV 交接；估算传输成本；判断适用负载并设计对照评测。</p>
+<p class="muted">对应 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_Prefill-Decode%20%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">Datawhale 上游原章材料 ↗</a>。正文按本地互动课件顺序组织，章末保留原章全部测试题及参考答案。</p>
+</section>
+<section class="card" id="interference">
+<h2>长 Prefill 为什么会卡住 Decode</h2>
+<p>Prefill 一次处理许多输入位置，常形成较大的矩阵计算，较容易受算力约束；小 batch Decode 每轮处理少量新位置，却要反复读模型权重与长 KV，常受带宽约束。两者共用一组 GPU 时，长文档 Prefill 可能占住计算与调度，让已有流式请求等候。</p>
+<figure>
+<img src="images/20-1-长Prefill与Decode等待.png" alt="长文档 Prefill 插入 Decode 轮次之间造成请求输出停顿" loading="lazy">
+<figcaption>观察相邻 token 间隔 ITL 可以看见局部停顿；平均 TPOT 可能将它摊薄。</figcaption>
+</figure>
+<p>Chunked Prefill 把输入切成小块，缩短单次占用时间，让 Decode 有机会穿插执行；两类工作依旧共享 GPU。PD 分离则把 P 和 D 放到不同设备组。</p>
+</section>
+<section class="card" id="handoff">
+<h2>请求如何从 P 交给 D</h2>
+<p>P 负责整段输入的 Prefill，计算各层 KV 并采样出第一个 token。接着将所需 KV、首 token 和请求信息交给 D；D 使用收到的历史状态计算第二个 token，再继续逐 token 生成。P 和 D 各有模型完整层的副本，可以分别在各自设备组内部采用 TP、EP 或 PP。</p>
+<figure>
+<img src="images/20-2-请求经过P与D.png" alt="P 计算输入 KV 和首 token，传给拥有完整模型副本的 D 继续生成" loading="lazy">
+<figcaption>PD 按阶段分工；PP 才是把模型层分段部署。</figcaption>
+</figure>
+<p>这让 P 可以集中处理输入，让 D 按生成请求负载调节调度。D 上请求过多时，输出仍会排队；所以拆开需要合适的资源配比。</p>
+</section>
+<section class="card" id="cost">
+<h2>传输、显存与资源比例</h2>
+<p>KV 传输时间的粗略下限为 T ≈ 数据量 ÷ 有效带宽。2 GiB KV 在 10 GiB/s 下约 200 ms；带宽降到一半，时间约翻倍到 400 ms。多请求会共享链路，排队和协议开销还会提高真实耗时。</p>
+<figure>
+<img src="images/20-3-KV传输量与带宽.png" alt="传输相同 KV 在不同有效带宽下所需时间不同" loading="lazy">
+<figcaption>估算忽略传输排队、启动延迟和其他开销。</figcaption>
+</figure>
+<div class="demo" id="demo">
+<h3>估算 KV 交接时间</h3>
+<label>数据量 GiB <input id="size" type="number" min="0" step="0.5" value="2">
+</label>
+<label>有效带宽 GiB/s <input id="bandwidth" type="number" min="0.1" step="0.5" value="10">
+</label>
+<p id="demo-output" aria-live="polite">约 200 ms，尚未计入协议和排队开销。</p>
+</div>
+<p>P、D 两端都要保存模型权重和 KV/中间状态；传输期间 KV 可能短暂在两端同时占空间。按队列位置分资源：P 排队而 D 空闲时检查输入算力，D 堆积而 P 空闲时增加 D 容量，KV 传输处堵塞则检查网络。短输入短回答、负载很低时，分离会增加搬运成本而收益有限。</p>
+</section>
+<section class="card" id="fit">
+<h2>评测、缓存配合与归因</h2>
+<table>
+<thead>
+<tr>
+<th>负载</th>
+<th>优先判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>长文档持续到达，流式输出经常停顿</td>
+<td>可能适合 PD；先核验网络和可分配资源</td>
+</tr>
+<tr>
+<td>少量短问短答，GPU 闲置</td>
+<td>通常收益小，交接成本可能占比高</td>
+</tr>
+<tr>
+<td>长回答不断到达，D 已饱和而 P 空闲</td>
+<td>问题在 Decode 容量，应给 D 更多资源</td>
+</tr>
+</tbody>
+</table>
+<p>评测前固定模型版本、并行度、batch、输入输出长度分布、KV dtype 和硬件。观察 ITL/TPOT、TTFT、队列时延、吞吐和传输耗时。课程引用的 96×H100 部署报告分别测试 Prefill 与 Decode：Prefill 阶段 4 节点、EP32、输入 2K 报告 54,543 input token/s；Decode 阶段 9 节点、EP72、输入 2K 报告 22,282 output token/s。两阶段是在另一端资源充足的假设下分测，Decode 对 TP16 基线最高约 5.2×，同时用了 EP 和更大 batch，不能把全部加速归给 PD。</p>
+<p>P 可以用 HiCache 命中前缀，减少重复 Prefill；若 D 没有这份前缀，P 仍须把 D 后续使用的 KV 传过去。要进一步少传，需要 D 有兼容缓存副本，并且协议能识别和跳过已有部分。</p>
+<figure>
+<img src="images/20-4-前缀复用与KV传输.png" alt="P 命中前缀节省重算，D 也有兼容副本且协议支持时才可能减少 KV 传输" loading="lazy">
+<figcaption>前缀计算复用和跨节点 KV 传输优化是两件事。</figcaption>
+</figure>
+</section>
+<section class="card" id="concepts">
+<h2>概念层级树</h2>
+<p>先确认概念之间的包含关系，再做题。</p>
+<div class="tree">
+<strong>Prefill → P 计算输入 KV 与首 token；传输 → KV/请求交接；Decode → D 生成后续 token；收益 → 降低阶段干扰；代价 → 副本、带宽与队列。</strong>
+</div>
+</section>
+<section class="card" id="quiz">
+<h2>原文测试题参考答案</h2>
+<p>每道题对应上游本章测试题。先自己作答，再展开核对。</p>
+<div class="questions">
+<details>
+<summary>1. 长文档让已有对话明显停顿但平均 TPOT 变化不大，看什么指标？Chunked Prefill 与 PD 怎样缓解？</summary>
+<p>看相邻 token 间隔 ITL 及尾部分布。Chunked Prefill 缩短单块 Prefill 时间，让 Decode 穿插；PD 将 P 与 D 放到不同 GPU 组隔离阶段，代价是 KV 交接。</p>
+</details>
+<details>
+<summary>2. 描述请求从 P 到 D 生成第二个 token 的过程。首 token 在哪产生？两端是否各负责模型一半？</summary>
+<p>P 完成输入 Prefill、计算 KV 并采样首 token；传输 KV、首 token 和请求信息到 D；D 用这些状态计算第二 token。P 与 D 各有完整模型层，不是各跑半层。</p>
+</details>
+<details>
+<summary>3. 传输 2 GiB KV，带宽 10 GiB/s，约多久？带宽减半呢？</summary>
+<p>忽略其他开销约 2/10 秒，即 200 ms；带宽变成 5 GiB/s 后约 400 ms。</p>
+</details>
+<details>
+<summary>4. 判断三个负载是否适合优先尝试 PD。</summary>
+<p>持续长文档且流式停顿明显：可尝试，核验网络、资源和阶段队列。少量短问短答且 GPU 空闲：收益可能很小。长回答让 D 饱和、P 空闲：瓶颈在 D，应增加 D 资源并看网络，而不是只增加 P。</p>
+</details>
+<details>
+<summary>5. 公开结果同时使用 PD、EP 和更大 batch，能否将全部加速归于 PD？要怎样单独评估？</summary>
+<p>不能。做控制变量对照，固定模型、设备、EP/TP、batch、请求分布、KV dtype 和服务配置，只切换 PD，并分别报告输入/输出阶段、延迟、吞吐和传输数据。</p>
+</details>
+<details>
+<summary>6. P 从 HiCache 恢复前缀但 D 没有该前缀，省下什么？还能少传吗？</summary>
+<p>P 省下重新 Prefill 已缓存前缀的计算；D 仍需得到后续 Decode 所需 KV，因此通常仍要传相关状态。只有 D 也有兼容前缀且协议支持跳过匹配数据，才有机会少传。</p>
+</details>
+</div>
+</section>
+<section class="card sources">
+<h2>继续阅读</h2>
+<ul>
+<li>
+<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_Prefill-Decode%20%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">Datawhale Part III 第 5 章原文</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation" target="_blank" rel="noreferrer">SGLang PD Disaggregation 文档</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noreferrer">SGLang KV Cache 量化文档</a>
+</li>
+<li>
+<a href="../ROADMAP.md">学习进度与待办</a>
+</li>
+</ul>
+</section>
+<nav class="page-nav">
+<a href="chapter-19-scaling-out.html">
+<small>上一章</small>横向扩展</a>
+<a href="index.html#part3">
+<small>下一步</small>返回 Part III 目录</a>
+</nav>
+</main>
+<footer>
+<div class="wrap">第 20 章 · Part III 深入真实 SGLang · <a href="index.html">返回课程目录</a>
+</div>
+</footer>
+<script>
+const ch=document.body.dataset.chapter;
+const out=document.querySelector('#demo-output');
+if(ch==='16') document.querySelector('#match')?.addEventListener('click',()=>{const s=document.querySelector('#stage').value,a=document.querySelector('#arch').value;out.textContent=a==='mla'?'先核对 MLA 专用支持，如 FlashMLA；不要假定通用 MHA kernel 可直接兼容。再按 Prefill/Decode 和 GPU 条件查支持表。':s==='decode'?'关注 KV 布局、上下文长度和分页请求。FlashInfer 的服务形状与 SplitKV 可作为候选方向；仍须按设备/版本验证。':'关注输入长度、Prefill 计算形状和硬件。可将支持该模型布局的 Triton/FlashAttention 类实现纳入对照；先查兼容矩阵，再实测。'});
+if(ch==='17'){const update=()=>{const p=Number(document.querySelector('#params').value)||0,b=Number(document.querySelector('#bits').value)||16;out.textContent=`理想裸权重约 ${(p*1e9*b/8/1e9).toFixed(2)} GB。未计入保留张量、scale、对齐和文件开销。`;};document.querySelectorAll('#params,#bits').forEach(x=>x.addEventListener('input',update));update();}
+if(ch==='18') document.querySelector('#level')?.addEventListener('change',e=>{out.textContent={l1:'直接从 GPU 复用前缀，新增部分继续计算。',l2:'先把命中的 Host KV 恢复到 GPU，再处理未命中部分。',l3:'从可选存储读到 Host，再恢复到 GPU；是否比重算快要看总恢复时间。',miss:'没有可用连续前缀，重新计算缺失部分并建立 KV。'}[e.target.value]});
+if(ch==='19') document.querySelector('#bottleneck')?.addEventListener('change',e=>{out.textContent={matrix:'TP 可切分层内矩阵；先核算节省的计算是否覆盖层内通信。',kv:'DP Attention 可按请求分配 KV，先确认原方案确有可消除的重复缓存。',experts:'EP 可分散专家权重；一起检查 dispatch/combine 通信与专家热点。',layers:'PP 可把连续模型层放进不同 stage；评估气泡、阶段均衡和跨段传输。'}[e.target.value]});
+if(ch==='20'){const update=()=>{const s=Math.max(0,Number(document.querySelector('#size').value)||0),b=Number(document.querySelector('#bandwidth').value)||0;out.textContent=b>0?`约 ${(s/b*1000).toFixed(0)} ms，尚未计入协议和排队开销。`:'带宽需大于 0 才能估算。'};document.querySelectorAll('#size,#bandwidth').forEach(x=>x.addEventListener('input',update));update();}
+</script>
+</body>
+</html>

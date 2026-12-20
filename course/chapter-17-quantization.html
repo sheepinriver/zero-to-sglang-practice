@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="第 17 章 量化与低精度推理 互动精讲">
+<title>第 17 章 量化与低精度推理 · 互动精讲</title>
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#f5f6f7;color:#1c2229;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#365775;text-underline-offset:3px}a:hover{color:#173b5c}header{padding:64px 0 48px;background:linear-gradient(135deg,#edf1f4,#fafbfc);border-bottom:1px solid #dce2e8}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.crumb{font-size:.88rem;color:#687888}.crumb a{text-decoration:none}.eyebrow{margin-top:34px;color:#55708c;font:600 .8rem ui-monospace,monospace;letter-spacing:.11em}.hero h1{margin:8px 0;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.04em}.english{color:#718196;font-size:.87rem;letter-spacing:.12em}.lead{max-width:800px;color:#4c5967;font-size:1.14rem}.tags,.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tags span{padding:5px 11px;border:1px solid #d3dce4;border-radius:99px;background:#fff;color:#526477;font-size:.85rem}.toc{position:sticky;top:0;z-index:4;background:#f7f8f9ed;border-bottom:1px solid #dce2e8;backdrop-filter:blur(12px)}.toc .wrap{display:flex;gap:6px;overflow:auto;padding:9px 0;scrollbar-width:thin}.toc a{white-space:nowrap;padding:6px 11px;text-decoration:none;color:#596877;border-radius:8px;font-size:.9rem}.toc a:hover{background:#e4e9ee}main{padding:24px 0 60px}.card{margin:18px 0;padding:clamp(22px,4vw,42px);background:white;border:1px solid #e0e5e9;border-radius:20px;box-shadow:0 14px 38px #1b29350a;scroll-margin-top:70px}.card h2{margin:0 0 14px;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3}.card h3{margin:22px 0 8px;font-size:1.12rem}.card p{margin:10px 0}.grid{display:grid;gap:14px;margin:18px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:17px;border:1px solid #e4e8ec;border-radius:14px;background:#fafbfc}.grid article h3{margin:0 0 5px}.grid article p{margin:0;color:#56616d}.formula{margin:18px auto;padding:16px;text-align:center;border-radius:12px;background:#f0f3f5;color:#20364a;font:1.25rem ui-monospace,monospace}.formula.inline{display:inline;margin:0;padding:2px 6px;font-size:.95em}.callout{margin:16px 0;padding:14px 18px;border-left:4px solid #66809b;background:#f1f4f6;border-radius:0 10px 10px 0}figure{margin:22px 0;text-align:center}figure img{display:block;max-width:min(100%,900px);max-height:600px;object-fit:contain;margin:auto;border:1px solid #e7eaed;border-radius:10px}figcaption{margin:7px auto 0;max-width:900px;color:#697580;font-size:.9rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px 12px;border-bottom:1px solid #e6e9ec;text-align:left;vertical-align:top}th{background:#f5f7f8;color:#394a5a}.demo{margin:24px 0;padding:20px;border:1px solid #ced8e1;border-radius:16px;background:#f6f8fa}.demo h3{margin:0 0 10px}.demo label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0;color:#394b5d}.demo input,.demo select{padding:7px 9px;border:1px solid #bbc8d3;border-radius:8px;background:white;color:#18232d}.demo input{width:110px}.demo button{padding:8px 14px;border:0;border-radius:8px;background:#385b7b;color:#fff;cursor:pointer}.demo button:hover{background:#284764}.demo p{padding:10px 12px;background:#fff;border-radius:9px}.muted{color:#677481;font-size:.92rem}.chips code{padding:5px 8px;border:1px solid #dbe1e6;border-radius:7px;background:#f5f7f8;font: .8rem ui-monospace,monospace}.tree{padding:16px 18px;background:#f8f9fa;border:1px solid #e2e7eb;border-radius:14px}.tree ul{padding-left:24px;margin:6px}.tree li{padding:3px}.tree strong{color:#304c67}.questions>details,.source-list>details{margin:10px 0;border:1px solid #e0e5e9;border-radius:12px;background:#fff;overflow:hidden}.questions summary,.source-list summary{cursor:pointer;padding:13px 15px;font-weight:600}.questions details p{margin:0;padding:0 16px 16px;color:#43505d}.sources{font-size:.92rem}.sources li{margin:6px 0}.page-nav{display:flex;justify-content:space-between;gap:12px;margin:24px 0}.page-nav a{flex:1;padding:14px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-decoration:none}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:#74808c}footer{padding:30px 0 52px;color:#71808d;font-size:.88rem}.objectives{padding-left:21px}.objectives li{margin:5px 0}@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}.card{padding:22px 18px}.page-nav{flex-direction:column}.page-nav a:last-child{text-align:left}table{font-size:.86rem}th,td{padding:8px}.lead{font-size:1.03rem}}</style>
+</head>
+<body data-chapter="17">
+<header>
+<div class="wrap">
+<div class="crumb">
+<a href="index.html">课程目录</a>　/　<a href="index.html#part3">Part III</a>　/　第 17 章</div>
+<div class="eyebrow">PART III · 第 17 章</div>
+<h1>量化与低精度推理</h1>
+<div class="english">QUANTIZATION &amp; LOW PRECISION</div>
+<p class="lead">量化用较少比特存权重、激活或 KV Cache，减少显存和数据搬运；缩放、反量化与数值误差决定最终收益。</p>
+<div class="tags">
+<span>W4A16 / W8A8</span>
+<span>权重与 KV 分开看</span>
+<span>性能和精度一起评测</span>
+</div>
+</div>
+</header>
+<nav class="toc">
+<div class="wrap">
+<a href="#basics">量化表示</a>
+<a href="#benefits">性能收益</a>
+<a href="#quality">精度评测</a>
+<a href="#deploy">识别加载</a>
+<a href="#quiz">原文习题</a>
+</div>
+</nav>
+<main class="wrap">
+<section class="card">
+<h2>本章学习目标</h2>
+<p>理解量化表示和误差；区分权重、激活与 KV；解释存储、带宽和容量收益；按配置确认量化并评估精度。</p>
+<p class="muted">对应 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">Datawhale 上游原章材料 ↗</a>。正文按本地互动课件顺序组织，章末保留原章全部测试题及参考答案。</p>
+</section>
+<section class="card" id="basics">
+<h2>位宽、缩放与格式</h2>
+<p>一个数可以用不同精度编码。低位宽减少每个参数占用的字节，但可表示数值更少、间隔更粗。常见近似写作 <span class="formula inline">x ≈ q × s</span>：q 是量化值，s 是一个张量、通道或分组共享的缩放系数。缩放信息本身也需要存储，分组越细通常越能适应局部数值范围，也会带来更多 scale 元数据。</p>
+<figure>
+<img src="images/17-1-各格式的位分配.png" alt="不同权重、激活和 KV 表示的位宽对照" loading="lazy">
+<figcaption>模型名中的 INT4、FP8 或 FP4 描述精度格式，不足以单独说明全部张量都采用该格式。</figcaption>
+</figure>
+<figure>
+<img src="images/17-2-比特越少刻度越粗.png" alt="低位数表示使数值刻度变粗并引入舍入误差" loading="lazy">
+<figcaption>数值落到最近可表示刻度时产生量化误差。</figcaption>
+</figure>
+<div class="grid three">
+<article>
+<h3>W4A16</h3>
+<p>权重 4 bit，激活 16 bit。权重读取更少，通常要在片上反量化后计算。</p>
+</article>
+<article>
+<h3>W8A8-FP8</h3>
+<p>权重与激活均走 FP8 路径，可在支持的硬件上使用低精度矩阵单元。</p>
+</article>
+<article>
+<h3>KV Cache 精度</h3>
+<p>这是单独的设置，降低历史 K/V 的存储占用；它不等于权重也被量化。</p>
+</article>
+</div>
+</section>
+<section class="card" id="benefits">
+<h2>权重体积、Decode 与 KV 容量</h2>
+<p>理想情况下，8B 参数乘每参数 4 bit 约为 4 GB（十进制）。实际 checkpoint 还包含未量化张量、scale、分组元数据和文件结构，因此通常更大。Qwen3-8B 示例：BF16 约 16.38 GB、FP8 约 9.44 GB、AWQ INT4 约 6.10 GB、NVFP4 约 6.40 GB。</p>
+<figure>
+<img src="images/17-3-8B模型的真实体积.png" alt="Qwen3-8B 不同量化版本包括保留精度张量和量化附加信息后的文件大小" loading="lazy">
+<figcaption>文件大小高于只按参数数目和位宽计算的理想下限。</figcaption>
+</figure>
+<p>Qwen 官方在 H20 上测得 Qwen3-8B 的总 token 速度如下（SGLang 0.4.6.post1、batch 1、生成 2,048 token）：</p>
+<table>
+<thead>
+<tr>
+<th>输入长度</th>
+<th>BF16 token/s</th>
+<th>FP8 token/s</th>
+<th>AWQ INT4 token/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>81.73</td>
+<td>150.25（1.84×）</td>
+<td>144.11（1.76×）</td>
+</tr>
+<tr>
+<td>6,144</td>
+<td>296.25</td>
+<td>516.64（1.74×）</td>
+<td>477.89（1.61×）</td>
+</tr>
+<tr>
+<td>30,720</td>
+<td>832.67</td>
+<td>1,242.24（1.49×）</td>
+<td>1,075.91（1.29×）</td>
+</tr>
+<tr>
+<td>约 129,000</td>
+<td>1,173.32</td>
+<td>1,393.21（1.19×）</td>
+<td>1,198.06（1.02×）</td>
+</tr>
+</tbody>
+</table>
+<p>输入增长后加速比缩小，因为 Prefill 与长序列 Attention 占比上升。该表是特定硬件、版本和测试配置下的例子。</p>
+<p>小 batch Decode 每轮读取模型权重，权重字节减少可缓解显存带宽瓶颈。W4A16 读取较少，但反量化有开销；FP8 若能使用对应矩阵硬件，也可能加速矩阵计算。长输入 Prefill 常含更多计算，W4A16 只改变权重表示，矩阵运算未必加速明显。</p>
+<figure>
+<img src="images/17-4-W4A16与W8A8的计算路径.png" alt="W4A16 读低比特后反量化，W8A8-FP8 走低精度矩阵乘" loading="lazy">
+<figcaption>路径和硬件共同决定量化后的端到端速度。</figcaption>
+</figure>
+<p>省下的权重显存可留给 KV Cache，支持更大并发；单独量化 KV 又能降低每 token 的缓存字节。容量收益不自动等于吞吐增长，仍要有请求填满更大的 batch，而且其他阶段不能成为瓶颈。</p>
+<p>例如 Qwen3-32B 有 64 层、每层 8 个 KV head、head dimension 128。BF16 每个 token 的 K/V 约占 2 × 64 × 8 × 128 × 2 = 262,144 字节，即 256 KiB；输入 1,024、输出 512 token 的请求最多约占 384 MiB。实际可用 token 数还要扣除权重、运行时缓冲和其他显存。</p>
+<figure>
+<img src="images/17-5-同一张卡上的KVCache容量.png" alt="不同权重与 KV 精度下同一张卡可容纳的 KV token 量比较" loading="lazy">
+<figcaption>图中数字属于指定模型和硬件的教学估算，真实容量以启动日志和实测为准。</figcaption>
+</figure>
+<div class="demo" id="demo">
+<h3>量化体积估算</h3>
+<label>参数量（十亿） <input id="params" type="number" min="0.1" step="0.1" value="8">
+</label>
+<label>权重位宽 <select id="bits">
+<option value="16">16 bit</option>
+<option value="8">8 bit</option>
+<option value="4">4 bit</option>
+<option value="2">2 bit</option>
+</select>
+</label>
+<p id="demo-output" aria-live="polite">理想裸权重约 16.00 GB。未计入保留张量、scale、对齐和文件开销。</p>
+</div>
+</section>
+<section class="card" id="quality">
+<h2>误差来源与评测方法</h2>
+<p>如果一组权重中有少量离群值，按整组最大值定刻度会让其余数值挤在少数可表示点附近。分组量化、动态刻度或混合精度可以缓解特定误差，但会改变存储、计算和实现成本。</p>
+<figure>
+<img src="images/17-6-离群值把刻度撑粗.png" alt="离群值扩大共享量化刻度范围并降低普通值的分辨率" loading="lazy">
+<figcaption>局部缩放可以提高普通值的分辨率，但增加 scale 和实现开销。</figcaption>
+</figure>
+<p>不能只看一个容易的 benchmark。固定数据集版本、prompt、few-shot、采样参数和评测代码；对目标任务、长上下文和较难任务重复评测，记录均值和波动。报告应同时列性能与质量。GSM8K 只下降 0.3 个百分点不能单独证明“没有影响”，还要核对随机波动、样本量及目标业务任务。</p>
+</section>
+<section class="card" id="deploy">
+<h2>识别标签与加载模型</h2>
+<p>名字是线索，配置文件才是依据。检查模型的 config.json 中 quantization_config 或 hf_quant_config.json，关注位宽、group size、zero point、动态/静态 scale、按张量/通道/token 分组和 KV 算法。</p>
+<table>
+<thead>
+<tr>
+<th>示例</th>
+<th>名字线索</th>
+<th>配置中核对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3-8B-AWQ</td>
+<td>AWQ INT4 权重，常见 W4A16</td>
+<td>bits=4、group_size=128、zero_point</td>
+</tr>
+<tr>
+<td>Qwen3-8B-FP8</td>
+<td>FP8 权重</td>
+<td>E4M3、block size、activation_scheme</td>
+</tr>
+<tr>
+<td>Qwen3-8B-NVFP4</td>
+<td>NVFP4 权重/激活路径</td>
+<td>group_size 与 KV 算法是否另设</td>
+</tr>
+<tr>
+<td>gpt-oss-120b</td>
+<td>文件名没有量化后缀</td>
+<td>MXFP4 可能只用于专家权重，其他模块保留更高精度</td>
+</tr>
+</tbody>
+</table>
+<p>部署前先确认 SGLang 版本、GPU、模型量化格式和 kernel 支持。预量化 checkpoint 通常直接指定模型路径并按配置加载；在线转 FP8 和单独设置 KV dtype 是不同操作，需按当前版本文档核实参数，不要把权重和 KV 的配置混为一谈。</p>
+</section>
+<section class="card" id="concepts">
+<h2>概念层级树</h2>
+<p>先确认概念之间的包含关系，再做题。</p>
+<div class="tree">
+<strong>低位表示 → 减少字节；权重 / 激活 / KV → 可分别量化；scale 与分组 → 控制误差；目标硬件与负载 → 决定性能；任务评测 → 检查质量。</strong>
+</div>
+</section>
+<section class="card" id="quiz">
+<h2>原文测试题参考答案</h2>
+<p>每道题对应上游本章测试题。先自己作答，再展开核对。</p>
+<div class="questions">
+<details>
+<summary>1. W4A16、W8A8-FP8 和 FP8 KV Cache 分别能省什么、加速什么？</summary>
+<p>W4A16 压缩权重，主要减少权重存储和 Decode 权重读取；W8A8-FP8 同时量化权重与激活，在兼容硬件上可降低带宽并加速矩阵乘；FP8 KV Cache 压缩历史 K/V，降低长上下文缓存占用与读写量，不改变权重格式。</p>
+</details>
+<details>
+<summary>2. 为什么 8B 模型 INT4 下载大小仍可有 6.1 GB，而不是 4 GB？</summary>
+<p>4 GB 是参数全部量化后的理想十进制裸权重估算。Embedding、lm_head 等可能保留高精度，另有 scale、分组元数据、对齐及文件开销。</p>
+</details>
+<details>
+<summary>3. 为什么 W4A16 对单请求 Decode 加速明显，对长输入 Prefill 帮助较小？</summary>
+<p>小 batch Decode 容易受权重搬运限制，4 bit 可减少读取字节。W4A16 的权重需反量化到较高精度，长 Prefill 更受矩阵计算限制，而权重位宽没有让其矩阵乘整体变成低精度。</p>
+</details>
+<details>
+<summary>4. 为什么对话越长，KV Cache 量化越有用？</summary>
+<p>每个 token 的 K/V 都要保留并在后续计算中读取，序列增长会提高 KV 占用与带宽成本。降低 KV 位宽可增加可容纳 token 数并减少读取量，但需检查长上下文精度。</p>
+</details>
+<details>
+<summary>5. GSM8K 只下降 0.3 个百分点，就能说量化没影响吗？还要检查什么？</summary>
+<p>不能仅凭单项分数下结论。要检查统计波动和样本量，覆盖较难任务、实际业务、长上下文和生成长度，固定评测配置并报告质量与性能。</p>
+</details>
+<details>
+<summary>6. 怎样判断 Qwen3-32B-AWQ、RedHat Llama 3.3 70B FP8 dynamic、DeepSeek R1 NVFP4、gpt-oss-20b 的量化？</summary>
+<p>Qwen3-32B-AWQ 是 AWQ INT4 权重（常见 W4A16）；RedHat FP8 dynamic 表示 FP8 权重及动态激活量化路径；DeepSeek R1 NVFP4 使用 NVIDIA NVFP4 低精度格式，KV 设置仍需单独查配置；gpt-oss-20b 使用 MXFP4，但要查看配置确认哪些模块量化。逐项检查 quantization_config 或 hf_quant_config.json 中位宽、格式、scale/分组与模块覆盖，不能仅凭名字断定所有张量格式。</p>
+</details>
+</div>
+</section>
+<section class="card sources">
+<h2>继续阅读</h2>
+<ul>
+<li>
+<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">Datawhale Part III 第 2 章原文</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/quantization" target="_blank" rel="noreferrer">SGLang 量化文档</a>
+</li>
+<li>
+<a href="https://qwen.readthedocs.io/en/latest/getting_started/speed_benchmark.html" target="_blank" rel="noreferrer">Qwen3 Speed Benchmark</a>
+</li>
+<li>
+<a href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noreferrer">SGLang KV Cache 量化文档</a>
+</li>
+<li>
+<a href="../ROADMAP.md">学习进度与待办</a>
+</li>
+</ul>
+</section>
+<nav class="page-nav">
+<a href="chapter-16-attention-backends.html">
+<small>上一章</small>注意力后端</a>
+<a href="chapter-18-hierarchical-cache.html">
+<small>下一步</small>分层缓存</a>
+</nav>
+</main>
+<footer>
+<div class="wrap">第 17 章 · Part III 深入真实 SGLang · <a href="index.html">返回课程目录</a>
+</div>
+</footer>
+<script>
+const ch=document.body.dataset.chapter;
+const out=document.querySelector('#demo-output');
+if(ch==='16') document.querySelector('#match')?.addEventListener('click',()=>{const s=document.querySelector('#stage').value,a=document.querySelector('#arch').value;out.textContent=a==='mla'?'先核对 MLA 专用支持，如 FlashMLA；不要假定通用 MHA kernel 可直接兼容。再按 Prefill/Decode 和 GPU 条件查支持表。':s==='decode'?'关注 KV 布局、上下文长度和分页请求。FlashInfer 的服务形状与 SplitKV 可作为候选方向；仍须按设备/版本验证。':'关注输入长度、Prefill 计算形状和硬件。可将支持该模型布局的 Triton/FlashAttention 类实现纳入对照；先查兼容矩阵，再实测。'});
+if(ch==='17'){const update=()=>{const p=Number(document.querySelector('#params').value)||0,b=Number(document.querySelector('#bits').value)||16;out.textContent=`理想裸权重约 ${(p*1e9*b/8/1e9).toFixed(2)} GB。未计入保留张量、scale、对齐和文件开销。`;};document.querySelectorAll('#params,#bits').forEach(x=>x.addEventListener('input',update));update();}
+if(ch==='18') document.querySelector('#level')?.addEventListener('change',e=>{out.textContent={l1:'直接从 GPU 复用前缀，新增部分继续计算。',l2:'先把命中的 Host KV 恢复到 GPU，再处理未命中部分。',l3:'从可选存储读到 Host，再恢复到 GPU；是否比重算快要看总恢复时间。',miss:'没有可用连续前缀，重新计算缺失部分并建立 KV。'}[e.target.value]});
+if(ch==='19') document.querySelector('#bottleneck')?.addEventListener('change',e=>{out.textContent={matrix:'TP 可切分层内矩阵；先核算节省的计算是否覆盖层内通信。',kv:'DP Attention 可按请求分配 KV，先确认原方案确有可消除的重复缓存。',experts:'EP 可分散专家权重；一起检查 dispatch/combine 通信与专家热点。',layers:'PP 可把连续模型层放进不同 stage；评估气泡、阶段均衡和跨段传输。'}[e.target.value]});
+if(ch==='20'){const update=()=>{const s=Math.max(0,Number(document.querySelector('#size').value)||0),b=Number(document.querySelector('#bandwidth').value)||0;out.textContent=b>0?`约 ${(s/b*1000).toFixed(0)} ms，尚未计入协议和排队开销。`:'带宽需大于 0 才能估算。'};document.querySelectorAll('#size,#bandwidth').forEach(x=>x.addEventListener('input',update));update();}
+</script>
+</body>
+</html>
