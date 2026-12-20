@@ -2,7 +2,7 @@
 
 > 活文档：记录当前学到哪、接下来学什么。每次推进后回来勾一下。
 >
-> 这里是进度与待办的**唯一维护处**；README 的"学习进度"表是它的概览，具体知识写在对应目录的笔记里。
+> 这里是进度与待办的**唯一维护处**。勾选表示个人学习完成，课件就绪时保留原来的勾选状态。
 
 ## 课程主线：DataWhale zero-to-sglang
 
@@ -25,16 +25,18 @@
 
 ### Part II · 手搓 mini-sglang
 
-- [ ] 引擎整体架构
-- [ ] 请求生命周期
-- [ ] Forward Pass 与生成
-- [ ] KV Cache 实现
-- [ ] HTTP 与并发请求
-- [ ] 连续批处理与调度器
-- [ ] Paged KV Cache
-- [ ] RadixAttention 与前缀缓存
-- [ ] 多进程与张量并行
-- [ ] 投机解码
+[互动课件目录](course/index.html#part2) · [按实验和练习查找](course/README.md)
+
+- [x] 引擎整体架构 → [第 6 章互动精讲](course/chapter-6-engine-architecture.html)
+- [x] 请求生命周期 → [第 7 章互动精讲](course/chapter-7-request-journey.html)
+- [x] Forward Pass 与生成 → [第 8 章互动精讲](course/chapter-8-forward-generation.html)
+- [x] KV Cache 实现 → [第 9 章互动精讲](course/chapter-9-kv-cache-optim.html)
+- [x] HTTP 与并发请求 → [第 10 章互动精讲](course/chapter-10-http-service.html)
+- [x] 连续批处理与调度器 → [第 11 章互动精讲](course/chapter-11-continuous-batching.html)
+- [x] Paged KV Cache → [第 12 章互动精讲](course/chapter-12-paged-kv-cache.html)
+- [x] RadixAttention 与前缀缓存 → [第 13 章互动精讲](course/chapter-13-radix-attention.html)
+- [x] 多进程与张量并行 → [第 14 章互动精讲](course/chapter-14-multiprocess-tp.html)
+- [x] 投机解码 → [第 15 章互动精讲](course/chapter-15-speculative-decoding.html)
 
 ### Part III · 深入真实 SGLang
 

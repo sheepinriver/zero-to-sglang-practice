@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 15 章 投机解码 · 互动精讲</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .inline-link { color: var(--accent-deep); }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .logic-note {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .logic-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .logic-note p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--accent-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Takeaway / one-liner ---------- */
+    .takeaway {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+      font-size: .96rem;
+    }
+    .takeaway::before {
+      content: "本节带走一句话";
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .1em;
+    }
+    .takeaway strong { color: var(--accent-deep); }
+    .takeaway-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .takeaway-row span {
+      padding: 8px 13px; border: 1px solid #d4d7db; border-radius: 999px;
+      background: #fff; color: #5d6570; font-size: .84rem;
+    }
+    /* ---------- Shared blocks ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .qa-card p + p { margin-top: 8px; }
+    .component-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .component-card .tag {
+      display: inline-block; margin-bottom: 9px; border-radius: 999px;
+      padding: 4px 10px; background: #e4e6e8; color: #55585d;
+      font-family: var(--mono); font-size: .72rem;
+    }
+    .component-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.2rem; }
+    .component-card p { margin: 0 0 9px; color: #5e6671; font-size: .9rem; }
+    .component-card p:last-child { margin-bottom: 0; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    /* ---------- Table / formula ---------- */
+    .table-wrap {
+      overflow-x: auto; max-width: 100%;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    table { width: 100%; min-width: 660px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px; text-align: left;
+      border-bottom: 1px solid #e1e3e6; font-size: .88rem;
+    }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .formula-details {
+      margin-top: 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; padding: 0 16px;
+    }
+    .formula-details summary { cursor: pointer; padding: 13px 0; color: #444b56; font-weight: 600; font-size: .9rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details > :last-child { margin-bottom: 14px; }
+    .formula-mini {
+      margin: 10px 0; padding: 11px 13px; border-radius: 10px;
+      background: #f3f4f5; border: 1px solid #d9dbdf;
+      font-family: var(--mono); font-size: .78rem; color: #525a64;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .formula-inline {
+      font-family: var(--mono);
+      background: #f1f2f4; border: 1px solid #dde0e5;
+      border-radius: 6px; padding: 1px 5px;
+      font-size: .85em; color: #4d5561;
+    }
+    .formula-symbols {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px; margin: 10px 0 14px;
+      color: #646c78; font-size: .82rem;
+    }
+    .formula-symbols b { color: #404853; }
+    .btn {
+      border: 1px solid #d4d9e0; border-radius: 999px;
+      background: #fff; color: #3f4753;
+      padding: 9px 15px; cursor: pointer; font-size: .86rem;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .22);
+    }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .slider-row { margin: 16px 0 0; }
+    .slider-row label {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: #48505c; font-size: .86rem; margin-bottom: 7px;
+    }
+    .slider-row output { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .preset {
+      border: 1px solid #d6dae0; border-radius: 999px; background: #fafafa;
+      padding: 6px 10px; color: #59616d; font-size: .76rem; cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .preset:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .mode-panel.active { display: block; animation: fadeUp .25s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .mode-text { color: #5c5f64; font-size: .86rem; }
+    .interact-guide {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px;
+    }
+    .interact-guide span {
+      border: 1px dashed #c3cad4; border-radius: 999px;
+      padding: 5px 12px; background: #fbfcfd;
+      color: #4d5a6c; font-size: .8rem;
+    }
+    .interact-guide b { color: var(--accent-deep); }
+    /* ---------- Figures ---------- */
+    figure.plate {
+      margin: 24px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    figure.plate img {
+      display: block; width: 100%; max-width: 860px; height: auto;
+      margin: 0 auto; border-radius: 12px; background: #f3f4f5;
+    }
+    figure.plate figcaption {
+      margin-top: 12px; color: var(--muted); font-size: .82rem; line-height: 1.65;
+    }
+    figure.plate figcaption b { color: #4c525b; }
+    figure.plate figcaption a { color: var(--accent-deep); }
+    .guess-card.revealed .guess-opts .btn { opacity: .55; }
+    .race-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .race-status { color: var(--muted); font-size: .82rem; margin-left: auto; }
+    .drill-level.open { opacity: 1; }
+    .sched-dots i.hot { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); }
+    .mem-level.open { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 99, 124, .1); }
+    .mem-level.open .mem-meta { display: block; animation: fadeUp .25s ease both; }
+    .mem-meta-item .v { display: block; font-family: var(--mono); font-weight: 700; font-size: .84rem; color: var(--ink); }
+    .mem-meta-item .l { display: block; margin-top: 3px; color: #7c838e; font-size: .7rem; line-height: 1.4; }
+    .calc-kpi .v { display: block; color: var(--ink); font-family: var(--mono); font-size: .85rem; font-weight: 700; overflow-wrap: anywhere; }
+    .calc-kpi .l { display: block; margin-top: 3px; color: #7c838e; font-size: .7rem; line-height: 1.4; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; color: #5e6671; font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0; border-radius: 999px; background: #fff;
+      padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answer-key ol { margin: 10px 0 0; padding-left: 1.2em; color: #525a64; font-size: .88rem; }
+    .answer-key li { margin: 8px 0; }
+    .answer-key ol ol { margin-top: 4px; font-size: .84rem; color: #67707b; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px; margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px; border-radius: 12px; background: #f5f6f7;
+      border: 1px solid #e0e2e4; font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    /* ---------- Design layer ---------- */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
+    .hc-key {
+      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
+      text-transform: uppercase;
+    }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 22px; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
+    }
+    .hc-row-gpu .hc-block {
+      animation: hcPrefillPulse 4.2s ease-in-out infinite;
+    }
+    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .68rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card,
+    .guess-card, .race, .drill-level, .mem-level, .warp-demo, .sparse-demo, figure.plate {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(77, 99, 124, .35);
+      outline-offset: 2px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (max-width: 860px) {
+      .qa-grid, .component-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .toc .wrap { padding: 9px 0; }
+      .formula-symbols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
+    }
+
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    /* ---------- code-panel（照抄 chapter-11） ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-src { font-family: var(--mono); }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; transition: background .25s ease, color .25s ease; }
+    .code-panel .cl.hl { background: rgba(143, 168, 195, .24); box-shadow: inset 3px 0 0 #9fb8cf; color: #fff; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+
+    /* ---------- 投机流程动画（图 10-1 对应） ---------- */
+    .spec-demo { margin: 20px 0; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
+    .spec-board { display: grid; gap: 10px; margin-top: 14px; }
+    .spec-lane { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px; align-items: center; padding: 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .spec-lane-label { font-size: .8rem; color: #4c545f; line-height: 1.45; }
+    .spec-lane-label b { display: block; color: var(--ink); font-size: .84rem; }
+    .spec-lane-label small { color: var(--muted); font-size: .72rem; }
+    .spec-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 34px; }
+    .spec-token {
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 28px; padding: 3px 11px; border-radius: 9px;
+      border: 1px solid #ccd2da; background: #f6f7f9;
+      font-family: var(--mono); font-size: .8rem; color: #4a5260;
+      transition: background .3s ease, color .3s ease, border-color .3s ease, opacity .3s ease, transform .3s ease;
+    }
+    .spec-token .mark { font-size: .64rem; font-weight: 700; letter-spacing: .02em; }
+    .spec-token.empty { border-style: dashed; background: #fbfbfc; color: #b0b6bf; }
+    .spec-token.drafting { border-color: var(--accent); background: var(--blue-soft); color: var(--accent-deep); animation: specPulse 1s ease-in-out infinite; }
+    .spec-token.drafted { border-color: #b9c3cf; background: #eef1f5; color: #3f4753; }
+    .spec-token.accept { border-color: #a9b9ae; background: var(--green-soft); color: #44604f; }
+    .spec-token.reject { border-color: #d8b9b5; background: #f6efee; color: #7d4a44; }
+    .spec-token.correct { border-color: #9fb2c6; background: #eef2f6; color: var(--accent-deep); font-weight: 700; }
+    .spec-token.bonus { border-color: #cabfa4; background: #f7f4ec; color: #6b5f42; }
+    .spec-token.dropped { border-style: dashed; background: #f0f1f3; color: #a9aeb6; text-decoration: line-through; opacity: .6; }
+    .spec-token.committed { border-color: #a9b9ae; background: var(--green-soft); color: #3f5a4c; }
+    .spec-token.prefix-chip { border-color: #c9cdd4; background: #eceef1; color: #565d67; }
+    @keyframes specPulse { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    .spec-verify-table .spec-lane { align-items: stretch; }
+    .spec-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .spec-kpi { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+    .spec-kpi .v { display: block; font-family: var(--mono); font-size: .95rem; font-weight: 700; color: var(--ink); }
+    .spec-kpi .l { display: block; margin-top: 3px; color: #757d88; font-size: .72rem; line-height: 1.4; }
+    .spec-kpi.hot { border-color: #a9b9ae; background: var(--green-soft); }
+    .spec-status { margin-top: 12px; }
+
+    /* ---------- 概率校正演示（图 10-3 对应） ---------- */
+    .samp-demo { margin: 20px 0; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: #f5f6f7; }
+    .samp-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .samp-chart { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0; }
+    .samp-chart h3 { margin: 0 0 10px; font-size: .84rem; color: #4c545f; }
+    .samp-chart h3 small { display: block; color: var(--muted); font-size: .72rem; font-weight: 400; margin-top: 2px; }
+    .samp-bar { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center; margin: 8px 0; }
+    .samp-bar .lb { font-family: var(--mono); font-size: .78rem; color: #5d6570; text-align: center; }
+    .samp-track { position: relative; height: 22px; border: 1px solid #e0e3e8; border-radius: 8px; background: #f3f4f5; overflow: hidden; }
+    .samp-fill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 7px 0 0 7px; transition: width .5s ease; }
+    .samp-fill.q { background: linear-gradient(90deg, #b9a77e, #a08d64); }
+    .samp-fill.p { background: linear-gradient(90deg, #8d9cb0, var(--accent-deep)); }
+    .samp-fill.out { background: linear-gradient(90deg, #7d9484, var(--green)); }
+    .samp-fill.bad { background: linear-gradient(90deg, #c09a95, #a56860); }
+    .samp-val { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: .72rem; color: #3d444e; }
+    .samp-note { margin-top: 12px; }
+
+    /* ---------- 贪心验证沙盘（图 10-2 对应） ---------- */
+    .greedy-demo { margin: 20px 0; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
+    .greedy-rows { display: grid; gap: 9px; margin-top: 14px; }
+    .greedy-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 13px; background: #fff; transition: border-color .3s ease, background .3s ease; }
+    .greedy-row.flash-ok { border-color: #a9b9ae; background: var(--green-soft); }
+    .greedy-row.flash-no { border-color: #d8b9b5; background: #f6efee; }
+    .greedy-row .gl { font-size: .8rem; color: #4c545f; }
+    .greedy-row .gl b { display: block; color: var(--ink); font-size: .84rem; }
+    .greedy-row .gl small { color: var(--muted); font-size: .72rem; }
+
+    /* ---------- 加速比计算器 ---------- */
+    .speed-layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 16px; align-items: start; margin: 18px 0; }
+    .speed-layout > * { min-width: 0; }
+    .speed-controls { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .speed-controls h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.1rem; }
+    .speed-controls > p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+    .speed-steps { display: grid; gap: 10px; }
+    .speed-step { padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .speed-step .t { color: var(--muted); font-size: .78rem; }
+    .speed-step .v { display: block; margin-top: 3px; font-family: var(--mono); font-size: .92rem; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .speed-step .d { display: block; margin-top: 3px; color: #757d88; font-size: .78rem; line-height: 1.5; }
+    .speed-step.verdict-hot { border-color: #a9b9ae; background: var(--green-soft); }
+    .speed-step.verdict-cold { border-color: #d8b9b5; background: #f6efee; }
+
+    @media (max-width: 860px) {
+      .samp-charts { grid-template-columns: 1fr; }
+      .spec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .speed-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .spec-lane { grid-template-columns: 1fr; }
+      .greedy-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+    #cwSnippet { padding: 14px; border-radius: 12px; overflow-x: auto; background: var(--navy); color: #e1e6ed; font: .8rem/1.7 var(--mono); }
+    #cwSnippet .cl { display: block; }
+    #cwNote { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 15 章互动精讲（上游 Part II 第 10 章 · 末章）</div>
+        <h1>投机解码，<br><span>让小替身先猜、大模型一次判一串</span></h1>
+        <p class="lead">
+          前面每章都在给引擎提速：KV Cache 少算历史、连续批处理摊薄权重、张量并行分摊算力、前缀缓存复用开头。
+          最后一章换个思路——<strong>别让大模型一个字一个字地算</strong>：让一个便宜的小替身（草稿模型）连猜几个候选，
+          再让大模型（目标模型）<strong>一次验证一串</strong>，猜对的部分整段收下。这就是投机解码
+          （speculative decoding，“投机”指先用小成本赌一把候选，再用大模型裁决，赌对了就白赚进度）。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#why">串行之困</a>
+          <a class="hero-tag" href="#round">一轮流程</a>
+          <a class="hero-tag" href="#greedy">贪心验证</a>
+          <a class="hero-tag" href="#sampling">随机采样验证</a>
+          <a class="hero-tag" href="#boundary">边界与回退</a>
+          <a class="hero-tag" href="#speed">加速账</a>
+          <a class="hero-tag" href="#code">代码走读</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">一轮投机 · 起草 → 验证 → 提交</span>
+          </span>
+          <span class="hc-live"><i></i>演示中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">草稿模型</span>
+            <div class="hc-blocks hc-row-gpu">
+              <span class="hc-block">猜 1</span><span class="hc-block">猜 2</span><span class="hc-block">猜 3</span>
+              <span class="hc-lane-tag" style="font-family:var(--mono);font-size:.58rem;color:rgba(196,216,235,.75);margin-left:4px;">小而快 · 逐个猜，每步便宜</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">目标模型</span>
+            <div class="hc-blocks">
+              <span class="hc-block">1 次前向</span><span class="hc-block">并行验证 3+1 个位置</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">三种结局</span>
+            <div class="hc-blocks">
+              <span class="hc-block">连续接受 a 个</span><span class="hc-block">＋纠正 1 个</span><span class="hc-block">或全对 → bonus</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">本轮提交</span>
+            <div class="hc-blocks">
+              <span class="hc-block">a + 1 个 token，最多 k + 1</span>
+            </div>
+          </div>
+        </div>
+        <div class="hc-foot">
+          <span><strong>昂贵调用</strong>：3 次 → 1 次</span>
+          <span><strong>产出</strong>：最多 4 个 token</span>
+        </div>
+        <p class="hc-takeaway">本章只回答一个问题：一次昂贵的目标模型调用，能不能换来不止一个 token——以及什么时候反而更慢。</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">承接</span>
+      <a href="#why"><span class="num">01</span>串行之困</a>
+      <span class="toc-group">方法</span>
+      <a href="#round"><span class="num">02</span>一轮流程</a>
+      <a href="#greedy"><span class="num">03</span>贪心验证</a>
+      <a href="#sampling"><span class="num">04</span>随机采样验证</a>
+      <a href="#boundary"><span class="num">05</span>边界与回退</a>
+      <span class="toc-group">收益</span>
+      <a href="#speed"><span class="num">06</span>什么时候能加速</a>
+      <span class="toc-group">源码</span>
+      <a href="#code"><span class="num">07</span>代码走读</a>
+      <a href="#bridge"><span class="num">08</span>Part III 展望</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">09</span>自测</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC10%E7%AB%A0_%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81.md" target="_blank" rel="noreferrer">第 10 章概念篇原文</a>
+      与
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC10%E7%AB%A0_%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码分析篇</a>
+      改编。上游课程的 Part II 共 10 章，课件在 Part I（5 章）之后顺延编号，故上游第 10 章对应本页<strong>第 15 章（Part II 末章）</strong>。三条约定：
+      ① <strong>数字属性</strong>——标“原文”的是课程给定值（如 p=[0.4,0.6]、q=[0.8,0.2] 与 §4.1 的 10ms/16ms/3.2）；标“示意”的是为演示构造的数字，且<strong>各演示（流程动画、贪心沙盘、概率演示、加速计算器）的示意数字相互独立</strong>、不能互相换算。
+      ② <strong>前置知识</strong>——<a class="inline-link" href="chapter-4-kv-cache.html">键值缓存</a>、<a class="inline-link" href="chapter-11-continuous-batching.html">连续批处理</a>、<a class="inline-link" href="chapter-13-radix-attention.html">前缀缓存</a>。
+      ③ <strong>代码口径</strong>——mini-sglang 固定提交 <code>9a91cfa</code> 没有投机解码模块，代码篇改用 SGLang 固定提交
+      <a class="inline-link" href="https://github.com/sgl-project/sglang/tree/1291f3175d3b7614821884e9653985fcd3c3dae8" target="_blank" rel="noreferrer"><code>1291f317</code></a>；
+      页面里的源码块为<strong>简化节选</strong>、教学片段明确标注，不是可独立启动的推理程序。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接前几章：KV Cache、连续批处理、张量并行为什么都没取消“一个请求里相邻 token 排队等”的问题。
+      <br><strong>02</strong> 一轮投机解码的三段流程（起草 → 验证 → 提交），目标模型凭什么能一次验证多个位置（图 10-1 + 步进动画）。
+      <br><strong>03</strong> 验证方法一：贪心验证——只保留连续一致的部分，首次不一致处纠正并回退（图 10-2 + 沙盘）。
+      <br><strong>04</strong> 验证方法二：随机采样验证——按接受概率收下、拒绝时用正残差修正，保证输出分布和目标模型一致（图 10-3 + 概率演示）。
+      <br><strong>05</strong> 本轮到底输出哪些 token、下一轮从哪里继续：bonus、EOS 与缓存回退。
+      <br><strong>06</strong> 算一笔账：接受率、草稿长度、草稿成本怎么决定加速比，什么时候反而变慢（计算器）。
+      <br><strong>07</strong> 代码走读：起草循环、验证行对齐、贪心提交与随机接受（SGLang 固定提交 + 教学片段）。
+      <br><strong>08</strong> Part II 收束与 Part III 展望；<strong>09</strong> 概念树、自测与术语小抄。
+      <br>赶时间可只读每节“本节带走一句话”。
+    </div>
+
+    <!-- ==================== 01 · why ==================== -->
+    <section class="lesson" id="why">
+      <div class="section-head">
+        <div class="section-index">01 · Why speculate</div>
+        <h2>串行之困：快优化都做了，还剩“逐个等”</h2>
+        <p class="lead-copy">
+          原文开篇先立靶子：<strong>解码中，通常每调用一次模型，只能确定下一个 token；确定之后，才能继续生成再下一个。</strong>
+          设已确认前缀为 <code>x</code>，要生成三个 token，普通自回归（autoregressive：用自己的输出接着当输入、一步步往下生成的生成方式）依次计算：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>本章主线：</strong>先解释这些优化为什么都绕不开“逐个等”（01）→ 一轮投机解码的三段流程（02）→
+        两种验证规则各自怎么保证结果正确（03–04）→ 本轮收尾与下一轮衔接（05）→ 加速账怎么算、什么时候反而亏（06）→ 代码长什么样（07）。
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">普通自回归生成的依赖链（原文 §2.1）</span><span class="code-tag">text</span></div>
+        <pre><code><span class="cl">p(y1 | x)          <span class="cm"># 选 y1 之前，模型还不知道第二步要用什么前缀</span></span><span class="cl">p(y2 | x, y1)      <span class="cm"># 要等 y1 确定</span></span><span class="cl">p(y3 | x, y1, y2)  <span class="cm"># 要等 y2 确定</span></span></code></pre>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>已有的三招为什么绕不开它？</h3>
+          <p><strong><a class="inline-link" href="chapter-4-kv-cache.html">KV Cache（Key-Value Cache，键值缓存：把每个已生成位置在注意力里用的 K、V 存下来，避免整段重算，第 4 章主角）</a></strong>复用历史 K、V，但<strong>每个新位置仍要过模型各层、得到 logits（模型对词表里每个 token 打的分）并选出下一个 token</strong>；连续批处理（第 11 章）让多个请求的“这一步”一起算，张量并行（第 14 章）把这一步分到多张卡——两者都不取消<strong>同一请求内相邻 token 的依赖</strong>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>机会在哪？</h3>
+          <p>低并发的 Decode 场景里，每轮参与计算的新 token 很少，GPU 可能大部分时间在<strong>搬运权重</strong>、算力没用满。若一次前向能处理更多位置，就能把权重读取这类固定开销<strong>摊到多个 token</strong> 上。原文特别提醒：收益主要来自低并发场景提高 GPU 利用率——<strong>并发本来就高、GPU 很满时，开投机解码不一定有收益</strong>。</p>
+        </div>
+      </div>
+      <p>
+        可是“未来的 token”还没生成，怎么一次性喂给模型？投机解码的办法是<strong>先给出一份候选序列</strong>，让目标模型有具体输入可算。两个角色就此登场：
+      </p>
+      <div class="grid-2">
+        <div class="component-card">
+          <span class="tag">大而准 · 负责判</span>
+          <h3>目标模型 target model</h3>
+          <p>原本用于生成回答的模型，<strong>决定最终输出遵循什么规则</strong>，一般参数量更大。它在本章的工作从“逐个生成”变成“<strong>验证（verify）：对草稿给出的候选逐位判断是否接受</strong>”。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">小而快 · 负责猜</span>
+          <h3>草稿模型 draft model</h3>
+          <p>以较低成本<strong>提出候选</strong>，希望尽量接近目标模型的选择，一般更小。本章讨论<strong>独立草稿模型</strong>和一条线性候选序列；草稿模型通常更小，但“参数少”本身不是目的——真正需要的是<strong>起草足够便宜，而且连续猜中的部分足够长</strong>。</p>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">提醒</span>
+        <p>目标模型仍然要验证这些位置，所以投机解码<strong>可能增加总计算量</strong>。它争取的是减少昂贵的<strong>串行调用</strong>，让一次调用完成更多有效工作；能否缩短实际耗时，取决于省下的时间能否覆盖额外的起草与验证成本——这笔账在 06 节算。</p>
+      </div>
+      <p class="takeaway">KV Cache、批处理、并行都摊不掉“相邻 token 排队等”；投机解码用“小替身连猜 + 大模型一次判一串”来打破这个串行。</p>
+    </section>
+
+    <!-- ==================== 02 · round ==================== -->
+    <section class="lesson" id="round">
+      <div class="section-head">
+        <div class="section-index">02 · One round</div>
+        <h2>一轮投机解码：起草 → 验证 → 提交</h2>
+        <p class="lead-copy">
+          设当前已确认前缀为 <code>x</code>，本轮计划起草 <code>k</code> 个 token。草稿模型先基于 <code>x</code> 提出 y₁，
+          再基于 <code>x, y₁</code> 提出 y₂……直到 y₁…y_k。<strong>草稿模型自身仍然逐步生成，只是每一步成本较低。</strong>
+          随后目标模型对包含候选的序列做因果前向，验证结束后只把允许接受的部分写入正式输出，并准备下一轮（一轮 iteration：模型执行一次完整前向、推进一轮的粒度）。
+        </p>
+      </div>
+      <figure class="plate">
+        <img loading="lazy" src="images/10-1-%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81%E6%B5%81%E7%A8%8B.png"
+          alt="图 10-1：已确认前缀进入草稿模型逐步起草，再由目标模型一次前向计算多个位置，验证提交后更新前缀并进入下一轮">
+        <figcaption><b>图 10-1 · 起草、验证、提交与下一轮的衔接。</b>草稿模型从已确认前缀出发逐步提出候选；目标模型一次前向批量计算各候选位置的预测；验证通过的部分连同纠正 token 写入正式输出，前缀更新后进入下一轮。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC10%E7%AB%A0_%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81.md" target="_blank" rel="noreferrer">第 10 章概念篇</a>。</figcaption>
+      </figure>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>一轮三段账——<strong>起草</strong>（草稿模型逐步猜出 k 个候选，暂存不提交）→
+        <strong>验证</strong>（目标模型一次前向并行算出各位置的预测，按接受规则判定）→
+        <strong>提交</strong>（连续接受的部分 ＋ 纠正或 bonus token 写入输出，成为下一轮前缀）。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>阶段</th><th>输入与工作</th><th>产生的结果</th></tr></thead>
+          <tbody>
+            <tr><td><strong>起草</strong></td><td>草稿模型从已确认前缀出发，逐步提出候选</td><td>暂存的 k 个草稿 token（<strong>不能直接写进输出</strong>）</td></tr>
+            <tr><td><strong>验证</strong></td><td>目标模型一次前向并行计算候选对应的预测，按接受规则判定</td><td>连续接受的长度，以及纠正 token 或额外 token</td></tr>
+            <tr><td><strong>提交</strong></td><td>把通过验证的部分和必要的纠正/额外 token 加入输出</td><td>下一轮继续使用的已确认前缀</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-subhead">为什么目标模型可以一次验证多个位置</h3>
+      <p>
+        回顾 Prefill（对整段输入并行计算的阶段，第 6 章）：prompt 里的 token 已经给定，模型可以<strong>一次前向算多个位置</strong>，
+        再用<strong>因果掩码（causal mask：限制每个位置只能看到自己及之前输入的掩码，第 6 章）</strong>防止偷看后面。验证草稿同理——
+        候选已经给出，各位置的计算可以放进同一次前向，这就是<strong>批量验证（batch verification：把多个位置的验证合并进一次前向）</strong>。以三个候选为例：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>预测分布</th><th>依赖的前缀</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>p(·|x)</code></td><td>已确认前缀 x</td><td>验证 y₁</td></tr>
+            <tr><td><code>p(·|x,y₁)</code></td><td>x ＋ 第一个候选</td><td>验证 y₂</td></tr>
+            <tr><td><code>p(·|x,y₁,y₂)</code></td><td>x ＋ 前两个候选</td><td>验证 y₃</td></tr>
+            <tr><td><code>p(·|x,y₁,y₂,y₃)</code></td><td>x ＋ 全部候选</td><td><strong>全部接受后</strong>，再选择一个 token</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <strong>提前算出了预测，不代表就会采用：</strong>第二行能否用于正式输出，取决于 y₁ 是否被接受；第三行要求前两个候选都被接受。
+        计算可以提前做，是否采用结果要等验证——这是理解 03、04 两节“拒绝后为什么丢弃后续”的钥匙。
+      </p>
+
+      <h3 class="section-subhead">交互：一轮投机的步进动画</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「下一步」逐步走，或「▶ 自动播放」</span>
+        <span><b>看：</b>草稿逐个猜 → 目标一次验证 → 接受绿/拒绝红 → 回退与纠正</span>
+        <span><b>得：</b>KPI 里“这轮推进了几个 token”；再切场景 B 看全对时 bonus 怎么来</span>
+      </div>
+      <div class="spec-demo" id="roundDemo">
+        <div class="preset-row" style="margin-top:0" aria-label="场景选择">
+          <button class="preset active" type="button" data-rs="reject">场景 A · 第二个候选被拒（回退＋纠正）</button>
+          <button class="preset" type="button" data-rs="accept">场景 B · 全部猜对（拿 bonus）</button>
+        </div>
+        <div class="spec-board">
+          <div class="spec-lane">
+            <span class="spec-lane-label"><b>已确认前缀</b><small>上一轮提交的结果</small></span>
+            <div class="spec-chips" id="rdPrefix"></div>
+          </div>
+          <div class="spec-lane">
+            <span class="spec-lane-label"><b>草稿模型 · 猜</b><small>逐个起草，暂存 k 个</small></span>
+            <div class="spec-chips" id="rdDraft"></div>
+          </div>
+          <div class="spec-lane">
+            <span class="spec-lane-label"><b>目标模型 · 判</b><small>一次前向算全部位置</small></span>
+            <div class="spec-chips" id="rdTarget"></div>
+          </div>
+          <div class="spec-lane">
+            <span class="spec-lane-label"><b>本轮提交 → 输出</b><small>写入正式输出，成为下一轮前缀</small></span>
+            <div class="spec-chips" id="rdCommit"></div>
+          </div>
+        </div>
+        <div class="spec-kpis">
+          <div class="spec-kpi hot" id="rdKpiAdvance"><span class="v">—</span><span class="l">这轮推进 token 数（提交 m 个）</span></div>
+          <div class="spec-kpi" id="rdKpiDraft"><span class="v">—</span><span class="l">草稿 token 数 k</span></div>
+          <div class="spec-kpi" id="rdKpiAccept"><span class="v">—</span><span class="l">连续接受数 a</span></div>
+          <div class="spec-kpi" id="rdKpiCall"><span class="v">—</span><span class="l">目标模型调用次数</span></div>
+        </div>
+        <div class="race-controls">
+          <button class="btn" type="button" id="rdPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="rdNext">下一步 →</button>
+          <button class="btn" type="button" id="rdPlay">▶ 自动播放</button>
+          <button class="btn" type="button" id="rdReset">重置</button>
+          <span class="race-status" id="rdStepNo" aria-live="polite"></span>
+        </div>
+        <p class="tl-note spec-status" id="rdNote" aria-live="polite"></p>
+        <p class="mode-text">场景与 token 均为教学示意（用单词表示 token 方便阅读，不代表真实 tokenizer 按单词切分）；流程结构照原文 §3.1–3.3 与图 10-1。</p>
+      </div>
+
+      <p class="takeaway">一轮 = 起草 k 个（便宜、逐个）＋ 验证 1 次前向（贵、并行）＋ 提交 a+1 个（≤ k+1）；提前算出的预测，采用与否要等验证。</p>
+    </section>
+
+    <!-- ==================== 03 · greedy ==================== -->
+    <section class="lesson" id="greedy">
+      <div class="section-head">
+        <div class="section-index">03 · Greedy verification</div>
+        <h2>验证方法一：贪心验证，只保留连续一致的部分</h2>
+        <p class="lead-copy">
+          目标模型原本用什么规则生成，验证就得保持什么规则。<strong>贪心解码（greedy decoding：每一步都选 logits 最大的 token）</strong>下，
+          <strong>贪心验证（greedy verification）</strong>的规则很直接：草稿 token 等于目标模型的选择就<strong>接受（accept）</strong>；
+          <strong>首次不一致</strong>时<strong>拒绝（reject）</strong>该候选、提交目标模型选择的 token 作为纠正，并结束本轮。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>验证从第一个候选开始<strong>逐位比对</strong>；连续一致的整段收下，第一个不一致处就地换成目标的选择；
+        <strong>此后旧草稿里的候选一律不再看</strong>——它们依赖的前缀已经失效，必须从新前缀重新起草。
+      </div>
+      <figure class="plate">
+        <img loading="lazy" src="images/10-2-%E8%B4%AA%E5%BF%83%E9%AA%8C%E8%AF%81%E4%B8%8E%E6%8B%92%E7%BB%9D%E5%A4%84%E7%90%86.png"
+          alt="图 10-2：上图为接受 like、拒绝 green 并纠正为 black、丢弃后续 tea；下图为全部接受 like green tea 后再选一个句点作为 bonus token">
+        <figcaption><b>图 10-2 · 贪心验证：首次拒绝与全部接受的两种结果。</b>上图：接受 like，拒绝 green 并纠正为 black，丢弃 tea；下图：全部接受 like green tea，再选一个句点作为 bonus token（额外 token：全部草稿被接受后，目标模型在草稿之后位置上的那个新选择）。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC10%E7%AB%A0_%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81.md" target="_blank" rel="noreferrer">第 10 章概念篇</a>。</figcaption>
+      </figure>
+      <p>原文用单词表示 token（不代表真实 tokenizer 按单词切分）。假设已确认前缀是 <code>I</code>，草稿提出 <code>like → green → tea</code>：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>验证位置</th><th>草稿候选</th><th>目标模型在对应前缀下的选择</th><th>处理</th></tr></thead>
+          <tbody>
+            <tr><td><code>I</code> 之后</td><td><code>like</code></td><td><code>like</code></td><td>接受</td></tr>
+            <tr><td><code>I like</code> 之后</td><td><code>green</code></td><td><code>black</code></td><td>拒绝 <code>green</code>，提交纠正 token <code>black</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">关键</span>
+        <p>第二个位置拒绝 <code>green</code> 后，本轮判定<strong>立即停止</strong>：不再检查旧草稿中的 <code>tea</code>，只向输出追加 <code>like black</code>。
+        目标模型本轮前向里确实算过第三个位置的预测，但它依赖的是 <code>I like green</code>——这个前缀在拒绝后失效，相应预测直接丢弃。
+        <strong>提前算出了预测，不代表拒绝后还会继续判断后续候选是否接受。</strong>我们关心的始终是<strong>从第一个候选开始连续接受了多少个</strong>。</p>
+      </div>
+      <p class="note">
+        <strong>为什么这样依然正确？</strong>在相同数值计算与并列最大值处理规则下，贪心验证每次提交的都是<strong>目标模型在当前已确认前缀上本来就会选择的 token</strong>——
+        被接受的是“目标也这么选”，纠正 token 更是目标亲自选的。因此输出与目标模型单独逐步贪心生成<strong>保持一致</strong>（逐字相同）。
+      </p>
+
+      <h3 class="section-subhead">交互：贪心验证沙盘——每一步“下一个猜什么 / 判对没对”</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「下一步」，每步只推进一小格</span>
+        <span><b>看：</b>接受亮绿、拒绝亮红，拒绝瞬间旧草稿整段划掉（回退动画）</span>
+        <span><b>得：</b>本轮提交 a+1 个 token；切“场景 B”看全对时的 bonus</span>
+      </div>
+      <div class="greedy-demo" id="greedyDemo">
+        <div class="preset-row" style="margin-top:0" aria-label="沙盘场景">
+          <button class="preset active" type="button" data-gs="reject">场景 A · 拒绝 green → 纠正 black</button>
+          <button class="preset" type="button" data-gs="accept">场景 B · like green tea 全对 → bonus</button>
+        </div>
+        <div class="greedy-rows">
+          <div class="greedy-row" id="gyPrefixRow">
+            <span class="gl"><b>已确认前缀</b><small>正式输出里已经落定的部分</small></span>
+            <div class="spec-chips" id="gyPrefix"></div>
+          </div>
+          <div class="greedy-row" id="gyDraftRow">
+            <span class="gl"><b>草稿这一步猜了</b><small>基于当前前缀的最优猜测</small></span>
+            <div class="spec-chips" id="gyDraft"></div>
+          </div>
+          <div class="greedy-row" id="gyTargetRow">
+            <span class="gl"><b>目标模型判：对没对</b><small>目标在对应前缀下的选择</small></span>
+            <div class="spec-chips" id="gyTarget"></div>
+          </div>
+          <div class="greedy-row" id="gyCommitRow">
+            <span class="gl"><b>本轮提交</b><small>连续接受 ＋ 纠正或 bonus</small></span>
+            <div class="spec-chips" id="gyCommit"></div>
+          </div>
+        </div>
+        <div class="race-controls">
+          <button class="btn" type="button" id="gyPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="gyNext">下一步 · 看下一个猜什么 / 判对没对 →</button>
+          <button class="btn" type="button" id="gyReset">重置</button>
+          <span class="race-status" id="gyStepNo" aria-live="polite"></span>
+        </div>
+        <p class="tl-note" id="gyNote" aria-live="polite"></p>
+      </div>
+
+      <p class="takeaway">贪心验证 = 逐位比对目标的最优选择：连对整段收、首错就地纠正，错了之后的候选连同预测一起作废。</p>
+    </section>
+
+    <!-- ==================== 04 · sampling ==================== -->
+    <section class="lesson" id="sampling">
+      <div class="section-head">
+        <div class="section-index">04 · Random verification</div>
+        <h2>验证方法二：随机采样验证，保持目标分布</h2>
+        <p class="lead-copy">
+          贪心解码每步只选概率最高的 token，而<strong>随机采样（random sampling：按概率抽取，不同 token 都有机会被选中）</strong>下，
+          要保持的是<strong>目标模型的输出分布</strong>——不要求每次都选最大概率 token，也不保证同一个随机种子（seed，随机数初值）下与普通采样逐 token 相同。
+          设同一前缀下目标模型的采样分布为 <code>p</code>、草稿模型的采样分布为 <code>q</code>（两者用相同含义的 token ID），从 q 中抽出候选 y 后，以如下<strong>接受率（acceptance rate：被接受的概率）</strong>接受：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>接受概率 <code>α(y) = min(1, p(y)/q(y))</code>——草稿没猜过头就全收，猜过头就按比例收；
+        首次拒绝后，从<strong>正残差</strong>归一化的分布抽纠正 token，把概率补给草稿低估的 token。
+        这套<strong>拒绝采样修正（rejection-sampling correction：随机采样时把“草稿猜的分布”修正成“目标模型的分布”，使每一步的输出概率与目标模型一致）</strong>保证了<strong>相同前缀下每个候选的输出概率</strong>，两次随机抽到的词仍可能不同。
+      </div>
+      <details class="formula-details">
+        <summary>展开：两个公式各管什么（原文 §3.4）</summary>
+        <div class="formula-mini">接受概率：α(y) = min(1, p(y) / q(y))</div>
+        <div class="formula-mini">拒绝后纠正分布：r(v) = max(p(v) − q(v), 0) / Σ<sub>u</sub> max(p(u) − q(u), 0)</div>
+        <div class="formula-symbols">
+          <span><b>p</b>：目标模型在该前缀下的采样分布</span>
+          <span><b>q</b>：草稿模型在同一前缀下的采样分布</span>
+          <span><b>α(y)</b>：候选 y 被接受的概率；p(y) ≥ q(y) 时直接全收</span>
+          <span><b>正残差</b>：p 比 q 多出来的那部分概率（草稿“给少了”的 token）</span>
+          <span><b>归一化</b>：把一组数除以它们的总和，变回概率分布（总和为 1）</span>
+          <span><b>r(v)</b>：拒绝分支里抽到 v 作为纠正 token 的概率</span>
+        </div>
+        <p class="mode-text">直觉：接受分支只收下 min(p(v), q(v))（两个分布都认可的部分）；拒绝分支用正残差把缺口的概率补齐——两支拼起来正好是 p。</p>
+      </details>
+      <figure class="plate">
+        <img loading="lazy" src="images/10-3-%E9%9A%8F%E6%9C%BA%E9%87%87%E6%A0%B7%E6%A6%82%E7%8E%87%E6%A0%A1%E6%AD%A3.png"
+          alt="图 10-3：草稿以 0.8 的概率提出 A，其中一半接受、一半拒绝后纠正为 B；以 0.2 的概率提出的 B 全部接受，最终 A 概率为 0.4、B 概率为 0.6">
+        <figcaption><b>图 10-3 · 随机验证：接受与拒绝校正共同恢复目标分布。</b>草稿以 0.8 的概率提出 A，其中一半接受、一半拒绝后纠正为 B；以 0.2 提出的 B 全部接受；最终输出 A 的概率 0.4、B 的概率 0.6，正好回到目标分布。图源：课程原文
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC10%E7%AB%A0_%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81.md" target="_blank" rel="noreferrer">第 10 章概念篇</a>。</figcaption>
+      </figure>
+      <p>原文例子（<strong>原文给定数字</strong>）：目标分布 <code>p = [0.4, 0.6]</code>（对 A、B），草稿分布 <code>q = [0.8, 0.2]</code>：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>候选</th><th>提出概率 q</th><th>接受概率 α = min(1, p/q)</th><th>直接接受的概率贡献 q×α</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>0.8</td><td>0.5</td><td>0.4</td></tr>
+            <tr><td>B</td><td>0.2</td><td>1</td><td>0.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        剩余 <code>1 − 0.4 − 0.2 = 0.4</code> 的概率进入拒绝分支。正残差 = max(p−q, 0) = <code>[0, 0.4]</code>，归一化后是 <code>[0, 1]</code>——
+        <strong>拒绝后只能补出 B</strong>，最终输出 A 的概率 <code>0.4</code>、B 的概率 <code>0.2 + 0.4 = 0.6</code>，正好回到目标分布。
+        <strong>若拒绝后直接从 p 重抽，就会再次增加 A 的概率，破坏这一结果</strong>（下方演示最后一步给出反例数字）。
+      </p>
+
+      <h3 class="section-subhead">交互：概率校正演示——修正后的接受概率逐步算</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「下一步」逐步走完接受 → 贡献 → 残差 → 合计</span>
+        <span><b>看：</b>三条分布条（草稿 q / 目标 p / 修正后输出）怎么一步步对齐</span>
+        <span><b>得：</b>修正后输出 = [0.4, 0.6] = 目标分布；最后一步看“直接从 p 重抽”为什么会破坏它</span>
+      </div>
+      <div class="samp-demo" id="sampDemo">
+        <div class="samp-charts">
+          <div class="samp-chart">
+            <h3>草稿分布 q<small>它偏爱 A（0.8），目标只要 0.4</small></h3>
+            <div class="samp-bar"><span class="lb">A</span><div class="samp-track"><div class="samp-fill q" id="sqA"></div><span class="samp-val" id="svqA">0.00</span></div></div>
+            <div class="samp-bar"><span class="lb">B</span><div class="samp-track"><div class="samp-fill q" id="sqB"></div><span class="samp-val" id="svqB">0.00</span></div></div>
+          </div>
+          <div class="samp-chart">
+            <h3>目标分布 p<small>必须保持的最终规则</small></h3>
+            <div class="samp-bar"><span class="lb">A</span><div class="samp-track"><div class="samp-fill p" id="spA"></div><span class="samp-val" id="svpA">0.00</span></div></div>
+            <div class="samp-bar"><span class="lb">B</span><div class="samp-track"><div class="samp-fill p" id="spB"></div><span class="samp-val" id="svpB">0.00</span></div></div>
+          </div>
+          <div class="samp-chart">
+            <h3>投机解码的实际输出<small>接受贡献 ＋ 拒绝分支补齐</small></h3>
+            <div class="samp-bar"><span class="lb">A</span><div class="samp-track"><div class="samp-fill out" id="soA"></div><span class="samp-val" id="svoA">0.00</span></div></div>
+            <div class="samp-bar"><span class="lb">B</span><div class="samp-track"><div class="samp-fill out" id="soB"></div><span class="samp-val" id="svoB">0.00</span></div></div>
+          </div>
+        </div>
+        <div class="race-controls">
+          <button class="btn" type="button" id="spPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="spNext">下一步 →</button>
+          <button class="btn" type="button" id="spPlay">▶ 自动播放</button>
+          <button class="btn" type="button" id="spReset">重置</button>
+          <span class="race-status" id="spStepNo" aria-live="polite"></span>
+        </div>
+        <p class="tl-note samp-note" id="spNote" aria-live="polite"></p>
+        <p class="mode-text">p、q 取自原文 §3.4。走到最后一步，对比两种抽法，看看哪一种能还原目标分布。</p>
+      </div>
+
+      <h3 class="section-subhead">温度、Top-k、Top-p 放在哪里？</h3>
+      <p class="note">
+        它们是调整采样分布的规则：<strong>温度（temperature）</strong>控制分布平缓程度；<strong>Top-k</strong> 保留概率最高的 k 个候选（注意：这个 k 与<strong>本轮草稿长度 k 无关</strong>，只是同名）；
+        <strong>Top-p</strong>（核采样）保留累计概率达到阈值的最小高概率候选集合。应用这些规则后，用各自<strong>实际采样、已归一化的 p、q</strong> 进行上述验证——
+        它们不需要各自对应一套新的接受流程。<strong>选择哪种验证方法，取决于目标模型原本采用的生成策略：</strong>投机解码要加速这套策略，同时保持其输出规则。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>比较项</th><th>贪心验证</th><th>随机采样验证</th></tr></thead>
+          <tbody>
+            <tr><td>什么情况下选择</td><td>目标原本就采用贪心解码，希望每步都取最大概率 token（如固定贪心策略的回归测试）</td><td>目标原本按概率采样，希望保留输出多样性（如创意写作、一次生成多个候选答案，采用温度、Top-k、Top-p 设置）</td></tr>
+            <tr><td>为什么</td><td>目标每步有确定的选择，直接比较候选是否一致即可，无需概率校正</td><td>多个 token 都可能是合法输出，只接受最大概率 token 会丢多样性；需要接受概率＋拒绝校正保持目标分布</td></tr>
+            <tr><td>接受候选的依据</td><td>与目标的最大概率选择相同</td><td>按 α(y)=min(1, p(y)/q(y)) 接受</td></tr>
+            <tr><td>首次拒绝时如何纠正</td><td>选择目标的最大概率 token</td><td>从正残差分布采样</td></tr>
+            <tr><td>保持的结果</td><td>相同计算与并列值处理规则下的贪心序列（逐字一致）</td><td>目标的采样分布；<strong>不保证相同 seed 下逐 token 相同</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="takeaway">随机验证不追求“猜得一样”，而是用 min(1, p/q) 收下、用正残差补齐，让输出分布精确回到目标模型——贪心版则逐字一致。</p>
+    </section>
+
+    <!-- ==================== 05 · boundary ==================== -->
+    <section class="lesson" id="boundary">
+      <div class="section-head">
+        <div class="section-index">05 · Round boundary</div>
+        <h2>本轮输出什么，下一轮从哪里继续</h2>
+        <p class="lead-copy">
+          两种验证方法都在<strong>首次拒绝处结束本轮</strong>：只保留连续接受的草稿和一个纠正 token；后面的候选依赖已失效的前缀，不再使用。
+          如果<strong>全部草稿都被接受</strong>，目标模型最后一行已经算出了完整草稿之后的预测，可以再选出一个 <strong>bonus token（额外 token）</strong>：贪心路径取最大概率，随机路径从目标分布抽样。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>设本轮起草 k 个、连续接受 a 个、未触及停止条件，一轮提交 <code>a + 1</code> 个 token，
+        上限 <code>k + 1</code>（全接受时 a = k，再加 1 个 bonus）。停止条件永远以<strong>正式输出</strong>为准。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>草稿提出 EOS 怎么办？</h3>
+          <p><strong>EOS（End Of Sequence，结束标记：模型用来表示“回答到此为止”的特殊 token）</strong>由草稿提出时仍需<strong>目标模型验证</strong>：
+          被拒绝的 EOS 不会直接结束请求——本轮照常提交纠正 token 并继续；只有<strong>正式输出</strong>出现 EOS、或达到长度上限时才停止，
+          即使还有候选或 bonus 也不能追加。</p>
+        </div>
+        <div class="qa-card">
+          <h3>缓存怎么“回退”？</h3>
+          <p><strong>回退（rollback：拒绝发生后，把状态退回到最后一次全部确认的位置）</strong>。沿用贪心例：输出变为 <code>I like black</code> 后，
+          <code>I like</code> 的 KV Cache 仍然有效可保留；<code>green tea</code> 的 KV 属于失效前缀，必须丢弃；
+          新选出的 <code>black</code> 只是刚被选出，还<strong>没有完成自己的前向</strong>，它的 KV 要下一轮才算。具体回收与两侧状态更新在 07 节代码走读展开。</p>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">算一遍</span>
+        <p>场景 A（拒绝在第二个候选）：k=3、a=1 → 提交 a+1 = <strong>2</strong> 个（like ＋ 纠正 black）。场景 B（全接受）：k=3、a=3 → 提交 k+1 = <strong>4</strong> 个（green tea . ＋ bonus）。两种都没超过上限 k+1。</p>
+      </div>
+      <p class="takeaway">一轮提交 a+1 ≤ k+1；EOS 与长度上限只认正式输出；被拒候选的 KV 丢弃，纠正 token 的 KV 下一轮才算。</p>
+    </section>
+
+    <!-- ==================== 06 · speed ==================== -->
+    <section class="lesson" id="speed">
+      <div class="section-head">
+        <div class="section-index">06 · When it pays</div>
+        <h2>什么时候投机解码能加速</h2>
+        <p class="lead-copy">
+          投机一轮包含起草、验证和状态更新，把成本合在一起才算得清：<span class="formula-inline">T_token,spec ≈ T_round / E[m]</span>。
+          <code>T_round</code> 是一整轮耗时，<code>E[m]</code> 是每轮平均正式提交的 token 数（含纠正或 bonus）。只有这个平均成本<strong>小于</strong>普通 Decode 生成一个 token 的耗时，才有机会加速。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>原文假设数字（非实测）：普通 Decode 每步 10ms，投机一轮 16ms、平均提交 3.2 个 → 每 token 16/3.2 = <strong>5ms</strong>，约 <strong>2 倍</strong>加速；
+        若平均只能提交 1.2 个 → 每 token 16/1.2 ≈ <strong>13.3ms</strong>，<strong>反而更慢</strong>。
+      </div>
+      <h3 class="section-subhead">交互：加速比计算器</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>拖四个滑杆——接受率 α、草稿长度 k、草稿每步耗时、目标一次前向耗时</span>
+        <span><b>看：</b>E[m] 枚举、每 token 耗时、加速比徽章的颜色与数值</span>
+        <span><b>得：</b>α 高、草稿快才划算；草稿太差或验证太贵就亏</span>
+      </div>
+      <div class="speed-layout">
+        <div class="speed-controls">
+          <h3>示意实验台</h3>
+          <p>
+            <strong>示意模型（构造）：</strong>假设每个候选位置被接受的概率<strong>独立且同为 α</strong>（每位接受率相同的简化，不考虑候选之间相关性）；
+            一轮耗时 = k×草稿每步 ＋ 目标一次前向；连续接受 a 个时提交 a+1 个（拒绝补 1 个纠正，全接受补 1 个 bonus）。
+            每轮平均提交数 <code>E[m] = Σ<sub>i&lt;k</sub> α<sup>i</sup>(1−α)(i+1) + α<sup>k</sup>(k+1)</code>（按“接受 i 个的概率”枚举），
+            加速比 = <code>目标每步耗时 × E[m] ÷ 一轮耗时</code>（对比普通 Decode 每步一个 token）。<strong>以下全部为示意数字，非实测。</strong>
+          </p>
+          <div class="slider-row">
+            <label for="spAlpha"><span>接受率 α（每位候选被接受的概率）</span><output id="spAlphaOut">0.85</output></label>
+            <input type="range" id="spAlpha" min="0.05" max="0.95" step="0.05" value="0.85">
+          </div>
+          <div class="slider-row">
+            <label for="spK"><span>草稿长度 k（本轮起草 token 数）</span><output id="spKOut">3</output></label>
+            <input type="range" id="spK" min="1" max="6" step="1" value="3">
+          </div>
+          <div class="slider-row">
+            <label for="spDraft"><span>草稿每步耗时 d（ms，示意）</span><output id="spDraftOut">2</output></label>
+            <input type="range" id="spDraft" min="0.5" max="8" step="0.5" value="2">
+          </div>
+          <div class="slider-row">
+            <label for="spTarget"><span>目标一次前向耗时 t（ms，示意）</span><output id="spTargetOut">10</output></label>
+            <input type="range" id="spTarget" min="4" max="30" step="1" value="10">
+          </div>
+          <div class="preset-row" aria-label="预设场景">
+            <button class="preset active" type="button" data-spd="paper">贴近原文示例：α=0.85，k=3，d=2ms，t=10ms</button>
+            <button class="preset" type="button" data-spd="weak">草稿太差：α=0.15</button>
+            <button class="preset" type="button" data-spd="greedy-long">贪多：k=6，α=0.70，d=4ms</button>
+          </div>
+          <p class="mode-text" style="margin-top:10px">
+            第一个预设是为复现原文“10ms / 16ms / 3.2 个 → 2 倍”反向挑的示意参数（k=3、d=2 时一轮恰为 16ms，α=0.85 时 E[m]≈3.19）；
+            它说明那组假设数字自洽，<strong>不代表任何真实模型的实测接受率</strong>。
+          </p>
+        </div>
+        <div class="speed-steps">
+          <div class="speed-step"><span class="t">每轮平均提交 token 数 E[m]（枚举“接受 i 个再拒绝/全接受”各情形）</span><span class="v" id="sOutEm">—</span><span class="d" id="sOutEnum">—</span></div>
+          <div class="speed-step"><span class="t">一轮总耗时 T_round = k×d + t</span><span class="v" id="sOutRound">—</span></div>
+          <div class="speed-step"><span class="t">平均每 token 耗时 = T_round / E[m]</span><span class="v" id="sOutPer">—</span></div>
+          <div class="speed-step" id="sOutSpeedCard"><span class="t">对比普通 Decode 每步 t 的加速比</span><span class="v" id="sOutSpeed">—</span><span class="d" id="sOutVerdict">—</span></div>
+          <div class="speed-step"><span class="t">概率速查（示意）</span><span class="v" id="sOutProb">—</span><span class="d">P(全接受)=α^k；P(第 i+1 个被拒)=α^i(1−α)。k 越大，全接受越难。</span></div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>草稿长度：一轮最多能推进多远？</h3>
+          <p>后面的候选只有前面<strong>全部接受</strong>时才能用。经常在第二个位置就拒绝时，起草到第八个位置的价值很有限；
+          而长度增加的同时，起草与验证成本也在涨。k 是要和接受率一起权衡的旋钮，不是越大越好（把 k 拉到 6、α 降到 0.7 就能看到亏）。</p>
+        </div>
+        <div class="qa-card">
+          <h3>草稿模型：强在“猜中”，不是“大”</h3>
+          <p>更强的草稿可能连续猜中更多 token，但自身也可能更慢、占更多显存。<strong>要比较整轮成本与有效输出数量，不能只看接受率</strong>——
+          一个 α 稍低但每步只要 0.5ms 的草稿，可能比 α 更高却要 8ms 的更划算（在计算器里拖 d 感受一下）。</p>
+        </div>
+        <div class="qa-card">
+          <h3>什么时候反而变慢？</h3>
+          <p>① 草稿太差：E[m] 逼近 1，额外起草纯属白花；② 验证/状态管理开销大：T_round 涨得比 E[m] 快；③ 高并发：GPU 本来就满，投机抢不来空闲算力；
+          ④ 长上下文：Attention 读历史 KV 的成本随长度上升，摊薄变难。结论同原文：<strong>单请求 Decode 加速比不能直接当服务吞吐提升比例</strong>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>评估时怎么量？</h3>
+          <p>固定目标模型、硬件、输入数据、采样参数与输出长度限制，同时观察<strong>每轮提交数、整轮耗时、Decode 延迟与服务吞吐</strong>。
+          若请求大部分时间花在 Prefill 上，即使 Decode 明显变快，端到端收益仍可能有限。</p>
+        </div>
+      </div>
+      <p class="takeaway">加速比 ≈ 目标每步耗时 × 每轮平均提交数 ÷ 一轮耗时；α 低或草稿贵时它小于 1——省下的串行等待必须覆盖额外的起草与验证成本。</p>
+    </section>
+
+    <!-- ==================== 07 · code ==================== -->
+    <section class="lesson" id="code">
+      <div class="section-head">
+        <div class="section-index">07 · Code walkthrough</div>
+        <h2>代码走读：起草、验证与提交在源码里的位置</h2>
+        <p class="lead-copy">
+          mini-sglang 固定提交 <code>9a91cfa</code> 没有投机解码模块，本篇定位真实源码用 SGLang 固定提交
+          <a class="inline-link" href="https://github.com/sgl-project/sglang/tree/1291f3175d3b7614821884e9653985fcd3c3dae8" target="_blank" rel="noreferrer"><code>1291f317</code></a>。
+          阅读重点三处：草稿/验证入口（<code>speculative/</code> 目录）、每个草稿对应的预测行、随机路径的接受概率与缓存恢复。下面的源码块为<strong>简化节选</strong>，教学片段明确标注。
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>文件与入口（python/sglang/srt/speculative/）</th><th>阅读重点</th></tr></thead>
+          <tbody>
+            <tr><td><code>standalone_worker_v2.py</code> · StandaloneDraftWorker / StandaloneWorkerV2</td><td>独立草稿模型及词表兼容性检查</td></tr>
+            <tr><td><code>eagle_worker_v2.py</code> · EAGLEWorkerV2.forward_batch_generation</td><td>起草、目标验证与草稿状态更新的组织顺序</td></tr>
+            <tr><td><code>eagle_info.py</code> · EagleVerifyInput</td><td>草稿 token、位置、检索索引与验证元数据</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>源码里一轮就是三句——<code>draft</code> 备候选与元数据 → <code>verify</code> 调目标模型定接受结果 →
+        <code>_draft_extend_for_decode</code> 更新草稿侧状态；验证行必须对齐“候选之前的前缀”，提交只保留连续接受部分。
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">eagle_worker_v2.py · EAGLEWorkerV2.forward_batch_generation（源码简化）</span><span class="code-tag">python</span></div>
+        <pre><code><span class="cl" data-l="e1"># eagle_worker_v2.py: EAGLEWorkerV2.forward_batch_generation (simplified)</span><span class="cl" data-l="e2">verify_input = self.draft_worker.draft(batch)</span><span class="cl" data-l="e3">batch.spec_info = verify_input</span><span class="cl" data-l="e4">batch_output = self.verify(batch)</span><span class="cl" data-l="e5">self.draft_worker._draft_extend_for_decode(batch, batch_output)</span></code></pre>
+      </div>
+      <h3 class="section-subhead">教学接口下的三个片段</h3>
+      <p class="mode-text">
+        教学接口约定：<code>tokens</code> 是已确认的非空 token ID 列表；<code>draft(prefix)</code> / <code>target(prefix)</code> 返回每个输入位置之后的 logits，形状 <code>[len(prefix), V]</code>（V 为词表大小）；
+        target 与 draft 必须使用<strong>相同含义的 token ID</strong>；<code>draft_steps</code> 为正整数，<code>remaining</code> 是剩余输出额度，<code>eos_id</code> 是 EOS 的 ID（不用时为 None）。
+      </p>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">教学片段 · greedy linear drafting（贪心线性起草）</span><span class="code-tag">teaching</span></div>
+        <pre><code><span class="cl" data-l="b1"><span class="cm"># Teaching fragment: greedy linear drafting</span></span><span class="cl" data-l="b2">proposals = []</span><span class="cl" data-l="b3"><span class="kw">for</span> _ <span class="kw">in</span> range(min(draft_steps, remaining)):</span><span class="cl" data-l="b4">    token = int(draft(tokens + proposals)[-1].argmax())</span><span class="cl" data-l="b5">    proposals.append(token)</span><span class="cl" data-l="b6">    <span class="kw">if</span> token == eos_id:</span><span class="cl" data-l="b7">        <span class="kw">break</span></span></code></pre>
+      </div>
+      <p>
+        候选暂存在 <code>proposals</code>，<strong>不能直接写进已确认输出</strong>；草稿提出 EOS 时停止继续起草，但这个 EOS 仍要由目标模型验证。
+        验证时令已确认前缀长为 <code>L</code>、草稿长为 <code>k</code>：第 i 行预测第 i+1 个 token，所以取行起点是 <code>L−1</code>；因果掩码保证前面的预测行看不到后面的草稿。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>从 0 开始的 target 行号</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>L−1</code></td><td>验证第一个草稿</td></tr>
+            <tr><td><code>L</code> … <code>L+k−2</code></td><td>验证第二到最后一个草稿</td></tr>
+            <tr><td><code>L+k−1</code></td><td>全部接受后选择 bonus token</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">教学片段 · full-prefix verification（一次目标前向得到 k+1 行）</span><span class="code-tag">teaching</span></div>
+        <pre><code><span class="cl" data-l="c1"><span class="cm"># Teaching fragment: full-prefix verification without a persistent KV cache</span></span><span class="cl" data-l="c2">verification = target(tokens + proposals)[len(tokens) - 1:]</span></code></pre>
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">教学片段 · greedy_commit（一轮贪心提交）</span><span class="code-tag">teaching</span></div>
+        <pre><code><span class="cl" data-l="d1"><span class="cm"># Teaching fragment: greedy commitment for one verification round</span></span><span class="cl" data-l="d2"><span class="kw">def</span> greedy_commit(proposals, verification, remaining, eos_id=None):</span><span class="cl" data-l="d3">    <span class="kw">if</span> remaining == 0:</span><span class="cl" data-l="d4">        <span class="kw">return</span> []</span><span class="cl" data-l="d5">    output = []</span><span class="cl" data-l="d6">    <span class="kw">for</span> i, proposed <span class="kw">in</span> enumerate(proposals):</span><span class="cl" data-l="d7">        token = int(verification[i].argmax())</span><span class="cl" data-l="d8">        output.append(token)</span><span class="cl" data-l="d9">        <span class="kw">if</span> token == eos_id <span class="kw">or</span> len(output) == remaining:</span><span class="cl" data-l="d10">            <span class="kw">return</span> output</span><span class="cl" data-l="d11">        <span class="kw">if</span> token != proposed:</span><span class="cl" data-l="d12">            <span class="kw">return</span> output</span><span class="cl" data-l="d13">    output.append(int(verification[len(proposals)].argmax()))</span><span class="cl" data-l="d14">    <span class="kw">return</span> output</span></code></pre>
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">教学片段 · random acceptance（随机路径的接受与纠正）</span><span class="code-tag">teaching</span></div>
+        <pre><code><span class="cl" data-l="f1"><span class="kw">import</span> torch</span><span class="cl" data-l="f2"></span><span class="cl" data-l="f3">acceptance = min(1.0, float(p[y] / q[y]))</span><span class="cl" data-l="f4"><span class="kw">if</span> torch.rand(()).item() &lt; acceptance:</span><span class="cl" data-l="f5">    token = y</span><span class="cl" data-l="f6"><span class="kw">else</span>:</span><span class="cl" data-l="f7">    residual = (p - q).clamp_min(0)</span><span class="cl" data-l="f8">    token = int(torch.multinomial(residual / residual.sum(), 1))</span></code></pre>
+      </div>
+      <p class="mode-text">
+        这里的 p、q 必须是<strong>实际使用的采样分布</strong>（应用温度/Top-k/Top-p 后保存处理后的概率）；接受分支贡献 min(p(v), q(v))，拒绝分支补齐正残差——每一步都要用正确的条件前缀，才能保持整个序列的目标分布。理论上拒绝时正残差总量大于零；工程实现还需检查有限精度下的数值有效性。
+      </p>
+
+      <h3 class="section-subhead" id="cw">交互：逐行走读一轮投机</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>「下一步」，看高亮行如何接力</span>
+        <span><b>看：</b>入口三句 → 起草循环 → 行对齐 → 贪心提交 → 随机接受</span>
+        <span><b>得：</b>位置对齐、首次拒绝、EOS 与缓存恢复分别落在哪几行</span>
+      </div>
+      <div class="tl-demo" id="cwDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:12px">
+          <button class="btn" type="button" id="cwPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="cwNext">下一步 →</button>
+          <button class="btn" type="button" id="cwReset">重新开始</button>
+          <span class="stepno" id="cwStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">第 1 步 · 共 9 步</span>
+        </div>
+        <pre id="cwSnippet" aria-label="本步对应的代码行"></pre>
+        <p class="tl-note" aria-live="polite" id="cwNote" style="border-left-color:var(--accent)"></p>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">手算一次拒绝</span>
+        <p>假设草稿提出 <code>[1,1,1]</code>，目标在前两行分别选择 1、2：第一个 1 被接受，第二个 1 被纠正为 2，本轮只提交 <code>[1,2]</code>。
+        剩余草稿的预测以错误前缀为条件，必须丢弃。<strong>贪心正确性的关键：每次提交的都是目标在当前已确认前缀上的选择。</strong></p>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>真实验证输入里有什么？</h3>
+          <p>打开 <code>EagleVerifyInput</code>，重点看 <code>draft_token</code>、<code>positions</code>、<code>custom_mask</code> 与 <code>retrieve_*</code>：
+          真实验证要记录候选的<strong>位置与可见关系</strong>，不能只拼接 token IDs；启用拒绝采样时 <code>draft_probs</code> 保存逐步草稿分布，供验证使用。</p>
+        </div>
+        <div class="qa-card">
+          <h3>KV Cache 的恢复边界</h3>
+          <p>教学片段没有持久化 KV；真实引擎可能已为未接受草稿写入缓存，首次拒绝后需要<strong>恢复到已确认路径</strong>。
+          纠正或 bonus token 只是刚被选出，通常尚未完成自己的前向，<strong>不能把被拒候选的 KV 当成它们的缓存</strong>。沿执行入口阅读时，应同时追踪接受长度、缓存索引与草稿侧状态更新。</p>
+        </div>
+      </div>
+      <p class="note">
+        <strong>为什么词表大小相同仍不够？</strong>target 与 draft 必须<strong>相同含义的 token ID</strong>：大小一样但编号含义不同，验证比对就全错了——
+        这正是 <code>standalone_worker_v2.py</code> 做词表兼容性检查的原因。另外，目标调用次数减少<strong>不等于</strong>同等比例的加速：收益还取决于草稿耗时、接受长度、验证与缓存管理开销，要在真实模型和硬件上测量。
+      </p>
+      <p class="takeaway">源码一轮三句：draft 备候选、verify 定接受、draft_extend 更新状态；验证行从 L−1 对齐，提交止于首次拒绝，缓存恢复到已确认路径。</p>
+    </section>
+
+    <!-- ==================== 08 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">08 · Part II 收束 · Part III 展望</div>
+        <h2>Part II 到此收束：从“能生成”到“高效生成”</h2>
+        <p class="lead-copy">
+          Part II 一路走来的完整路径：请求怎么流转、Prefill 与 Decode 怎么分、Continuous Batching 怎么调度、KV Cache 怎么省算与放得下、
+          前缀缓存怎么少算、多进程与张量并行怎么用多卡——最后投机解码换思路：<strong>减少昂贵的串行调用，让一次调用完成更多有效工作</strong>。
+          缓存、调度、多卡与投机一起，构成从基本生成走向高效推理的完整拼图。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>Part III 预告 · 深入真实 SGLang：</strong>继续读真实引擎时，可以从这三处入手。
+        更强的草稿机制（如 <strong>EAGLE</strong>：把草稿嵌进目标模型隐状态的投机解码方法，让“猜”复用目标模型已算出的信息，而不是完全独立的小模型）、
+        树状候选（一条线性序列升级为一次验证多个分支）、调度器与内核的工程细节。
+        <strong>Part III 的互动课件尚未制作</strong>，可先阅读上游的
+        <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/tree/main/course-material/ch/part3" target="_blank" rel="noreferrer">Part III 章节</a>。
+      </div>
+      <p class="takeaway">Part II 的终点是“少算＋摊薄＋投机”三线合一；Part III 到真实 SGLang 里看这些思想如何落进工程。</p>
+    </section>
+
+    <!-- ==================== 09 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>12 道题，把投机解码的账算明白</h2>
+        <p class="lead-copy">
+          每题对应原文测试题（概念篇 §5.2 六题 + 代码篇 §6.2 六题，逐题录入在下方参考答案里）。先自己选，再看反馈；做完看参考答案与术语小抄。
+        </p>
+      </div>
+
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：投机解码的骨架</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起每个节点。<span class="ctag ct-incl">包含</span>=组成部分，<span class="ctag ct-isa">是一种</span>=分类关系，<span class="ctag ct-map">映射到</span>=概念落到哪段源码。</p>
+        <div class="ctree"><details open><summary><span class="cterma">投机解码</span><span class="ctfull">speculative decoding</span><span class="cdesc">小替身先猜、大模型一次判一串；目标是减少昂贵的串行调用</span></summary><div class="ckids">
+          <details><summary><span class="ctag ct-incl">两个角色</span><span class="cterma">草稿模型 / 目标模型</span><span class="ctfull">draft model / target model</span><span class="cdesc">小而快负责猜 / 大而准负责判；后者决定输出规则</span></summary><div class="ckids">
+            <div class="ctleaf"><span class="cterma">独立草稿模型</span><span class="ctfull">standalone draft</span><span class="cdesc">本章主线；词表兼容性是硬前提（standalone_worker_v2.py）</span></div>
+            <div class="ctleaf"><span class="ctag ct-isa">其他机制</span><span class="cterma">EAGLE / 树状候选</span><span class="ctfull">复用目标隐状态 / 多分支一次验证</span><span class="cdesc">本章不展开，Part III 方向</span></div>
+          </div></details>
+          <details><summary><span class="ctag ct-incl">一轮三段</span><span class="cterma">起草 → 验证 → 提交</span><span class="ctfull">draft → verify → commit</span><span class="cdesc">k 个候选暂存；一次前向算 k+1 行；提交 a+1 ≤ k+1（02 节·图 10-1）</span></summary><div class="ckids">
+            <div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">draft(batch)</span><span class="ctfull">eagle_worker_v2.py</span><span class="cdesc">备候选与验证元数据；EOS 停起草但仍送验</span></div>
+            <div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">verify(batch)</span><span class="ctfull">eagle_worker_v2.py</span><span class="cdesc">调目标模型；行号 L−1 起，因果掩码防偷看</span></div>
+            <div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">_draft_extend_for_decode</span><span class="ctfull">eagle_worker_v2.py</span><span class="cdesc">更新草稿侧状态，为下一轮准备输入</span></div>
+          </div></details>
+          <details><summary><span class="ctag ct-incl">两种验证</span><span class="cterma">贪心验证 / 随机采样验证</span><span class="ctfull">greedy / random verification</span><span class="cdesc">保持目标原本的生成规则（03–04 节·图 10-2 / 10-3）</span></summary><div class="ckids">
+            <div class="ctleaf"><span class="cterma">贪心验证</span><span class="ctfull">逐位比对最大概率选择</span><span class="cdesc">首错纠正并停；与目标单独贪心逐字一致</span></div>
+            <div class="ctleaf"><span class="cterma">随机采样验证</span><span class="ctfull">α=min(1,p/q) ＋ 正残差纠正</span><span class="cdesc">拒绝采样修正，输出分布精确等于目标；不保证同 seed 同序列</span></div>
+          </div></details>
+          <details><summary><span class="ctag ct-incl">边界与状态</span><span class="cterma">提交、停止与回退</span><span class="ctfull">a+1 ≤ k+1 · EOS · rollback</span><span class="cdesc">EOS 与长度上限只认正式输出；缓存恢复到已确认路径（05、07 节）</span></summary><div class="ckids">
+            <div class="ctleaf"><span class="cterma">bonus token</span><span class="ctfull">全接受后最后一行再选一个</span><span class="cdesc">贪心取最大概率；随机从目标分布抽样</span></div>
+            <div class="ctleaf"><span class="cterma">回退 rollback</span><span class="ctfull">丢弃失效前缀的 KV 与预测行</span><span class="cdesc">纠正 token 尚无自己的 KV，下轮才算</span></div>
+          </div></details>
+          <details><summary><span class="ctag ct-incl">收益账</span><span class="cterma">什么时候加速</span><span class="ctfull">T_round / E[m] &lt; 每 token 基线</span><span class="cdesc">接受率 α、草稿长度 k、草稿成本 d、验证开销 t 共同决定（06 节）</span></summary><div class="ckids">
+            <div class="ctleaf"><span class="cterma">接受率 α</span><span class="ctfull">acceptance rate</span><span class="cdesc">连续接受越长收益越大；α 低则 E[m]≈1，白花起草</span></div>
+            <div class="ctleaf"><span class="cterma">加速比</span><span class="ctfull">speedup = t·E[m]/T_round</span><span class="cdesc">单请求 Decode 加速 ≠ 服务吞吐提升；高并发可能无收益</span></div>
+          </div></details>
+        </div></details></div>
+        <p class="ct-note"><strong>两条主线不要混：</strong>“起草→验证→提交”是<strong>一轮的执行顺序</strong>；“贪心 vs 随机”是<strong>验证规则的选择</strong>，由目标模型原本的生成策略决定——两件事正交：无论哪种规则，一轮都提交 a+1 ≤ k+1 个 token，都在首次拒绝处结束本轮。</p>
+      </div>
+
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 12</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+
+      <details class="formula-details answer-key">
+        <summary>原文测试题逐题参考答案（概念篇 §5.2 六题 ＋ 代码篇 §6.2 六题，结构化展开）</summary>
+        <h3 class="section-subhead">概念篇 §5.2</h3>
+        <ol>
+          <li>
+            <strong>KV Cache、Continuous Batching 和 TP 为什么没有直接消除单个请求中相邻 token 的依赖？投机解码怎样为并行验证提供输入？</strong>
+            <ol>
+              <li>KV Cache 只复用<strong>已算好</strong>的历史 K、V；每个新位置仍要过模型各层得到 logits 并选 token。</li>
+              <li>Continuous Batching 让多个请求的“这一步”一起算，TP 把“这一步”分到多卡——都作用在<strong>一次前向内部</strong>，不改变“先确定 y_i 才能算 y_{i+1}”的顺序依赖。</li>
+              <li>投机解码的办法：先给出一份<strong>候选序列</strong>（草稿模型逐步提出），候选一经给出就是“已知输入”，目标模型即可用因果掩码在同一次前向里<strong>并行验证</strong>多个位置。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>草稿提出 like green tea，目标接受 like、把 green 纠正为 black。为什么本轮不再检查旧草稿 tea，而要从新前缀重新起草和验证？</strong>
+            <ol>
+              <li><code>tea</code> 的候选以 <code>I like green</code> 为条件，而 <code>green</code> 被拒绝后这个前缀<strong>已失效</strong>；目标模型在第三个位置的预测同样依赖它，必须丢弃。</li>
+              <li>贪心验证关心的是<strong>从第一个候选开始连续接受多少个</strong>；拒绝位置的匹配不计入。</li>
+              <li>提交 <code>like black</code> 后，唯一有效的续写前缀是 <code>I like black</code>——下一轮起草、验证都以它为起点（KV 也按它恢复）。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>设目标分布 p=[0.3,0.7]，草稿分布 q=[0.6,0.4]。两个候选各以多大概率被接受？拒绝后使用什么分布？最终输出概率是多少？</strong>
+            <ol>
+              <li>接受概率：α₁=min(1, 0.3/0.6)=<strong>0.5</strong>；α₂=min(1, 0.7/0.4)=min(1,1.75)=<strong>1</strong>。</li>
+              <li>直接接受贡献：0.6×0.5=0.3、0.4×1=0.4；拒绝分支概率质量 0.3。</li>
+              <li>正残差 = max(p−q,0) = [0, 0.3]，归一化 → [0, 1]：<strong>拒绝后只能补 token 2</strong>。</li>
+              <li>最终输出：token1 = 0.3、token2 = 0.4+0.3 = 0.7，<strong>正好回到目标分布 [0.3, 0.7]</strong>。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>温度、Top-k、Top-p 与本章的两种验证方法是什么关系？为什么随机验证保持分布，不等于相同 seed 下输出相同？</strong>
+            <ol>
+              <li>三者是<strong>调整采样分布</strong>的规则（温度调平缓度；Top-k 留最高 k 个——与草稿长度 k 无关；Top-p 留累计概率达阈值的集合）。</li>
+              <li>应用后用各自<strong>实际采样、已归一化</strong>的 p、q 做验证，不需要新的接受流程；验证方法由目标原本的生成策略决定。</li>
+              <li>随机验证保持的是<strong>分布</strong>：每个 token 的抽中概率与目标采样一致；但抽样本身有随机性，同一次实现抽到的序列不必相同——分布一致 ≠ 逐样本一致。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>全部草稿接受后，bonus token 从哪里来？如果已经达到输出长度上限，还能追加吗？草稿提出的 EOS 被拒绝时，请求是否一定结束？</strong>
+            <ol>
+              <li>bonus 来自目标模型<strong>最后一行（第 L+k−1 行）</strong>：它已算出完整草稿之后的预测——贪心路径取最大概率，随机路径从目标分布抽样。</li>
+              <li>达到长度上限后<strong>不能追加</strong>：正式输出 EOS 或长度上限触发的停止优先，即使还有候选或 bonus。</li>
+              <li>草稿提出的 EOS 只是候选，<strong>需要验证</strong>；被拒的 EOS 不结束请求，本轮照常提交纠正 token 继续。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>普通 Decode 每步 8ms，投机一轮 20ms、平均提交 2 个，是否加速？平均提交提高到 4 呢？为什么不能直接代表端到端收益？</strong>
+            <ol>
+              <li>2 个：20/2 = 10ms &gt; 8ms → <strong>不加速</strong>（加速比 8/10 = 0.8×）。</li>
+              <li>4 个：20/4 = 5ms &lt; 8ms → 加速比 8/5 = <strong>1.6×</strong>。</li>
+              <li>端到端还要看：Prefill 占比（长 prompt 下 Decode 变快也会被 Prefill 淹没）、并发负载（高并发 GPU 已满，投机抢不到空闲算力）、草稿权重与额外缓存对可支持并发量的影响——<strong>单请求 Decode 加速比 ≠ 服务吞吐提升比例</strong>。</li>
+            </ol>
+          </li>
+        </ol>
+        <h3 class="section-subhead">代码篇 §6.2</h3>
+        <ol>
+          <li>
+            <strong>前缀长 5、草稿长 3，验证三个草稿和选择 bonus 分别读取哪些行？</strong>
+            <ol>
+              <li>取行区间 <code>[len(tokens)−1:]</code> = 行 4 起，共 k+1 = 4 行。</li>
+              <li>行 4（L−1）验证第 1 个草稿；行 5 验证第 2 个；行 6 验证第 3 个；行 7（L+k−1）全接受后选 bonus。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>为什么首次拒绝后不能继续使用后面的验证行？</strong>
+            <ol>
+              <li>第 i 行的预测以“前 i 个候选都被接受”的前缀为条件；首次拒绝后该前缀失效，后面各行的条件不复成立。</li>
+              <li>贪心提交在首次不一致处<strong>立即 return</strong>（greedy_commit 第 11–12 行），语义上也不再消费这些行。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>在第 5.1 节的例子（p=[0.4,0.6]、q=[0.8,0.2]）中，拒绝后直接从 p 抽样，会得到怎样的输出概率？</strong>
+            <ol>
+              <li>接受贡献仍为 [0.4, 0.2]，拒绝分支概率质量 0.4；若从 p 重抽：token1 = 0.4+0.4×0.4 = <strong>0.56</strong>，token2 = 0.2+0.4×0.6 = <strong>0.44</strong>。</li>
+              <li>得到 [0.56, 0.44] ≠ 目标 [0.4, 0.6]——A 的概率被重复叠加，分布被破坏。</li>
+              <li>正确做法是从<strong>正残差</strong>（max(p−q,0) 归一化）抽样，本例即只补 token 2。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>草稿提出 EOS 但目标拒绝了它，此时应提交什么，是否结束请求？</strong>
+            <ol>
+              <li>提交<strong>目标在该位置的纠正 token</strong>（greedy_commit 会在 <code>token != proposed</code> 处提交目标选择并返回；EOS 只在<strong>目标的选择</strong>等于它时才按结束处理）。</li>
+              <li>请求<strong>不结束</strong>：停止只认正式输出中的 EOS 或长度上限。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>为什么词表大小相同仍不足以说明 target 与 draft 兼容？</strong>
+            <ol>
+              <li>验证逐位比对的是 <strong>token ID</strong>：两边 ID 必须<strong>含义相同</strong>。大小相同但映射不同（不同 tokenizer/重排），比对结果毫无意义。</li>
+              <li>这正是 <code>standalone_worker_v2.py</code> 做词表兼容性检查的原因；教学接口也明确要求“相同含义的 token ID”。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>为什么纠正 token 不能直接复用被拒绝候选的 KV？</strong>
+            <ol>
+              <li>纠正 token 只是刚被<strong>选出</strong>，尚未完成自己的前向，没有属于自己的 KV。</li>
+              <li>被拒候选的 KV 是在<strong>失效前缀</strong>下算的，属于要回退掉的状态；真实引擎需把缓存<strong>恢复到已确认路径</strong>（保留 like 的 KV、丢弃 green tea 的 KV）。</li>
+            </ol>
+          </li>
+        </ol>
+      </details>
+
+      <div class="takeaway-row">
+        <span>小替身连猜，大模型一次判一串</span>
+        <span>一轮提交 a+1 ≤ k+1</span>
+        <span>贪心：连对整收、首错纠正</span>
+        <span>随机：min(1,p/q) ＋ 正残差补齐</span>
+        <span>加速 = 省的串行等待 &gt; 额外成本</span>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>投机解码</dt><dd>speculative decoding：先用低成本模型提出候选，再让原模型一次验证；减少昂贵的串行调用。</dd></div>
+          <div class="glossary-item"><dt>草稿模型</dt><dd>draft model：小而快、负责“猜”候选的模型；要求起草便宜且连续猜中足够长。</dd></div>
+          <div class="glossary-item"><dt>目标模型</dt><dd>target model：大而准、负责“判”的模型；决定最终输出遵循的规则。</dd></div>
+          <div class="glossary-item"><dt>验证 / 接受 / 拒绝</dt><dd>verify / accept / reject：目标模型对候选逐位判定；通过则接受，首个不通过即拒绝并结束本轮。</dd></div>
+          <div class="glossary-item"><dt>贪心验证</dt><dd>greedy verification：与目标的最大概率选择逐位比对；保持贪心序列逐字一致。</dd></div>
+          <div class="glossary-item"><dt>随机采样验证</dt><dd>random-sampling verification：按 α(y)=min(1, p(y)/q(y)) 接受，保持目标模型的输出分布。</dd></div>
+          <div class="glossary-item"><dt>拒绝采样修正</dt><dd>rejection-sampling correction：拒绝后从正残差 max(p−q,0) 归一化分布抽纠正 token，把“草稿猜的分布”修正成“目标模型的分布”。</dd></div>
+          <div class="glossary-item"><dt>接受率</dt><dd>acceptance rate：候选被接受的概率；06 节计算器里的 α 是“每位独立同 α”的示意简化。</dd></div>
+          <div class="glossary-item"><dt>正残差</dt><dd>residual：p 比 q 多出的概率部分 max(p(v)−q(v), 0)；拒绝分支只从这里补。</dd></div>
+          <div class="glossary-item"><dt>批量验证</dt><dd>batch verification：候选给定后，多个位置放进同一次因果前向并行验证。</dd></div>
+          <div class="glossary-item"><dt>轮次</dt><dd>iteration / round：一次完整前向推进的粒度；投机一轮 = 起草＋验证＋提交。</dd></div>
+          <div class="glossary-item"><dt>bonus token</dt><dd>额外 token：全部草稿被接受后，目标在草稿之后位置上再选出的一个 token。</dd></div>
+          <div class="glossary-item"><dt>回退</dt><dd>rollback：拒绝后丢弃失效前缀下的候选、预测与 KV，状态退回最后确认位置。</dd></div>
+          <div class="glossary-item"><dt>EOS</dt><dd>End Of Sequence，结束标记：草稿提出时仍需验证；只有正式输出出现 EOS 或达长度上限才停止。</dd></div>
+          <div class="glossary-item"><dt>KV Cache</dt><dd>Key-Value Cache，键值缓存：存每个已生成位置的 K、V 避免重算（第 4 章）；投机轮里要按已确认前缀恢复。</dd></div>
+          <div class="glossary-item"><dt>加速比</dt><dd>speedup：对比普通 Decode 每步耗时的倍数 = t×E[m]/T_round（示意模型口径）。</dd></div>
+          <div class="glossary-item"><dt>温度 / Top-k / Top-p</dt><dd>采样分布调整规则：温度调平缓度；Top-k 留最高 k 个（与草稿长度 k 同名不同义）；Top-p 留累计概率达阈值的集合。</dd></div>
+          <div class="glossary-item"><dt>logits</dt><dd>模型对词表每个 token 打的分；贪心选最大，采样按 softmax 后的概率抽。</dd></div>
+          <div class="glossary-item"><dt>独立草稿 / EAGLE</dt><dd>独立草稿模型是单独的小模型；EAGLE 把草稿嵌进目标模型隐状态复用信息；树状候选一次验证多分支——Part III 主题。</dd></div>
+          <div class="glossary-item"><dt>贪心解码</dt><dd>greedy decoding：每步选 logits 最大的 token；对应贪心验证保持其结果。</dd></div>
+        </dl>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 15 章（上游第 10 章 · 末章）</span>
+      <span class="footer-links">
+        <a href="chapter-14-multiprocess-tp.html">上一章：多进程与张量并行</a>
+        ·
+        <a href="#bridge">回顾 Part II 与展望 Part III</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC10%E7%AB%A0_%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC10%E7%AB%A0_%E6%8A%95%E6%9C%BA%E8%A7%A3%E7%A0%81_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码篇原文</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const chip = (text, cls, mark) => `<span class="spec-token ${cls}">${mark ? `<i class="mark">${mark}</i>` : ""}${text}</span>`;
+
+      /* ---------- 02 · 一轮投机流程动画（图 10-1，示意） ---------- */
+      const RD_SCENARIOS = {
+        reject: {
+          prefix: ["I"],
+          drafts: ["like", "green", "tea"],
+          steps: [
+            { note: "初始：已确认前缀 [I]，本轮计划起草 k=3 个候选。草稿模型准备开工。", prefixCls: [], draftCls: ["empty", "empty", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "草稿第 1 猜：基于 I → <b>like</b>。起草逐个进行，但每一步成本很低（示意：小模型单步）。", prefixCls: [], draftCls: ["drafting", "empty", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "草稿第 2 猜：基于 I like → <b>green</b>。候选还在暂存区，不能直接写进输出。", prefixCls: [], draftCls: ["drafted", "drafting", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "草稿第 3 猜：基于 I like green → <b>tea</b>。起草完成：3 个候选整装待验。", prefixCls: [], draftCls: ["drafted", "drafted", "drafting"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "<b>目标模型一次前向（批量验证）</b>：把 I like green tea 整段送入，因果掩码保证每个位置只看到自己及之前——一次算出 4 行预测（验证 3 个候选 ＋ 1 行备用）。", prefixCls: [], draftCls: ["drafted", "drafted", "drafted"], targetCls: ["drafted", "drafted", "drafted"], commit: [], kpi: ["—", "3", "—", "1 次"] },
+            { note: "判定位置 1：目标选 <b>like</b> = 草稿 like → <b>接受</b>。连续接受数 a=1。", prefixCls: [], draftCls: ["drafted", "drafted", "drafted"], targetCls: ["accept", "drafted", "drafted"], commit: ["committed"], kpi: ["—", "3", "1", "1 次"] },
+            { note: "判定位置 2：目标选 <b>black</b> ≠ 草稿 green → <b>拒绝</b>。提交纠正 token black，本轮判定到此为止。", prefixCls: [], draftCls: ["drafted", "reject", "drafted"], targetCls: ["accept", "reject", "drafted"], commit: ["committed", "correct"], kpi: ["—", "3", "1", "1 次"] },
+            { note: "<b>回退（rollback）</b>：tea 依赖失效前缀 I like green，第三个位置的预测一并丢弃——提前算出的预测，不代表拒绝后还会采用。", prefixCls: [], draftCls: ["drafted", "reject", "dropped"], targetCls: ["accept", "reject", "dropped"], commit: ["committed", "correct"], kpi: ["—", "3", "1", "1 次"] },
+            { note: "<b>提交：本轮推进 2 个 token</b>（like ＋ 纠正 black），追加进正式输出；下一轮以 I like black 为前缀重新起草。", prefixCls: ["prefix-chip", "prefix-chip", "prefix-chip"], draftCls: ["empty", "empty", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["2（a+1）", "3", "1", "1 次"] }
+          ]
+        },
+        accept: {
+          prefix: ["I", "like"],
+          drafts: ["green", "tea", "."],
+          steps: [
+            { note: "初始：上一轮已提交 I like，本轮前缀 [I like]，继续起草 k=3。", prefixCls: [], draftCls: ["empty", "empty", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "草稿第 1 猜：基于 I like → <b>green</b>。", prefixCls: [], draftCls: ["drafting", "empty", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "草稿第 2 猜：基于 I like green → <b>tea</b>。", prefixCls: [], draftCls: ["drafted", "drafting", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "草稿第 3 猜：基于 I like green tea → <b>.</b>（句点）。起草完成。", prefixCls: [], draftCls: ["drafted", "drafted", "drafting"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["—", "3", "—", "0 次"] },
+            { note: "<b>目标模型一次前向（批量验证）</b>：一次算出 4 行预测——验证 3 个候选，外加第 4 行“草稿之后”的预测（全对时它就是 bonus 的来源）。", prefixCls: [], draftCls: ["drafted", "drafted", "drafted"], targetCls: ["drafted", "drafted", "drafted"], commit: [], kpi: ["—", "3", "—", "1 次"] },
+            { note: "判定位置 1：目标选 green = 草稿 green → <b>接受</b>。", prefixCls: [], draftCls: ["drafted", "drafted", "drafted"], targetCls: ["accept", "drafted", "drafted"], commit: ["committed"], kpi: ["—", "3", "1", "1 次"] },
+            { note: "判定位置 2：目标选 tea = 草稿 tea → <b>接受</b>。", prefixCls: [], draftCls: ["drafted", "drafted", "drafted"], targetCls: ["accept", "accept", "drafted"], commit: ["committed", "committed"], kpi: ["—", "3", "2", "1 次"] },
+            { note: "判定位置 3：目标选 . = 草稿 . → <b>接受</b>。全部草稿通过 → 最后一行已算出草稿之后的预测，<b>再选一个 bonus token</b>（示意选 !）。", prefixCls: [], draftCls: ["drafted", "drafted", "drafted"], targetCls: ["accept", "accept", "accept"], commit: ["committed", "committed", "committed"], kpi: ["—", "3", "3", "1 次"] },
+            { note: "<b>提交：本轮推进 4 个 token</b>（green tea . ＋ bonus !）= 上限 k+1。一次目标调用确认了 4 个 token。", prefixCls: ["prefix-chip", "prefix-chip", "prefix-chip", "prefix-chip", "prefix-chip", "prefix-chip"], draftCls: ["empty", "empty", "empty"], targetCls: ["empty", "empty", "empty"], commit: [], kpi: ["4（k+1）", "3", "3", "1 次"] }
+          ]
+        }
+      };
+      const rdPrefix = $("#rdPrefix"), rdDraft = $("#rdDraft"), rdTarget = $("#rdTarget"), rdCommit = $("#rdCommit");
+      let rdScenario = "reject", rdIdx = 0, rdTimer = 0;
+      function rdChips(el, texts, clss, marks) {
+        el.innerHTML = texts.length
+          ? texts.map((t, i) => chip(t, clss[i], marks ? marks[i] : "")).join("")
+          : `<span class="spec-token empty">（本轮暂无）</span>`;
+      }
+      function rdRender() {
+        const sc = RD_SCENARIOS[rdScenario], st = sc.steps[rdIdx];
+        const commitMarks = rdScenario === "reject" ? ["接受", "纠正"] : ["接受", "接受", "接受", "bonus"];
+        const commitTexts = rdScenario === "reject" ? ["like", "black"] : ["green", "tea", ".", "!"];
+        rdPrefix.innerHTML = sc.prefix.map((t, i) => chip(t, st.prefixCls[i] || "prefix-chip")).join("");
+        rdChips(rdDraft, sc.drafts, st.draftCls);
+        const tgtTexts = rdScenario === "reject" ? ["like", "black", "—"] : ["green", "tea", ".", "!"];
+        rdChips(rdTarget, tgtTexts, st.targetCls, ["判:对", "判:错", "判:作废"]);
+        rdChips(rdCommit, st.commit.length ? commitTexts.slice(0, st.commit.length) : [], st.commit, commitMarks);
+        $("#rdKpiAdvance .v").textContent = st.kpi[0];
+        $("#rdKpiDraft .v").textContent = st.kpi[1];
+        $("#rdKpiAccept .v").textContent = st.kpi[2];
+        $("#rdKpiCall .v").textContent = st.kpi[3];
+        $("#rdNote").innerHTML = `<strong>第 ${rdIdx} / ${sc.steps.length - 1} 步。</strong> ${st.note}`;
+        $("#rdStepNo").textContent = rdIdx >= sc.steps.length - 1 ? "已演完 ✓" : `第 ${rdIdx} / ${sc.steps.length - 1} 步`;
+        $("#rdPrev").disabled = rdIdx <= 0;
+        $("#rdNext").disabled = rdIdx >= sc.steps.length - 1;
+        $("#rdNext").textContent = rdIdx >= sc.steps.length - 1 ? "已演完 ✓" : "下一步 →";
+      }
+      function rdStop() { if (rdTimer) { window.clearInterval(rdTimer); rdTimer = 0; $("#rdPlay").textContent = "▶ 自动播放"; } }
+      $("#rdNext").addEventListener("click", () => { rdStop(); rdIdx = Math.min(rdIdx + 1, RD_SCENARIOS[rdScenario].steps.length - 1); rdRender(); });
+      $("#rdPrev").addEventListener("click", () => { rdStop(); rdIdx = Math.max(rdIdx - 1, 0); rdRender(); });
+      $("#rdReset").addEventListener("click", () => { rdStop(); rdIdx = 0; rdRender(); });
+      $("#rdPlay").addEventListener("click", () => {
+        if (rdTimer) { rdStop(); return; }
+        $("#rdPlay").textContent = "⏸ 暂停";
+        rdTimer = window.setInterval(() => {
+          if (rdIdx >= RD_SCENARIOS[rdScenario].steps.length - 1) { rdStop(); return; }
+          rdIdx += 1; rdRender();
+        }, 1400);
+      });
+      $$("[data-rs]").forEach((btn) => btn.addEventListener("click", () => {
+        rdStop(); rdScenario = btn.dataset.rs; rdIdx = 0;
+        $$("[data-rs]").forEach((b) => b.classList.remove("active")); btn.classList.add("active");
+        rdRender();
+      }));
+      rdRender();
+
+      /* ---------- 03 · 贪心验证沙盘（图 10-2，示意） ---------- */
+      const GY_SCENARIOS = {
+        reject: {
+          prefix: ["I"], drafts: ["like", "green", "tea"], target: ["like", "black"], rejectAt: 1, correction: "black", bonus: null,
+          steps: [
+            { prefix: ["I"], draft: [], verdict: [], commit: [], note: "初始：已确认前缀 [I]。点“下一步”，逐步看“下一个猜什么 / 判对没对”。", cls: "" },
+            { prefix: ["I"], draft: [{ t: "like", c: "drafting", m: "猜1" }], verdict: [], commit: [], note: "草稿基于 I 猜出 <b>like</b>。猜完这一步，轮到目标判定。", cls: "" },
+            { prefix: ["I"], draft: [{ t: "like", c: "accept", m: "接受" }], verdict: [{ t: "like", c: "accept", m: "目标也选 like" }], commit: [{ t: "like", c: "committed", m: "收下" }], note: "目标在 I 之后的选择也是 <b>like</b> → <b>接受 ✓</b>（绿色）。继续看下一个。", cls: "flash-ok" },
+            { prefix: ["I", "like"], draft: [{ t: "like", c: "accept", m: "已收" }, { t: "green", c: "drafting", m: "猜2" }], verdict: [{ t: "like", c: "accept", m: "✓" }], commit: [{ t: "like", c: "committed", m: "收下" }], note: "前缀推进为 I like；草稿基于它猜 <b>green</b>。", cls: "" },
+            { prefix: ["I", "like"], draft: [{ t: "like", c: "accept", m: "已收" }, { t: "green", c: "reject", m: "拒绝" }], verdict: [{ t: "like", c: "accept", m: "✓" }, { t: "black", c: "reject", m: "目标选 black" }], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "black", c: "correct", m: "纠正" }], note: "目标在 I like 之后选 <b>black</b> ≠ green → <b>拒绝 ✗</b>（红色）。首次不一致：提交纠正 token black，本轮判定立即停止。", cls: "flash-no" },
+            { prefix: ["I", "like"], draft: [{ t: "like", c: "accept", m: "已收" }, { t: "green", c: "reject", m: "拒绝" }, { t: "tea", c: "dropped", m: "回退" }], verdict: [{ t: "like", c: "accept", m: "✓" }, { t: "black", c: "reject", m: "✗" }, { t: "—", c: "dropped", m: "作废" }], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "black", c: "correct", m: "纠正" }], note: "<b>回退：</b>旧草稿里的 tea 不再检查（它的前缀 I like green 已失效），第三个位置的预测一并作废——回退动画：整段划掉。", cls: "flash-no" },
+            { prefix: ["I", "like", "black"], draft: [], verdict: [], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "black", c: "correct", m: "纠正" }], note: "本轮提交 <b>like black</b>（a+1 = 2 个 token）。下一轮以 I like black 为前缀重新起草。", cls: "" }
+          ]
+        },
+        accept: {
+          prefix: ["I"], drafts: ["like", "green", "tea"], target: ["like", "green", "tea"], rejectAt: null, correction: null, bonus: "!",
+          steps: [
+            { prefix: ["I"], draft: [], verdict: [], commit: [], note: "初始：前缀 [I]（切到“全部猜对”场景）。", cls: "" },
+            { prefix: ["I"], draft: [{ t: "like", c: "drafting", m: "猜1" }], verdict: [], commit: [], note: "草稿基于 I 猜 <b>like</b>。", cls: "" },
+            { prefix: ["I"], draft: [{ t: "like", c: "accept", m: "接受" }], verdict: [{ t: "like", c: "accept", m: "目标也选 like" }], commit: [{ t: "like", c: "committed", m: "收下" }], note: "目标也选 like → <b>接受 ✓</b>。", cls: "flash-ok" },
+            { prefix: ["I", "like"], draft: [{ t: "green", c: "drafting", m: "猜2" }], verdict: [], commit: [{ t: "like", c: "committed", m: "收下" }], note: "草稿基于 I like 猜 <b>green</b>。", cls: "" },
+            { prefix: ["I", "like"], draft: [{ t: "green", c: "accept", m: "接受" }], verdict: [{ t: "green", c: "accept", m: "目标也选 green" }], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "green", c: "committed", m: "收下" }], note: "目标也选 green → <b>接受 ✓</b>。", cls: "flash-ok" },
+            { prefix: ["I", "like", "green"], draft: [{ t: "tea", c: "drafting", m: "猜3" }], verdict: [], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "green", c: "committed", m: "收下" }], note: "草稿基于 I like green 猜 <b>tea</b>。", cls: "" },
+            { prefix: ["I", "like", "green"], draft: [{ t: "tea", c: "accept", m: "接受" }], verdict: [{ t: "tea", c: "accept", m: "目标也选 tea" }], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "green", c: "committed", m: "收下" }, { t: "tea", c: "committed", m: "收下" }], note: "目标也选 tea → <b>接受 ✓</b>。三个候选全部通过。", cls: "flash-ok" },
+            { prefix: ["I", "like", "green"], draft: [{ t: "tea", c: "accept", m: "已收" }], verdict: [{ t: "tea", c: "accept", m: "✓" }, { t: "!", c: "bonus", m: "bonus" }], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "green", c: "committed", m: "收下" }, { t: "tea", c: "committed", m: "收下" }, { t: "!", c: "bonus", m: "bonus" }], note: "最后一行已算出草稿之后的预测 → 再选一个 <b>bonus token</b>（示意选 !）。本轮提交 <b>4 个 = k+1（上限）</b>。", cls: "flash-ok" },
+            { prefix: ["I", "like", "green", "tea", "!"], draft: [], verdict: [], commit: [{ t: "like", c: "committed", m: "收下" }, { t: "green", c: "committed", m: "收下" }, { t: "tea", c: "committed", m: "收下" }, { t: "!", c: "bonus", m: "bonus" }], note: "一次目标调用确认 4 个 token；全部写入输出，成为下一轮前缀。", cls: "" }
+          ]
+        }
+      };
+      let gyScenario = "reject", gyIdx = 0;
+      function gyRender() {
+        const sc = GY_SCENARIOS[gyScenario], st = sc.steps[gyIdx];
+        $("#gyPrefix").innerHTML = st.prefix.map((t) => chip(t, "prefix-chip")).join("");
+        $("#gyDraft").innerHTML = st.draft.length ? st.draft.map((d) => chip(d.t, d.c, d.m)).join("") : `<span class="spec-token empty">（本轮已收尾）</span>`;
+        $("#gyTarget").innerHTML = st.verdict.length ? st.verdict.map((d) => chip(d.t, d.c, d.m)).join("") : `<span class="spec-token empty">（等草稿先猜）</span>`;
+        $("#gyCommit").innerHTML = st.commit.length ? st.commit.map((d) => chip(d.t, d.c, d.m)).join("") : `<span class="spec-token empty">（空）</span>`;
+        ["gyPrefixRow", "gyDraftRow", "gyTargetRow", "gyCommitRow"].forEach((id) => $("#" + id).classList.remove("flash-ok", "flash-no"));
+        if (st.cls) { ["gyDraftRow", "gyTargetRow"].forEach((id) => $("#" + id).classList.add(st.cls)); }
+        $("#gyNote").innerHTML = `<strong>第 ${gyIdx} / ${sc.steps.length - 1} 步。</strong> ${st.note}`;
+        $("#gyStepNo").textContent = gyIdx >= sc.steps.length - 1 ? "已演完 ✓" : `第 ${gyIdx} / ${sc.steps.length - 1} 步`;
+        $("#gyPrev").disabled = gyIdx <= 0;
+        $("#gyNext").disabled = gyIdx >= sc.steps.length - 1;
+        $("#gyNext").textContent = gyIdx >= sc.steps.length - 1 ? "已演完 ✓" : "下一步 · 看下一个猜什么 / 判对没对 →";
+      }
+      $("#gyNext").addEventListener("click", () => { gyIdx = Math.min(gyIdx + 1, GY_SCENARIOS[gyScenario].steps.length - 1); gyRender(); });
+      $("#gyPrev").addEventListener("click", () => { gyIdx = Math.max(gyIdx - 1, 0); gyRender(); });
+      $("#gyReset").addEventListener("click", () => { gyIdx = 0; gyRender(); });
+      $$("[data-gs]").forEach((btn) => btn.addEventListener("click", () => {
+        gyScenario = btn.dataset.gs; gyIdx = 0;
+        $$("[data-gs]").forEach((b) => b.classList.remove("active")); btn.classList.add("active");
+        gyRender();
+      }));
+      gyRender();
+
+      /* ---------- 04 · 概率校正演示（图 10-3，原文数字） ---------- */
+      const SP_STEPS = [
+        { note: "初始：目标分布 <b>p=[0.4, 0.6]</b>（对 A、B），草稿分布 <b>q=[0.8, 0.2]</b>（原文 §3.4 数字）。草稿偏爱 A，目标更偏 B——修正就是把 q 拉回 p。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0, 0] } },
+        { note: "草稿从 q 中抽出候选 A（0.8 的概率提出 A）。轮到目标按 α(y)=min(1, p(y)/q(y)) 判定。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0, 0] } },
+        { note: "接受概率 α(A) = min(1, p(A)/q(A)) = min(1, 0.4/0.8) = <b>0.5</b>：草稿给 A 的概率是目标的两倍，只收下一半。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0, 0] } },
+        { note: "直接接受的贡献：q(A)×α(A) = 0.8×0.5 = <b>0.4</b> —— 恰好等于 p(A)。A 这条路走完了。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0.4, 0] } },
+        { note: "候选 B：q(B)=0.2，α(B)=min(1, 0.6/0.2)=<b>1</b> → 全部接受，贡献 0.2×1 = <b>0.2</b>。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0.4, 0.2] } },
+        { note: "进入拒绝分支的概率质量：1 − 0.4 − 0.2 = <b>0.4</b>。关键问题：这 0.4 该补给谁？", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0.4, 0.2] } },
+        { note: "正残差 = max(p−q, 0) = <b>[0, 0.4]</b>（A 被草稿多给了、不补；B 被低估了 0.4）。归一化 → <b>[0, 1]</b>：<b>拒绝后只能补出 B</b>。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0.4, 0.2] } },
+        { note: "<b>合计：A = 0.4，B = 0.2 + 0.4 = 0.6 → 正好回到目标分布 [0.4, 0.6]</b>。接受分支收 min(p,q)，拒绝分支补正残差，两支拼起来就是 p。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0.4, 0.6] } },
+        { note: "<b>对照（错误做法）：</b>拒绝后直接从 p 重抽 → A = 0.4 + 0.4×0.4 = <b>0.56</b>、B = 0.2 + 0.4×0.6 = <b>0.44</b> ≠ 目标 [0.4, 0.6]——A 的概率被重复叠加，分布被破坏。", bars: { q: [0.8, 0.2], p: [0.4, 0.6], out: [0.56, 0.44], bad: true } }
+      ];
+      let spIdx = 0, spTimer = 0;
+      function spSet(id, val, bad) {
+        $("#" + id).style.width = `${(val * 100).toFixed(0)}%`;
+        $("#" + id).classList.toggle("bad", Boolean(bad));
+      }
+      function spRender() {
+        const st = SP_STEPS[spIdx];
+        spSet("sqA", st.bars.q[0]); spSet("sqB", st.bars.q[1]);
+        spSet("spA", st.bars.p[0]); spSet("spB", st.bars.p[1]);
+        spSet("soA", st.bars.out[0], st.bars.bad); spSet("soB", st.bars.out[1], st.bars.bad);
+        $("#svqA").textContent = st.bars.q[0].toFixed(2); $("#svqB").textContent = st.bars.q[1].toFixed(2);
+        $("#svpA").textContent = st.bars.p[0].toFixed(2); $("#svpB").textContent = st.bars.p[1].toFixed(2);
+        $("#svoA").textContent = st.bars.out[0].toFixed(2); $("#svoB").textContent = st.bars.out[1].toFixed(2);
+        $("#spNote").innerHTML = `<strong>第 ${spIdx} / ${SP_STEPS.length - 1} 步。</strong> ${st.note}`;
+        $("#spStepNo").textContent = spIdx >= SP_STEPS.length - 1 ? "已演完 ✓" : `第 ${spIdx} / ${SP_STEPS.length - 1} 步`;
+        $("#spPrev").disabled = spIdx <= 0;
+        $("#spNext").disabled = spIdx >= SP_STEPS.length - 1;
+        $("#spNext").textContent = spIdx >= SP_STEPS.length - 1 ? "已演完 ✓" : "下一步 →";
+      }
+      function spStop() { if (spTimer) { window.clearInterval(spTimer); spTimer = 0; $("#spPlay").textContent = "▶ 自动播放"; } }
+      $("#spNext").addEventListener("click", () => { spStop(); spIdx = Math.min(spIdx + 1, SP_STEPS.length - 1); spRender(); });
+      $("#spPrev").addEventListener("click", () => { spStop(); spIdx = Math.max(spIdx - 1, 0); spRender(); });
+      $("#spReset").addEventListener("click", () => { spStop(); spIdx = 0; spRender(); });
+      $("#spPlay").addEventListener("click", () => {
+        if (spTimer) { spStop(); return; }
+        $("#spPlay").textContent = "⏸ 暂停";
+        spTimer = window.setInterval(() => {
+          if (spIdx >= SP_STEPS.length - 1) { spStop(); return; }
+          spIdx += 1; spRender();
+        }, 1700);
+      });
+      spRender();
+
+      /* ---------- 06 · 加速比计算器（示意模型） ---------- */
+      const SPD = { alpha: $("#spAlpha"), k: $("#spK"), draft: $("#spDraft"), target: $("#spTarget") };
+      function spdEm(k, a) {
+        let e = 0;
+        for (let i = 0; i < k; i += 1) e += Math.pow(a, i) * (1 - a) * (i + 1);
+        return e + Math.pow(a, k) * (k + 1);
+      }
+      function spdRender() {
+        const a = Number(SPD.alpha.value), k = Number(SPD.k.value), d = Number(SPD.draft.value), t = Number(SPD.target.value);
+        $("#spAlphaOut").textContent = a.toFixed(2);
+        $("#spKOut").textContent = String(k);
+        $("#spDraftOut").textContent = d.toFixed(1);
+        $("#spTargetOut").textContent = String(t);
+        const em = spdEm(k, a);
+        const round = k * d + t;
+        const per = round / em;
+        const speedup = (t * em) / round;
+        const enumParts = [];
+        for (let i = 0; i < k; i += 1) enumParts.push(`接${i}拒→${i + 1}个`);
+        enumParts.push(`全接→${k + 1}个`);
+        $("#sOutEm").textContent = `E[m] = ${em.toFixed(2)} 个/轮`;
+        $("#sOutEnum").textContent = `枚举情形：${enumParts.join("；")}（按 α^i(1−α) 与 α^k 加权求和）`;
+        $("#sOutRound").textContent = `${k}×${d.toFixed(1)} + ${t} = ${round.toFixed(1)} ms`;
+        $("#sOutPer").textContent = `${per.toFixed(1)} ms / token`;
+        $("#sOutSpeed").textContent = `${speedup.toFixed(2)} ×`;
+        const card = $("#sOutSpeedCard");
+        const tied = Math.abs(speedup - 1) < 1e-10;
+        card.classList.toggle("verdict-hot", !tied && speedup > 1);
+        card.classList.toggle("verdict-cold", !tied && speedup < 1);
+        $("#sOutVerdict").innerHTML = tied ? `<strong>耗时相同：</strong>两种方式平均每个 token 都要 ${t} ms。` : speedup > 1
+          ? `<strong>划算：</strong>平均每 token ${per.toFixed(1)}ms &lt; 普通每步 ${t}ms。${speedup >= 1.5 ? "接受率与草稿成本都不错。" : "刚过线，收益空间不大。"}`
+          : `<strong>反而变慢：</strong>平均每 token ${per.toFixed(1)}ms &gt; 普通每步 ${t}ms。草稿太差（α 低）或验证太贵（T_round 涨得比 E[m] 快）时就是这种情况——省下的串行等待覆盖不了额外成本。`;
+        $("#sOutProb").textContent = `P(全接受)=α^k = ${Math.pow(a, k).toFixed(3)}` +
+          (k === 1 ? "；只起草 1 个候选，没有第 2 位。" : `；P(首拒在第2位)=α(1−α) = ${(a * (1 - a)).toFixed(3)}`);
+      }
+      Object.values(SPD).forEach((el) => el.addEventListener("input", () => {
+        $$("[data-spd]").forEach((p) => p.classList.remove("active"));
+        spdRender();
+      }));
+      const SPD_PRESETS = { paper: { a: 0.85, k: 3, d: 2, t: 10 }, weak: { a: 0.15, k: 3, d: 2, t: 10 }, "greedy-long": { a: 0.7, k: 6, d: 4, t: 10 } };
+      $$("[data-spd]").forEach((btn) => btn.addEventListener("click", () => {
+        const p = SPD_PRESETS[btn.dataset.spd];
+        if (!p) return;
+        $$("[data-spd]").forEach((b) => b.classList.remove("active")); btn.classList.add("active");
+        SPD.alpha.value = String(p.a); SPD.k.value = String(p.k); SPD.draft.value = String(p.d); SPD.target.value = String(p.t);
+        spdRender();
+      }));
+      spdRender();
+
+      /* ---------- 07 · 代码走读 ---------- */
+      const CW_STEPS = [
+        { lines: ["e1", "e2", "e3", "e4", "e5"], note: "<strong>① 入口三句</strong>：forward_batch_generation 里，<code>draft</code> 备好候选与验证元数据挂到 batch.spec_info → <code>verify</code> 调目标模型定接受结果 → <code>_draft_extend_for_decode</code> 更新草稿侧状态，为下一轮准备输入。省略了并行上下文、发布回调与特殊分支。" },
+        { lines: ["b2", "b3", "b4", "b5"], note: "<strong>② 贪心起草</strong>：候选暂存在 proposals，<strong>不能直接写进已确认输出</strong>。循环次数取 min(draft_steps, remaining)——草稿长度受剩余输出额度约束；每步对“前缀＋已提候选”的最后一行 logits 取 argmax。" },
+        { lines: ["b6", "b7"], note: "<strong>③ 草稿提出 EOS</strong>：停止继续起草，但这个 EOS 仍要由目标模型验证——被拒绝的 EOS 不会直接结束请求。" },
+        { lines: ["c1", "c2"], note: "<strong>④ 行对齐</strong>：target 对整段“前缀＋候选”做一次前向，切 [len(tokens)−1:] 得 k+1 行。第 i 行预测第 i+1 个 token，所以起点是 L−1：行 L−1…L+k−2 逐个验证候选，行 L+k−1 全接受后选 bonus。因果掩码保证前面的预测行看不到后面的草稿。" },
+        { lines: ["d2", "d5", "d6", "d7", "d8"], note: "<strong>⑤ 贪心提交主循环</strong>：逐行用 verification[i].argmax() 取目标的选择写进 output，同时记住 proposed 用来比对。remaining==0 或额度用尽时提前返回（d3–d4、d9–d10）。" },
+        { lines: ["d11", "d12"], note: "<strong>⑥ 首次拒绝</strong>：token != proposed 时，output 里最后写入的正是目标的选择（纠正 token），立即 return——本轮不再看后面的候选。手算：草稿 [1,1,1]、目标前两行选 1、2 → 提交 [1,2]。" },
+        { lines: ["d13", "d14"], note: "<strong>⑦ bonus</strong>：循环走完说明全部接受且仍有额度——最后一行 verification[len(proposals)] 就是“草稿之后”的预测，再选一个 bonus token。调用方把返回列表追加到已确认前缀；最后一个 token 是 EOS 或额度用完就结束生成。" },
+        { lines: ["f3", "f4", "f5", "f6"], note: "<strong>⑧ 随机路径的接受</strong>：候选 y 从 q 抽出，以 min(1, p[y]/q[y]) 的概率接受（torch.rand 抽签）。p、q 必须是应用温度/Top-k/Top-p 后、实际使用且已归一化的分布。" },
+        { lines: ["f7", "f8"], note: "<strong>⑨ 拒绝校正</strong>：残差 = (p−q).clamp_min(0)，multinomial 从归一化正残差抽纠正 token——补的是草稿低估的 token。真实引擎还要看 EagleVerifyInput 的 positions/custom_mask/retrieve_* 与缓存恢复：拒绝后回退到已确认路径，纠正 token 的 KV 下轮才算。" }
+      ];
+      let cwIdx = 0;
+      function cwRender() {
+        $$(".code-panel .cl").forEach((el) => el.classList.remove("hl"));
+        CW_STEPS[cwIdx].lines.forEach((key) => {
+          $$(`.code-panel .cl[data-l="${key}"]`).forEach((el) => el.classList.add("hl"));
+        });
+        $("#cwStepNo").textContent = `第 ${cwIdx + 1} 步 · 共 ${CW_STEPS.length} 步`;
+        $("#cwNote").innerHTML = CW_STEPS[cwIdx].note;
+        $("#cwSnippet").replaceChildren(...$$(".code-panel .cl.hl").map(line => line.cloneNode(true)));
+        $("#cwPrev").disabled = cwIdx <= 0;
+        $("#cwNext").disabled = cwIdx >= CW_STEPS.length - 1;
+        $("#cwNext").textContent = cwIdx >= CW_STEPS.length - 1 ? "已走完 ✓" : "下一步 →";
+      }
+      $("#cwNext").addEventListener("click", () => { cwIdx = Math.min(cwIdx + 1, CW_STEPS.length - 1); cwRender(); });
+      $("#cwPrev").addEventListener("click", () => { cwIdx = Math.max(cwIdx - 1, 0); cwRender(); });
+      $("#cwReset").addEventListener("click", () => { cwIdx = 0; cwRender(); });
+      cwRender();
+
+      /* ---------- 09 · 自测（12 题：概念篇 §5.2 六题 + 代码篇 §6.2 六题改编） ---------- */
+      const quizData = [
+        {
+          q: "KV Cache、Continuous Batching、TP 都没能消除单个请求内相邻 token 的依赖，投机解码靠什么为并行验证提供输入？",
+          options: [
+            "把模型层数减半，让依赖变少",
+            "草稿模型先猜出一条候选序列，候选一经给出就是“已知输入”，目标模型用因果掩码在同一次前向里并行验证",
+            "提前把未来 token 硬编码进 prompt",
+            "取消因果掩码，让所有位置互相可见"
+          ],
+          answer: 1,
+          explain: "见 01–02 节：KV Cache 复用历史、批处理/TP 改变“这一步”怎么算，都不取消顺序依赖；投机解码先给出候选序列，让目标模型有具体输入可批量验证。"
+        },
+        {
+          q: "贪心验证接受 like、把 green 纠正为 black 后，本轮为什么不再检查旧草稿 tea？",
+          options: [
+            "tea 的概率太低，不用检查",
+            "为了节省验证计算，主动跳过",
+            "tea 依赖的前缀 I like green 已失效，它的候选与对应预测都作废，必须从新前缀 I like black 重新起草",
+            "目标模型的上下文窗口不够长"
+          ],
+          answer: 2,
+          explain: "见 03 节：验证只统计“从第一个候选开始连续接受多少个”；拒绝位置的预测以失效前缀为条件，整段丢弃。"
+        },
+        {
+          q: "目标分布 p=[0.3,0.7]，草稿分布 q=[0.6,0.4]（原文测试题）。两个候选的接受概率分别是？",
+          options: [
+            "0.3 和 0.7",
+            "0.5 和 1",
+            "1 和 1",
+            "0.6 和 0.4"
+          ],
+          answer: 1,
+          explain: "见 04 节与参考答案：α₁=min(1, 0.3/0.6)=0.5；α₂=min(1, 0.7/0.4)=min(1,1.75)=1。拒绝后正残差 [0,0.3] 归一化 → 只补 token 2，最终输出 [0.3,0.7] 正好回到目标分布。"
+        },
+        {
+          q: "温度、Top-k、Top-p 与两种验证方法的关系，哪句正确？",
+          options: [
+            "随机验证需要为温度单独设计一套接受流程",
+            "它们只影响贪心验证，随机验证必须用原始分布",
+            "三者与草稿长度 k 是同一个参数",
+            "先应用它们得到实际采样、已归一化的 p、q，再做验证；随机验证保持的是目标分布，不保证相同 seed 下逐 token 相同"
+          ],
+          answer: 3,
+          explain: "见 04 节：验证吃的是“应用规则后的实际分布”；分布一致 ≠ 逐样本一致——抽样本身有随机性。"
+        },
+        {
+          q: "全部草稿被接受后，bonus token 从哪里来？达到输出长度上限后还能追加吗？",
+          options: [
+            "bonus 由草稿模型再猜一个；达上限后仍可追加",
+            "bonus 来自目标模型最后一行（草稿之后位置的预测）；达到长度上限后不能追加",
+            "bonus 由随机数生成；达上限后要看用户设置",
+            "bonus 就是纠正 token 的别名"
+          ],
+          answer: 1,
+          explain: "见 05 节：全接受时第 L+k−1 行已算出草稿之后的预测——贪心取最大概率、随机从目标分布抽样；停止条件（正式输出 EOS 或长度上限）优先，候选与 bonus 都不能越过它。"
+        },
+        {
+          q: "普通 Decode 每步 8ms，投机一轮 20ms、平均提交 2 个 token（原文测试题）。结论是？",
+          options: [
+            "加速，因为一轮有两个 token",
+            "每 token 20/2=10ms &gt; 8ms，反而变慢；平均提交提高到 4 时每 token 5ms，加速比 8/5=1.6×",
+            "两种情况都变慢",
+            "无法判断，必须实测"
+          ],
+          answer: 1,
+          explain: "见 06 节与参考答案：20/2=10ms（0.8×，更慢）；20/4=5ms（1.6×，加速）。端到端收益还要看 Prefill 占比与并发负载。"
+        },
+        {
+          q: "前缀长 5、草稿长 3（代码篇测试题），验证三个草稿与选 bonus 分别读取 target 的哪些行？",
+          options: [
+            "行 5、6、7 验证，行 8 选 bonus",
+            "行 4、5、6 验证（起点 L−1=4），行 7 选 bonus",
+            "行 0、1、2 验证，行 3 选 bonus",
+            "行 1、2、3 验证，行 4 选 bonus"
+          ],
+          answer: 1,
+          explain: "见 07 节：取 [len(tokens)−1:] 即行 4 起，共 k+1=4 行；行 L−1…L+k−2 逐个验证候选，行 L+k−1 选 bonus。"
+        },
+        {
+          q: "首次拒绝后，代码里为什么直接 return、不继续用后面的验证行？",
+          options: [
+            "后面的验证行数值有错，必须重算",
+            "它们以“前面的候选都被接受”的前缀为条件，拒绝后条件失效；greedy_commit 在首次不一致处提交目标选择并立即返回",
+            "为了给其他请求腾出 GPU",
+            "下一轮会自动重新计算所有行"
+          ],
+          answer: 1,
+          explain: "见 07 节：第 i 行预测以第 i+1 个候选前的前缀为条件；d11–d12 行在 token != proposed 时提交目标选择并返回。"
+        },
+        {
+          q: "p=[0.4,0.6]、q=[0.8,0.2] 时，拒绝后直接从 p 重抽（而不是正残差），输出概率会变成？",
+          options: [
+            "[0.4, 0.6]，没有变化",
+            "[0.56, 0.44]——A 的概率被重复叠加，破坏目标分布",
+            "[0.8, 0.2]",
+            "[0.5, 0.5]"
+          ],
+          answer: 1,
+          explain: "见 04 节演示与参考答案：接受贡献 [0.4,0.2]，拒绝分支质量 0.4；从 p 重抽得 0.4+0.4×0.4=0.56、0.2+0.4×0.6=0.44。正确做法是从 max(p−q,0) 归一化抽样。"
+        },
+        {
+          q: "草稿提出 EOS 但目标拒绝了它，正确处理是？",
+          options: [
+            "请求立即结束",
+            "跳过这个位置，草稿重新猜",
+            "提交目标在该位置的纠正 token，请求不结束——停止只认正式输出中的 EOS 或长度上限",
+            "把 EOS 改成普通词再提交"
+          ],
+          answer: 2,
+          explain: "见 05、07 节：草稿的 EOS 只是候选、仍需验证；greedy_commit 在 token != proposed 处提交目标选择。"
+        },
+        {
+          q: "为什么词表大小相同仍不足以说明 target 与 draft 兼容？",
+          options: [
+            "词表大小必须严格相等才行",
+            "词表大小说明 tokenizer 一致",
+            "验证逐位比对的是 token ID，两边 ID 必须含义相同；大小相同但映射不同时比对毫无意义——所以 standalone_worker_v2.py 要做词表兼容性检查",
+            "只需要模型结构相同"
+          ],
+          answer: 2,
+          explain: "见 07 节：相同含义的 token ID 是硬前提；大小相同、编号含义不同（不同 tokenizer/重排）会全错。"
+        },
+        {
+          q: "为什么纠正 token 不能直接复用被拒绝候选的 KV？",
+          options: [
+            "KV Cache 空间不够",
+            "纠正 token 只是刚被选出、尚未完成自己的前向，没有自己的 KV；被拒候选的 KV 属于失效前缀，需恢复到已确认路径",
+            "纠正 token 不需要 KV",
+            "KV 一旦写入就永远有效"
+          ],
+          answer: 1,
+          explain: "见 05、07 节：真实引擎可能已为未接受草稿写入缓存，首次拒绝后要回退到已确认路径（保留 like 的 KV、丢弃 green tea 的 KV）；black 的 KV 下一轮才算。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      $("#quizList").addEventListener("click", (event) => {
+        const option = event.target.closest(".option");
+        if (!option) return;
+        const qi = Number(option.dataset.quiz);
+        const oi = Number(option.dataset.option);
+        if (quizRevealed[qi]) return;
+        quizAnswers[qi] = oi;
+        quizRevealed[qi] = true;
+        renderQuiz();
+      });
+      $("#quizReset").addEventListener("click", () => {
+        quizAnswers = quizData.map(() => null);
+        quizRevealed = quizData.map(() => false);
+        renderQuiz();
+      });
+      renderQuiz();
+
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .kpi, .spec-demo, .greedy-demo, .samp-demo, .speed-layout, .multi-flow, .table-wrap, .quiz-list, .takeaway-row, figure.plate, .code-panel");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .spec-demo, .greedy-demo, .samp-demo, .speed-controls, .speed-step, .code-panel, figure.plate");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

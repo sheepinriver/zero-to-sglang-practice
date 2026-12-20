@@ -1783,7 +1783,7 @@
         </div>
       </div>
       <p class="note">
-        <strong>Part II 预告：</strong>第 5 章是 Part I（LLM、推理、GPU、KV Cache、Benchmark 基础）的最后一章。进入 Part II（mini-sglang 从零实现与 SGLang 深入分析）后，
+        <strong>Part II 预告：</strong>第 5 章是 Part I（LLM、推理、GPU、KV Cache、Benchmark 基础）的最后一章。进入 <a class="inline-link" href="chapter-6-engine-architecture.html">Part II（动手实现 mini-sglang）</a> 后，
         你每做一类改动都会回到本章的工具表：kernel 级验证用 <code>bench_one_batch</code>，调度实验用 <code>bench_one_batch_server</code>，
         容量与线上外推用 <code>bench_serving</code>（别忘了误区 4：20ms 的 kernel 时间不等于线上的 20ms）。多卡部署还会引入 NVLink（GPU 间高带宽互联总线）/ RDMA（Remote Direct Memory Access，远程直接内存访问，网卡绕过 CPU 直接读写对方内存）的通信开销——单机结论外推前，先按误区 8 重新测。
       </p>
@@ -1910,7 +1910,9 @@
       <span class="footer-links">
         <a href="chapter-4-kv-cache.html">上一章：KV Cache</a>
         ·
-        <a href="#bridge">下一章：Part II（mini-sglang 与 SGLang，说明见 §08）</a>
+        <a href="chapter-6-engine-architecture.html">下一章：推理引擎的整体架构</a>
+        ·
+        <a href="index.html">课件目录</a>
         ·
         <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.md" target="_blank" rel="noreferrer">原文</a>
       </span>

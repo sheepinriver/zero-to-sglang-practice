@@ -1,0 +1,2116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 10 章 HTTP 服务与并发 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; color: #43506180; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .btn.ghost { background: transparent; border-color: rgba(255, 255, 255, .22); color: #c6cfd9; }
+    .btn.ghost:hover:not(:disabled) { border-color: #7aa0c7; color: #e6eef5; transform: none; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    .calc-line b { color: var(--accent-deep); }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.15rem, 2.4vw, 1.6rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    /* ---------- qa / concept cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Probability bars (复用为时间线对比条) ---------- */
+    .prob-bars { display: grid; gap: 9px; margin: 14px 0 4px; }
+    .prob-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 64px; gap: 10px; align-items: center; font-size: .88rem; }
+    .prob-row .word { font-family: var(--sans); font-weight: 700; text-align: right; color: #454c57; white-space: nowrap; }
+    .prob-row .track { height: 14px; border-radius: 999px; background: #e7e9ec; overflow: hidden; }
+    .prob-row .track span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #93a3b8, var(--accent)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+    .prob-row.st .track span { background: linear-gradient(90deg, #5c7a9b, #33475d); }
+    .prob-row .pct { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); }
+    /* ---------- Prefix demo 组件（复用为并发场景板） ---------- */
+    .prefix-demo { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fafbfc; }
+    .req-rows { display: grid; gap: 10px; margin-top: 12px; }
+    .req-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .req-row .rl { width: 96px; flex: 0 0 auto; color: #5c6672; font-size: .82rem; text-align: right; }
+    .pblk { border-radius: 8px; padding: 5px 10px; font-size: .76rem; font-family: var(--mono); animation: chipPop .3s ease both; }
+    .pblk.sys { background: #cfdbe8; border: 1px solid #aebfd2; color: #33475d; }
+    .pblk.ref { background: #eef2f0; border: 1px solid #c4d2c8; color: #4f675d; }
+    .pblk.dup { background: #f6efee; border: 1px solid #ddc6c4; color: #8a5b56; }
+    .pblk.wait { background: #fff; border: 1px dashed #c5cad0; color: #98a1ab; }
+    .pblk.c3 { background: #f4f1ea; border: 1px solid #ddd3bd; color: #6e6248; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      .prob-row { grid-template-columns: 84px minmax(0, 1fr) 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-lane.hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+    /* ============================================================ 本章新增：代码走读面板 ============================================================ */
+    .code-panel { margin: 20px 0; border-radius: 16px; background: linear-gradient(180deg, #1a1e25, #14171d); border: 1px solid #2a2f38; color: #dde3ea; overflow: hidden; }
+    .code-panel .cp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 11px 16px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    .cp-title { font-family: var(--mono); font-size: .8rem; color: #a9bdd1; }
+    .cp-src { margin-left: auto; color: #a1adbb; font-size: .72rem; }
+    .cp-body { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.62; }
+    .cp-lines { padding: 12px 0 14px 12px; min-width: 30px; text-align: right; color: #92a1b4; user-select: none; border-right: 1px solid rgba(255, 255, 255, .07); }
+    .cp-lines span { display: block; min-height: 1.62em; }
+    .cp-code { min-width: max-content; padding: 12px 16px 14px; white-space: pre; }
+    .cp-code .cl { display: block; min-height: 1.62em; padding: 0 8px; margin: 0 -8px; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; }
+    .cp-code .cl.hl { background: rgba(122, 160, 199, .18); border-left-color: #7aa0c7; }
+    .cp-code .cl.hd { background: rgba(122, 160, 199, .32); border-left-color: #a9cbe8; }
+    .cp-code .cl.clickable:hover { background: rgba(255, 255, 255, .05); cursor: pointer; }
+    .tok-kw { color: #9fc3e8; font-weight: 600; }
+    .tok-str { color: #b5d6ba; }
+    .tok-com { color: #6f7986; font-style: italic; }
+    .tok-num { color: #d9c79d; }
+    .cp-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid rgba(255, 255, 255, .08); }
+    .cp-step-chip { border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: #c6cfd9; border-radius: 999px; padding: 4px 12px; font-size: .78rem; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+    .cp-step-chip:hover { border-color: rgba(255, 255, 255, .42); }
+    .cp-step-chip.active { background: linear-gradient(135deg, #33475d, #4b6178); border-color: transparent; color: #fff; }
+    .cp-stepno { font-family: var(--mono); font-size: .74rem; color: #8fa3b8; }
+    .cp-note { margin: 0 14px 12px; padding: 10px 13px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); color: #c5cdd7; font-size: .82rem; line-height: 1.65; }
+    .cp-note strong { color: #fff; }
+    /* ============================================================ 本章新增：报文解剖卡 ============================================================ */
+    .msg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 10px; }
+    .msg-card { padding: 16px 18px; border-radius: 16px; background: var(--navy); color: #e8eaf0; font-family: var(--mono); font-size: .8rem; line-height: 1.7; overflow-x: auto; }
+    .msg-line { white-space: pre; }
+    .msg-line .msg-c { color: #7c8896; font-family: var(--sans); font-size: .68rem; }
+    .msg-tok { color: #9fc3e8; background: none; border: 0; border-bottom: 1px dashed rgba(159, 195, 232, .55); padding: 1px 2px; cursor: pointer; font: inherit; }
+    .msg-tok:hover { color: #fff; border-bottom-color: #fff; }
+    .msg-tok.active { background: rgba(159, 195, 232, .22); border-radius: 5px; color: #fff; border-bottom-color: transparent; }
+    .msg-note { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); color: #4c545e; font-family: var(--sans); font-size: .9rem; line-height: 1.65; min-height: 3.4em; }
+    .msg-note strong { color: var(--accent-deep); }
+    .status-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .status-label { color: var(--muted); font-size: .86rem; }
+    .status-chip { border: 1px solid #d3d6db; background: #fff; border-radius: 999px; padding: 6px 14px; font-size: .85rem; cursor: pointer; transition: background .2s ease, color .2s ease; }
+    .status-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    /* ============================================================ 本章新增：场景演示盒（并发板 / 缓冲唤醒 / 取消链路） ============================================================ */
+    .demobox { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f7f8f9; }
+    .demobox .hcbar { margin-bottom: 4px; }
+    .hcbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+    .hcbar .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .demo-lane { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .demo-lane .rl { width: 96px; flex: 0 0 auto; color: #5c6672; font-size: .82rem; text-align: right; }
+    .demo-cap { min-height: 4.2em; margin: 12px 0 0; color: #4d5866; font-size: .92rem; }
+    .demo-cap strong { color: var(--accent-deep); }
+    .chan-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #eef1f5; border: 1px dashed #c9d2dd; margin: 10px 0 2px; }
+    .chan-row .rl { width: 96px; flex: 0 0 auto; color: #5c6672; font-size: .8rem; text-align: right; }
+    .buf-evt { display: inline-flex; align-items: center; gap: 7px; font-size: .78rem; color: #6c7480; }
+    .evt-dot { width: 12px; height: 12px; border-radius: 50%; background: #d8dce2; border: 1px solid #c2c8d1; transition: background .25s ease, box-shadow .25s ease; }
+    .evt-dot.on { background: #d97f3e; border-color: #b45309; box-shadow: 0 0 0 4px rgba(180, 83, 9, .15); }
+    .lay-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }
+    .lay-chip { border: 1px solid #cfd4da; border-radius: 999px; padding: 6px 14px; background: #fff; color: #6a7480; font-size: .84rem; transition: background .3s ease, color .3s ease, box-shadow .3s ease; }
+    .lay-chip.on { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 6px 14px rgba(77, 99, 124, .25); }
+    .tl-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+    .tl-dot { width: 24px; height: 24px; border-radius: 50%; background: #e9ebef; border: 1px solid #d9dde2; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .58rem; color: #9aa1ab; transition: background .25s ease, color .25s ease; }
+    .tl-dot.gen { background: #dfe7ef; border-color: #b9c7d6; color: #33475d; }
+    .tl-dot.seen { background: #5f746a; border-color: #4c6157; color: #fff; }
+    .tl-readout { font-family: var(--mono); font-size: .8rem; color: #4d5866; margin: 8px 0 0; }
+    @media (max-width: 620px) {
+      .cp-body { font-size: .72rem; }
+      .msg-card { font-size: .7rem; }
+      .prob-row .word { white-space: normal; }
+    }
+    .glossary-item, li code, p code, .cp-top, .cp-note { overflow-wrap: anywhere; }
+    .note code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 10 章互动精讲</div>
+        <h1>HTTP 服务与并发：<br><span>给引擎开一扇对外的门</span></h1>
+        <p class="lead">
+          前面几章把引擎本体凑齐了：模型前向、采样循环、KV Cache、多进程并行——但它只能在 Python 里“自己玩”。
+          这一章给它开一扇对外的门：一条 HTTP 请求怎么进来、怎么登记排队、怎么把“边生成边推块”的回答送出去，
+          以及用户中途关掉页面后，谁来把资源收拾干净。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#anatomy">报文解剖</a>
+          <a class="hero-tag" href="#journey">请求的一路</a>
+          <a class="hero-tag" href="#concurrency">并发场景板</a>
+          <a class="hero-tag" href="#buffer">缓冲与唤醒</a>
+          <a class="hero-tag" href="#stream">流式时间线</a>
+          <a class="hero-tag" href="#lifecycle">断开与取消</a>
+          <a class="hero-tag" href="#stream">代码走读</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">API Server · 端口 1919 · 提交 9a91cfa</span>
+          </span>
+          <span class="hc-live"><i></i>SSE 推送中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">入口</span>
+            <div class="hc-blocks">
+              <span class="hc-block">POST /v1/chat/completions</span>
+              <span class="hc-lane-tag">JSON 请求体：model · messages · max_tokens · stream</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">登记</span>
+            <div class="hc-blocks">
+              <span class="hc-block">uid=0</span><span class="hc-block">ack_map[0]</span><span class="hc-block">event_map[0]</span>
+              <span class="hc-lane-tag">每条请求一份“包裹架 + 门铃”</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">出口</span>
+            <div class="hc-blocks">
+              <span class="hc-block">data: {"delta":{"content":"KV Cache"}}</span>
+              <span class="hc-lane-tag">SSE 数据块 · 空行分隔</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">并发</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>A1→B1→B2→A2</b>
+          </div>
+          <p class="hc-lane-note">
+            生成照旧在 GPU 上；门面只管进出——报文、端口 1919、max_tokens 默认 16 取自源码，uid 编号与交错顺序是本页示意。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>HTTP 管进门</strong> 引擎管计算</span>
+          <span><strong>uid 管归属</strong> 片段各回各家</span>
+        </div>
+        <p class="hc-takeaway">
+          第 9 章把 KV Cache 的账算完，引擎本体就位；本页按上游 Part II 第 5 章（概念篇 + 代码走读）展开。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">门</span>
+      <a href="#bridge"><span class="num">01</span>为什么需要服务</a>
+      <span class="toc-group">报文</span>
+      <a href="#anatomy"><span class="num">02</span>解剖一条请求</a>
+      <a href="#journey"><span class="num">03</span>请求的一路</a>
+      <span class="toc-group">并发</span>
+      <a href="#concurrency"><span class="num">04</span>多人同时来</a>
+      <a href="#buffer"><span class="num">05</span>缓冲与唤醒</a>
+      <span class="toc-group">返回</span>
+      <a href="#stream"><span class="num">06</span>流式 vs 非流式</a>
+      <span class="toc-group">收尾</span>
+      <a href="#lifecycle"><span class="num">07</span>断开与取消</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">08</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II 第 5 章两篇原文改编并保留全部测试题：
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC5%E7%AB%A0_HTTP%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%B9%B6%E5%8F%91.md" target="_blank" rel="noreferrer">概念篇</a> ·
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC5%E7%AB%A0_HTTP%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%B9%B6%E5%8F%91_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码走读</a>；
+      代码片段固定对照参考提交 <a class="inline-link" href="https://github.com/sgl-project/mini-sglang/tree/9a91cfafe754aa85daee49998176275667eb58f2" target="_blank" rel="noreferrer">mini-sglang 9a91cfa</a>（主要阅读 <code>python/minisgl/server/api_server.py</code>）。三条约定：
+      ① <strong>数字属性</strong>——标“源码”的数值（端口 1919、<code>max_tokens</code> 默认 16、<code>abort_user</code> 固定等待 0.1 秒、uid 从 0 递增）取自参考提交；标“示意”的是本页为演示构造的数据（时间线、交错顺序等），多套示意相互独立。
+      ② <strong>代码口径</strong>——除“运行命令”代码块外，Python 片段均为源码节选或标明的反例，需结合原文件阅读，不能当作完整服务直接运行；调度器组 batch 的策略留到下一章。
+      ③ <strong>图片</strong>——图 5.1、图 5.2 已镜像到本地 <code>images/</code>，离线可看，图注保留上游原文链接。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 引擎本体凑齐了，为什么还要一扇门？客户端、服务端、HTTP 各管什么。
+      <br><strong>02</strong> 解剖一条请求/响应：点报文卡里的字段看白话，方法、头、体、状态码各是什么。
+      <br><strong>03</strong> 跟随请求走 7 站：API Server → Tokenizer → Scheduler → Engine → Detokenizer → 回到客户端。
+      <br><strong>04</strong> A 没结束也能收 B：并发需求、请求隔离（uid），并发/并行/批处理的区别。
+      <br><strong>05</strong> 落到代码：请求模型 → 内部消息 → ack_map/event_map 的“包裹 + 门铃”（图 5.1 逐步点亮）。
+      <br><strong>06</strong> 一次返回还是边生成边推：图 5.2 交互化 + SSE 编码代码走读。
+      <br><strong>07</strong> 收尾：正常结束、断开取消的完整链路、当前实现的清理缺口、慢客户端背压。
+      <br><strong>08</strong> 概念树 + 互动题 + 原文 7 题与代码篇 7 题参考答案 + 术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapter 9</div>
+        <h2>引擎本体凑齐了，这一章给它开一扇对外的门</h2>
+        <p class="lead-copy">
+          到上一章为止，我们在 Python 里已经能“输入文本 → 得到模型输出”：前向、采样循环、KV Cache 的账本与管理方式全部就位。
+          但这个能力只属于写那几行 Python 的人。网页里的聊天界面运行在用户设备上，模型加载在另一台有 GPU 的机器上——
+          需要一种<strong>跨进程、跨机器</strong>的交互方式，让前者把问题交给后者，再拿回回答。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>HTTP 服务就是引擎对外的门面——把“网络上的字节”翻译成“带编号的内部任务”交给后端，
+        再把后端吐回的片段<strong>按编号</strong>送回各自的主人；生成照旧发生在 GPU 上，门面只管进出。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>上一章到哪儿了？</h3>
+          <p>
+            第 <a class="inline-link" href="chapter-9-kv-cache-optim.html">9 章（上游第 4 章）</a>把 KV Cache 的显存账本和优化方式收尾。至此“引擎本体”齐了：模型前向、采样、KV Cache、多进程并行。
+            但在本地 Python 程序里调用生成函数时，调用者能直接拿到函数和模型对象——这是“同进程的私有能力”，不是“服务”。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>服务化到底是什么动作？</h3>
+          <p>
+            让生成程序<strong>持续运行</strong>、加载好模型，并通过<strong>约定的网络接口</strong>接受外部调用。这样多个应用共享同一套模型服务，
+            不必在每个应用里安装模型或加载一份权重。客户端、服务端是<strong>交互中的角色</strong>，不限定设备：服务器上的业务程序也可以作为客户端去调推理服务。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">三个词先把地基打好</h3>
+      <ul class="def-list">
+        <li><strong>客户端</strong>：发起请求的程序——聊天网页、手机应用、命令行脚本。</li>
+        <li><strong>服务端</strong>：接收请求、执行任务并返回结果的程序——本章的 API Server。</li>
+        <li><strong>HTTP</strong>（Hypertext Transfer Protocol，超文本传输协议）：客户端与服务端之间按“请求-响应”格式的通信规则。名字里有“超文本”，但 JSON 数据、图片、生成的文本都能装。</li>
+      </ul>
+      <div class="calc-line">http<span class="dim">://</span>localhost<span class="dim">:</span>1919<span class="dim">/</span>v1/chat/completions　→　协议 http ｜ 主机 localhost（客户端当前所在机器）｜ 端口 1919（源码）｜ 路径 /v1/chat/completions</div>
+      <p class="hint" style="margin:6px 0 0">
+        这条地址是一个 <strong>URL</strong>（Uniform Resource Locator，统一资源定位符：网络资源的“地址”）；
+        <strong>端点</strong>（endpoint）指服务约定的具体路径——“生成回答”走哪条路，靠它指认。服务换到另一台机器时，客户端要改用那台机器可访问的地址。
+      </p>
+      <div class="formula-card">
+        <div class="formula-label">本章最关键的一次分工</div>
+        <div class="formula">
+          HTTP 层管<span class="f-mut">“请求怎样进来、结果怎样出去”</span>；后端管<span class="f-mut">“分词、调度、模型怎样计算”</span>
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>HTTP 本身不运行模型</b>它只规定消息的通用结构；哪个路径表示“生成回答”、哪些 JSON（花括号 + 键值对的文本数据格式，02 节展开）字段是输入，由服务接口另行约定。</div>
+          <div class="annotation"><b>为什么必须分开</b>一次生成比解析一次 HTTP 请求耗时得多。若耦合在同一阻塞（blocking：占住线程不让别的任务用）调用里，一条长请求就能拖慢其他连接；分开后，前台等结果时还能接新请求。</div>
+        </div>
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li>解释客户端、服务端与 HTTP 的关系，以及本地生成函数为什么需要服务化。</li>
+        <li>读懂一条请求的地址、方法、请求头和请求体（02 节逐个白话），说明 <code>messages</code> 与 <code>stream</code> 的含义。</li>
+        <li>描述请求从客户端经过推理系统、再返回用户的大致流程。</li>
+        <li>说明并发（concurrency：同一时间段内管理多项尚未完成的任务，04 节展开）需求与请求隔离，以及并发、并行和批处理的区别。</li>
+        <li>比较流式（streaming：边生成边把已有内容逐段送回）与非流式响应，解释请求结束、取消（cancel：让正在进行的生成提前停止）和资源清理的作用。</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>开门</strong>为什么要服务化（01 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>报文</strong>请求/响应四件套（02 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>一路</strong>7 个阶段谁负责（03 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>并发</strong>uid 隔离与唤醒（04–05 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>收尾</strong>流式、取消、清理（06–07 节）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>引擎本体凑齐了，这一章给它开一扇对外的门——门面管进出，引擎管生成，HTTP 只是约定格式的信使。</div>
+    </section>
+    <!-- ==================== 02 · anatomy ==================== -->
+    <section class="lesson" id="anatomy">
+      <div class="section-head">
+        <div class="section-index">02 · Anatomy of a request</div>
+        <h2>解剖一条请求：方法、端点、请求头、请求体</h2>
+        <p class="lead-copy">
+          下面的报文是帮助阅读的<strong>简化示意</strong>（HTTP/1.1，省略内容长度等传输细节；可运行命令见 06 节）。
+          <strong>点报文里带虚线的任意字段</strong>，下方白话框会解释它；两张卡可切换。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>一条请求 = 请求方法 + 端点 + 请求头 + 请求体；一条响应 = 状态码 + 响应头 + 响应体。
+        <code>stream</code> 不改变输入内容，只改变“结果怎么回来”。
+      </div>
+      <div class="msg-tabs">
+        <button class="chip active" type="button" id="tabReq">请求报文</button>
+        <button class="chip" type="button" id="tabRes">响应报文</button>
+      </div>
+      <div class="msg-card" id="cardReq">
+        <div class="msg-line"><span class="msg-c">① 起始行：方法 · 端点 · 协议版本</span></div>
+        <div class="msg-line"><button class="msg-tok" data-k="POST">POST</button> <button class="msg-tok" data-k="path">/v1/chat/completions</button> <button class="msg-tok" data-k="http11">HTTP/1.1</button></div>
+        <div class="msg-line"><span class="msg-c">② 请求头：信封上的说明</span></div>
+        <div class="msg-line"><button class="msg-tok" data-k="Host">Host</button>: localhost:1919</div>
+        <div class="msg-line"><button class="msg-tok" data-k="ctype">Content-Type</button>: application/json</div>
+        <div class="msg-line"> </div>
+        <div class="msg-line"><span class="msg-c">③ 空行之后是请求体：这次任务的输入</span></div>
+        <div class="msg-line">{</div>
+        <div class="msg-line">  <button class="msg-tok" data-k="model">"model"</button>: "Qwen/Qwen3-0.6B",</div>
+        <div class="msg-line">  <button class="msg-tok" data-k="messages">"messages"</button>: [</div>
+        <div class="msg-line">    {"<button class="msg-tok" data-k="role">role</button>": "user", "<button class="msg-tok" data-k="content">content</button>": "什么是 KV Cache？"}</div>
+        <div class="msg-line">  ],</div>
+        <div class="msg-line">  "<button class="msg-tok" data-k="max_tokens">max_tokens</button>": 128,</div>
+        <div class="msg-line">  "<button class="msg-tok" data-k="stream">stream</button>": false</div>
+        <div class="msg-line">}</div>
+      </div>
+      <div class="msg-card" id="cardRes" style="display:none">
+        <div class="msg-line"><span class="msg-c">① 状态行：协议 · 状态码 · 短语</span></div>
+        <div class="msg-line"><button class="msg-tok" data-k="http11">HTTP/1.1</button> <button class="msg-tok" data-k="status200">200</button> <button class="msg-tok" data-k="OK">OK</button></div>
+        <div class="msg-line"><span class="msg-c">② 响应头</span></div>
+        <div class="msg-line"><button class="msg-tok" data-k="rctype">Content-Type</button>: application/json</div>
+        <div class="msg-line"> </div>
+        <div class="msg-line"><span class="msg-c">③ 响应体：生成结束后一次性返回的 JSON（stream=false）</span></div>
+        <div class="msg-line">{</div>
+        <div class="msg-line">  "<button class="msg-tok" data-k="choices">choices</button>: [{</div>
+        <div class="msg-line">    "<button class="msg-tok" data-k="message">message</button>": {</div>
+        <div class="msg-line">      "role": "assistant",</div>
+        <div class="msg-line">      "<button class="msg-tok" data-k="rcontent">content</button>": "KV Cache 会保存之前 token 的 Key 和 Value。"</div>
+        <div class="msg-line">    },</div>
+        <div class="msg-line">    "<button class="msg-tok" data-k="finish">finish_reason</button>": "<button class="msg-tok" data-k="stop">stop</button>"</div>
+        <div class="msg-line">  }]</div>
+        <div class="msg-line">}</div>
+      </div>
+      <div class="msg-note" id="msgNote">点报文里的任意虚线字段，这里用白话解释它。</div>
+      <div class="status-strip">
+        <span class="status-label">状态码速查：</span>
+        <button class="status-chip" type="button" data-k="s200">200 成功</button>
+        <button class="status-chip" type="button" data-k="s4xx">4xx 客户端错</button>
+        <button class="status-chip" type="button" data-k="s5xx">5xx 服务端错</button>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">检查一下</span>
+        <p>你能分别找到接口路径、数据格式和提问内容吗？<code>messages</code> 如何表达多轮对话？<code>stream</code> 改变的是输入内容还是结果返回方式？（原文 §3）</p>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>JSON 是什么？为什么接口爱用它？</h3>
+          <p>
+            JSON（JavaScript Object Notation）是一种文本数据格式：花括号 + 键值对 + 数组，人和机器都好读。
+            HTTP 本身不管内容格式；<code>Content-Type: application/json</code> 说明“信纸是 JSON 写的”，服务端按它选解析方式。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么不直接发个字符串？</h3>
+          <p>
+            因为一次生成任务的输入不止一段话：用哪个模型、带哪些历史、最多生成多少、要不要流式——
+            结构化的字段让服务端逐项校验（如 <code>max_tokens</code> 不是数字就报错），比从一段自由文本里猜含义可靠得多。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>报文四件套（方法/端点/头/体）说清“谁要什么”，状态码说清“办成没有”——<code>messages</code> 是对话列表（不是 HTTP 的“消息”），<code>stream</code> 只管返回方式。</div>
+    </section>
+    <!-- ==================== 03 · journey ==================== -->
+    <section class="lesson" id="journey">
+      <div class="section-head">
+        <div class="section-index">03 · One request, seven stages</div>
+        <h2>跟随请求走过推理系统：7 个阶段谁负责</h2>
+        <p class="lead-copy">
+          知道了外部接口的样子，再回到第 2 章的模块分工。一条请求从发送到展示给用户，大致经过下面这些阶段——
+          注意这是<strong>按职责划分</strong>，不表示每一站必须单独占一个进程。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>API Server 管网络进出口，后端管分词、调度与计算；生成期间“模型吐 token → 还原文本 → 返回新增内容”会重复很多次——非流式只是攒着最后一起给。
+      </div>
+      <div class="pipeline" aria-label="请求的七个阶段">
+        <div class="pipeline-step">
+          <span class="step-no">①</span>
+          <div><h3>发出请求</h3><p><strong>客户端</strong>：将问题、对话历史和生成参数放进 HTTP 请求。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">②</span>
+          <div><h3>接收与检查</h3><p><strong>API Server</strong>：解析请求、检查输入、登记请求归属，并交给后端。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">③</span>
+          <div><h3>文本编码</h3><p><strong>Tokenizer（分词器）</strong>：将输入文本或应用聊天模板后的对话转换为 token IDs。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">④</span>
+          <div><h3>排队与调度</h3><p><strong>Scheduler（调度器）</strong>：决定何时处理请求，以及哪些请求一起参与计算——下一章的主角。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">⑤</span>
+          <div><h3>生成 token</h3><p><strong>Engine（引擎）</strong>：执行模型前向与采样，逐步产生后续 token。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">⑥</span>
+          <div><h3>还原文本</h3><p><strong>Detokenizer（解码器）</strong>：把生成的 token 转回可展示的<strong>增量文本</strong>——产生一个 token ≠ 客户端已收到一段可显示文本，中间还有这一站。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">⑦</span>
+          <div><h3>返回回答</h3><p><strong>API Server 与客户端</strong>：将结果送回对应请求，客户端再展示给用户。</p></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="代码走读的源码位置索引">
+          <thead><tr><th>要找的职责</th><th>参考源码位置（提交 9a91cfa）</th></tr></thead>
+          <tbody>
+            <tr><td>请求解析、状态管理、响应生成</td><td><code>server/api_server.py</code>：OpenAICompletionRequest、v1_completions、FrontendManager</td></tr>
+            <tr><td>内部消息结构</td><td><code>message/</code>：TokenizeMsg、UserReply、AbortMsg、AbortBackendMsg</td></tr>
+            <tr><td>分词、解码与取消消息转换</td><td><code>tokenizer/server.py</code>：tokenize_worker</td></tr>
+            <tr><td>调度与资源回收</td><td><code>scheduler/scheduler.py</code>：_process_one_msg、_process_last_data</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">检查一下</span>
+        <p>谁负责把文本变成 token？谁决定当前计算哪些请求？产生一个 token 是否等于客户端已经收到了一段可显示文本？（原文 §4）</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>网络与计算分开——HTTP 层“怎么进、怎么出”，后端“怎么算”；这条边界是后面一切并发设计的前提。</div>
+    </section>
+    <!-- ==================== 04 · concurrency ==================== -->
+    <section class="lesson" id="concurrency">
+      <div class="section-head">
+        <div class="section-index">04 · Concurrency</div>
+        <h2>A 还没答完，B、C 已经到了：多人同时用怎么办</h2>
+        <p class="lead-copy">
+          一个聊天应用可能同时有许多用户：A 的回答还没生成完，B 和 C 就提交了问题。
+          如果服务必须等 A 完全结束才能收 B，后续用户就会被前面的长请求拖住。
+          点“下一步”看服务怎么接住这个局面（人名与交错顺序为<strong>示意</strong>）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>并发（concurrency）＝在同一时间段内管理多项尚未完成的任务；交错返回的结果，靠随消息全程传递的请求标识找到自己的连接——先来后到说了不算。
+      </div>
+      <div class="demobox">
+        <div class="hcbar">
+          <button class="btn" type="button" id="concPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="concNext">下一步 →</button>
+          <button class="btn" type="button" id="concReset">重新开始</button>
+          <span class="stepno" id="concStepNo">第 1 / 5 幕</span>
+          <span class="hint">蓝=A 的片段，绿=B 的片段，米=C</span>
+        </div>
+        <div class="req-rows" id="concRows"></div>
+        <p class="demo-cap" id="concCap"></p>
+      </div>
+      <h3 class="section-subhead">三个容易混的词，各管一件事（原文 §5.3）</h3>
+      <div class="table-wrap">
+        <table aria-label="并发、并行与批处理的区别">
+          <thead><tr><th>概念</th><th>关注的问题</th><th>例子</th></tr></thead>
+          <tbody>
+            <tr><td>并发 concurrency</td><td>能否同时<strong>管理</strong>多项未完成任务</td><td>A 等待生成时，API Server 接收 B</td></tr>
+            <tr><td>并行 parallelism</td><td>多项工作是否在<strong>同一时刻执行</strong></td><td>不同 CPU 核心上的进程同时工作</td></tr>
+            <tr><td>批处理 batching</td><td>能否把多条请求<strong>组织到同一次模型执行</strong>中</td><td>Scheduler 把 A、B 放入一个 batch</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么 A 没结束时也要接 B？</h3>
+          <p>
+            服务层的目标：A 等待结果时仍能处理 B 的到达；B 有结果时也不必等 A 先结束。
+            等待后端结果期间<strong>让出执行机会</strong>，是实现这种行为的关键（05 节落到协程代码）。大规模推理集群同样如此——
+            多个模型副本能承担更多工作，但每个服务入口仍要管理多条连接、跟踪各自状态：<strong>扩大集群规模不能替代请求管理</strong>。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>交错结果怎么不串线？</h3>
+          <p>
+            并发之后结果不一定按提交顺序返回。假设片段按 <code>A1 → B1 → B2 → A2</code>（示意顺序）到达入口，
+            服务需要给每条请求一个<strong>可区分的标识（uid）</strong>，让它随内部任务和回复一起传递；API Server 据此把 A 的片段依次给 A、B 的依次给 B。
+            每条请求还应分别记录生成参数、已收结果和结束状态，避免相互覆盖。
+            注意：独立性指<strong>请求状态和结果归属正确</strong>，不意味着每个请求独占一份模型或一张 GPU。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>同时接 10 条请求 = GPU 在并行算它们吗？</h3>
+          <p>
+            不一定。API Server 可以同时接收十条请求，而后端仍逐条计算；离线程序也可以不经 HTTP 直接把一组输入放进 batch。
+            <strong>HTTP 并发不会自动提高 GPU 利用率</strong>——三件事分属三层，别混为一谈。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>钩子：队列怎么排、谁先谁后？</h3>
+          <p>
+            本节只回答“能不能都接住、结果各回各家”；<strong>谁先算、谁和谁凑一批、批里怎么进出</strong>由调度器决定。
+            下一章 Continuous Batching（连续批处理）正式登场——那里会讨论如何让不同时间到达和结束的请求共享模型执行。
+          </p>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">检查一下</span>
+        <p>为什么 A 没结束时仍要接收 B？交错返回的结果靠什么找到对应客户端？同时接收十条请求是否代表 GPU 正在一起计算它们？（原文 §5）</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>并发是“管理多项未完成任务”的能力，串线要靠 uid 防它；能不能一起算，是调度器的事——下一章见。</div>
+    </section>
+    <!-- ==================== 05 · buffer & wake-up ==================== -->
+    <section class="lesson" id="buffer">
+      <div class="section-head">
+        <div class="section-index">05 · Buffer &amp; wake-up</div>
+        <h2>落到代码：请求模型 → 内部消息 → 包裹与门铃</h2>
+        <p class="lead-copy">
+          “让出执行机会”落到实处是三样东西：一个<strong>请求模型</strong>、一条<strong>内部消息</strong>、两组按 uid 索引的状态。
+          mini-sglang 用 FastAPI（用于编写 HTTP 接口的 Python Web 框架）提供 HTTP 服务，用 Pydantic（描述和校验请求数据的库）定义输入——
+          注意这里的“请求模型”是 Python 类，<strong>不是</strong>执行推理的大语言模型。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>一个共享 <code>listen</code> 协程守着通道，把“包裹”（<code>ack_map</code> 列表）和“门铃”（<code>event_map</code> 事件）分开——一个负责存放，一个负责唤醒；uid 保证包裹各回各家。
+      </div>
+      <script type="text/plain" data-code="cpReqModel" data-title="OpenAICompletionRequest · 用请求模型约定输入" data-src="server/api_server.py · 源码节选">
+class OpenAICompletionRequest(BaseModel):
+    model: str
+    prompt: str | None = None
+    messages: list[Message] | None = None
+    max_tokens: int = 16
+    stream: bool = False
+      </script>
+      <p class="hint" style="margin:6px 0 0">
+        请求模型明确了服务能收什么：<code>prompt</code>（普通文本输入）与 <code>messages</code>（多轮对话）二选一；<code>max_tokens</code> 默认 16（源码值）；
+        <code>stream</code> 默认 False。FastAPI 按它解析 JSON，校验不过就返回错误——网络请求先变成结构化的 Python 对象，后续代码不必反复从原始 JSON 里读字段。
+        mini-sglang 提供 <code>/v1/chat/completions</code> 等 <strong>OpenAI 风格接口</strong>（路径、字段、响应结构相近，便于已有客户端接入），但“能调用”≠“完全兼容”：
+        当前教学实现 token 用量是占位值、<code>model</code> 不会切换已加载模型、<code>n</code>/<code>stop</code> 等参数未传入后端、结束原因不区分长度上限与 EOS。
+      </p>
+      <script type="text/plain" data-code="cpSubmit" data-title="v1_completions · 从 HTTP 请求到内部消息" data-src="server/api_server.py · 源码节选（节选自路由处理函数）">
+state = get_global_state()
+if req.messages:
+    prompt = [msg.model_dump() for msg in req.messages]
+else:
+    assert req.prompt is not None, "Either 'messages' or 'prompt' must be provided"
+    prompt = req.prompt
+
+uid = state.new_user()
+await state.send_one(
+    TokenizeMsg(
+        uid=uid,
+        text=prompt,
+        sampling_params=SamplingParams(
+            ignore_eos=req.ignore_eos,
+            max_tokens=req.max_tokens,
+            temperature=req.temperature,
+            top_k=req.top_k,
+            top_p=req.top_p,
+        ),
+    )
+)
+      </script>
+      <p class="hint" style="margin:6px 0 0">
+        API Server 收到请求后<strong>不直接执行模型前向</strong>，而是做一次“外部协议 → 内部消息”的转换，提交过程做三件事：
+        ① 分配进程内 uid 并创建结果缓冲区和通知对象；② 把文本和采样参数封装成 <code>TokenizeMsg</code>；③ 经异步 ZMQ 通道交给 Tokenizer Worker。
+        <strong>ZMQ</strong>（ZeroMQ）是进程间消息通信工具，不要求两端直接调用彼此的 Python 函数；<strong>Worker</strong> 指负责某一类工作的执行进程——Tokenizer Worker 负责把文本转成 token IDs。
+      </p>
+      <h3 class="section-subhead">先把两个最容易踩的坑摆出来</h3>
+      <script type="text/plain" data-code="cpBlocking" data-title="反例 · async 不会自动消除阻塞" data-src="反例 · 常见错误写法（原文标注）">
+@app.post("/generate")
+async def generate(req: GenerateRequest):
+    text = blocking_generate(req.prompt)
+    return {"text": text}
+      </script>
+      <ul class="def-list">
+        <li><strong>阻塞（blocking）</strong>：一个任务占住线程不让别人用；<strong>非阻塞</strong>：等待时把线程让出来给别的任务。反例里 <code>blocking_generate</code> 执行期间没有任何 <code>await</code>，仍持续占用当前线程——事件循环无法切换，新连接长时间得不到处理。</li>
+        <li><strong>协程（coroutine）</strong>：由事件循环调度的异步执行单元；执行到 <code>await</code> 时可以暂停并让其他任务继续运行。</li>
+        <li><strong>asyncio 事件循环</strong>：一个线程轮流照看多个“等一下再继续”的任务——谁睡醒了就接着跑谁。分词、调度、模型计算都在后端进程完成，不以同步调用阻塞 API Server 的事件循环。</li>
+        <li><strong>队列（queue）</strong>：排队等处理的“候客区”。请求本身在 Scheduler 的等待队列里排队（下一章）；本章里每个请求还有自己的小队列——下面马上见到。</li>
+      </ul>
+      <div class="logic-note">
+        <span class="logic-badge">关键边界</span>
+        <p>mini-sglang 的 HTTP 协程等待的是<strong>后端消息</strong>，而不是在 API Server 里执行模型计算。异步并发的关键不是给函数加 <code>async</code>，而是把耗时工作交给独立后端，并在等待网络或消息时通过 <code>await</code> 让事件循环处理其他任务。</p>
+      </div>
+      <h3 class="section-subhead">共享通道上，每条请求一份“包裹架 + 门铃”</h3>
+      <p class="mode-text">
+        <code>FrontendManager</code> 是 API Server 中负责请求编号、结果缓存和通知管理的对象。它维护两组按 uid 索引的状态（源码 §3.2）：
+        <code>ack_map: dict[int, list[UserReply]]</code> 与 <code>event_map: dict[int, asyncio.Event]</code>。
+        <code>UserReply</code> 是 Detokenizer 返回的回复消息，含 uid、本轮新增文本 <code>incremental_output</code>、结束标志 <code>finished</code>。
+      </p>
+      <script type="text/plain" data-code="cpNewUser" data-title="new_user · 状态具体这样创建" data-src="server/api_server.py · 源码节选">
+def new_user(self) -> int:
+    uid = self.uid_counter
+    self.uid_counter += 1
+    self.ack_map[uid] = []
+    self.event_map[uid] = asyncio.Event()
+    return uid
+      </script>
+      <ul class="def-list">
+        <li><strong>asyncio.Event（事件）</strong>：一个异步通知标志——白话：门口挂的小旗子。<code>set()</code> 把旗子立起来（“有新结果”），<code>wait()</code> 坐等旗子立起，<code>clear()</code> 把旗子放倒。它本身<strong>不携带数据</strong>。</li>
+        <li><strong>为什么两个不能互替</strong>：只有事件，等待协程醒来只知道“有新结果”，拿不到内容；只有列表，能存数据却不会主动通知，等待协程只能不断轮询。一个负责存放消息，一个负责唤醒等待任务。</li>
+        <li><strong>uid 的旅行</strong>：随消息经过 Tokenizer、Scheduler、Detokenizer 再回到 API Server，全程不变，API Server 才能判断每段结果属于谁。服务重启后计数器从零开始——它是进程内标识，不是跨服务全局 ID。</li>
+      </ul>
+      <div class="demobox">
+        <div class="hcbar">
+          <button class="btn" type="button" id="bufPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="bufNext">下一步 →</button>
+          <button class="btn" type="button" id="bufReset">重新开始</button>
+          <span class="stepno" id="bufStepNo">第 1 / 6 幕</span>
+          <span class="hint">蓝块=缓冲里的包裹，橙点=门铃（Event）已响</span>
+        </div>
+        <div class="chan-row"><span class="rl">共享通道</span><span class="hint" id="bufChan">（还没有消息）</span></div>
+        <div class="req-rows" id="bufRows"></div>
+        <p class="demo-cap" id="bufCap"></p>
+      </div>
+      <p class="hint" style="margin:10px 0 0">
+        图 5.1 的配色约定（原文）：蓝色实线＝数据传递（跨进程一段走 ZMQ）；橙色虚线＝进程内 <code>asyncio.Event</code> 的设置与唤醒——它不是另一条消息通道。
+      </p>
+      <figure class="course-fig">
+        <img src="images/5-1-请求缓冲与事件唤醒.svg" alt="图 5.1 共享结果通道、请求缓冲与事件唤醒：多个并发请求通过 uid、ack_map 和 event_map 接收各自返回消息" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/5-1-请求缓冲与事件唤醒.svg</code> 有原图。要点：Detokenizer 的 UserReply 经 ZMQ 到唯一共享 listen 协程；listen 按 uid 写 ack_map 并 set event_map；各请求的 wait_for_ack 等待、clear、取列表、yield。上方动画已按此流程逐步点亮。</div>
+        <figcaption>图 5.1 · 共享结果通道、请求缓冲与事件唤醒。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC5%E7%AB%A0_HTTP%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%B9%B6%E5%8F%91_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码走读 §3.3</a>（参考提交 9a91cfa，svg 示意图）。</figcaption>
+      </figure>
+      <h3 class="section-subhead">生产者：listen 怎么分发结果</h3>
+      <p class="mode-text">
+        <code>send_one</code> 通过 <code>_create_listener_once</code> 在第一次发送时启动一个<strong>长期运行的 <code>listen</code> 协程</strong>，统一接收 Detokenizer 返回的所有 <code>UserReply</code>。
+        它不把内容直接写进 HTTP 连接，而是先按 uid 入队、再唤醒对应请求。
+      </p>
+      <script type="text/plain" data-code="cpListen" data-title="listen · 共享监听协程" data-src="server/api_server.py · 源码节选">
+async def listen(self):
+    while True:
+        reply = await self.recv_tokenizer.get()
+        for reply in _unwrap_msg(reply):  # 将单条或批量回复统一展开
+            if reply.uid not in self.ack_map:
+                continue
+            self.ack_map[reply.uid].append(reply)
+            self.event_map[reply.uid].set()
+      </script>
+      <h3 class="section-subhead">消费者：wait_for_ack 怎么取走结果</h3>
+      <script type="text/plain" data-code="cpWait" data-title="wait_for_ack · wait → clear → 换新列表 → yield" data-src="server/api_server.py · 源码节选（保留参考版本完整方法与末尾清理语句）">
+async def wait_for_ack(self, uid: int):
+    event = self.event_map[uid]
+
+    while True:
+        await event.wait()
+        event.clear()
+
+        pending = self.ack_map[uid]
+        self.ack_map[uid] = []
+        ack = None
+        for ack in pending:
+            yield ack
+        if ack and ack.finished:
+            break
+
+    del self.ack_map[uid]
+    del self.event_map[uid]
+      </script>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>一次唤醒能不能对应多条回复？</h3>
+          <p>
+            能，而且会发生：Event 是通知<strong>标志</strong>，不是消息计数器。连续到达的多条回复可能只合并成一次 <code>set()</code>，
+            但消息都保留在列表里，消费者一次醒来全部取走——不丢。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>消费者还在处理旧列表时，新回复写哪？</h3>
+          <p>
+            写进换上的<strong>新空列表</strong>。<code>clear()</code> 到换成空列表之间没有 <code>await</code>，同一事件循环里 <code>listen</code> 不会插进这几行；
+            交付 <code>pending</code> 期间调用方可能因网络写入让出执行权，此时新回复写入新列表并再次 set，供下一轮读取。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>交错结果会被取错吗？</h3>
+          <p>
+            不会。这是<strong>一个共享监听协程 + 多个请求消费者</strong>的结构：生产者按 uid 分开存储，A 的消费者只能取到 A 的列表，B 同理；
+            消费者取走当前列表后，生产者仍可向新列表追加。并不是每条请求都直接从 ZMQ 通道抢消息。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>尾部那两行 del，一定执行吗？</h3>
+          <p>
+            不一定——这是参考实现的<strong>清理缺口</strong>：只有生成器继续运行到末尾才执行。调用方在收到 <code>finished</code> 后通常提前 <code>break</code>，
+            此时 <code>wait_for_ack</code> 仍暂停在 <code>yield</code>，关闭生成器也不执行普通尾部语句，映射可能残留。07 节专门展开。
+          </p>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">检查一下</span>
+        <p>为什么 Event 不能替代列表？一次唤醒能否对应多条回复？消费者处理旧列表时，新回复写在哪里？（代码走读 §3.4）</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>一个共享 <code>listen</code> + 一人一份“包裹架（ack_map）＋门铃（event_map）”——整架搬走、门铃复位，数据与通知各司其职，uid 保证包裹不送错门。</div>
+    </section>
+    <!-- ==================== 06 · stream ==================== -->
+    <section class="lesson" id="stream">
+      <div class="section-head">
+        <div class="section-index">06 · Streaming vs non-streaming</div>
+        <h2>一次返回，还是边生成边返回？</h2>
+        <p class="lead-copy">
+          模型逐步生成文本，服务可以选择等全部内容准备好后一次性返回，也可以把已有内容逐段送回。
+          下面先用示意时间线比一比体感，再看 SSE 与对应代码。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>流式与非流式的差别只在<strong>结果返回阶段</strong>：一个边到边发、一个攒齐再发；模型前向次数一个不少，省的只是“看到首字”的等待。
+      </div>
+      <div class="demobox">
+        <div class="hcbar">
+          <span class="control-label">回答方式：</span>
+          <button class="chip active" type="button" id="tlNon">非流式（攒齐再发）</button>
+          <button class="chip" type="button" id="tlStr">流式（边生成边推）</button>
+          <button class="btn primary" type="button" id="tlPlay">▶ 播放生成过程</button>
+          <span class="hint">时间按 40 倍速压缩演示</span>
+        </div>
+        <div class="prob-bars">
+          <div class="prob-row" data-row="first"><span class="word">用户看到首字</span><span class="track"><span id="barFirst"></span></span><span class="pct" id="pctFirst">—</span></div>
+          <div class="prob-row" data-row="all"><span class="word">看到全部内容</span><span class="track"><span id="barAll"></span></span><span class="pct" id="pctAll">—</span></div>
+        </div>
+        <div class="tl-dots" id="tlDots" aria-hidden="true"></div>
+        <p class="tl-readout" id="tlReadout">点“播放”或直接对比两条时间轴的长度。</p>
+        <p class="demo-cap" id="tlCap"></p>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">示意设定</span>
+        <p>上图数字是<strong>本页构造示意</strong>（与图 5.2、第 2/5 章的示意相互独立）：设首字延迟 TTFT = 0.35 s（含 Prefill），每 token 出字间隔 TPOT = 40 ms，共生成 128 token——
+        非流式首字可见 ≈ 0.35 + 128×0.04 = <strong>5.47 s</strong>；流式首个数据块 ≈ 0.35 + 0.04 = <strong>0.39 s</strong>，约提前 <strong>14 倍</strong>看到首字；
+        两者“全部内容到手”的时间几乎一样（≈5.47 s）。TTFT/TPOT 的定义回看第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html">推理入门</a> 与第 5 章 <a class="inline-link" href="chapter-5-benchmark.html">Benchmark</a>。
+        流式<strong>不减少</strong>模型前向次数、不保证整段更快生成——它改善的是“首段内容的等待体验”。</p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/5-2-流式与非流式响应时间线.png" alt="图 5.2 非流式在生成结束后返回完整文本，流式在生成过程中逐段返回" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/5-2-流式与非流式响应时间线.png</code> 有原图。要点：两条时间轴的生成过程相同；流式在每个 token 后交出 SSE 数据块，首段内容更早可见；非流式的客户端一直等到生成结束。上方交互已把这张图做成可切换的双时间轴。</div>
+        <figcaption>图 5.2 · 流式与非流式响应时间线。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC5%E7%AB%A0_HTTP%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%B9%B6%E5%8F%91.md" target="_blank" rel="noreferrer">课程原文 §6.1</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>非流式 = 整个服务都在傻等？</h3>
+          <p>
+            不是。非流式只描述<strong>这个客户端</strong>最后看到结果的方式；这条请求没拿到最终结果时，其他请求仍可继续推进——
+            等待回复的协程照样让事件循环处理别的任务。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>SSE 事件和 token 一一对应吗？</h3>
+          <p>
+            不一定。一个事件不一定对应一个 token 或一个网络数据包：文本解码（Detokenizer 增量还原）和网络缓冲都可能改变客户端一次读到的内容量。
+            客户端应<strong>按事件边界解析</strong>，不能把每次网络读取当成一条完整事件。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">SSE 怎样承载新增内容</h3>
+      <p class="mode-text">
+        <strong>SSE</strong>（Server-Sent Events，服务器发送事件：服务器通过 HTTP 响应<strong>单向、持续</strong>推送文本事件的标准格式）保持 HTTP 连接打开、陆续发送<strong>数据块</strong>（chunk：一段一段送达的数据切片），
+        正好匹配“客户端提交一次请求、服务端持续返回增量文本”的形状——它仍用普通 HTTP，不需要额外的双向协议。
+      </p>
+      <script type="text/plain" data-code="cpSSE" data-title="SSE 数据事件 · 空行分隔" data-src="代码走读 §4.2 · 事件结构示意（省略无关字段）">
+data: {"choices":[{"delta":{"content":"KV Cache"},"finish_reason":null}]}
+
+data: {"choices":[{"delta":{},"finish_reason":"stop"}]}
+
+data: [DONE]
+      </script>
+      <ul class="def-list">
+        <li>每个数据事件以 <code>data:</code> 开头，用<strong>空行</strong>与下一个事件分隔；<code>delta.content</code> 是本次新增文本，客户端依次拼接。</li>
+        <li><code>[DONE]</code> 是这类接口<strong>约定</strong>的结束标记，不是 SSE 标准要求的字段；结束时先发 <code>finish_reason="stop"</code> 的数据块，再发 <code>[DONE]</code>。</li>
+        <li>首个数据块还会携带 <code>role="assistant"</code>，声明后续文本来自助手角色——<strong>不应假定角色和文本一定分成两次发送</strong>（可能同一个块里既声明角色又带首段文本）。</li>
+      </ul>
+      <div class="formula-card">
+        <div class="formula-label">先在终端亲手跑一遍（运行命令 · 代码走读 §2）</div>
+        <div class="formula" style="font-family:var(--mono); font-size:clamp(.72rem,1.6vw,.86rem); white-space:normal;">
+          python -m minisgl --model "Qwen/Qwen3-0.6B"<br>
+          curl -N http://localhost:1919/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"Qwen/Qwen3-0.6B","messages":[{"role":"user","content":"什么是 KV Cache？"}],"max_tokens":128,"stream":true}'
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>-N 关闭 curl 输出缓冲</b>否则 SSE 事件会被攒着，看不出“边生成边推”的节奏。</div>
+          <div class="annotation"><b>对照实验</b>把 stream 改成 false 再发一次：逐段返回 vs 完整 JSON 返回，差异一目了然。阅读源码本身不需要 GPU。</div>
+        </div>
+      </div>
+      <h3 class="section-subhead">两条返回路径的代码</h3>
+      <p class="mode-text">非流式请求持续等待同一 uid 的回复，把增量文本依次拼接，最后放进一个普通 JSON 响应：</p>
+      <script type="text/plain" data-code="cpCollect" data-title="非流式 · 收集完整结果" data-src="代码走读 §4.1 · 源码节选">
+full_content = ""
+async for reply in state.wait_for_ack(uid):
+    full_content += reply.incremental_output
+    if reply.finished:
+        break
+      </script>
+      <p class="mode-text">
+        流式则用 FastAPI 的 <code>StreamingResponse</code>（可分多次写入内容的响应类型，接收一个<strong>异步生成器</strong>：每 <code>yield</code> 一次就交出一个数据块；等待下一条后端消息时通过 <code>await</code> 暂停让出事件循环；实际到达客户端的时机还受网络缓冲影响）：
+      </p>
+      <script type="text/plain" data-code="cpStreamResp" data-title="流式 · 挂上生成器" data-src="代码走读 §4.2 · 源码节选">
+return StreamingResponse(
+    state.stream_with_cancellation(
+        state.stream_chat_completions(uid),
+        request,
+        uid,
+    ),
+    media_type="text/event-stream",
+)
+      </script>
+      <script type="text/plain" data-code="cpStreamGen" data-title="stream_chat_completions · 把回复编码成 SSE" data-src="代码走读 §4.2 · 源码节选（保留参考版本，便于对照首块/结束块/提前退出位置）">
+async def stream_chat_completions(self, uid: int):
+    first_chunk = True
+    async for ack in self.wait_for_ack(uid):
+        delta = {}
+        if first_chunk:
+            delta["role"] = "assistant"
+            first_chunk = False
+        if ack.incremental_output:
+            delta["content"] = ack.incremental_output
+
+        chunk = {
+            "id": f"cmpl-{uid}",
+            "object": "text_completion.chunk",
+            "choices": [{"delta": delta, "index": 0, "finish_reason": None}],
+        }
+        yield f"data: {json.dumps(chunk)}\n\n".encode()
+
+        if ack.finished:
+            break
+
+    # send final finish_reason
+    end_chunk = {
+        "id": f"cmpl-{uid}",
+        "object": "text_completion.chunk",
+        "choices": [{"delta": {}, "index": 0, "finish_reason": "stop"}],
+    }
+    yield f"data: {json.dumps(end_chunk)}\n\n".encode()
+    yield b"data: [DONE]\n\n"
+    logger.debug("Finished streaming response for user %s", uid)
+      </script>
+      <div class="logic-note">
+        <span class="logic-badge">检查一下</span>
+        <p>非流式在哪里拼接文本？首块在哪里设置角色？<code>StreamingResponse</code> 接收的是什么对象？（代码走读 §4.2）</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>流式改的是“返回阶段”，不是“计算阶段”——用户更早看到首字（示意 5.47 s → 0.39 s），但前向次数、吞吐一个都没少；SSE 用 <code>data:</code> + 空行送块，<code>[DONE]</code> 是约定不是标准。</div>
+    </section>
+    <!-- ==================== 07 · lifecycle ==================== -->
+    <section class="lesson" id="lifecycle">
+      <div class="section-head">
+        <div class="section-index">07 · Endings, cancels &amp; cleanup</div>
+        <h2>请求结束或用户离开后，谁来收拾</h2>
+        <p class="lead-copy">
+          服务不能只处理“成功生成并正常返回”这一条路径。处理期间会保留结果缓冲、解码状态、调度记录和 KV Cache 等资源——
+          正常结束要释放或按缓存策略管理；用户中途关网页、点停止，则需要把取消通知一路传到后端。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>取消是<strong>协作式</strong>的：通知要走“API Server → Tokenizer → Scheduler”三层，已提交给 GPU 的计算不会瞬间消失——“用户点击停止”和“所有资源已完成回收”是两个不同的时刻。
+      </div>
+      <div class="demobox">
+        <div class="hcbar">
+          <button class="btn" type="button" id="cxlPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="cxlNext">下一步 →</button>
+          <button class="btn" type="button" id="cxlReset">重新开始</button>
+          <span class="stepno" id="cxlStepNo">第 1 / 6 幕</span>
+          <span class="hint">亮起的层 = 取消通知此刻到达的地方</span>
+        </div>
+        <div class="lay-row" aria-hidden="true">
+          <span class="lay-chip" data-lay="api">API Server</span>
+          <span style="color:#98a1ab">→</span>
+          <span class="lay-chip" data-lay="tok">Tokenizer</span>
+          <span style="color:#98a1ab">→</span>
+          <span class="lay-chip" data-lay="sched">Scheduler</span>
+          <span style="color:#98a1ab">→</span>
+          <span class="lay-chip" data-lay="gpu">GPU 上已提交的计算</span>
+        </div>
+        <p class="demo-cap" id="cxlCap"></p>
+      </div>
+      <script type="text/plain" data-code="cpCancelCore" data-title="stream_with_cancellation + abort_user · 流式取消主路径" data-src="server/api_server.py · 源码节选">
+async def stream_with_cancellation(self, generator, request: Request, uid: int):
+    try:
+        async for chunk in generator:
+            # detect if the client has disconnected
+            if await request.is_disconnected():
+                logger.info("Client disconnected for user %s", uid)
+                raise asyncio.CancelledError
+            yield chunk
+    except asyncio.CancelledError:
+        asyncio.create_task(self.abort_user(uid))
+        raise
+
+async def abort_user(self, uid: int):
+    await asyncio.sleep(0.1)
+    if uid in self.ack_map:
+        del self.ack_map[uid]
+    if uid in self.event_map:
+        del self.event_map[uid]
+    logger.warning("Aborting request for user %s", uid)
+    await self.send_one(AbortMsg(uid=uid))
+      </script>
+      <p class="mode-text">
+        捕获 <code>CancelledError</code> 后<strong>创建后台取消任务、再裸 <code>raise</code> 继续传播</strong>——不吞掉取消信号。
+        取消消息随后经过两站转换与处理：
+      </p>
+      <script type="text/plain" data-code="cpTok" data-title="Tokenizer · 转换取消消息" data-src="tokenizer/server.py · 源码节选">
+# tokenize_worker: build the backend cancellation messages
+batch_output = BatchBackendMsg(
+    data=[AbortBackendMsg(uid=msg.uid) for msg in abort_msg]
+)
+      </script>
+      <script type="text/plain" data-code="cpSched" data-title="Scheduler · 处理取消并尝试释放资源" data-src="scheduler/scheduler.py · 源码节选">
+# Scheduler._process_one_msg: handle an AbortBackendMsg
+req_to_free = self.prefill_manager.abort_req(msg.uid)
+req_to_free = req_to_free or self.decode_manager.abort_req(msg.uid)
+if req_to_free is not None:
+    self._free_req_resources(req_to_free)
+      </script>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么关闭 HTTP 连接不一定停止生成？</h3>
+          <p>
+            因为后端只认消息。只断开网络连接，推理后端未必知道用户已离开，仍可能继续生成、KV Cache 继续占显存。
+            所以服务必须把取消通知从 HTTP 入口传到后端，让调度器停止推进该请求，并识别、丢弃已发出的<strong>迟到结果</strong>
+            （<code>listen</code> 发现 uid 已不在 <code>ack_map</code>，直接 <code>continue</code> 忽略）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么取消不能瞬间完成？</h3>
+          <p>
+            协作式取消不会强制终止正在执行的代码：取消消息要经过异步通信通道、Tokenizer、Scheduler；
+            已提交给 GPU 的计算任务也不会在收到消息的瞬间停止。所以<strong>“点停止”≠“资源已回收”</strong>——两个时刻之间会有迟到 token。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>正常结束时怎么收尾？</h3>
+          <p>
+            Scheduler 在 <code>_process_last_data</code> 判断停止条件（如采样到 EOS），移除运行记录并经 <code>_free_req_resources</code> 归还请求表项、按缓存策略处理 KV Cache
+            （可复用前缀不一定立即丢弃）；随后发送 <code>finished=True</code> 的解码消息，解码端清理状态并返回 <code>UserReply(finished=True)</code>。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>慢客户端会让什么积压？</h3>
+          <p>
+            客户端连着但读得慢：生成速度长期高于读取速度时，<code>ack_map[uid]</code> 里未消费的回复持续增加——生产者快于消费者的<strong>背压</strong>（backpressure：把消费速度的限制反馈给上游）问题。
+            当前实现没有把“客户端来不及读”反馈给 Scheduler（独立的 <code>listen</code> 照收不误）；单请求最终受 <code>max_tokens</code> 与模型最大长度兜底，
+            但并发多、输出长时积压仍可能占大量内存。真实服务需要<strong>缓冲上限、超时（timeout：等待超过约定上限就主动放弃/报错）或取消</strong>来控制占用。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">当前实现尚未完整处理的四类情况（代码走读 §5.1/5.3）</h3>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>① 生成器尾部清理可能被跳过</h3>
+          <p><code>wait_for_ack</code> 把删除映射的语句放在循环之后；调用方在 <code>finished</code> 后提前 <code>break</code> 时，生成器暂停在 <code>yield</code>，尾部不执行。修复方向：清理放进 <code>try/finally</code>，并确保调用方提前退出时显式关闭生成器。</p>
+        </div>
+        <div class="concept-card">
+          <h3>② 非流式请求不检查断开</h3>
+          <p><code>/v1/chat/completions</code> 的非流式路径没有显式的 <code>is_disconnected()</code> 检查：客户端提前离开，后端通常仍继续生成，前台还叠加缺口①。</p>
+        </div>
+        <div class="concept-card">
+          <h3>③ 取消没通知 Detokenizer</h3>
+          <p>Tokenizer 收到 <code>AbortMsg</code> 只转成 <code>AbortBackendMsg</code> 交给 Scheduler，未同时通知 DetokenizeManager 删除该 uid 的解码状态；被取消请求通常收不到 <code>finished=True</code>，解码状态可能残留。</p>
+        </div>
+        <div class="concept-card">
+          <h3>④ 丢弃请求不回复错误</h3>
+          <p>例如输入超长时，Scheduler 记警告并丢弃请求，却不向 API Server 返回错误或 <code>finished=True</code>——HTTP 协程可能一直等，缓冲区与通知对象也无法沿正常路径清理。</p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>这些缺口说明什么（原文）：完整的生命周期</strong>不仅需要 <code>AbortMsg</code>，还需要统一的错误回复、所有组件都识别的结束/错误标记，以及保证异常情况下也执行清理的机制。
+        指出缺口是为了区分“理解服务主路径”和“能在生产环境稳定处理各种异常”。
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">检查一下</span>
+        <p>取消消息经过哪些类型转换？为什么普通生成器尾部清理可能被跳过？当前实现是否把慢客户端的速度限制传回 Scheduler？（代码走读 §5.4）</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>结束不是终点而是回收：正常结束靠 <code>finished</code>，断开靠“检查 + CancelledError + AbortMsg”三层接力，慢读要靠背压/超时兜底——而取消永远是“通知已发”，不是“活已停”。</div>
+    </section>
+    <!-- ==================== 08 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">08 · Check yourself</div>
+        <h2>6 道互动题 + 原文 14 道测试题参考答案</h2>
+        <p class="lead-copy">
+          先自己选，再看反馈。后面附原文 §8.2 七道概念题与代码走读 §6.2 七道走读题的参考答案，以及本章术语小抄。
+        </p>
+      </div>
+
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：服务层的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">是一种/一族</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。HTTP 服务这一件事：报文说它怎么进、并发说它怎么扛、生命周期说它怎么收。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">HTTP 服务</span><span class="ctfull">API Server · 端口 1919</span><span class="cdesc">引擎对外的门面：把网络字节翻译成带 uid 的内部任务，再把片段按 uid 送回</span></summary>
+            <div class="ckids">
+              <details><summary><span class="ctag ct-map">两个角色</span><span class="cterma">客户端 / 服务端</span><span class="ctfull">发起方 / 应答方</span><span class="cdesc">角色而非设备；网页、手机、脚本都能当客户端</span></summary><div class="ckids"></div></details>
+              <details><summary><span class="ctag ct-incl">一条请求</span><span class="cterma">报文四件套</span><span class="ctfull">方法 · 端点 · 头 · 体</span><span class="cdesc">POST 提交生成任务；/v1/chat/completions 指认接口；头说格式；体（JSON）装输入</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">体里的关键字段</span><span class="cterma">messages / max_tokens / stream</span><span class="ctfull">对话列表 · 上限 · 返回方式</span><span class="cdesc">messages≠HTTP 的“消息”；stream 只改返回阶段</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">一条响应</span><span class="cterma">状态码 + 头 + 体</span><span class="ctfull">200 / 4xx / 5xx</span><span class="cdesc">状态码说“HTTP 办成没有”，与模型回答对错是两回事</span></summary><div class="ckids"></div></details>
+              <details><summary><span class="ctag ct-map">请求的一路</span><span class="cterma">七个阶段</span><span class="ctfull">API Server→Tokenizer→Scheduler→Engine→Detokenizer→…</span><span class="cdesc">按职责划分，不必每站一个进程；token≠可显示文本</span></summary><div class="ckids"></div></details>
+              <details><summary><span class="ctag ct-isa">并发管理</span><span class="cterma">uid + 包裹 + 门铃</span><span class="ctfull">ack_map · event_map · listen</span><span class="cdesc">一个共享监听协程收全部回复，按 uid 入队并唤醒对应消费者</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">运行底座</span><span class="cterma">asyncio 事件循环 / 协程</span><span class="ctfull">await 让出执行权</span><span class="cdesc">async 不会自动消除阻塞；耗时计算必须在后端</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-isa">返回方式</span><span class="cterma">非流式 / 流式</span><span class="ctfull">攒齐再发 / 边生成边推</span><span class="cdesc">差别只在返回阶段；流式经 SSE：data: + 空行分块，[DONE] 是约定</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-map">实现载体</span><span class="cterma">StreamingResponse</span><span class="ctfull">接收异步生成器</span><span class="cdesc">每 yield 一块；media_type = text/event-stream</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">生命周期</span><span class="cterma">结束 · 取消 · 背压</span><span class="ctfull">finished · AbortMsg · timeout</span><span class="cdesc">协作式取消走三层；迟到消息被丢弃；慢客户端靠缓冲上限/超时兜底</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">已知缺口</span><span class="cterma">四类未完整处理</span><span class="ctfull">尾部清理 · 非流式断连 · Detokenizer 残留 · 丢弃不回复</span><span class="cdesc">理解主路径 ≠ 生产级异常处理</span></div>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，一句话说清它和父亲的关系（例如“event_map 是通知机制，ack_map 是数据缓冲，两者合起来才是完整的等待”）；答不出就回对应小节。</p>
+      </div>
+
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+
+      <h3 class="section-subhead">原文 §8.2 七道测试题 · 参考答案</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · 为什么能在本地生成文本，还不等于能让其他应用使用模型？客户端、服务端和 HTTP 分别承担什么角色？</summary>
+          <div class="ans-body">
+            <p>本地调用发生在同一进程内：调用者直接拿到函数和模型对象。而聊天网页运行在用户设备上、模型在另一台有 GPU 的机器上——需要跨进程、跨机器的交互方式，把生成程序<strong>服务化</strong>：持续运行、加载好模型、通过约定的网络接口接受外部调用，多个应用共享同一套服务，不必各自装权重。</p>
+            <p><strong>角色分工：</strong>客户端发起请求（网页/手机/脚本，是角色不是设备）；服务端接收请求、执行任务并返回结果；HTTP 是两者之间“请求-响应”格式的通信约定——它规定消息通用结构，本身不运行模型、不决定 GPU 怎么算。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 在示例请求中，方法、路径、请求头和请求体分别包含哪些信息？messages 和 stream 各自表达什么？</summary>
+          <div class="ans-body">
+            <ul>
+              <li><strong>方法</strong>：POST，在此接口表示提交一次生成任务（GET 表示“取东西”）。</li>
+              <li><strong>路径</strong>：/v1/chat/completions，指认“聊天补全”端点。</li>
+              <li><strong>请求头</strong>：Host 说明目标主机与端口；Content-Type: application/json 说明请求体是 JSON。</li>
+              <li><strong>请求体</strong>：承载输入与参数——model（期望模型，能否切换取决于实现）、messages（按对话顺序排列的消息列表，含历史与本次提问）、role/content（每条消息的角色与文本）、max_tokens（最多生成多少 token，不是字符数也不是保证数）、stream。</li>
+              <li><strong>messages</strong>：多轮对话靠客户端把相关历史一起放进列表——服务端不会自动记住上一次的对话；它和 HTTP 层的“请求消息”不是一个概念。</li>
+              <li><strong>stream</strong>：false 收集完再返回，true 流式返回——只改变结果的返回方式，不改变输入内容。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 一条请求从客户端到模型再返回用户，要经过哪些阶段？为什么要将网络请求管理与模型计算分开？</summary>
+          <div class="ans-body">
+            <p><strong>七阶段：</strong>①客户端发出请求 → ②API Server 接收与检查（解析、检查输入、登记归属）→ ③Tokenizer 文本编码（token IDs）→ ④Scheduler 排队与调度 → ⑤Engine 生成 token（前向+采样）→ ⑥Detokenizer 还原为增量文本 → ⑦API Server 与客户端返回并展示。生成期间“吐 token → 还原 → 返回新增”可重复多次；非流式是先收集后一次返回。按职责划分阶段，不等于每站必须独立进程。</p>
+            <p><strong>为什么分开：</strong>生成往往比解析一次 HTTP 耗时多得多；耦合在同一阻塞调用里，一条长请求就会拖慢其他连接。分开后前台在等待后端时仍能接收新请求、处理其他连接——这也是并发的起点。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 4 题 · 为什么服务需要并发？多条回复交错到达时，怎样避免把结果发错客户端？</summary>
+          <div class="ans-body">
+            <p><strong>需要并发</strong>：A 的回答没生成完时 B、C 已提交；必须等 A 结束才收 B，后续用户会被长请求拖住。服务层目标是“A 等待时仍能处理 B 的到达、B 有结果时不必等 A 先结束”，关键在等待期间让出执行机会。集群扩规模也不能替代入口处的请求管理。</p>
+            <p><strong>避免串线</strong>：给每条请求一个可区分标识（uid），随内部任务和回复全程传递；API Server 按标识把片段依次交回各自连接。每条请求分别记录生成参数、已收结果与结束状态。注意独立性指状态与归属正确，不是每请求独占模型或 GPU。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 5 题 · HTTP 并发、计算并行和后端批处理有什么区别？</summary>
+          <div class="ans-body">
+            <p><strong>并发</strong>：能否同时<em>管理</em>多项未完成任务（A 等待时 API Server 接收 B）；<strong>并行</strong>：多项工作是否在<em>同一时刻执行</em>（不同 CPU 核心上的进程同时工作）；<strong>批处理</strong>：能否把多条请求<em>组织到同一次模型执行</em>中（Scheduler 把 A、B 放入一个 batch）。API Server 同时收十条请求，后端可能仍逐条算——HTTP 并发不自动提高 GPU 利用率；让不同时间到达/结束的请求共享模型执行，是下一章 Continuous Batching 的课题。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 6 题 · 流式返回改善了什么体验？为什么它不会直接减少模型计算量？</summary>
+          <div class="ans-body">
+            <p>流式把已生成内容逐段送回，<strong>改善的是用户看到首段内容的等待时间</strong>（本页示意：5.47 s → 0.39 s 见首字），适合聊天界面。但生成过程本身没变：前向次数一个不少、吞吐也不因此提升，甚至不保证整段更快完成。流式与非流式的主要区别发生在<strong>结果返回阶段</strong>而非模型计算阶段；非流式也不等于服务端阻塞等待其他请求。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 7 题 · 客户端断开后，取消通知需要经过哪些职责层？为什么取消不等于计算立即停止？哪些资源需要清理？</summary>
+          <div class="ans-body">
+            <p><strong>职责层：</strong>客户端断开 → API Server（发现断开/被取消，清理前台 ack_map/event_map，发送 AbortMsg）→ Tokenizer（转成 AbortBackendMsg）→ Scheduler（从等待队列或运行集合中移除请求并尝试释放资源）。这是协作式取消：通知传递需要时间，已提交给 GPU 的计算也不会瞬间停止，还可能有迟到 token/迟到消息（listen 按 uid 已删除而忽略）。</p>
+            <p><strong>要清理的资源：</strong>结果缓冲（ack_map）、通知对象（event_map）、调度记录与请求表项、KV Cache（按缓存策略处理）、Detokenizer 的解码状态。教学实现的已知缺口：生成器尾部清理可能被跳过、非流式不检查断连、取消未通知 DetokenizeManager、丢弃请求不回复错误——“点停止”≠“资源已回收”。</p>
+          </div>
+        </details>
+      </div>
+
+      <h3 class="section-subhead">代码走读 §6.2 七道测试题 · 参考答案</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · 为什么把同步生成函数放进 async def 路由后，仍然可能阻塞其他连接？指出需要让出执行权的位置。</summary>
+          <div class="ans-body">
+            <p>因为 <code>async def</code> 只是声明协程，<strong>不自动消除阻塞</strong>：函数体内若没有任何 <code>await</code>（如反例里的 <code>blocking_generate</code>），执行期间就持续占用当前线程，事件循环无法切换到其他协程。</p>
+            <p><strong>让出执行权的位置：</strong>耗时工作交给独立后端之后，在所有“等待点”await——等待分词/调度/生成结果（<code>wait_for_ack</code> 的 <code>event.wait()</code>）、从共享通道取消息（<code>listen</code> 的 <code>recv_tokenizer.get()</code>）、发送内部消息（<code>send_one</code>）、写出响应块（StreamingResponse 逐块写出之间）。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 对照 v1_completions，追踪 messages、max_tokens 和 stream 分别进入了哪个处理分支。</summary>
+          <div class="ans-body">
+            <ul>
+              <li><strong>messages</strong>：非空时每条消息 <code>model_dump()</code> 成字典列表作为 prompt（多轮对话）；为空时走 <code>assert req.prompt is not None</code> 的普通文本分支。</li>
+              <li><strong>max_tokens</strong>：进入 <code>SamplingParams(max_tokens=…)</code>，随 <code>TokenizeMsg</code> 传给后端（注意 <code>n</code>/<code>stop</code> 等参数虽可出现在请求中，却未传入后端）。</li>
+              <li><strong>stream</strong>：不进内部消息，而是在响应阶段选分支——true 挂 <code>StreamingResponse(stream_chat_completions…)</code> 用 SSE 逐步返回；false 走收集循环 <code>full_content += reply.incremental_output</code> 拼完整 JSON。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · ack_map 和 event_map 分别承担什么职责？为什么只使用其中一个不够？</summary>
+          <div class="ans-body">
+            <p><code>ack_map[uid]</code> 是<strong>数据缓冲</strong>：存放已到达、尚未被该请求取走的 UserReply（含增量文本与 finished 标志）；<code>event_map[uid]</code> 是<strong>通知标志</strong>：set 立旗、wait 等旗、clear 倒旗，本身不携带数据。</p>
+            <p>只用 event：协程醒来只知道“有新结果”，拿不到内容；只用列表：不会主动通知，消费者只能不断轮询。一个负责存放，一个负责唤醒，缺一不可。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 4 题 · 按 wait → clear → 取出并替换列表 → yield 走一遍消费过程。多次 set() 合并成一次唤醒时，为什么不会只剩一条回复？</summary>
+          <div class="ans-body">
+            <ol>
+              <li><strong>wait()</strong>：没结果就暂停，让其他任务运行；</li>
+              <li><strong>clear()</strong>：重置标志——它不删除结果，也不表示只收到一条回复；</li>
+              <li><strong>取出并替换</strong>：pending 接住当前列表，映射里立刻换上新的空列表（clear 到换新之间没有 await，listen 不会插进这几行）；</li>
+              <li><strong>yield</strong>：把当前列表逐条交给调用方；期间新回复写入新列表并再次 set，供下一轮。</li>
+            </ol>
+            <p>多次 set 合并成一次唤醒也不丢消息：Event 只是“有货”的标志，消息全部保留在列表里，一次醒来整架搬走。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 5 题 · 给 A、B 两个 uid 交错送入回复，怎样验证每个消费者只得到自己的结果，并且完成或取消后的状态被清理？</summary>
+          <div class="ans-body">
+            <p><strong>隔离验证（无 GPU）：</strong>构造 FrontendManager，为 A、B 各建缓冲与事件；按 <code>A1 → B1 → B2 → A2</code>（示意顺序）把 UserReply 注入共享入口（或直接调 listen 的分发逻辑），再并发跑两个 <code>wait_for_ack</code> 消费者——断言 A 只按序收到 A1、A2，B 只收到 B1、B2。</p>
+            <p><strong>完成路径</strong>：最后一个回复带 finished=True，消费者结束后检查 <code>uid not in ack_map</code> 且 <code>uid not in event_map</code>（注意源码把 del 放在生成器尾部，需生成器跑到末尾才生效）。<strong>取消路径</strong>：消费者退出后调 <code>abort_user(uid)</code>，断言映射被删；再向已删除的 uid 注入迟到回复，断言 listen 分支将其忽略。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 6 题 · 对照 stream_chat_completions，找出角色、增量文本、结束原因和 [DONE] 的发送位置。</summary>
+          <div class="ans-body">
+            <ul>
+              <li><strong>角色</strong>：首块——<code>if first_chunk: delta["role"] = "assistant"</code>；角色可能与首段文本在同一个块里，不要假定分两次发送。</li>
+              <li><strong>增量文本</strong>：<code>if ack.incremental_output: delta["content"] = ack.incremental_output</code>，每块只带新增内容。</li>
+              <li><strong>结束原因</strong>：生成器循环<strong>之后</strong>的 end_chunk，<code>finish_reason: "stop"</code>（当前实现不区分长度上限与 EOS）。</li>
+              <li><strong>[DONE]</strong>：最后一条 <code>yield b"data: [DONE]\n\n"</code>——接口约定的结束标记，不是 SSE 标准字段。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>第 7 题 · 调用方在 finished 后提前 break 时，wait_for_ack 的尾部删除是否执行？设计一个不依赖 GPU 的验证，并说明取消与异常路径还需要哪些清理保证。</summary>
+          <div class="ans-body">
+            <p><strong>不执行。</strong>收到 finished 后调用方 break，<code>wait_for_ack</code> 仍暂停在 <code>yield</code>；生成器不再被推进，关闭也不会执行普通尾部语句，<code>del ack_map[uid]/event_map[uid]</code> 被跳过——这是参考实现的清理缺口。</p>
+            <p><strong>验证（无 GPU）：</strong>手工装好 ack_map/event_map，向 wait_for_ack 注入一条 finished=True 的回复，在 async for 里 break 后 aclose 生成器，检查两组映射中该 uid 是否残留（会残留）。</p>
+            <p><strong>还需要的保证：</strong>清理放进 <code>try/finally</code> 并在提前退出时显式关闭生成器（或统一由请求生命周期管理）；取消路径要覆盖 Detokenizer 状态（当前 AbortMsg 未通知 DetokenizeManager）；错误路径（如输入超长被丢弃）要返回错误或 finished 标记，避免 HTTP 协程无限等待。</p>
+          </div>
+        </details>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>HTTP</dt><dd>Hypertext Transfer Protocol，超文本传输协议：客户端与服务端之间按“请求-响应”格式的通信规则；也能传 JSON、图片、生成的文本。</dd></div>
+          <div class="glossary-item"><dt>URL / 端点</dt><dd>URL（统一资源定位符）是网络资源地址：协议+主机+端口+路径；端点（endpoint）是服务约定的具体路径，如 /v1/chat/completions。</dd></div>
+          <div class="glossary-item"><dt>请求方法 GET / POST</dt><dd>告诉服务端“要做什么”：POST 提交一次生成任务（数据在请求体）；GET 取资源（参数通常在地址上）。</dd></div>
+          <div class="glossary-item"><dt>状态码 200/4xx/5xx</dt><dd>响应第一行的三位数字：200 成功；4xx 客户端错（如格式不合法）；5xx 服务端错。与模型回答是否正确是两回事。</dd></div>
+          <div class="glossary-item"><dt>请求头 / 请求体</dt><dd>头是“信封上的说明”（发到哪、体是什么格式）；体是“信纸”，承载真正的输入，与头之间用空行分隔。</dd></div>
+          <div class="glossary-item"><dt>JSON</dt><dd>JavaScript Object Notation：花括号+键值对的文本数据格式，HTTP 接口最常用的载体；服务端按 Content-Type 选择解析方式。</dd></div>
+          <div class="glossary-item"><dt>流式 streaming</dt><dd>边生成边把已有内容逐段送回的返回方式；改善“看到首字”的等待，不减少前向次数、不保证整段更快。</dd></div>
+          <div class="glossary-item"><dt>SSE</dt><dd>Server-Sent Events，服务器发送事件：通过 HTTP 响应单向持续推送文本事件的标准格式；事件以 data: 开头、空行分隔。</dd></div>
+          <div class="glossary-item"><dt>chunk 数据块</dt><dd>流式响应里一段一段送达的数据切片；一个事件不一定对应一个 token 或一个网络包，客户端要按事件边界解析。</dd></div>
+          <div class="glossary-item"><dt>[DONE]</dt><dd>OpenAI 风格接口约定的流式结束标记，先发 finish_reason="stop" 的块再发它；不是 SSE 标准要求的字段。</dd></div>
+          <div class="glossary-item"><dt>并发 concurrency</dt><dd>同一时间段内管理多项尚未完成的任务；与“同一时刻执行”的并行、“多条请求进同一次模型执行”的批处理是三件事。</dd></div>
+          <div class="glossary-item"><dt>阻塞 / 非阻塞</dt><dd>阻塞=一个任务占住线程不让别人用；非阻塞=等待时把线程让出来。async def 不会自动消除阻塞，关键在 await 让出。</dd></div>
+          <div class="glossary-item"><dt>asyncio 事件循环</dt><dd>一个线程轮流照看多个“等一下再继续”的任务：持续检查哪些异步任务可以继续，并在它们之间切换。</dd></div>
+          <div class="glossary-item"><dt>协程 coroutine</dt><dd>由事件循环调度的异步执行单元；执行到 await 时暂停并让其他任务继续运行。</dd></div>
+          <div class="glossary-item"><dt>asyncio.Event（事件/唤醒）</dt><dd>异步通知标志：set() 立旗、wait() 等旗、clear() 倒旗；只敲门不带包裹，必须与存数据的列表配合。</dd></div>
+          <div class="glossary-item"><dt>队列 queue</dt><dd>排队等处理的候客区；本章每个请求还有自己的小队列 ack_map[uid]，存放已到达未取走的回复。</dd></div>
+          <div class="glossary-item"><dt>超时 timeout</dt><dd>等待超过约定上限就主动放弃或报错；配合缓冲上限、取消一起控制慢客户端造成的积压。</dd></div>
+          <div class="glossary-item"><dt>取消 cancel / 协作式取消</dt><dd>不强制终止正在执行的代码，而是发通知，各组件处理到通知时主动停止；取消消息走 API Server→Tokenizer→Scheduler 三层。</dd></div>
+          <div class="glossary-item"><dt>背压 backpressure</dt><dd>把消费速度的限制反馈给上游；当前实现未把“客户端读得慢”反馈给 Scheduler，靠 max_tokens 与模型上限兜底。</dd></div>
+          <div class="glossary-item"><dt>FastAPI / Pydantic</dt><dd>FastAPI：编写 HTTP 接口的 Python Web 框架（StreamingResponse 即其分多次写出的响应类型）；Pydantic：描述与校验请求数据的库，请求模型即其 BaseModel 子类。</dd></div>
+          <div class="glossary-item"><dt>ZMQ（ZeroMQ）</dt><dd>进程间消息通信工具；异步 ZMQ 通道在 API Server 与独立 Worker 之间传消息，不要求两端直接调用彼此的函数。</dd></div>
+          <div class="glossary-item"><dt>uid</dt><dd>API Server 为每条请求分配的进程内递增标识，随消息经过 Tokenizer/Scheduler/Detokenizer 全程不变；重启后从零重新计数。</dd></div>
+          <div class="glossary-item"><dt>ack_map / event_map</dt><dd>按 uid 索引的两组状态：前者存未取走的 UserReply（数据），后者存 asyncio.Event（通知）；new_user 创建，取消或结束时删除。</dd></div>
+          <div class="glossary-item"><dt>内部消息四件套</dt><dd>TokenizeMsg（文本+采样参数，交给分词）、UserReply（uid+incremental_output+finished，解码端回传）、AbortMsg / AbortBackendMsg（取消在前台与后端两个层面的形态）。</dd></div>
+          <div class="glossary-item"><dt>Detokenizer（解码器）</dt><dd>把生成的 token 转回可展示增量文本的组件；产生 token ≠ 客户端已收到可显示文本，中间必须经过它。</dd></div>
+          <div class="glossary-item"><dt>finish_reason / EOS</dt><dd>结束原因字段：当前教学实现一律报 stop，未区分“达到 max_tokens 上限”与“采样到结束符 EOS（End Of Sequence）”。</dd></div>
+          <div class="glossary-item"><dt>TTFT / TPOT（回链）</dt><dd>首 token 时间与每 token 出字间隔（第 2、5 章）；流式改善的正是“首字可见时间”，示意账见 06 节。</dd></div>
+        </dl>
+      </details>
+
+      <div class="note">
+        <strong>本章小结（原文 §8.1 + 代码走读 §6.1）：</strong>HTTP 服务让不同应用通过约定的请求和响应使用模型；请求经 API Server、分词、调度、模型计算和文本解码，再由 API Server 交回客户端。
+        多人同时调用时，服务在等待期间继续处理其他请求，靠 uid + ack_map + event_map 保持结果归属正确；流式让用户更早看到已有内容，结束、取消、错误处理负责收尾——参考版本展示了流式协作式取消主路径，但前台清理、非流式断连、Detokenizer 清理和错误回复仍有缺口。
+        到这里服务层已能同时管理多个并发请求，但它<strong>不决定 GPU 如何共同处理这些请求</strong>——下一章进入 Scheduler，看 Continuous Batching 怎样动态组织模型执行。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 5 章（课程第 10 章）</span>
+      <span class="footer-links">
+        <a href="chapter-9-kv-cache-optim.html">上一章：KVCache 优化</a>
+        ·
+        <a href="chapter-11-continuous-batching.html">下一章：Continuous Batching 与调度</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC5%E7%AB%A0_HTTP%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%B9%B6%E5%8F%91.md" target="_blank" rel="noreferrer">概念篇原文</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC5%E7%AB%A0_HTTP%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%B9%B6%E5%8F%91_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码走读原文</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      /* ---------- Generic stepper ---------- */
+      function makeStepper(options) {
+        const prev = $(options.prevId);
+        const next = $(options.nextId);
+        const reset = $(options.resetId);
+        const no = $(options.noId);
+        let idx = 0;
+        const total = options.total;
+        function render() {
+          if (no) no.textContent = `第 ${idx + 1} / ${total} 幕`;
+          if (prev) prev.disabled = idx <= 0;
+          if (next) {
+            next.disabled = idx >= total - 1;
+            next.textContent = idx >= total - 1 ? "已演完 ✓" : "下一步 →";
+          }
+          if (options.onStep) options.onStep(idx);
+        }
+        if (next) next.addEventListener("click", () => { idx = Math.min(idx + 1, total - 1); render(); });
+        if (prev) prev.addEventListener("click", () => { idx = Math.max(idx - 1, 0); render(); });
+        if (reset) reset.addEventListener("click", () => { idx = 0; render(); });
+        render();
+        return { go: (i) => { idx = Math.max(0, Math.min(i, total - 1)); render(); } };
+      }
+      /* ============================================================
+         代码走读面板：行号 + 步骤高亮 + 极简 Python 着色
+      ============================================================ */
+      const PY_KW = "async|await|def|class|return|yield|for|while|if|elif|else|in|not|is|and|or|del|import|from|raise|try|except|finally|with|as|None|True|False|break|continue|pass|assert|lambda";
+      function escHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function pyColor(raw) {
+        let s = escHtml(raw);
+        const re = new RegExp(
+          `(#.*$)|((?:f|r|b|rb|fr)?"(?:[^"\\\\]|\\\\.)*"|(?:f|r|b|rb|fr)?'(?:[^'\\\\]|\\\\.)*')|\\b(${PY_KW})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`,
+          "g"
+        );
+        return s.replace(re, (m, com, str, kw, num) => {
+          if (com) return `<span class="tok-com">${com}</span>`;
+          if (str) return `<span class="tok-str">${str}</span>`;
+          if (kw) return `<span class="tok-kw">${kw}</span>`;
+          if (num) return `<span class="tok-num">${num}</span>`;
+          return m;
+        });
+      }
+      function plainColor(raw) {
+        let s = escHtml(raw);
+        if (raw.trimStart().startsWith("#")) return `<span class="tok-com">${s}</span>`;
+        s = s.replace(/("(?:[^"\\]|\\.)*")/g, `<span class="tok-str">$1</span>`);
+        s = s.replace(/('[^']*')/g, `<span class="tok-str">$1</span>`);
+        return s;
+      }
+      const CP_STEPS = {
+        cpSubmit: [
+          { label: "总览", lines: [], note: "路由处理函数 <strong>v1_completions</strong> 的输入转换与提交部分：messages 非空时转成字典列表，否则用 prompt。提交做三件事——分配 uid、封装 TokenizeMsg、经异步 ZMQ 通道交给 Tokenizer Worker。" },
+          { label: "① messages 分支", lines: [2, 3, 4, 5, 6], note: "<strong>req.messages 非空</strong> → 每条消息 model_dump() 成字典（多轮对话入口）；否则断言 prompt 必须给出——两者至少有一个，这就是“有些接口接受 prompt 字符串”的由来。" },
+          { label: "② 分配 uid", lines: [8], note: "<strong>uid</strong>：当前进程内递增、不重复的请求编号；new_user 同时创建该请求的结果缓冲区（ack_map）和通知对象（event_map）——见下面的小面板。" },
+          { label: "③ 封装内部消息", lines: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], note: "文本与采样参数（max_tokens / temperature / top_k / top_p / ignore_eos）封装成 <strong>TokenizeMsg</strong>。注意：请求里能出现但未传入后端的字段（n、stop 等）不在这里——OpenAI 风格 ≠ 完整兼容。" },
+          { label: "④ 交给后端", lines: [9, 21], note: "<strong>await state.send_one(...)</strong>：经异步 ZMQ 通道把消息交给 Tokenizer Worker。从这里开始，HTTP 协程只需等待返回消息——不在事件循环里做模型计算。" },
+        ],
+        cpListen: [
+          { label: "总览", lines: [], note: "第一次发送时启动的<strong>长期监听协程</strong>：统一接收 Detokenizer 回来的所有 UserReply，按 uid 入队并唤醒对应请求。它不写 HTTP 连接。" },
+          { label: "① 收消息", lines: [3, 4], note: "await recv_tokenizer.get() 从共享通道取一条回复；_unwrap_msg 把<strong>单条或批量</strong>统一展开成逐条处理。" },
+          { label: "② 认 uid → 入队", lines: [5, 6, 7], note: "uid 已不在 ack_map（已取消/已清理）→ <strong>continue 直接丢弃</strong>迟到消息；否则把 UserReply 追加进该请求的缓冲列表——数据这条线走蓝色实线。" },
+          { label: "③ 唤醒", lines: [8], note: "只做一件事：把该请求的 <strong>Event 置位</strong>——“有新结果到了”。橙色虚线是进程内通知，不是另一条消息通道。" },
+        ],
+        cpWait: [
+          { label: "总览", lines: [], note: "每条请求消费自己结果的完整方法。顺序：<strong>wait → clear → 取出列表并换成空列表 → 逐条 yield</strong>；尾部两行 del 是清理语句（有缺口，见 07 节）。" },
+          { label: "① wait + clear", lines: [5, 6], note: "wait()：没结果就暂停、让其他任务运行；clear()：重置通知标志——它<strong>不删除结果</strong>，也不代表只收到一条回复。" },
+          { label: "② 接住 + 换新", lines: [8, 9], note: "pending 接住当前列表，映射里立刻换上<strong>新的空列表</strong>：交付旧列表期间新到的回复写进新列表，不会丢。clear() 到换新之间没有 await，listen 不会插进这几行。" },
+          { label: "③ 逐条 yield", lines: [10, 11, 12, 13], note: "把当前列表逐条交给调用方——非流式收集器或流式编码器；期间调用方可能因网络写入让出执行权。" },
+          { label: "④ finished → break", lines: [13, 14], note: "最后一条回复 finished=True → 跳出 while。注意此时<strong>生成器暂停在 yield</strong>，还没走到尾部。" },
+          { label: "⑤ 尾部删除（缺口）", lines: [16, 17], note: "del ack_map[uid] / event_map[uid] 只有生成器<strong>继续运行到末尾</strong>才执行；提前 break 时它不会运行——07 节的清理缺口第一类。" },
+        ],
+        cpStreamGen: [
+          { label: "总览", lines: [], note: "流式编码器：把内部 UserReply 编码成 SSE 数据块。要点：首块声明角色、每块带增量文本、结束先发 finish_reason 再发 [DONE]。" },
+          { label: "① 首块带角色", lines: [2, 5, 6, 7], note: "first_chunk 标志：首块 delta 里写 <strong>role=assistant</strong>，声明后续文本来自助手——角色和首段文本可能在同一个块里，不要假定分两次发送。" },
+          { label: "② 增量文本", lines: [8, 9], note: "ack.incremental_output 非空才写 content：每块 delta 只含<strong>本次新增</strong>文本，客户端负责依次拼接。" },
+          { label: "③ 组装 chunk + yield", lines: [11, 12, 13, 14, 15, 16], note: "id 是 <strong>cmpl-{uid}</strong>、object 是 text_completion.chunk——OpenAI 风格的样子；yield 把 f\"data: {json}\\n\\n\" 编码成字节交给 StreamingResponse，空行即事件分隔。" },
+          { label: "④ finished → 提前退出", lines: [18, 19], note: "ack.finished → break：退出循环。此时 <strong>wait_for_ack 仍暂停在 yield</strong>——07 节清理缺口的源头之一。" },
+          { label: "⑤ 结束块", lines: [21, 22, 23, 24, 25, 26, 27], note: "循环结束后补发 <strong>finish_reason=\"stop\"</strong> 的收尾块（delta 为空）。当前实现不区分长度上限与 EOS，都报 stop。" },
+          { label: "⑥ [DONE]", lines: [28], note: "最后发 <strong>data: [DONE]</strong>——这类接口约定的结束标记，不是 SSE 标准要求的字段。" },
+        ],
+        cpCancelCore: [
+          { label: "总览", lines: [], note: "流式取消主路径：输出循环里检查断开 → 捕获取消 → 后台任务清理前台并发送 AbortMsg。" },
+          { label: "① 检查断开", lines: [3, 4, 5, 6, 7, 8], note: "每 yield 一块前 await request.<strong>is_disconnected()</strong>：客户端关了页面就抛 CancelledError。检查只发生在“两次写出之间”，所以发现断开天然有延迟。" },
+          { label: "② 捕获 + 传播", lines: [9, 10, 11], note: "捕获 CancelledError 后 create_task(abort_user(uid)) 起<strong>后台任务</strong>，再裸 raise 继续传播——不吞取消信号。Web 服务器主动取消任务时也走这条 except。" },
+          { label: "③ 前台清理", lines: [13, 14, 15, 16, 17, 18], note: "abort_user 先固定 <strong>await asyncio.sleep(0.1)</strong>（源码值：给在途消息一点落地时间），再删掉该 uid 的 ack_map 与 event_map。" },
+          { label: "④ 发 AbortMsg", lines: [19, 20], note: "向内部通道发送 <strong>AbortMsg</strong>——取消靠消息传到后端，不是函数调用；随后被 Tokenizer 转换、由 Scheduler 执行（下两个小面板）。" },
+        ],
+      };
+      function buildCodePanels() {
+        $$('script[type="text/plain"][data-code]').forEach((src) => {
+          const raw = src.textContent.replace(/^\n+/, "").replace(/\s+$/, "");
+          const lines = raw.split("\n");
+          const lang = src.dataset.lang || "python";
+          const color = lang === "python" ? pyColor : plainColor;
+          const steps = CP_STEPS[src.dataset.code];
+          const panel = document.createElement("div");
+          panel.className = "code-panel";
+          let html = `<div class="cp-top"><span class="cp-title">${escHtml(src.dataset.title || "")}</span><span class="cp-src">${escHtml(src.dataset.src || "")}</span></div>`;
+          html += `<div class="cp-body"><div class="cp-lines">`;
+          html += lines.map((_, i) => `<span>${i + 1}</span>`).join("");
+          html += `</div><div class="cp-code">`;
+          html += lines.map((line) => `<span class="cl">${color(line) || " "}</span>`).join("");
+          html += `</div></div>`;
+          if (steps) {
+            html += `<div class="cp-steps"><span class="cp-stepno" data-role="no"></span>`;
+            html += steps.map((s, i) => `<button class="cp-step-chip" type="button" data-step="${i}">${escHtml(s.label)}</button>`).join("");
+            html += `<button class="btn ghost" type="button" data-role="prev">← </button><button class="btn ghost" type="button" data-role="next"> →</button></div>`;
+            html += `<div class="cp-note" data-role="note"></div>`;
+          }
+          panel.innerHTML = html;
+          panel.id = src.dataset.code;
+          src.replaceWith(panel);
+          if (steps) {
+            const chips = $$(".cp-step-chip", panel);
+            const no = $("[data-role=no]", panel);
+            const note = $("[data-role=note]", panel);
+            const prevBtn = $("[data-role=prev]", panel);
+            const nextBtn = $("[data-role=next]", panel);
+            let cur = 0;
+            function renderStep() {
+              const st = steps[cur];
+              chips.forEach((c, i) => c.classList.toggle("active", i === cur));
+              no.textContent = `步骤 ${cur + 1}/${steps.length}`;
+              note.innerHTML = st.note;
+              $$(".cl", panel).forEach((cl, i) => {
+                cl.classList.remove("hl", "hd");
+                if (st.lines.includes(i + 1)) cl.classList.add(i === 0 || st.lines[0] === i + 1 ? "hd" : "hl");
+              });
+              prevBtn.disabled = cur <= 0;
+              nextBtn.disabled = cur >= steps.length - 1;
+            }
+            chips.forEach((c) => c.addEventListener("click", () => { cur = Number(c.dataset.step); renderStep(); }));
+            prevBtn.addEventListener("click", () => { cur = Math.max(0, cur - 1); renderStep(); });
+            nextBtn.addEventListener("click", () => { cur = Math.min(steps.length - 1, cur + 1); renderStep(); });
+            renderStep();
+          }
+          $$(".cl", panel).forEach((cl) => cl.classList.add("clickable"));
+          $(".cp-code", panel).addEventListener("click", (e) => {
+            const cl = e.target.closest(".cl");
+            if (!cl) return;
+            $$(".cl.hd", panel).forEach((x) => x.classList.remove("hd"));
+            $$(".cl.hl", panel).forEach((x) => { if (x !== cl) x.classList.remove("hl"); });
+            cl.classList.toggle("hl");
+          });
+        });
+      }
+      buildCodePanels();
+      /* ============================================================
+         02 · 报文解剖卡
+      ============================================================ */
+      const MSG_NOTES = {
+        POST: "<strong>请求方法（method）</strong>：告诉服务端“要做什么”。POST 表示提交一次生成任务——数据放在请求体里；GET 表示“取东西”（如拉模型列表），参数通常放在地址上。",
+        path: "<strong>端点（endpoint）</strong>：服务约定的具体路径。/v1/chat/completions 指认“聊天补全”接口，OpenAI 风格的路径写法；换服务就换地址。",
+        http11: "<strong>协议与版本</strong>：HTTP/1.1 是这条报文遵循的协议版本。起始行 = 方法 + 端点 + 协议版本，三者用空格分开。",
+        Host: "<strong>请求头（header）</strong>：“信封上的说明”。Host 说明目标主机与端口——同一台机器可能托管多个服务，靠它区分该交给谁。",
+        ctype: "<strong>请求头</strong>：Content-Type 说明请求体采用的格式，application/json 即 JSON。服务端按它选择解析方式。",
+        model: "<strong>model</strong>：客户端期望使用的模型名称。服务是否能据此切换模型，取决于具体实现——mini-sglang 不切换，启动时加载什么就用什么。",
+        messages: "<strong>messages</strong>：按对话顺序排列的消息列表，可包含历史对话和本次提问。多轮对话要<strong>客户端自己</strong>把相关历史放进列表——不能因为上次调用过就假定服务端记得。注意它与 HTTP 层的“请求消息”不是一个概念。",
+        role: "<strong>role</strong>：消息角色——user（用户）、assistant（助手）、system（系统指令）。谁是说话人，靠它区分。",
+        content: "<strong>content</strong>：这条消息的文本内容。",
+        max_tokens: "<strong>max_tokens</strong>：本次最多生成多少个 token（词元：模型处理文本的最小单位）——不是字符数，也不是保证生成这么多；mini-sglang 里默认 16（源码值）。",
+        stream: "<strong>stream</strong>：是否逐步返回。false＝收集完再一次性返回；true＝流式（streaming）——边生成边把新内容推给客户端（06 节）。它不改变输入内容，只改变返回方式。",
+        body: "<strong>请求体（body）</strong>：“信纸”——承载这次生成任务的输入和参数，与请求头之间用空行分隔。",
+        status200: "<strong>状态码（status code）</strong>：三位数字，说明这次 HTTP 请求办成没有。200＝成功；4xx＝客户端的错（如请求格式不合法）；5xx＝服务端的错。状态码与模型回答是否正确是两回事。",
+        OK: "<strong>短语说明</strong>：200 OK 的“OK”就是“成功”的人话版。",
+        rctype: "<strong>响应头</strong>：说明响应体是什么格式——这里同样是 JSON。",
+        choices: "<strong>choices</strong>：响应体顶层字段，候选结果列表；通常一项对应一次生成。",
+        message: "<strong>message</strong>：完整回答的容器（role + content）。流式时这里会换成 delta（增量片段，见 06 节）。",
+        rcontent: "<strong>content</strong>：助手的回答文本——“KV Cache 会保存之前 token 的 Key 和 Value。”",
+        finish: "<strong>finish_reason</strong>：生成结束原因。stop 表示正常结束；流式响应里它会单独出现在收尾数据块中。",
+        stop: "<strong>stop</strong>：结束原因取值。注意当前教学实现没有区分“达到 max_tokens 长度上限”与“采样到结束符（EOS）”——都报 stop。",
+        s200: "<strong>200</strong>：成功。本次请求已被正确处理。",
+        s4xx: "<strong>4xx</strong>：客户端的错——请求格式不合法、字段缺失等；服务应返回相应的错误状态和说明，而不是让客户端干等。",
+        s5xx: "<strong>5xx</strong>：服务端的错——内部异常等。错误请求也应有明确的结束或失败信号，避免客户端无限等待。",
+      };
+      const msgNote = $("#msgNote");
+      function bindMsgTokens() {
+        $$(".msg-tok").forEach((tok) => {
+          tok.addEventListener("click", () => {
+            const k = tok.dataset.k;
+            const card = tok.closest(".msg-card");
+            $$(".msg-tok.active", card).forEach((t) => { if (t !== tok) t.classList.remove("active"); });
+            tok.classList.toggle("active");
+            const note = MSG_NOTES[k];
+            if (note && msgNote) msgNote.innerHTML = note;
+          });
+        });
+        $$(".status-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            $$(".status-chip").forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            const note = MSG_NOTES[chip.dataset.k];
+            if (note && msgNote) msgNote.innerHTML = note;
+          });
+        });
+      }
+      bindMsgTokens();
+      const tabReq = $("#tabReq");
+      const tabRes = $("#tabRes");
+      const cardReq = $("#cardReq");
+      const cardRes = $("#cardRes");
+      if (tabReq && tabRes) {
+        tabReq.addEventListener("click", () => {
+          tabReq.classList.add("active"); tabRes.classList.remove("active");
+          cardReq.style.display = ""; cardRes.style.display = "none";
+        });
+        tabRes.addEventListener("click", () => {
+          tabRes.classList.add("active"); tabReq.classList.remove("active");
+          cardRes.style.display = ""; cardReq.style.display = "none";
+        });
+      }
+      /* ============================================================
+         04 · 并发场景板（示意：A1 → B1 → B2 → A2）
+      ============================================================ */
+      const laneChip = (cls, text) => `<span class="pblk ${cls}">${text}</span>`;
+      const CONC = [
+        {
+          rows: { A: [laneChip("wait", "等待结果…")], B: [laneChip("wait", "还没来")], C: [laneChip("wait", "还没来")] },
+          cap: "<strong>第 1 幕 · 只有 A：</strong>请求进入 API Server，登记 uid=0（uid＝服务给每条请求分配的编号，下面几幕就会用到）、提交后端，然后等结果。此刻前台协程（coroutine：由事件循环调度的异步执行单元，05 节展开）在 await 上让出执行权——事件循环（一个线程轮流照看多个“等一下再继续”的任务）转去照看别的事。",
+        },
+        {
+          rows: { A: [laneChip("sys", "生成中…")], B: [laneChip("ref", "uid 1 · 已提交")], C: [laneChip("c3", "uid 2 · 已提交")] },
+          cap: "<strong>第 2 幕 · A 没结束，B、C 到了：</strong>入口照样接收、登记 uid=1/2、提交后端。服务在“同一时间段”管理三项未完成任务——这就是并发（concurrency）。",
+        },
+        {
+          rows: { A: [laneChip("sys", "A1")], B: [laneChip("ref", "B1"), laneChip("ref", "B2")], C: [laneChip("wait", "排队中")] },
+          cap: "<strong>第 3 幕 · token 交错产生（示意顺序）：</strong>A1 → B1 → B2 → A2。谁先谁后不由先来后到决定，而由后端每轮怎么组 batch 决定——那是下一章调度器的事。",
+        },
+        {
+          rows: { A: [laneChip("sys", "A1 → 已交付"), laneChip("sys", "A2 → 已交付")], B: [laneChip("ref", "B1 → 已交付"), laneChip("ref", "B2 → 已交付")], C: [laneChip("wait", "等待中")] },
+          cap: "<strong>第 4 幕 · 结果归位：</strong>每段文本带着自己的 uid 回来，A 的片段依次交给 A 的连接，B 同理。串线＝事故，所以标识要随消息全程传递。",
+        },
+        {
+          rows: { A: [laneChip("sys", "uid 0 · 完毕")], B: [laneChip("ref", "uid 1 · 完毕")], C: [laneChip("c3", "uid 2 · 继续生成")] },
+          cap: "<strong>第 5 幕 · 三个词各管一件事：</strong>并发＝能同时管理；并行＝同一时刻执行（多核/多卡）；批处理＝多条请求进同一次模型执行。同时接 10 条请求 ≠ GPU 在并行算它们——调度见下一章。",
+        },
+      ];
+      const concRows = $("#concRows");
+      const concCap = $("#concCap");
+      function renderConc(idx) {
+        if (!concRows) return;
+        const sc = CONC[idx];
+        concRows.innerHTML = ["A", "B", "C"].map((who, i) =>
+          `<div class="req-row"><span class="rl">${who} · uid ${i}</span>${sc.rows[who].join("")}</div>`).join("");
+        if (concCap) concCap.innerHTML = sc.cap;
+      }
+      makeStepper({ prevId: "#concPrev", nextId: "#concNext", resetId: "#concReset", noId: "#concStepNo", total: CONC.length, onStep: renderConc });
+      /* ============================================================
+         05 · 缓冲与唤醒动画（图 5.1 交互化）
+      ============================================================ */
+      const BUF = [
+        {
+          a: [], b: [], aEvt: false, bEvt: false, chan: "（还没有消息）",
+          cap: "<strong>幕 1 · 初始：</strong>A、B 两条请求各有自己的包裹架（空列表 ack_map）和门铃（未置位的 event_map）；一个共享 listen 协程守着 Detokenizer 回来的通道。",
+        },
+        {
+          a: ["A1"], b: [], aEvt: true, bEvt: false, chan: "UserReply(uid 0) ← ZMQ",
+          cap: "<strong>幕 2 · A1 到达：</strong>listen 从通道取出 UserReply(uid=0)，认出 uid → 追加进 ack_map[0] → 把 event_map[0].set()。橙点只是“敲门”，不带内容。",
+        },
+        {
+          a: [], b: [], aEvt: false, bEvt: false, chan: "（已被 A 取走）",
+          cap: "<strong>幕 3 · A 的协程醒来：</strong>wait() 被唤醒 → clear() 把门铃复位 → 把整个列表接住、换上新的空列表 → 逐条 yield 给调用方（收集器或编码器）。",
+        },
+        {
+          a: [], b: ["B1", "B2"], aEvt: false, bEvt: true, chan: "UserReply(uid 1) ×2 ← ZMQ",
+          cap: "<strong>幕 4 · B1、B2 接连到达：</strong>写进 ack_map[1]，set B 的门铃——A 的包裹架不受影响。uid 就是这么把两家分开的。",
+        },
+        {
+          a: ["A2"], b: ["B1", "B2"], aEvt: true, bEvt: true, chan: "UserReply(uid 0) ← ZMQ",
+          cap: "<strong>幕 5 · A2 在 A 消费期间到达：</strong>写入换上的新空列表，再次 set。连续 set() 只会醒一次——Event 是标志不是计数器，但消息都在列表里，一次醒来全取走。",
+        },
+        {
+          a: [], b: ["B1", "B2"], aEvt: false, bEvt: true, chan: "（A 已取完并退出）",
+          cap: "<strong>幕 6 · A 收到 finished=True：</strong>取完 break 退出循环。源码把删除 ack_map/event_map 的语句放在循环之后——它执行吗？07 节揭晓这个清理缺口。",
+        },
+      ];
+      const bufRows = $("#bufRows");
+      const bufCap = $("#bufCap");
+      const bufChan = $("#bufChan");
+      function renderBuf(idx) {
+        if (!bufRows) return;
+        const sc = BUF[idx];
+        const lane = (who, uid, cells, evt) => `
+          <div class="req-row">
+            <span class="rl">${who} · uid ${uid}</span>
+            <span class="pblk sys" style="background:#fff;border:1px dashed #c5cad0;color:#98a1ab">ack_map[${uid}] ${cells.length ? "" : "（空）"}</span>
+            ${cells.map((c) => `<span class="pblk sys">${c}</span>`).join("")}
+            <span class="buf-evt"><span class="evt-dot ${evt ? "on" : ""}"></span>event_map[${uid}]</span>
+          </div>`;
+        bufRows.innerHTML = lane("A", 0, sc.a, sc.aEvt) + lane("B", 1, sc.b, sc.bEvt);
+        if (bufChan) bufChan.textContent = sc.chan;
+        if (bufCap) bufCap.innerHTML = sc.cap;
+      }
+      makeStepper({ prevId: "#bufPrev", nextId: "#bufNext", resetId: "#bufReset", noId: "#bufStepNo", total: BUF.length, onStep: renderBuf });
+      /* ============================================================
+         06 · 流式 vs 非流式时间线（图 5.2 交互化 · 示意数据）
+      ============================================================ */
+      const TTFT = 0.35, TPOT = 0.04, NTOK = 128;
+      const TOTAL = TTFT + NTOK * TPOT;        // 5.47 s
+      const FIRST_ST = TTFT + TPOT;            // 0.39 s
+      const tlNon = $("#tlNon");
+      const tlStr = $("#tlStr");
+      const tlPlay = $("#tlPlay");
+      const tlDots = $("#tlDots");
+      const tlReadout = $("#tlReadout");
+      const tlCap = $("#tlCap");
+      let tlMode = "non";
+      let tlTimer = 0;
+      function renderTlStatic() {
+        const first = tlMode === "non" ? TOTAL : FIRST_ST;
+        const all = TOTAL;
+        $("#barFirst").style.width = `${(first / TOTAL * 100).toFixed(1)}%`;
+        $("#barAll").style.width = `${(all / TOTAL * 100).toFixed(1)}%`;
+        $("#pctFirst").textContent = `${first.toFixed(2)} s`;
+        $("#pctAll").textContent = `${all.toFixed(2)} s`;
+        const rowFirst = $('.prob-row[data-row="first"]');
+        if (rowFirst) rowFirst.classList.toggle("st", tlMode === "str");
+        if (tlCap) {
+          tlCap.innerHTML = tlMode === "non"
+            ? "<strong>非流式：</strong>生成 128 个 token 期间客户端一直在等；生成结束（示意 ≈5.47 s）才一次性收到完整 JSON——首字等待 ≈ <strong>5.47 s</strong>。"
+            : "<strong>流式：</strong>每生成一段就通过 SSE 推一个数据块；首个数据块 ≈ <strong>0.39 s</strong> 到达（约提前 14 倍看到首字），全部内容仍在 ≈5.47 s 到齐——总时长没变，变的是“何时开始读到”。";
+        }
+      }
+      function buildDots() {
+        if (!tlDots) return;
+        tlDots.innerHTML = Array.from({ length: 12 }, (_, i) => `<span class="tl-dot" data-i="${i}">${i === 11 ? "完" : i * 12}</span>`).join("");
+      }
+      function stopTl() {
+        if (tlTimer) { window.clearInterval(tlTimer); tlTimer = 0; }
+        if (tlPlay) tlPlay.textContent = "▶ 播放生成过程";
+      }
+      function playTl() {
+        stopTl();
+        buildDots();
+        const dots = $$(".tl-dot", tlDots);
+        let step = 0;
+        const advance = () => {
+          dots.forEach((d, i) => {
+            d.classList.toggle("gen", i <= step);
+            d.classList.toggle("seen", tlMode === "str" ? i <= step : i < step && step === 11 && true && i <= 11);
+          });
+          const gen = Math.round((step + 1) / 12 * NTOK);
+          const seen = tlMode === "str" ? gen : (step === 11 ? NTOK : 0);
+          if (tlReadout) tlReadout.textContent = `示意 · 已生成 ${gen} / ${NTOK} token · 客户端已见 ${seen} token${tlMode === "non" && step < 11 ? "（攒着，还没发）" : ""}`;
+          if (step >= 11) {
+            stopTl();
+            if (tlReadout) tlReadout.textContent += tlMode === "str" ? " → [DONE]" : " → 一次性返回完整 JSON";
+            return;
+          }
+          step += 1;
+        };
+        advance();
+        tlTimer = window.setInterval(advance, 220);
+        if (tlPlay) tlPlay.textContent = "■ 停止播放";
+      }
+      if (tlNon && tlStr) {
+        tlNon.addEventListener("click", () => {
+          tlMode = "non"; stopTl();
+          tlNon.classList.add("active"); tlStr.classList.remove("active");
+          buildDots(); renderTlStatic();
+          if (tlReadout) tlReadout.textContent = "非流式 · 点“播放”看攒齐再发的节奏。";
+        });
+        tlStr.addEventListener("click", () => {
+          tlMode = "str"; stopTl();
+          tlStr.classList.add("active"); tlNon.classList.remove("active");
+          buildDots(); renderTlStatic();
+          if (tlReadout) tlReadout.textContent = "流式 · 点“播放”看边生成边推块的节奏。";
+        });
+        if (tlPlay) tlPlay.addEventListener("click", () => {
+          if (tlTimer) stopTl(); else playTl();
+        });
+        buildDots(); renderTlStatic();
+      }
+      /* ============================================================
+         07 · 取消链路演示
+      ============================================================ */
+      const layChips = () => $$(".lay-chip");
+      const CXL = [
+        { lay: [], cap: "<strong>幕 1 · 用户点停止（或直接关掉网页）：</strong>HTTP 连接断开。只断连接不喊话——后端不知道人走了，可能继续生成、KV Cache 继续占显存。" },
+        { lay: ["api"], cap: "<strong>幕 2 · API Server 发现：</strong>流式循环每写一块前 await request.is_disconnected() 检查断开；Web 服务器取消该连接的异步任务时抛出 CancelledError——两条路汇到同一处。" },
+        { lay: ["api"], cap: "<strong>幕 3 · 前台善后：</strong>捕获后 asyncio.create_task(abort_user(uid)) 起后台任务，再用裸 raise 把取消继续传播。" },
+        { lay: ["api"], cap: "<strong>幕 4 · abort_user：</strong>先固定等 0.1 秒（源码值），删掉 ack_map[uid] / event_map[uid]，再发送 AbortMsg。" },
+        { lay: ["api", "tok", "sched"], cap: "<strong>幕 5 · 消息上路：</strong>Tokenizer 把 AbortMsg 转成 AbortBackendMsg；Scheduler 找到请求（等待队列或运行集合）→ 移除 → 尝试释放资源（KV 按缓存策略处理）。" },
+        { lay: ["api", "tok", "sched"], cap: "<strong>幕 6 · 迟到者处理：</strong>取消后仍可能有已发出的回复到达，listen 发现 uid 不在 ack_map 里，直接忽略。注意：GPU 上已提交的计算不会瞬间消失——“点停止”≠“资源已回收”。" },
+      ];
+      const cxlCap = $("#cxlCap");
+      function renderCxl(idx) {
+        const on = CXL[idx].lay;
+        layChips().forEach((c) => c.classList.toggle("on", on.includes(c.dataset.lay)));
+        if (cxlCap) cxlCap.innerHTML = CXL[idx].cap;
+      }
+      makeStepper({ prevId: "#cxlPrev", nextId: "#cxlNext", resetId: "#cxlReset", noId: "#cxlStepNo", total: CXL.length, onStep: renderCxl });
+      /* ============================================================
+         08 · 互动自测
+      ============================================================ */
+      const quizData = [
+        {
+          q: "请求体里的 \"messages\" 和 HTTP 层的“请求消息”是什么关系？",
+          options: [
+            "同一个东西，只是写法不同",
+            "不是一回事：messages 是按对话顺序排列的消息列表（含历史与本次提问），多轮对话要客户端自己把历史放进列表",
+            "messages 会让服务端自动记住上一轮对话",
+            "messages 只能放一条消息"
+          ],
+          answer: 1,
+          explain: "messages 是应用层的对话内容列表；HTTP 的“请求消息”是传输层的报文。服务端不会因为上次调用过接口就自动记住那段对话。",
+        },
+        {
+          q: "把同步生成函数放进 async def 路由，为什么仍可能阻塞其他连接？",
+          options: [
+            "async def 需要配合多线程才有效",
+            "因为函数体里没有任何 await：执行期间持续占用当前线程，事件循环无法切换到其他协程",
+            "HTTP/1.1 不支持并发",
+            "因为 FastAPI 解析 JSON 太慢"
+          ],
+          answer: 1,
+          explain: "async 只是声明协程；阻塞与否看有没有让出点。正确做法：耗时工作交给独立后端，在等待消息/网络时 await。",
+        },
+        {
+          q: "只有 asyncio.Event、不要 ack_map 列表，行不行？",
+          options: [
+            "行，Event 里就存着结果",
+            "不行：Event 只能通知“有新结果”，本身不携带数据，协程醒来拿不到内容",
+            "行，只要 set 两次",
+            "不行，因为 Event 不能 clear"
+          ],
+          answer: 1,
+          explain: "Event 是通知标志（set/wait/clear），不是数据容器；反过来只有列表也不行——不会主动唤醒，只能轮询。一个存数据、一个敲门。",
+        },
+        {
+          q: "流式返回改变了什么？",
+          options: [
+            "减少了模型前向次数，所以更快",
+            "只改变结果返回阶段：用户更早看到首字，但前向次数与吞吐不变",
+            "提高了 GPU 利用率",
+            "让 Scheduler 提前结束其他请求"
+          ],
+          answer: 1,
+          explain: "示意账：首字 5.47 s → 0.39 s，全部内容仍在 ≈5.47 s 到齐。流式改善的是首段等待体验，不是计算量。",
+        },
+        {
+          q: "用户中途关掉网页，服务端怎么发现并停止？",
+          options: [
+            "连接断开的瞬间 GPU 立即停止计算",
+            "流式循环里 is_disconnected() 检查 / 任务被取消 → abort_user 删前台状态并发 AbortMsg → Tokenizer 转 AbortBackendMsg → Scheduler 移除并释放——协作式，有延迟",
+            "什么都不用做，断开自动等于取消",
+            "靠客户端发一条“再见”消息"
+          ],
+          answer: 1,
+          explain: "取消要走三层通知，已提交给 GPU 的计算不会瞬间消失，迟到消息靠 uid 不在 ack_map 被丢弃——“点停止”≠“资源已回收”。",
+        },
+        {
+          q: "API Server 同时接收了 10 条请求，能说明什么？",
+          options: [
+            "GPU 正在并行计算这 10 条请求",
+            "只说明它在并发管理 10 项未完成任务；是否同一时刻执行、是否凑成一批，由后端与调度器决定",
+            "说明服务一定比逐条处理快 10 倍",
+            "说明 KV Cache 被复制了 10 份"
+          ],
+          answer: 1,
+          explain: "并发/并行/批处理三件事分属不同层面；HTTP 并发不会自动提高 GPU 利用率——组 batch 是下一章调度器的活。",
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .demobox, .code-panel, .msg-card, .table-wrap, .multi-flow, .pipeline, .formula-card, .quiz-list, .takeaway, figure.course-fig, .logic-note, .note");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .demobox, .code-panel, .msg-card, .formula-card");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

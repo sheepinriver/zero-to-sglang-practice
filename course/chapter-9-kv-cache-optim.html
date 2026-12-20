@@ -1,0 +1,1968 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 9 章 KV Cache 优化 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.07); } }
+    @keyframes floatRing { from { transform: translate3d(0, -8px, 0) scale(1); } to { transform: translate3d(0, 10px, 0) scale(1.03); } }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    main > .note { margin: 16px 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    /* ---------- Tables / matrices ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    .matrix-panel { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .matrix-title { margin-bottom: 12px; color: #5b5f64; font-size: .86rem; }
+    .mini-mx { display: inline-grid; gap: 6px; margin: 4px 0; font-family: var(--mono); font-size: .8rem; }
+    .mini-mx .cell { min-width: 62px; padding: 7px 9px; text-align: center; border-radius: 9px; background: #fff; border: 1px solid #d9dde2; color: #2c333c; }
+    .mini-mx .cell.neg { color: #98a0aa; background: #eef0f2; }
+    .mini-mx .cell.hi { background: #dfe7ef; border-color: #b9c7d6; font-weight: 700; }
+    .mini-mx .cell.pop { animation: chipPop .35s ease both; }
+    .mini-mx .rowlab { display: flex; align-items: center; justify-content: flex-end; color: #68707a; font-size: .72rem; padding-right: 2px; font-family: var(--sans); white-space: nowrap; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman", Georgia, serif; font-size: clamp(1.25rem, 2.6vw, 1.8rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    .formula-details { margin: 18px 0 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .formula-details summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-mini { margin: 10px 0; padding: 11px 13px; border-radius: 10px; background: #fff; border: 1px solid #d9dbdf; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: normal; line-height: 1.65; }
+    /* ---------- qa / concept cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Step machine ---------- */
+    .bench { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .hcbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
+    .hcbar .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .bustep { display: none; padding: 18px; margin-top: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .bustep.open { display: block; animation: stepIn .4s cubic-bezier(.2,.8,.2,1) both; }
+    .bustep.done { opacity: .96; }
+    @keyframes stepIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .bustep h3 { font-family: var(--serif); font-size: 1.22rem; margin-bottom: 4px; }
+    .bustep .saw { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: #f2f5f8; border-radius: 0 10px 10px 0; color: #465262; font-size: .88rem; }
+    .bustep .saw strong { color: var(--accent-deep); }
+    .bustep p { color: #5e6671; font-size: .92rem; margin: 8px 0; }
+    /* ---------- Cache grid ---------- */
+    .cachegrid-wrap { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+    .cachegrid { display: grid; grid-template-columns: auto repeat(4, minmax(72px, 1fr)); gap: 6px; min-width: 320px; }
+    .cachegrid.cols7 { grid-template-columns: auto repeat(7, minmax(52px, 1fr)); }
+    .cachegrid .cg-corner { color: #8a919c; font-size: .72rem; display: flex; align-items: center; }
+    .cachegrid .cg-label { color: #5b6572; font-size: .78rem; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; white-space: nowrap; }
+    .cg-col { text-align: center; font-size: .74rem; color: #7a828d; font-family: var(--mono); }
+    .cg-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 11px; border: 1px solid #dfe2e6; background: #f2f3f5; color: #9aa1ab; font-family: var(--mono); font-size: .72rem; transition: background .3s ease, border-color .3s ease, color .3s ease, transform .3s ease, box-shadow .3s ease; }
+    .cg-cell small { font-size: .64rem; color: #a3a9b2; }
+    .cg-cell.k.filled { background: #e3eaf2; border-color: #b9c8da; color: var(--accent-deep); }
+    .cg-cell.v.filled { background: #e9f0eb; border-color: #bfcec4; color: #44584d; }
+    .cg-cell.reading { box-shadow: 0 0 0 3px rgba(75, 97, 120, .28) inset; }
+    .cg-cell.fresh { animation: cellFresh .55s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes cellFresh { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+    @keyframes chipPop { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+    .cachegrid-count { margin-top: 8px; color: var(--muted); font-size: .8rem; }
+    /* ---------- Complexity bench (bars) ---------- */
+    .kb-bars { display: flex; align-items: flex-end; gap: 3px; min-height: 190px; padding: 12px 10px 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow-x: auto; }
+    .kb-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; flex: 1 0 16px; min-width: 16px; }
+    .kb-bar { width: 100%; max-width: 14px; border-radius: 4px 4px 0 0; transition: height .5s cubic-bezier(.2,.8,.2,1); }
+    .kb-bar.nc { background: linear-gradient(180deg, #4d5560, #343b44); }
+    .kb-bar.wc { background: linear-gradient(180deg, #7f9ab6, #5b7794); }
+    .kb-tick { font-family: var(--mono); font-size: .56rem; color: #a3a9b2; margin-top: 4px; }
+    .kb-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; color: #6c7480; font-size: .78rem; }
+    .kb-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+    .kb-read { margin: 12px 0 0; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .kb-read strong { color: var(--accent-deep); }
+    /* ---------- Layer demo ---------- */
+    .ld-layout { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(280px, 1.4fr); gap: 16px; align-items: start; }
+    .ld-stack { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .ld-layer { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #d5dade; border-radius: 12px; background: #f7f8f9; cursor: pointer; text-align: left; font-size: .86rem; transition: border-color .2s ease, background .2s ease, transform .15s ease; }
+    .ld-layer:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .ld-layer.active { border-color: var(--accent-deep); background: var(--blue-soft); }
+    .ld-layer .ld-no { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e4e6ea; color: #4c525b; font-family: var(--mono); font-size: .78rem; }
+    .ld-layer.active .ld-no { background: var(--ink); color: #fff; }
+    .ld-layer b { color: #3d4552; }
+    .ld-detail { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; min-width: 0; }
+    .ld-detail h3 { margin-bottom: 4px; }
+    .ld-detail .ld-shape { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: var(--blue-soft); border: 1px solid #d5dfe9; border-radius: 10px; padding: 9px 11px; margin: 10px 0; overflow-x: auto; white-space: nowrap; }
+    .ld-detail p { color: #5e6671; font-size: .88rem; margin: 8px 0; }
+    /* ---------- KV Buffer demo ---------- */
+    .bd-shape { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dfe9; border-radius: 10px; padding: 10px 12px; margin: 10px 0; overflow-x: auto; white-space: nowrap; }
+    .bd-shape b { color: #17181c; }
+    .bd-grid { display: grid; grid-template-columns: repeat(8, minmax(40px, 1fr)); gap: 6px; margin: 14px 0 6px; }
+    .bd-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 46px; border-radius: 9px; border: 1px solid #dfe2e6; background: #f2f3f5; font-family: var(--mono); font-size: .68rem; color: #9aa1ab; transition: background .3s ease, border-color .3s ease, box-shadow .3s ease, color .3s ease; }
+    .bd-cell small { font-size: .58rem; color: #a8aeb7; }
+    .bd-cell.has { background: #e3eaf2; border-color: #b9c8da; color: var(--accent-deep); }
+    .bd-cell.write { background: #e9f0eb; border-color: #9dbca9; color: #3f5a4d; box-shadow: 0 0 0 3px rgba(95, 116, 106, .25); animation: cellFresh .5s ease both; }
+    .bd-cell.pagebreak { border-left: 3px double #b6bcc4; }
+    .bd-cap { min-height: 2.6em; color: #4d5866; font-size: .88rem; margin: 8px 0 0; }
+    .bd-cap strong { color: var(--accent-deep); }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 16px 0 0; border: 1px solid #cfd4da; border-radius: 16px; background: var(--navy); overflow: hidden; }
+    .cp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03); }
+    .cp-file { font-family: var(--mono); font-size: .8rem; color: #e8ebef; }
+    .cp-file small { color: #8d959f; font-size: .72rem; margin-left: 8px; }
+    .cp-src { color: #8d959f; font-size: .72rem; }
+    .cp-code { margin: 0; padding: 12px 0; overflow-x: auto; font-family: var(--mono); font-size: .78rem; line-height: 1.65; color: #d6dae0; }
+    .cp-code .ln { display: block; min-width: max-content; padding: 0 14px 0 0; }
+    .cp-code .ln i { display: inline-block; width: 34px; padding-right: 12px; text-align: right; color: #5b626c; font-style: normal; user-select: none; }
+    .cp-code .ln.hi { background: rgba(127, 154, 182, .16); box-shadow: inset 3px 0 0 #7f9ab6; }
+    .cp-code .ln.hi i { color: #c5d5e3; }
+    .tok-k { color: #9fb8cf; }
+    .tok-s { color: #b9cfae; }
+    .tok-c { color: #767e88; font-style: italic; }
+    .tok-n { color: #d9b99a; }
+    .tok-f { color: #e4e9f0; }
+    .tok-d { color: #b9a3c9; }
+    .cp-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.02); }
+    .cp-steps .cp-lab { color: #8d959f; font-size: .74rem; }
+    .cp-chip { border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: transparent; color: #c9ced4; font-size: .76rem; padding: 4px 11px; cursor: pointer; transition: background .2s ease, color .2s ease; }
+    .cp-chip:hover { background: rgba(255,255,255,.08); }
+    .cp-chip.active { background: rgba(127, 154, 182, .3); border-color: rgba(159, 184, 207, .5); color: #fff; }
+    .cp-cap { padding: 8px 14px 12px; color: #9aa3ae; font-size: .78rem; border-top: 1px dashed rgba(255,255,255,.08); min-height: 2.2em; }
+    .cp-cap strong { color: #d6dae0; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Concept map ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    /* ============================================================ Design layer ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-lane.recalc .hc-block { background: linear-gradient(180deg, rgba(199, 154, 154, .34), rgba(146, 96, 96, .16)); border-color: rgba(199, 154, 154, .3); animation: hcRecalc 3.6s ease-in-out infinite; }
+    .hc-lane.cached .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
+    @keyframes hcProb { from { width: 34%; } to { width: 74%; } }
+    @keyframes hcPrefillPulse { 0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); } 35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); } }
+    @keyframes hcRecalc { 0%, 100% { background: rgba(178, 128, 128, .12); border-color: rgba(199, 154, 154, .26); } 35%, 58% { background: rgba(199, 154, 154, .42); border-color: rgba(214, 178, 178, .5); } }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (max-width: 860px) {
+      .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+      .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+      .bd-grid { grid-template-columns: repeat(8, minmax(30px, 1fr)); }
+      .cachegrid.cols7 { grid-template-columns: auto repeat(7, minmax(38px, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .calc-layout { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.3fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    @media (max-width: 860px) {
+      .calc-layout, .ld-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+    .cachegrid-wrap { overflow-x: auto; }
+    @media (max-width: 480px) { p .math { white-space: normal; } }
+    .pipeline-step { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 9 章互动精讲</div>
+        <h1>KV Cache 优化：<br><span>把重复的部分砍掉</span></h1>
+        <p class="lead">
+          上一章（第 8 章·前向与生成）的生成循环里，每生成一个 token 都把<strong>完整历史</strong>重新送进模型、全部重算一遍——
+          模型是<strong>无状态</strong>的，算完就忘。这一章把“重复的部分”砍掉：引入
+          <strong>KV Cache</strong>（Key-Value 缓存，把历史 token 在每层注意力里算出的 Key、Value 存下来供后续反复读取），
+          先看清浪费在哪，再算清省了多少，最后走进 mini-sglang 的显存，看这份缓存在代码里怎么写、怎么读、怎么回收。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#bridge">承接上一章</a>
+          <a class="hero-tag" href="#waste">浪费在哪 + 复杂度演示</a>
+          <a class="hero-tag" href="#what-cache">缓存了什么</a>
+          <a class="hero-tag" href="#pd">Prefill / Decode</a>
+          <a class="hero-tag" href="#complexity">O(n²)→O(n) 账本</a>
+          <a class="hero-tag" href="#buffer">KV Buffer 走读</a>
+          <a class="hero-tag" href="#code">加 cache 前后 diff</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">同一段生成 · 两种循环</span>
+          </span>
+          <span class="hc-live"><i></i>Decode 第 t 步</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane recalc">
+            <span class="hc-key">无 Cache</span>
+            <div class="hc-blocks">
+              <span class="hc-block">x₁</span><span class="hc-block">x₂</span><span class="hc-block">y₁</span>
+              <span class="hc-lane-tag">每步全部重新投影：T_t 个 token 重算 K/V</span>
+            </div>
+          </div>
+          <div class="hc-lane cached">
+            <span class="hc-key">有 Cache</span>
+            <div class="hc-blocks">
+              <span class="hc-block">x₁</span><span class="hc-block">x₂</span>
+              <span class="hc-lane-tag">Prefill 一次算完写入 → 之后每步只算 1 个新 token</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">重算量</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>Σ T_t → p+n</b>
+          </div>
+          <p class="hc-lane-note">
+            Prefill＝整段输入一次算完，Decode＝一次吐一个 token（01 节展开）；记号 p＝prompt 长度、n＝生成 token 数。
+            同样生成 n 个 token：无 Cache 的历史 K/V 投影总量是 Σ(p+t) = O(n²)；有 Cache 降到 p+n = O(n)。02 节可拖滑杆逐点看这笔账。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>只缓存 K/V</strong> Q 用完即弃</span>
+          <span><strong>按层存</strong> 每层各一份</span>
+        </div>
+        <p class="hc-takeaway">
+          这里的 n、p、T 记号与公式取自上游原文 §4（Part II 第 4 章）；O(·) 是大 O 记号——规模翻倍时工作量怎么涨的记法，01 节展开。账面数字是按公式逐点复算的工作量计数，非实测耗时。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">问题</span>
+      <a href="#bridge"><span class="num">01</span>上一章欠的账</a>
+      <a href="#waste"><span class="num">02</span>浪费在哪</a>
+      <span class="toc-group">方案</span>
+      <a href="#what-cache"><span class="num">03</span>缓存了什么</a>
+      <a href="#pd"><span class="num">04</span>Prefill / Decode</a>
+      <a href="#complexity"><span class="num">05</span>O(n²)→O(n)</a>
+      <span class="toc-group">落地</span>
+      <a href="#buffer"><span class="num">06</span>KV Buffer</a>
+      <a href="#code"><span class="num">07</span>代码走读</a>
+      <span class="toc-group">检验</span>
+      <a href="#tree"><span class="num">08</span>概念树</a>
+      <a href="#quiz"><span class="num">09</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页对应 DataWhale zero-to-sglang Part II 第 4 章，依据两份上游原文改编：
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">主文《第 4 章 KV Cache 优化》</a>
+      与
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">《第 4 章 KV Cache 优化（代码走读）》</a>，
+      关键公式、示例、测试题全部保留，出处随文标注。三条约定：① <strong>数字属性</strong>——标“原文”的是课程给定值；标“示意”的是为演示构造的续算或设定；复杂度演示里的数字是按原文公式<strong>逐点精算</strong>的工作量计数（算术真实，但单位是“token 投影次数 / 矩阵元素个数”，不是实测耗时）。② <strong>记号口径</strong>——跟随原文 §4：prompt 长度记 <span class="math">p</span>、生成 <span class="math">n</span> 个新 token、第 <span class="math">t</span> 步序列总长 <span class="math">T<sub>t</sub> = p + t</span>；忽略层数、维度等常数因子。③ <strong>伪代码声明</strong>——07 节“加 cache 前后”的 generate 两版是按原文 §2 流程整理的教学伪代码（示意），mini-sglang 真实代码均逐行取自上游代码走读原文。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 8 章：生成循环每步都在全量重算，欠下了什么账。
+      <br><strong>02</strong> 把浪费拆开看：历史 K/V 反复投影、注意力矩阵反复重算（图 1–4）＋可拖滑杆的复杂度演示。
+      <br><strong>03</strong> 缓存的对象到底是谁：只要 K/V、只要每层一份——五个常见误解逐个排掉（图 5–6）。
+      <br><strong>04</strong> Prefill 与 Decode 怎么分工读写这份缓存（图 7）＋两阶段演示。
+      <br><strong>05</strong> 复杂度账本：四个口径一张表，“从 O(n²) 到 O(n)”的准确含义。
+      <br><strong>06–07</strong> 落到显存与代码：KV Buffer 的存放与读取路径（图 8）、加 cache 前后两个 generate 的 diff、mini-sglang 的写入/读取/回收链路。
+      <br><strong>08–09</strong> 概念树与自测（原文主文 §5.2 四题＋代码走读 §6.2 三题参考答案）。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapter 8</div>
+        <h2>上一章每步都在全量重算——这一章把“重复的部分”砍掉</h2>
+        <p class="lead-copy">
+          第 8 章（<a class="inline-link" href="chapter-8-forward-generation.html">前向与生成</a>）把自回归生成拆成了
+          <strong>Prefill</strong>（预填充：把整段输入一次性并行算完的阶段）与
+          <strong>Decode</strong>（解码：一次只生成一个新 token 的循环阶段）两步走——两个词第 2 章的
+          <a class="inline-link" href="chapter-2-inference-intro.html#lifecycle">Prefill/Decode 慢动作</a>里首次登场，第 4 章课件又用
+          <a class="inline-link" href="chapter-4-kv-cache.html#prefill">手算器</a>逐格算过。但那条循环有一个没点破的代价：<strong>每一步都把完整历史重新送进模型</strong>。本章解释推理系统最基础也最关键的一项优化：KV Cache。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话（原文开篇）：</strong>KV Cache 通过保存历史 token 在每层注意力中的 Key 和 Value，避免 Decode 阶段反复计算已经得到的结果，<strong>使长序列生成成为可能</strong>。
+      </div>
+      <h3 class="section-subhead">先补两个本章反复出现的记号</h3>
+      <div class="grid-2">
+        <div class="qa-card">
+          <h3>大 O 记号：O(n²)、O(n) 在说什么</h3>
+          <p>
+            <strong>复杂度</strong>（complexity，计算量随规模增长的趋势）用<strong>大 O 记号</strong>（Big-O notation）表示——它回答一个问题：<strong>规模翻倍时，工作量怎么涨？</strong>
+            <span class="math">O(n)</span>：工作量与 n 成正比，n 翻倍工作量约翻倍；
+            <span class="math">O(n²)</span>：n 翻倍工作量约翻 4 倍；<span class="math">O(n³)</span>：约翻 8 倍。
+            大 O 只看增长趋势、忽略常数因子——所以“忽略层数 L、隐藏维度 d，只看 token 数量”的简化是它的本职（原文 §4 开头正是这么做的）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>投影：K、V 是怎么“算出来”的</h3>
+          <p>
+            <strong>投影</strong>（projection）：把每个 token 的隐藏向量 <span class="math">x</span> 乘上一个可学习的权重矩阵，得到另一种表示，例如
+            <span class="math">K = x·W<sub>K</sub></span>。第 1 章 <a class="inline-link" href="chapter-1-llm-intro.html#qkv">Q/K/V 的分工</a>讲过三套矩阵各司其职；
+            本章反复出现的“K/V 投影”，指的就是“用 W<sub>K</sub>、W<sub>V</sub> 把历史 token 变换出 Key/Value”这一步乘法——缓存省掉的正是这份重复乘法。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li><strong>解释无 KV Cache 时重复计算的根源</strong>：从自回归生成的循环出发，说明为什么每一步都要把完整历史重新送进模型，历史 token 的 K/V 为什么被反复投影、重新参与注意力计算。</li>
+        <li><strong>描述 KV Cache 的核心思想与缓存对象</strong>：说清楚缓存的是每层 self-attention 中历史 token 经过 K/V 线性投影后的张量，而不是 Query、attention 矩阵、logits 或完整 hidden state。</li>
+        <li><strong>推导复杂度收益</strong>：从 K/V 投影与注意力矩阵两个口径，推出无 Cache 的 <span class="math">O(n²)</span> 与 <span class="math">O(n³)</span>、有 Cache 后 K/V 投影降到 <span class="math">O(n)</span>、单步注意力从 <span class="math">O(T²)</span> 降到 <span class="math">O(T)</span>。</li>
+        <li><strong>区分 Prefill 与 Decode</strong>：Prefill 一次性算完并写入 prompt 全部 K/V；Decode 每步只算一个新 token 的 K/V 并追加进缓存。</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>看问题</strong>无 Cache：历史每步重算（01–02 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>定对象</strong>缓存 = 每层一份 K/V（03 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>分阶段</strong>Prefill 写入 / Decode 追加（04 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>算收益</strong>四个口径的复杂度账（05 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>看落地</strong>KV Buffer 与读写回收链路（06–07 节）</div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/4-1-%E6%97%A0KVCache%E7%94%9F%E6%88%90%E5%BE%AA%E7%8E%AF.png" alt="图 1 无 KV Cache 的生成循环" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-1-无KVCache生成循环.png</code> 有原图。要点：每一步都把“prompt + 已生成部分”整个重新送入模型，只有最后一个位置的 logits 被用上。</div>
+        <figcaption>图 1 · 无 KV Cache 的生成循环。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §2.1</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>上一章的生成循环是“无状态”的——每步全量重算；本章的 KV Cache 就是给这个循环外挂一份记忆，把重复的部分砍掉。</div>
+    </section>
+    <!-- ==================== 02 · waste ==================== -->
+    <section class="lesson" id="waste">
+      <div class="section-head">
+        <div class="section-index">02 · Where the waste is</div>
+        <h2>浪费在哪：历史 K/V 被反复投影，注意力矩阵被反复重算</h2>
+        <p class="lead-copy">
+          无 Cache 的生成循环（原文 §2.1）：假设 prompt 是 <span class="math">x₁, x₂, …, x<sub>p</sub></span>，要生成 <span class="math">n</span> 个新 token——
+          第一步把整个 prompt 送入模型得 <span class="math">y₁</span>；第二步把 prompt 和 <span class="math">y₁</span> 拼起来再送入得 <span class="math">y₂</span>……每一步输入都长一截。
+          模型返回所有位置的 <strong>logits</strong>（未归一化的打分向量，softmax 后变成“下一个 token”的概率分布），但只有最后一个位置有用——因为只有它代表“下一个 token”的预测。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>模型 forward 是<strong>无状态</strong>的——给它什么输入，它就从头算什么。历史 token 的 Key/Value 明明没变，却因为没被保存，每一步都要重新投影、重新参与注意力。<strong>这就是重复劳动。</strong>
+      </div>
+      <h3 class="section-subhead">单步内部：浪费发生的两个位置（原文 §2.2）</h3>
+      <p>
+        设第 <span class="math">t</span> 步输入序列长度为 <span class="math">T</span>（本章的<strong>序列长度记号</strong>：<span class="math">T</span> 指当前输入里的 token 个数），形状
+        <span class="math">B × T</span>（<strong>batch</strong>，批大小：一次同时处理的请求数；<span class="math">B</span> 就是并发请求数）。经过 embedding（embedding：把 token id 查表映射成向量，第 1 章
+        <a class="inline-link" href="chapter-1-llm-intro.html#example">讲过</a>）后张量变成 <span class="math">B × T × C</span>（C 是隐藏维度），然后逐层过 Transformer Block。
+      </p>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>浪费点一 · 所有历史 token 重新做 Q/K/V 投影</h3>
+          <p>
+            注意力层先对<strong>全部 <span class="math">T</span> 个位置</strong>做线性投影，得到 Query、Key、Value，形状都是
+            <span class="math">B × H × T × D</span>（<span class="math">H</span> 是注意力头数，<span class="math">D</span> 是每头维度）。
+            <span class="math">T</span> 是完整历史长度——所以前 <span class="math">T−1</span> 个 token 的 K/V 被重新投影了一遍，而它们在第 <span class="math">t−1</span> 步已经算过、且数值一个都没变。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>浪费点二 · T×T 注意力矩阵整体重算</h3>
+          <p>
+            接着算注意力分数：Query 与 Key 的转置相乘、除以 <span class="math">√D</span>，得到 <span class="math">B × H × T × T</span> 的矩阵——每个元素是某个 query 位置与某个 key 位置的关联强度。
+            再加因果 mask（第 <span class="math">i</span> 个 query 只能看位置 <span class="math">j ≤ i</span>，不能偷看未来）、softmax、与 Value 相乘，最后过输出投影、残差、LayerNorm、MLP 进入下一层。
+            明明只缺最后一行，却把整个 <span class="math">T×T</span> 从头算了一遍。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/4-2-%E5%8E%86%E5%8F%B2KV%E9%87%8D%E5%A4%8D%E6%8A%95%E5%BD%B1.png" alt="图 2 历史 K/V 的重复投影" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-2-历史KV重复投影.png</code> 有原图。要点：第 t 步输入长 T，前 T−1 个 token 的 K/V 上一步刚算过，这一步又被重新投影。</div>
+        <figcaption>图 2 · 历史 K/V 的重复投影。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §2.2</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">一个 4 步的小例子：从 [x₁, x₂] 到 [x₁, x₂, y₁, y₂, y₃]（原文 §2.3）</h3>
+      <p>prompt 只有 <span class="math">x₁</span>、<span class="math">x₂</span> 两个 token，要生成 3 个新 token：</p>
+      <div class="table-wrap">
+        <table aria-label="无 KV Cache 生成示例逐步对照">
+          <thead>
+            <tr><th>步骤</th><th>送入模型的输入</th><th>长度 T</th><th>注意力矩阵</th><th>这步重新投影的 K/V</th><th>输出</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>第 1 步</td><td>[x₁, x₂]</td><td>2</td><td>2×2</td><td>x₁、x₂ <span class="small-tag">首次算，合理</span></td><td>y₁</td></tr>
+            <tr><td>第 2 步</td><td>[x₁, x₂, y₁]</td><td>3</td><td>3×3</td><td>x₁、x₂、y₁ <span class="small-tag">x₁x₂ 是重算</span></td><td>y₂</td></tr>
+            <tr><td>第 3 步</td><td>[x₁, x₂, y₁, y₂]</td><td>4</td><td>4×4</td><td>x₁、x₂、y₁、y₂ <span class="small-tag">3 个是重算</span></td><td>y₃</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        可以看到：<span class="math">x₁</span>、<span class="math">x₂</span> 的 K/V 第 1 步已算过，第 2、3 步又各算一遍；<span class="math">y₁</span> 的 K/V 第 2 步算过，第 3 步又算了一遍。
+        每一步的输入都在变长，每一步的注意力矩阵都从 <span class="math">T×T</span> 重新计算，<strong>历史 token 的 K/V 从未被复用</strong>。
+      </p>
+      <figure class="course-fig">
+        <img src="images/4-3-%E6%97%A0KVCache%E7%A4%BA%E4%BE%8B.png" alt="图 3 无 KV Cache 的生成示例" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-3-无KVCache示例.png</code> 有原图。要点：输入长度 2→3→4，注意力矩阵 2×2→3×3→4×4，历史 K/V 逐步重复投影。</div>
+        <figcaption>图 3 · 无 KV Cache 的生成示例。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §2.3</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">重复量级：O(n²) 还是 O(n³)？（原文 §2.4）</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>口径一 · 只看历史 token 的 K/V 投影</h3>
+          <p>
+            第 1 步算 1 个 token 的 K/V，第 2 步 2 个，第 3 步 3 个……第 <span class="math">n</span> 步 <span class="math">n</span> 个，总重复构造量
+            <span class="math">1+2+3+⋯+n = O(n²)</span>——这就是很多人说“无 KV Cache 是 <span class="math">O(n²)</span>”的来源之一（一般指时间复杂度）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>口径二 · 每步完整 QKᵀ 矩阵元素总数</h3>
+          <p>
+            第 <span class="math">t</span> 步的矩阵是 <span class="math">t×t</span>，累计 <span class="math">1²+2²+⋯+n² = O(n³)</span>。
+            不同口径会看到 <span class="math">O(n²)</span> 或 <span class="math">O(n³)</span> 两种说法。通常标题里的“从 <span class="math">O(n²)</span> 到 <span class="math">O(n)</span>”，强调的是 decode 单步不再重算完整历史——当前 query 只查历史 cache，单步注意力从 <span class="math">T×T</span> 变成 <span class="math">1×T</span>。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/4-4-%E9%87%8D%E5%A4%8D%E8%AE%A1%E7%AE%97%E5%A4%8D%E6%9D%82%E5%BA%A6.png" alt="图 4 重复计算的复杂度" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-4-重复计算复杂度.png</code> 有原图。要点：K/V 投影口径 Σt = O(n²)，注意力矩阵口径 Σt² = O(n³)。</div>
+        <figcaption>图 4 · 重复计算的复杂度。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §2.4</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead" id="work-calculator">交互 · 把这笔账逐点算出来</h3>
+      <p>
+        下面的演示按原文 §4 的记号（prompt 长 <span class="math">p</span>、生成 <span class="math">n</span> 个、第 <span class="math">t</span> 步长 <span class="math">T<sub>t</sub> = p + t</span>），
+        对每个 decode 步逐点精算两种工作量：<strong>K/V 投影口径</strong>（无 Cache 每步投影 <span class="math">T<sub>t</sub></span> 个 token，有 Cache 每步只投影 1 个新 token）与
+        <strong>注意力矩阵口径</strong>（无 Cache 每步 <span class="math">T<sub>t</sub>²</span> 个元素，有 Cache 每步 1 行 × <span class="math">T<sub>t</sub></span>）。
+        数字是公式精算的工作量计数（真实算术，非实测耗时；不含 kernel 常数，故标<strong>示意口径</strong>）。
+      </p>
+      <div class="bench">
+        <div class="hcbar">
+          <strong>重复计算演示器</strong>
+          <span class="hint">拖滑杆，每个 decode 步的柱子即时重算</span>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row">
+              <label><span>prompt 长度 p（token）</span><output id="kbPOut">2</output></label>
+              <input type="range" id="kbP" min="0" max="32" step="1" value="2">
+            </div>
+            <div class="slider-row">
+              <label><span>生成 token 数 n</span><output id="kbNOut">8</output></label>
+              <input type="range" id="kbN" min="4" max="64" step="1" value="8">
+            </div>
+            <div class="chip-row" id="kbPresets">
+              <button class="chip active" type="button" data-p="2" data-n="8">原文小例 p=2</button>
+              <button class="chip" type="button" data-p="8" data-n="16">p=8, n=16</button>
+              <button class="chip" type="button" data-p="0" data-n="32">纯生成 p=0</button>
+              <button class="chip" type="button" data-p="32" data-n="64">长 prompt</button>
+            </div>
+            <p class="hint" style="margin:0">p=0 时退化为原文 §2.4 的 Σt 与 Σt²；p&gt;0 时按 §4 的 Σ(p+t) 与 Σ(p+t)² 计。</p>
+          </div>
+          <div>
+            <div class="kb-bars" id="kbBars" role="img" aria-label="每个 decode 步两种方案的计算量柱状图"></div>
+            <div class="kb-legend">
+              <span><i style="background:#4d5560"></i>无 Cache：本步工作量</span>
+              <span><i style="background:#7f9ab6"></i>有 Cache：本步工作量</span>
+              <span class="hint">横轴 = 第几个 decode 步 t</span>
+            </div>
+            <div class="kpi-row" style="margin-top:12px">
+              <div class="kpi"><div class="k-label">K/V 投影口径 · 生成 n 步累计</div><div class="k-value" id="kbKvSum">—</div><div class="k-sub" id="kbKvRatio">—</div></div>
+              <div class="kpi"><div class="k-label">注意力矩阵口径 · 生成 n 步累计</div><div class="k-value" id="kbAttnSum">—</div><div class="k-sub" id="kbAttnRatio">—</div></div>
+            </div>
+            <p class="kb-read" id="kbRead">—</p>
+          </div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>浪费有两个位置——历史 K/V 反复投影（Σ T<sub>t</sub> = O(n²)）、完整注意力矩阵反复重算（Σ T<sub>t</sub>² = O(n³)）；根子是同一个：K/V 没被保存下来。</div>
+    </section>
+    <!-- ==================== 03 · what-cache ==================== -->
+    <section class="lesson" id="what-cache">
+      <div class="section-head">
+        <div class="section-index">03 · What gets cached</div>
+        <h2>KV Cache 到底缓存了什么：只要 K/V，只要每层一份</h2>
+        <p class="lead-copy">
+          原文 §3 给出定义（细节版见 Part I 第 4 章，本课件的 <a class="inline-link" href="chapter-4-kv-cache.html#why-kv">“为何只存 K/V”</a>一节已手算验证过）：
+          <strong>KV Cache 缓存的是自回归生成过程中、每一层 self-attention 里所有历史 token 经过 Key/Value 线性投影后得到的 K 和 V 张量</strong>。
+          它不缓存 Query，不缓存原始 token，也不缓存 logits。它的作用是让当前 token 只计算自己的 Query，然后直接查询历史 token 已经算好的 Key/Value。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>缓存的对象只有两个——每层注意力里的 <strong>Key</strong> 和 <strong>Value</strong>；Query 用完即弃，attention 矩阵、logits、hidden state 都不是缓存对象。
+      </div>
+      <figure class="course-fig">
+        <img src="images/4-5-KVCache%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.png" alt="图 5 KV Cache 工作原理" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-5-KVCache工作原理.png</code> 有原图。要点：新 token 只算自己的 q/k/v，k/v 追加进缓存，q 拿去查历史 K/V。</div>
+        <figcaption>图 5 · KV Cache 工作原理。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §3</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">五个常见误解，逐个排掉（原文 §3.1）</h3>
+      <div class="table-wrap">
+        <table aria-label="KV Cache 常见误解对照">
+          <thead>
+            <tr><th>常见误解</th><th>事实</th><th>为什么</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>“缓存的是整个序列的 hidden state”</td><td>缓存的是<strong>每层注意力内部</strong>的 Key、Value 投影结果</td><td>hidden state 是逐层变换的中间量，注意力真正反复读取的只有这一层内部的 K/V</td></tr>
+            <tr><td>“所有层共享一份缓存”</td><td><strong>每一层都有自己的 K/V cache</strong></td><td>每层的 W<sub>K</sub>、W<sub>V</sub> 权重不同，投影结果互不相同（第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#why-kv">已验证</a>）</td></tr>
+            <tr><td>“缓存 attention 矩阵”</td><td>注意力权重每步<strong>临时算出</strong>，不保存</td><td>历史 token 的权重会随每个新 query 变化，不存在“一份固定的权重”可存</td></tr>
+            <tr><td>“缓存 logits”</td><td>logits 只在最后一层产生，仅用于当前步采样</td><td>它是输出端的一次性产物，与逐层注意力无关</td></tr>
+            <tr><td>“只缓存最后一层”</td><td>恰恰相反，<strong>每层 self-attention 都需要自己的 K/V cache</strong></td><td>第 ℓ 层的注意力只能用第 ℓ 层的缓存，缺任何一层都得不到正确输出</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文补充</span>
+        <p>如果使用 RoPE（Rotary Position Embedding，旋转位置编码：把位置信息以旋转变换的方式注入向量），Key 通常在<strong>应用旋转位置编码之后</strong>被缓存；Query 在当前步应用旋转后使用；Value 一般不做位置旋转。</p>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>缓存的本质：外挂记忆，不改 forward</h3>
+          <p>
+            KV Cache 的本质，是把历史 token 在各层注意力中的 Key/Value <strong>保存下来</strong>，避免每一步重新计算完整历史。模型 forward 仍然是无状态的，但推理系统可以通过外部缓存把历史结果复用起来。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>单步计算从此变成什么样</h3>
+          <p>
+            没有 KV Cache 时，第 <span class="math">t</span> 步要重新计算 1 到 <span class="math">t</span> 所有 token 的 K/V；有 KV Cache 后，第 <span class="math">t</span> 步只算当前 token 的 K/V 然后追加。
+            <strong>单步注意力从 <span class="math">T×T</span> 降为 <span class="math">1×T</span></strong>——这就是 KV Cache 最核心的优化思想。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">交互 · 每层各存一份：分层 KVCache 面板</h3>
+      <p>
+        点下面任意一层，看它的 K/V 形状与来源。层内形状取一个示意的迷你模型（4 层、KV 头数 <span class="math">n<sub>kv</sub></span>=2、每头维度 <span class="math">d<sub>h</sub></span>=4），
+        真实模型是几十层、每层上百维，结构完全同理。
+      </p>
+      <div class="bench">
+        <div class="hcbar">
+          <strong>分层 KVCache 面板</strong>
+          <span class="hint">点层查看 · 层数与维度为示意（对应图 6 的分层结构）</span>
+        </div>
+        <div class="ld-layout">
+          <div class="ld-stack" id="ldStack" role="tablist" aria-label="层选择"></div>
+          <div class="ld-detail" id="ldDetail" aria-live="polite"></div>
+        </div>
+        <p class="hint" style="margin:10px 0 0">
+          层间“示意首元素”只用于表达各层数值互不相同，是构造示意，不是任何真实模型的权重输出；形状与“每层各 32 B/token”是按 2(K/V)×n<sub>kv</sub>×d<sub>h</sub>×2 字节精算的。
+        </p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/4-6-%E5%88%86%E5%B1%82KVCache.png" alt="图 6 分层 KVCache" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-6-分层KVCache.png</code> 有原图。要点：缓存按 Transformer 层分层，每层各存一份该层的 (K, V)。</div>
+        <figcaption>图 6 · 分层 KVCache。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §3</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>缓存对象 = 每层一份的 Key + Value 投影结果；Q 阅后即焚、attention 矩阵临时算、logits 一次性——这四样都不进缓存。</div>
+    </section>
+    <!-- ==================== 04 · prefill / decode ==================== -->
+    <section class="lesson" id="pd">
+      <div class="section-head">
+        <div class="section-index">04 · Two stages</div>
+        <h2>Prefill 与 Decode：一份缓存的两种读写方式</h2>
+        <p class="lead-copy">
+          有 KV Cache 后，生成分为两个阶段（原文 §4.2）：Prefill 把 prompt <strong>一次性送入模型</strong>，算出所有 prompt token 的 K/V 并写入缓存；
+          之后进入 Decode，<strong>每一步只输入一个新 token</strong>——算出它的 <span class="math">q<sub>t</sub>, k<sub>t</sub>, v<sub>t</sub></span>，K/V 追加进缓存，q 拿去查全部历史 K/V。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>Prefill 是“批量建库”（一次写入 <span class="math">p</span> 份 K/V），Decode 是“逐笔记账 + 随时查账”（每步追加 1 份、读取全部 <span class="math">T<sub>t</sub></span> 份）。
+      </div>
+      <div class="grid-2">
+        <div class="qa-card">
+          <h3>Prefill · 一次写入</h3>
+          <p>
+            整段 prompt 并行前向：每层对全部 <span class="math">p</span> 个位置算 Q/K/V（这步省不掉，prompt 的 K/V 总得有人算第一遍），
+            注意力是 <span class="math">p×p</span> 的整段并行；算完把各层 K/V 全部写入缓存。只有最后一个位置的 logits 被用于采样第一个新 token。
+            第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#prefill">Prefill 手算器</a>逐格演示过这条链路。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Decode · 每步追加 + 读取</h3>
+          <p>
+            第 <span class="math">t</span> 步只算当前 token 的 <span class="math">q<sub>t</sub>, k<sub>t</sub>, v<sub>t</sub></span>：K/V 投影只作用在 1 个 token 上（复杂度 <span class="math">O(1)</span>），
+            新 k/v <strong>追加</strong>进缓存，新 q 与历史长度 <span class="math">T<sub>t</sub></span> 的全部 Key 做注意力（<span class="math">O(T<sub>t</sub>)</span>）、对全部 Value 加权。
+            第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#decode">Decode 手算器</a>把缓存从 3 格长到 4 格的全过程逐格算过；07 节看 mini-sglang 的代码版。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/4-7-Prefill%E4%B8%8EDecode%E6%B5%81%E7%A8%8B.png" alt="图 7 Prefill 与 Decode 流程" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-7-Prefill与Decode流程.png</code> 有原图。要点：Prefill 一次算完 prompt 的 K/V 写入缓存；Decode 每步 1 个新 token，追加 K/V、读取全部历史。</div>
+        <figcaption>图 7 · Prefill 与 Decode 流程。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §4.2</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">交互 · 两阶段演示：缓存格子怎么长起来</h3>
+      <p>
+        还是第 4 章那句话 “I love AI”（3 个 prompt token）。先点“Prefill 一次写入”看 3 格同时落地；再连点“Decode 一步”看每步只追加 1 格、同时读取全部历史。
+        每一步都给出“无 Cache 本来要算多少”的对照。
+      </p>
+      <div class="bench">
+        <div class="hcbar">
+          <button class="btn" type="button" id="pdReset">重置</button>
+          <button class="btn primary" type="button" id="pdPrefill">① Prefill 一次写入</button>
+          <button class="btn" type="button" id="pdDecode">② Decode 一步 →</button>
+          <span class="stepno" id="pdPhase">等待 Prefill</span>
+        </div>
+        <div class="cachegrid-wrap">
+          <div class="cachegrid cols7" id="pdGrid" role="img" aria-label="Prefill 与 Decode 阶段的 KV 缓存网格"></div>
+          <div style="min-width:220px">
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">本步算 K/V 的 token 数</div><div class="k-value" id="pdWriteN">—</div><div class="k-sub" id="pdWriteSub">先做 Prefill</div></div>
+              <div class="kpi"><div class="k-label">本步读取的 K/V 格数</div><div class="k-value" id="pdReadN">—</div><div class="k-sub" id="pdReadSub">Prefill 建库后才开始读</div></div>
+            </div>
+            <p class="kb-read" id="pdCompare">—</p>
+            <p class="cachegrid-count" id="pdCount">—</p>
+          </div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>Prefill 建库（写 p 份）、Decode 记账（每步写 1 份、读 T<sub>t</sub> 份）；两阶段合起来，历史 K/V 只算一次。</div>
+    </section>
+    <!-- ==================== 05 · complexity ==================== -->
+    <section class="lesson" id="complexity">
+      <div class="section-head">
+        <div class="section-index">05 · The complexity ledger</div>
+        <h2>复杂度账本：从 O(n²) 到 O(n)，到底指哪部分</h2>
+        <p class="lead-copy">
+          这一节只关注<strong>序列长度</strong>带来的复杂度变化（原文 §4）：为简化，忽略层数 <span class="math">L</span>、隐藏维度 <span class="math">d</span>、头数 <span class="math">H</span> 等常数，只看 token 数量对计算量的影响。
+          设 prompt 长度为 <span class="math">p</span>，生成 <span class="math">n</span> 个新 token，第 <span class="math">t</span> 个 decode 步时序列总长 <span class="math">T<sub>t</sub> = p + t</span>。
+          为突出主要矛盾，假设 <span class="math">p</span> 固定、<span class="math">n</span> 为主要变量，因此 <span class="math">T<sub>t</sub></span> 与 <span class="math">n</span> 同阶。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>“从 O(n²) 到 O(n)”说的是<strong>被缓存消除的那部分重复 K/V 投影</strong>：<span class="math">Σ T<sub>t</sub> → n</span>；
+        而 Decode 逐 token 查询历史带来的<strong>累计注意力</strong>仍然是 <span class="math">O(n²)</span>——两个结论并不矛盾，口径不同。
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">无 KV Cache（原文 §4.1）</div>
+        <div class="formula">
+          K/V 投影：Σ<sub>t=1..n</sub> O(T<sub>t</sub>) = O(np + n(n+1)/2) = O(n<sup>2</sup>)<span class="f-mut">；　注意力：Σ T<sub>t</sub><sup>2</sup> = O(n<sup>3</sup>)，单步 O(T<sub>t</sub><sup>2</sup>)</span>
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>Σ (p+t)</b>第 t 步必须把完整历史重新送入模型，全部 T<sub>t</sub> 个 token 重新做 Q/K/V 投影——历史 K/V 本可复用，却每步重投影。</div>
+          <div class="annotation"><b>O(n²)</b>n·p 与 n(n+1)/2 两项相加，n 是主导项，故总量级 O(n²)。p=0 时退化为 1+2+⋯+n。</div>
+          <div class="annotation"><b>Σ T<sub>t</sub>²</b>第 t 步注意力矩阵 T<sub>t</sub>×T<sub>t</sub>，元素数 (p+t)²，累计是 O(n³)。</div>
+          <div class="annotation"><b>单步 O(T<sub>t</sub>²)</b>哪怕只看一步，完整注意力的元素量也是平方级。</div>
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">有 KV Cache（原文 §4.2）</div>
+        <div class="formula">
+          Decode 每步 K/V 投影 O(1)，累计 Σ 1 = O(n)<span class="f-mut">；　每步注意力 O(T<sub>t</sub>)，累计 O(n<sup>2</sup>), 单步从 O(T²) 降为 O(T)</span>
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>Prefill 先行</b>prompt 一次性送入，全部 K/V 写入缓存；这步本身是 O(p) 投影 + O(p²) 注意力（原文 §4.5）。</div>
+          <div class="annotation"><b>每步 O(1)</b>第 t 步只算当前 token 的 q<sub>t</sub>, k<sub>t</sub>, v<sub>t</sub>，K/V 投影只作用在 1 个 token 上。</div>
+          <div class="annotation"><b>每步 O(T<sub>t</sub>)</b>当前 query 要查询全部历史 Key 缓存（长度 T<sub>t</sub>），所以注意力向量长度是 T<sub>t</sub>——历史交互省不掉。</div>
+          <div class="annotation"><b>累计 O(n²)</b>Σ T<sub>t</sub> = O(n²)：这是“缓存后注意力仍然平方级”的那部分，别和 K/V 投影的收益混为一谈。</div>
+        </div>
+      </div>
+      <h3 class="section-subhead">四个口径一张表（原文 §4.3）</h3>
+      <div class="table-wrap">
+        <table aria-label="KV Cache 复杂度对比表">
+          <thead>
+            <tr><th>口径</th><th>无 KV Cache</th><th>有 KV Cache</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>单步 K/V 投影</td><td><span class="math">O(T)</span></td><td><span class="math">O(1)</span></td></tr>
+            <tr><td>n 步累计 K/V 投影</td><td><span class="math">O(n²)</span></td><td><span class="math">O(n)</span></td></tr>
+            <tr><td>单步注意力</td><td><span class="math">O(T²)</span></td><td><span class="math">O(T)</span></td></tr>
+            <tr><td>n 步累计注意力</td><td><span class="math">O(n³)</span></td><td><span class="math">O(n²)</span></td></tr>
+            <tr><td>缓存显存</td><td>0</td><td><span class="math">O(T)</span>（空间复杂度）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>加上维度因子（原文 §4.3）：</strong>如果考虑隐藏维度 <span class="math">d</span>，注意力可写成 <span class="math">O(T²d)</span> 和 <span class="math">O(Td)</span>，投影可写成 <span class="math">O(Td²)</span> 和 <span class="math">O(d²)</span>。但主变量仍然是序列长度，所以通常简写为上表的形式。显存侧的完整字节数公式（B×T×L×2×n<sub>kv</sub>×d<sub>h</sub>×s）见第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#ledger">显存账本计算器</a>。
+      </div>
+      <details class="formula-details">
+        <summary>展开：包含 Prefill 的总复杂度（原文 §4.5）</summary>
+        <div class="formula-mini">
+          有 Cache：Prefill 注意力 O(p²)、K/V 投影与缓存 O(p)；Decode 注意力 O(n²)、K/V 投影 O(n)。合计——总注意力 ≈ O((p+n)²)，总 K/V 投影 ≈ O(p+n)。<br>
+          无 Cache：总注意力 ≈ O((p+n)³)，总 K/V 投影 ≈ O((p+n)²)。<br>
+          所以 KV Cache 的核心收益可概括为两行：历史 K/V 重复投影 O(n²) → O(n)；单步注意力 O(T²) → O(T)。
+        </div>
+      </details>
+      <details class="formula-details">
+        <summary>展开：“从 O(n²) 到 O(n)”的准确含义（原文 §4.4）</summary>
+        <div class="formula-mini">
+          指生成 n 个 token 时，历史 token 的 K/V 投影不再每步重算：无 Cache Σ<sub>t</sub> T<sub>t</sub> = O(n²) → 有 Cache Σ<sub>t</sub> 1 = O(n)。<br>
+          但注意力本身仍要与历史交互：当前 token 必须查询所有历史 Key，单步 O(T<sub>t</sub>)，累计 n 步仍 O(n²)。<br>
+          因此“降到 O(n)”不是说整个推理都变成线性，而是说<strong>被缓存消除的那部分重复 K/V 计算降到了线性</strong>；完整 attention 的累计复杂度仍是 O(n²)，除非进一步使用滑窗注意力、稀疏注意力或线性注意力等优化。
+        </div>
+      </details>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>既然注意力还是 O(n²)，缓存还值吗？</h3>
+          <p>
+            值，而且省的是最冤的那部分：注意力每步的 <span class="math">O(T<sub>t</sub>)</span> 是“这个 token 必须读上下文”的必要成本，属于<strong>有效工作</strong>；
+            而无 Cache 时历史 K/V 的重投影是<strong>零收益的重复劳动</strong>——同样的数第 <span class="math">t</span> 步算出来的和第 <span class="math">t−1</span> 步一模一样。缓存把“必要成本”留下、把“重复劳动”清零。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>02 节演示器里的倍数为什么一直涨？</h3>
+          <p>
+            因为两种口径的倍数分别是 <span class="math">Σ T<sub>t</sub> / (p+n)</span> 与 <span class="math">Σ T<sub>t</sub>² / (p²+ΣT<sub>t</sub>)</span>——分子是平方/立方增长，分母只有线性增长，n 越大倍数越大。
+            n=64、p=2 时投影口径约 33 倍、注意力口径约 44 倍（逐点精算值，示意口径）；n 更大时差距按 <span class="math">n</span> 与 <span class="math">n²</span> 的比例继续拉开。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>记住两行——历史 K/V 重复投影 O(n²)→O(n)、单步注意力 O(T²)→O(T)；累计注意力仍是 O(n²)，“整个推理变线性”是误读。</div>
+    </section>
+    <!-- ==================== 06 · buffer ==================== -->
+    <section class="lesson" id="buffer">
+      <div class="section-head">
+        <div class="section-index">06 · In video memory</div>
+        <h2>落到显存：K/V 放哪、怎么找、怎么复用</h2>
+        <p class="lead-copy">
+          前四节讲清了“为什么缓存、缓存什么”；接下来回答一个更具体的问题（上游代码走读原文开篇）：
+          <strong>这一轮新算出的 K/V 放到哪里，下一轮又怎样把它找回来？</strong>mini-sglang 要同时处理三件事：
+          保存真正的 K/V 张量；记录每个 token 应该写到哪里；决定哪些已经写好的位置可以给后续请求复用。
+          本节按“存储 → 地址 → 复用”三步走。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong><code>MHAKVCache</code> 只管<strong>存数值</strong>（一块六维 GPU 张量），<code>page_table</code> 只管<strong>对地址</strong>（逻辑位置 → 物理 slot），前缀缓存只管<strong>判复用</strong>——三层职责分开，读写链路才清晰。
+      </div>
+      <div class="table-wrap">
+        <table aria-label="KV Cache 读写涉及的源码模块（上游代码走读 §2）">
+          <thead>
+            <tr><th>组件</th><th>它解决的问题</th><th>核心数据</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>MHAKVCache</code>（kvcache/mha_pool.py）</td><td>K/V 浮点张量放在哪里</td><td><code>_kv_buffer</code>、每层 K/V view</td></tr>
+            <tr><td><code>page_table</code> 与 <code>Batch.out_loc</code></td><td>这轮 token 应该写到哪个物理位置</td><td><code>int32</code> 物理位置索引</td></tr>
+            <tr><td><code>BasePrefixCache</code>（scheduler/cache.py）</td><td>已经算好的前缀能否给另一个请求使用</td><td><code>BaseCacheHandle</code>、<code>cached_len</code>、匹配的 indices</td></tr>
+            <tr><td><code>CacheManager</code></td><td>哪些页可分配、哪些页可回收</td><td><code>free_slots</code>、页分配和回收</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="section-subhead">① 存储：MHAKVCache 一次性分配全部层的 K/V（代码走读 §4.1）</h3>
+      <p>
+        在任何请求开始前，系统先准备一块 GPU 存储（<strong>buffer，缓冲区</strong>：显存里预留的一块连续存储空间），容纳每一层随后算出的 K/V。
+        <code>MHAKVCache</code> 的形状从外到内读：先区分 K 和 V，再区分 Transformer 层，最后定位到某页、某个 token、某个 KV 头的数值。
+      </p>
+      <div class="code-panel" id="cpInit">
+        <div class="cp-head">
+          <span class="cp-file">python/minisgl/kvcache/mha_pool.py<small>节选</small></span>
+          <span class="cp-src">逐行取自上游《代码走读》§4.1</span>
+        </div>
+        <pre class="cp-code"><code><span class="ln"><i>1</i><span class="tok-k">class</span> <span class="tok-f">MHAKVCache</span>(BaseKVCachePool):</span>
+<span class="ln"><i>2</i>    <span class="tok-k">def</span> <span class="tok-f">__init__</span>(</span>
+<span class="ln"><i>3</i>        <span class="tok-f">self</span>,</span>
+<span class="ln"><i>4</i>        num_kv_heads: <span class="tok-f">int</span>,</span>
+<span class="ln"><i>5</i>        num_layers: <span class="tok-f">int</span>,</span>
+<span class="ln"><i>6</i>        head_dim: <span class="tok-f">int</span>,</span>
+<span class="ln"><i>7</i>        num_pages: <span class="tok-f">int</span>,</span>
+<span class="ln"><i>8</i>        page_size: <span class="tok-f">int</span>,</span>
+<span class="ln"><i>9</i>        dtype: torch.dtype,</span>
+<span class="ln"><i>10</i>        device: torch.device,</span>
+<span class="ln"><i>11</i>    ) -&gt; <span class="tok-k">None</span>:</span>
+<span class="ln"><i>12</i>        tp_info = <span class="tok-f">get_tp_info</span>()</span>
+<span class="ln"><i>13</i>        local_kv_heads = <span class="tok-f">div_even</span>(num_kv_heads, tp_info.size, allow_replicate=<span class="tok-k">True</span>)</span>
+<span class="ln"><i>14</i>        self._kv_buffer = torch.<span class="tok-f">empty</span>(</span>
+<span class="ln"><i>15</i>            (<span class="tok-n">2</span>, num_layers, num_pages, page_size, local_kv_heads, head_dim),</span>
+<span class="ln"><i>16</i>            device=device,</span>
+<span class="ln"><i>17</i>            dtype=dtype,</span>
+<span class="ln"><i>18</i>        )</span>
+<span class="ln"><i>19</i>        self._num_layers = num_layers</span>
+<span class="ln"><i>20</i>        self._k_buffer = self._kv_buffer[<span class="tok-n">0</span>]</span>
+<span class="ln"><i>21</i>        self._v_buffer = self._kv_buffer[<span class="tok-n">1</span>]</span>
+<span class="ln"><i>22</i>        self._storage_shape = (num_pages * page_size, local_kv_heads, head_dim)</span></code></pre>
+        <div class="cp-cap"><strong>第 15 行读法：</strong>第 0 维区分 Key/Value；<code>num_layers</code> 每层各一份；<code>num_pages × page_size</code> 是分页的物理 token 容量；<code>local_kv_heads × head_dim</code> 是本卡负责的 KV 头（张量并行时一个 GPU 不必存全部头，见术语小抄 TP）。第 20–21 行取出的 K/V buffer 是 <strong>view</strong>（不复制数据的切片视图）。</div>
+      </div>
+      <div class="table-wrap" style="margin-top:14px">
+        <table aria-label="_kv_buffer 六个维度的含义">
+          <thead><tr><th>维度</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td><code>2</code></td><td>第 0 维区分 Key 和 Value</td></tr>
+            <tr><td><code>num_layers</code></td><td>每个 Transformer 层各有一份 K/V</td></tr>
+            <tr><td><code>num_pages</code></td><td>物理页数量</td></tr>
+            <tr><td><code>page_size</code></td><td>每页可容纳的 token 数</td></tr>
+            <tr><td><code>local_kv_heads</code></td><td>当前 tensor-parallel（张量并行：把权重与注意力头切到多张卡协同计算）rank 持有的 KV 头数</td></tr>
+            <tr><td><code>head_dim</code></td><td>单个注意力头的维度</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="section-subhead">② 读取：按层切片，一步不复制（代码走读 §3.1 / §4.1）</h3>
+      <p>
+        Attention 对物理 KV 池只做三件事：<strong>取当前层的 K、取当前层的 V、把本轮新算出的 K/V 写进去</strong>。
+        接口由 <code>BaseKVCachePool</code> 统一定义：<code>k_cache(layer_id)</code>、<code>v_cache(layer_id)</code>、<code>store_kv(k, v, out_loc, layer_id)</code>（另有 device / dtype / num_layers 三个属性）。
+        以读 K 为例：先从总缓存取出所有层的 K（<code>_kv_buffer[0]</code>），再按 <code>layer_id</code> 取当前层——下图展示了这两步切片以及每一步保留下来的维度。
+      </p>
+      <figure class="course-fig">
+        <img src="images/4-8-KVBuffer%E8%AF%BB%E5%8F%96%E8%B7%AF%E5%BE%84.png" alt="图 8 KV Buffer 中按层读取 Key 张量的读取路径" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-8-KVBuffer读取路径.png</code> 有原图。要点：_kv_buffer[0] → _k_buffer → _k_buffer[layer_id]，两次都是 view 切片，不复制数据。</div>
+        <figcaption>图 8 · 从完整 KV Buffer 到指定层 K 张量的读取路径。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">上游《代码走读》§4.1</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">交互 · KV Buffer 读取路径：从六维大块到一行 slot</h3>
+      <p>
+        下面的演示按图 8 的路径逐步切片（形状是示意参数：L=4 层、8 页、每页 4 token、2 个 KV 头、头维 4；数值维度真实存在，大小仅作演示），
+        最后演示写入：本轮两个新 token 的 K/V 按 <code>out_loc=[4, 5]</code> 落到第 4、5 个物理 token slot。
+      </p>
+      <div class="bench">
+        <div class="hcbar">
+          <button class="btn" type="button" id="bdPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="bdNext">下一步 →</button>
+          <button class="btn" type="button" id="bdReset">重新开始</button>
+          <span class="stepno" id="bdStepNo">Step 0 · 共 5 步</span>
+        </div>
+        <div class="bustep open" data-bd="0">
+          <h3>Step 0 · 出发点：一块六维 GPU 张量</h3>
+          <div class="bd-shape">_kv_buffer 形状 <b>[2, L, num_pages, page_size, kv_heads, head_dim]</b> = [2, 4, 8, 4, 2, 4]（示意参数）</div>
+          <p>六个维度依次是：K/V 两份 × 4 层 × 8 页 × 每页 4 个 token × 2 个 KV 头 × 头内 4 维。它只知道“第几层、第几页、第几个 token”，<strong>不知道</strong>这些位置属于哪个请求。</p>
+          <p class="saw"><strong>看到了什么：</strong>整块缓存是一张预先铺好的大表，空的 slot 等着被写入——这呼应第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#lifecycle">生命周期</a>里“先分配后写入”的次序。</p>
+        </div>
+        <div class="bustep" data-bd="1">
+          <h3>Step 1 · 取 K（或 V）：_kv_buffer[0] → _k_buffer</h3>
+          <div class="bd-shape">_k_buffer 形状 <b>[L, num_pages, page_size, kv_heads, head_dim]</b> = [4, 8, 4, 2, 4]</div>
+          <p>第 0 维被切掉，留下所有层的 K；<code>_v_buffer = _kv_buffer[1]</code> 同理。这一步是 <strong>view</strong>——只改“怎么看这块显存”，一个字节都不复制。</p>
+          <p class="saw"><strong>看到了什么：</strong>K 和 V 同池存放、异 view 读取；后面所有操作都在各自的 buffer 里进行。</p>
+        </div>
+        <div class="bustep" data-bd="2">
+          <h3>Step 2 · 取当前层：k_cache(layer_id) → 层视图</h3>
+          <div class="bd-shape">k_cache(layer_id) 形状 <b>[num_pages, page_size, kv_heads, head_dim]</b> = [8, 4, 2, 4]</div>
+          <p>四个维度依次是页号、页内 token 位置、本地 KV 头、头内维度。层视图包含当前层的<strong>所有</strong>物理页，但一个请求只会读取其中自己 page_table 指到的位置。即使两层用相同的 slot 编号，也在不同的 <code>layer_id</code> 维度里，<strong>不会共享同一组 K/V 数值</strong>。</p>
+          <p class="saw"><strong>看到了什么：</strong>“每层一份”在显存里就是 layer 维度上的切片；读哪层、写哪层都由 <code>layer_id</code> 一参数决定。</p>
+        </div>
+        <div class="bustep" data-bd="3">
+          <h3>Step 3 · 对地址：page_table 行 → out_loc（写入位置列表）</h3>
+          <div class="bd-shape">page_table[req, :6] = [0, 1, 2, 3, 4, 5]　→　本步 out_loc = <b>[4, 5]</b>（本轮 2 个新 token 的物理 slot）</div>
+          <p><code>page_table[request_row, position]</code> 可以直接读成：这个请求在 position 位置的 token，其 K/V 放在哪个物理 token slot。Scheduler 从本轮 <code>[cached_len, device_len)</code> 的位置查出 <code>batch.out_loc</code>——它不是整张页表，只是<strong>当前 batch、本轮新增 token</strong> 的写入地址列表，长度等于各请求 extend_len 之和。</p>
+          <p class="saw"><strong>看到了什么：</strong>逻辑位置（请求内第几个 token）与物理位置（池内第几个 slot）在此对齐——物理池管存储，page_table 管映射。</p>
+        </div>
+        <div class="bustep" data-bd="4">
+          <h3>Step 4 · 写入与回读：store_cache 按 out_loc 落笔，随后 q 读历史</h3>
+          <div class="bd-grid" id="bdGrid" aria-label="物理 token slot 写入演示"></div>
+          <p class="bd-cap" id="bdCap">—</p>
+          <p class="saw"><strong>看到了什么：</strong>扁平视图 <code>[num_pages × page_size, kv_heads, head_dim]</code> 下，slot 就是全局行号：<code>out_loc=[4,5]</code> 就写到第 4、5 行。写入顺序不能反——<strong>先写入</strong>，当前 token 的 K/V 才进入缓存，<strong>随后</strong>注意力才能在因果掩码允许范围内同时读取历史与新写入的 K/V（07 节 fa.py 的 forward 顺序）。</p>
+        </div>
+      </div>
+      <h3 class="section-subhead">③ 分配与复用：空闲页按页记账（代码走读 §4.2 / §3.2）</h3>
+      <p>
+        给新 token 分配缓存时，系统先要知道<strong>哪一整页还空着</strong>。<code>CacheManager</code> 用 <code>free_slots</code> 记录每个空闲页的起始 token slot：
+        例如 <code>page_size=4</code>、3 个空闲页时 <code>free_slots = [0, 4, 8]</code>——值 8 代表从第 8 号 slot 开始的一整页，展开后是 token slot <code>[8, 9, 10, 11]</code>。
+        页要整体分配，但 Attention 最终要为<strong>每个 token</strong> 读写准确位置，<code>_page_to_token</code> 就做“页起始 → token slot”的展开。页分配、碎片与 PagedAttention（按页读写 KV 的注意力实现：把变长序列拆成物理页 + 页表映射）的原理在第 7 章课件展开；前缀如何匹配、锁定与淘汰（radix 策略）在第 8 章展开。
+      </p>
+      <div class="code-panel" id="cpPage">
+        <div class="cp-head">
+          <span class="cp-file">python/minisgl/scheduler/cache.py<small>节选 · free_slots 与 _page_to_token</small></span>
+          <span class="cp-src">逐行取自上游《代码走读》§4.2</span>
+        </div>
+        <pre class="cp-code"><code><span class="ln"><i>1</i>self.free_slots = torch.<span class="tok-f">arange</span>(num_pages, dtype=torch.int32, device=device) * page_size</span>
+<span class="ln"><i>2</i>&nbsp;</span>
+<span class="ln"><i>3</i><span class="tok-k">def</span> <span class="tok-f">_page_to_token</span>(self, pages: torch.Tensor) -&gt; torch.Tensor:</span>
+<span class="ln"><i>4</i>    <span class="tok-k">if</span> self.page_size == <span class="tok-n">1</span>:</span>
+<span class="ln"><i>5</i>        <span class="tok-k">return</span> pages</span>
+<span class="ln"><i>6</i>    offsets = torch.<span class="tok-f">arange</span>(self.page_size, device=self.device, dtype=torch.int32)</span>
+<span class="ln"><i>7</i>    <span class="tok-k">return</span> (pages.<span class="tok-f">unsqueeze</span>(<span class="tok-n">1</span>) + offsets).<span class="tok-f">flatten</span>()</span></code></pre>
+        <div class="cp-cap"><strong>第 1 行：</strong>空闲页按“起始 slot 号”记账（0、4、8…）；<strong>第 7 行</strong>把每页起始加上 0…page_size−1 的偏移再摊平，得到逐 token 的 slot 列表。</div>
+      </div>
+      <p>
+        全局 <code>page_table</code> 与 KV 池在 Engine 启动时一起创建：先按可用显存算出 <code>num_pages</code>，再建 KV 池，并为每个运行请求预留一行
+        <span class="math">(max_running_req + 1) × aligned_max_seq_len</span> 的 <code>int32</code> 表。两个细节（代码走读 §4.3）：KV 池多分配 1 页给 CUDA Graph（把整步前向录制成可重放的图，需要固定输入形状）的 dummy request 用，调度器管理的普通可用页仍是 <code>num_pages</code>；
+        表项保存的是<strong>原始 token slot</strong> 而不是 page id，Attention 后端在调用 kernel 前才把它转换成自己需要的格式。
+      </p>
+      <div class="takeaway"><strong>本节带走一句话：</strong>显存里只有一块六维大表；层靠 <code>layer_id</code> 切片、位置靠 <code>page_table → out_loc</code> 映射、复用靠前缀缓存记账——存储、地址、复用三权分立。</div>
+    </section>
+    <!-- ==================== 07 · code walk ==================== -->
+    <section class="lesson" id="code">
+      <div class="section-head">
+        <div class="section-index">07 · Code walkthrough</div>
+        <h2>代码走读：加 cache 前后，两个 generate 的 diff</h2>
+        <p class="lead-copy">
+          先看<strong>结构</strong>：左右两版 generate 是按上游主文 §2 流程整理的教学伪代码（示意），把“每步全量重算”换成“prefill 建库 + decode 追加”。
+          点步骤芯片，两版会同时高亮对应的行：<strong>写入</strong>（新 K/V 进缓存）、<strong>读取</strong>（当前 q 查历史 K/V）、<strong>拼接</strong>（序列/缓存怎么变长）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>两版代码的差别只有三处——历史输入从“每步重建”变成“驻留缓存”，K/V 从“算完即弃”变成“写入后反复读”，序列从“整段拼接”变成“尾部追加”。
+      </div>
+      <div class="controls" id="diffChips">
+        <span class="control-label">高亮步骤：</span>
+        <button class="chip active" type="button" data-diff="all">全览</button>
+        <button class="chip" type="button" data-diff="write">写入 K/V</button>
+        <button class="chip" type="button" data-diff="read">读取历史 K/V</button>
+        <button class="chip" type="button" data-diff="concat">拼接 / 追加</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="code-panel" id="cpGenA">
+            <div class="cp-head">
+              <span class="cp-file">generate_no_cache<small>教学伪代码 · 示意</small></span>
+              <span class="cp-src">依据上游主文 §2.1/§2.3 整理</span>
+            </div>
+            <pre class="cp-code"><code><span class="ln" data-k="concat"><i>1</i><span class="tok-k">def</span> <span class="tok-f">generate_no_cache</span>(prompt, n):</span>
+<span class="ln"><i>2</i>    seq = <span class="tok-f">list</span>(prompt)</span>
+<span class="ln"><i>3</i>    <span class="tok-k">for</span> t <span class="tok-k">in</span> <span class="tok-f">range</span>(n):</span>
+<span class="ln"><i>4</i>        <span class="tok-c"># 模型无状态：第 t 步把完整历史重新送进模型</span></span>
+<span class="ln" data-k="recalc"><i>5</i>        logits = <span class="tok-f">model</span>(seq)      <span class="tok-c"># 长度 T_t = p + t，全部位置重新前向</span></span>
+<span class="ln" data-k="read"><i>6</i>        y = <span class="tok-f">sample</span>(logits[-1])   <span class="tok-c"># 只取最后一个位置的 logits</span></span>
+<span class="ln" data-k="concat"><i>7</i>        seq = seq + [y]          <span class="tok-c"># 拼上新 token；刚算的 K/V 全部丢弃</span></span>
+<span class="ln"><i>8</i>    <span class="tok-k">return</span> seq</span></code></pre>
+            <div class="cp-cap" id="cpCapA">三处要害：第 5 行输入永远是<strong>完整历史</strong>；第 6 行所有位置的 logits 只有一个被用上；第 7 行拼完就翻篇，没有任何东西被保存。</div>
+          </div>
+        </div>
+        <div>
+          <div class="code-panel" id="cpGenB">
+            <div class="cp-head">
+              <span class="cp-file">generate_with_cache<small>教学伪代码 · 示意</small></span>
+              <span class="cp-src">对应上游主文 §3/§4.2 与 mini-sglang fa.py 的读写顺序</span>
+            </div>
+            <pre class="cp-code"><code><span class="ln"><i>1</i><span class="tok-k">def</span> <span class="tok-f">generate_with_cache</span>(prompt, n):</span>
+<span class="ln"><i>2</i>    cache = <span class="tok-f">KVCache</span>(num_layers=L)   <span class="tok-c"># 每层各一份 (K, V)</span></span>
+<span class="ln"><i>3</i>    <span class="tok-c"># --- Prefill：整段并行一次算完，prompt 全部 K/V 写入缓存 ---</span></span>
+<span class="ln" data-k="write"><i>4</i>    logits = <span class="tok-f">model.prefill</span>(prompt, cache)   <span class="tok-c"># store_kv：写入 p 个 token 的 K/V</span></span>
+<span class="ln"><i>5</i>    y = <span class="tok-f">sample</span>(logits[-1])</span>
+<span class="ln" data-k="concat"><i>6</i>    seq = <span class="tok-f">list</span>(prompt) + [y]</span>
+<span class="ln"><i>7</i>    <span class="tok-k">for</span> t <span class="tok-k">in</span> <span class="tok-f">range</span>(n - 1):</span>
+<span class="ln"><i>8</i>        <span class="tok-c"># --- Decode：每步只算新 token 的 q/k/v ---</span></span>
+<span class="ln"><i>9</i>        logits = <span class="tok-f">model.decode</span>(y, cache)</span>
+<span class="ln" data-k="write"><i>10</i>        <span class="tok-c"># decode 内部：先 store_kv 把 y 的 k/v 按 out_loc 写入缓存</span></span>
+<span class="ln" data-k="read"><i>11</i>        <span class="tok-c"># 再 k_cache/v_cache(layer_id) 读出本层历史 K/V → 当前 q 查询</span></span>
+<span class="ln"><i>12</i>        y = <span class="tok-f">sample</span>(logits[-1])</span>
+<span class="ln" data-k="concat"><i>13</i>        seq.<span class="tok-f">append</span>(y)            <span class="tok-c"># 缓存尾部追加，历史一行不动</span></span>
+<span class="ln"><i>14</i>    <span class="tok-k">return</span> seq</span></code></pre>
+            <div class="cp-cap" id="cpCapB">三处对应：写入只在 Prefill（第 4 行）与每步 Decode 内部（第 10 行）各一次；读取（第 11 行）把历史当<strong>只读档案</strong>反复查；追加（第 13 行）不再重建序列。顺序不能反：先写后读。</div>
+          </div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么右版第 9 行只喂一个 y？</h3>
+          <p>
+            Decode 单步的输入是“上一步采样出的那 1 个 token id 经 embedding 后的向量”——历史已经以 K/V 的形式驻留在缓存里，
+            forward 不再需要看到整段文本。这就是“无状态 forward + 外部缓存”的组合：模型照旧从头算<strong>给它的东西</strong>，只是给它的东西变小了。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>伪代码里的 store_kv 在真代码里长什么样？</h3>
+          <p>
+            就是下面两个面板：mini-sglang 的 <code>attention/fa.py</code> 把<strong>写入</strong>和<strong>读取</strong>放进同一个 forward；
+            <code>kvcache/mha_pool.py</code> 的 <code>store_kv</code> 负责按 <code>out_loc</code> 把本轮 K/V 落进扁平视图。两个面板均逐行取自上游《代码走读》§5.3。
+          </p>
+        </div>
+      </div>
+      <div class="code-panel" id="cpFa">
+        <div class="cp-head">
+          <span class="cp-file">python/minisgl/attention/fa.py<small>节选 · forward</small></span>
+          <span class="cp-src">逐行取自上游《代码走读》§5.3</span>
+        </div>
+        <pre class="cp-code"><code><span class="ln"><i>1</i><span class="tok-k">def</span> <span class="tok-f">forward</span>(</span>
+<span class="ln"><i>2</i>    <span class="tok-f">self</span>, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, layer_id: <span class="tok-f">int</span>, batch: Batch</span>
+<span class="ln"><i>3</i>) -&gt; torch.Tensor:</span>
+<span class="ln"><i>4</i>    metadata = batch.attn_metadata</span>
+<span class="ln" data-k="write"><i>5</i>    self.kvcache.<span class="tok-f">store_kv</span>(k, v, batch.out_loc, layer_id)</span>
+<span class="ln" data-k="read"><i>6</i>    <span class="tok-k">return</span> <span class="tok-f">_fa_sgl_impl</span>(</span>
+<span class="ln"><i>7</i>        q=q,</span>
+<span class="ln" data-k="read"><i>8</i>        k_cache=self.kvcache.<span class="tok-f">k_cache</span>(layer_id),</span>
+<span class="ln" data-k="read"><i>9</i>        v_cache=self.kvcache.<span class="tok-f">v_cache</span>(layer_id),</span>
+<span class="ln"><i>10</i>        page_table=metadata.page_table,</span>
+<span class="ln"><i>11</i>        cache_seqlens=metadata.cache_seqlens,</span>
+<span class="ln"><i>12</i>        ...</span>
+<span class="ln"><i>13</i>    )</span></code></pre>
+        <div class="cp-steps">
+          <span class="cp-lab">走读步骤：</span>
+          <button class="cp-chip active" type="button" data-cp="cpFa" data-lines="1-13">全览</button>
+          <button class="cp-chip" type="button" data-cp="cpFa" data-lines="5">① 写入：store_kv</button>
+          <button class="cp-chip" type="button" data-cp="cpFa" data-lines="8-9">② 读取：本层 K/V view</button>
+          <button class="cp-chip" type="button" data-cp="cpFa" data-lines="6-13">③ kernel：q 查全部历史</button>
+        </div>
+        <div class="cp-cap"><strong>顺序不能反。</strong>第 5 行先写入，当前 token 的 K/V 才会进入当前层缓存；随后 FlashAttention（把注意力分块搬进片上存储边算边合并、不落完整分数矩阵的算子实现，06 节读取的 K/V view 就是喂给它的）在因果掩码允许的范围内，同时读历史与本轮新写入的 K/V。</div>
+      </div>
+      <div class="code-panel" id="cpStore">
+        <div class="cp-head">
+          <span class="cp-file">python/minisgl/kvcache/mha_pool.py<small>节选 · store_kv</small></span>
+          <span class="cp-src">逐行取自上游《代码走读》§5.3</span>
+        </div>
+        <pre class="cp-code"><code><span class="ln"><i>1</i><span class="tok-k">def</span> <span class="tok-f">store_kv</span>(</span>
+<span class="ln"><i>2</i>    <span class="tok-f">self</span>, k: torch.Tensor, v: torch.Tensor, out_loc: torch.Tensor, layer_id: <span class="tok-f">int</span></span>
+<span class="ln"><i>3</i>) -&gt; <span class="tok-k">None</span>:</span>
+<span class="ln"><i>4</i>    <span class="tok-k">from</span> minisgl.kernel <span class="tok-k">import</span> store_cache</span>
+<span class="ln"><i>5</i>&nbsp;</span>
+<span class="ln" data-k="write"><i>6</i>    <span class="tok-f">store_cache</span>(</span>
+<span class="ln" data-k="write"><i>7</i>        k_cache=self._k_buffer[layer_id].<span class="tok-f">view</span>(self._storage_shape),</span>
+<span class="ln" data-k="write"><i>8</i>        v_cache=self._v_buffer[layer_id].<span class="tok-f">view</span>(self._storage_shape),</span>
+<span class="ln" data-k="write"><i>9</i>        indices=out_loc,</span>
+<span class="ln" data-k="write"><i>10</i>        k=k,</span>
+<span class="ln" data-k="write"><i>11</i>        v=v,</span>
+<span class="ln" data-k="write"><i>12</i>    )</span></code></pre>
+        <div class="cp-steps">
+          <span class="cp-lab">走读步骤：</span>
+          <button class="cp-chip active" type="button" data-cp="cpStore" data-lines="1-12">全览</button>
+          <button class="cp-chip" type="button" data-cp="cpStore" data-lines="7-8">扁平视图 [页×页大小, 头, 头维]</button>
+          <button class="cp-chip" type="button" data-cp="cpStore" data-lines="9">out_loc = 逐 token 地址</button>
+        </div>
+        <div class="cp-cap"><strong>地址即行号。</strong>层视图本按 <code>[num_pages, page_size, …]</code> 排列，第 7–8 行把它看成连续的 <code>[num_pages × page_size, …]</code> 扁平行；<code>out_loc=[4, 5]</code> 就是把本轮两个新 token 的 K/V 写到第 4、5 行。<code>layer_id</code> 已选定当前层，写哪些 slot 只影响这一层——其他层会在各自的 Attention 调用里写自己的层视图。</div>
+      </div>
+      <h3 class="section-subhead">写入地址从哪来：Req 的三个长度与 Scheduler 的准备（代码走读 §5 / §5.2）</h3>
+      <p>
+        每次 forward 前，系统要先分清哪些 token 的 K/V 已经可用、哪些还没算。把一个请求看成一条被分成两段的序列：前半段已有 K/V（<code>cached_len</code>），后半段是本轮要算的（<code>extend_len = device_len - cached_len</code>）；
+        本轮算完后 <code>complete_one()</code> 把刚处理完的部分划入已有 K/V，并给下一次生成的 token 留出一个位置。
+        Prefill 侧（§5.1）还有个细节：<code>match_req</code> 只匹配 prompt 最后一个 token <strong>之前</strong>的前缀——因为模型还要用最后位置的 logits 采样第一个输出 token，它不能直接跳过；命中部分会先 <code>lock</code> 锁定再使用，防止另一个请求淘汰这段前缀导致 page_table 指向错误数据。
+      </p>
+      <div class="code-panel" id="cpReq">
+        <div class="cp-head">
+          <span class="cp-file">python/minisgl/core.py<small>节选 · Req</small></span>
+          <span class="cp-src">逐行取自上游《代码走读》§5</span>
+        </div>
+        <pre class="cp-code"><code><span class="ln"><i>1</i><span class="tok-d">@dataclass</span>(eq=<span class="tok-k">False</span>)</span>
+<span class="ln"><i>2</i><span class="tok-k">class</span> <span class="tok-f">Req</span>:</span>
+<span class="ln"><i>3</i>    input_ids: torch.Tensor</span>
+<span class="ln"><i>4</i>    table_idx: <span class="tok-f">int</span></span>
+<span class="ln"><i>5</i>    cached_len: <span class="tok-f">int</span></span>
+<span class="ln"><i>6</i>    output_len: <span class="tok-f">int</span></span>
+<span class="ln"><i>7</i>    cache_handle: BaseCacheHandle</span>
+<span class="ln"><i>8</i>&nbsp;</span>
+<span class="ln"><i>9</i>    <span class="tok-k">def</span> <span class="tok-f">__post_init__</span>(self) -&gt; <span class="tok-k">None</span>:</span>
+<span class="ln"><i>10</i>        self.device_len = <span class="tok-f">len</span>(self.input_ids)</span>
+<span class="ln"><i>11</i>        self.max_device_len = <span class="tok-f">len</span>(self.input_ids) + self.output_len</span>
+<span class="ln"><i>12</i>&nbsp;</span>
+<span class="ln"><i>13</i>    <span class="tok-d">@property</span></span>
+<span class="ln"><i>14</i>    <span class="tok-k">def</span> <span class="tok-f">extend_len</span>(self) -&gt; <span class="tok-f">int</span>:</span>
+<span class="ln"><i>15</i>        <span class="tok-k">return</span> self.device_len - self.cached_len</span>
+<span class="ln"><i>16</i>&nbsp;</span>
+<span class="ln"><i>17</i>    <span class="tok-k">def</span> <span class="tok-f">complete_one</span>(self) -&gt; <span class="tok-k">None</span>:</span>
+<span class="ln"><i>18</i>        self.cached_len = self.device_len</span>
+<span class="ln"><i>19</i>        self.device_len += <span class="tok-n">1</span></span></code></pre>
+        <div class="cp-cap"><strong>三个长度一句话：</strong><code>cached_len</code> = 前半段（已有 K/V，可直接读）；<code>device_len</code> = 本轮要处理到的总长；<code>extend_len</code> = 后半段（本轮真正要算 K/V 的 token 数）。</div>
+      </div>
+      <div class="code-panel" id="cpBatch">
+        <div class="cp-head">
+          <span class="cp-file">python/minisgl/scheduler/scheduler.py + cache.py<small>节选 · _prepare_batch / allocate_paged</small></span>
+          <span class="cp-src">逐行取自上游《代码走读》§5.2</span>
+        </div>
+        <pre class="cp-code"><code><span class="ln" data-k="write"><i>1</i><span class="tok-k">def</span> <span class="tok-f">_prepare_batch</span>(self, batch: Batch) -&gt; ForwardInput:</span>
+<span class="ln"><i>2</i>    self.engine.graph_runner.<span class="tok-f">pad_batch</span>(batch)</span>
+<span class="ln" data-k="write"><i>3</i>    self.cache_manager.<span class="tok-f">allocate_paged</span>(batch.reqs)</span>
+<span class="ln"><i>4</i>    batch.positions = <span class="tok-f">_make_positions</span>(batch, self.device)</span>
+<span class="ln"><i>5</i>    input_mapping = <span class="tok-f">_make_input_tuple</span>(batch, self.device)</span>
+<span class="ln"><i>6</i>    write_mapping = <span class="tok-f">_make_write_tuple</span>(batch, self.device)</span>
+<span class="ln" data-k="write"><i>7</i>    batch.out_loc = self.engine.page_table[input_mapping]</span>
+<span class="ln"><i>8</i>    self.engine.attn_backend.<span class="tok-f">prepare_metadata</span>(batch)</span>
+<span class="ln"><i>9</i>    ...</span></code></pre>
+        <div class="cp-steps">
+          <span class="cp-lab">走读步骤：</span>
+          <button class="cp-chip active" type="button" data-cp="cpBatch" data-lines="1-9">全览</button>
+          <button class="cp-chip" type="button" data-cp="cpBatch" data-lines="3">① 先补页表（allocate_paged）</button>
+          <button class="cp-chip" type="button" data-cp="cpBatch" data-lines="7">② 再查地址（out_loc）</button>
+        </div>
+        <div class="cp-cap"><strong>次序不能颠倒。</strong><code>allocate_paged</code> 只为 <code>[cached_len, device_len)</code> 覆盖到的页补齐位置（按页申请，不是每多一个 token 就单独申请）；页表补齐后，第 7 行才能用 <code>(请求行号, 逻辑位置)</code> 的二维索引查出每个新 token 的物理 slot。两步错位，<code>out_loc</code> 就会指向 0 或旧地址，K/V 写错位置、注意力读到脏数据。</div>
+      </div>
+      <h3 class="section-subhead">结束之后：保留可复用的，归还不需要的（代码走读 §5.4）</h3>
+      <p>
+        请求继续 Decode 时，Scheduler 调用 <code>cache_req(req, finished=False)</code>；请求结束或取消时，<code>_free_req_resources</code> 调用 <code>cache_req(req, finished=True)</code>。
+        <code>cache_req</code> 把 <code>[0, cached_len)</code> 这段已有效的位置交给前缀缓存登记，再解锁旧前缀、回收不需要的位置。这些位置分三类：
+      </p>
+      <div class="pipeline" aria-label="请求结束后缓存位置的三类去向">
+        <div class="pipeline-step">
+          <span class="step-no">①</span>
+          <div><h3>原本已命中的前缀</h3><p>之前由 <code>old_handle</code> 保护，当前请求使用完后先解锁（<code>self.unlock(old_handle)</code>）。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">②</span>
+          <div><h3>本请求新算、且成功登记的完整前缀</h3><p>保留在物理 KV 池中，后续相同前缀可以继续使用（<code>insert_prefix</code> 返回的新 handle 覆盖保护范围）。</p></div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">③</span>
+          <div><h3>不能登记的尾部 / 已被别人登记的重复位置</h3><p>归还到 <code>free_slots</code>，以后可分配给新请求。<strong>归还不等于清零 K/V</strong>——只是这些 slot 不再属于当前请求，下次分配时新 K/V 可覆盖写入。</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>加 cache 前后，generate 的骨架没变，变的是三件事——历史驻留缓存、先写后读、尾部追加；真代码里对应 store_kv / k_cache·v_cache / out_loc 三个关键词。</div>
+    </section>
+    <!-- ==================== 08 · concept tree ==================== -->
+    <section class="lesson" id="tree">
+      <div class="section-head">
+        <div class="section-index">08 · Concept tree</div>
+        <h2>概念层级总览：KV Cache 优化的家族树</h2>
+        <p class="lead-copy">点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">是一种/怎么算</span>=分类或口径，<span class="ctag ct-map">映射到</span>=概念落到实物。</p>
+      </div>
+      <div class="concept-map">
+        <div class="ctree">
+          <details open>
+            <summary><span class="cterma">KV Cache 优化</span><span class="ctfull">消除自回归生成的重复计算</span><span class="cdesc">本章主角：一份按层组织的 K/V 历史 + 一套读写回收链路</span></summary>
+            <div class="ckids">
+              <details>
+                <summary><span class="ctag ct-incl">包含</span><span class="cterma">无 Cache 的问题</span><span class="ctfull">历史每步重算</span><span class="cdesc">02 节；根因是 forward 无状态、K/V 未保存</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">K/V 重复投影</span><span class="ctfull">Σ T_t = O(n²)</span><span class="cdesc">p=0 时即 1+2+⋯+n；02 节演示器逐点可查</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">完整注意力矩阵</span><span class="ctfull">Σ T_t² = O(n³)</span><span class="cdesc">每步 T×T 全量重算的元素数</span></div>
+                </div>
+              </details>
+              <details>
+                <summary><span class="ctag ct-incl">包含</span><span class="cterma">缓存对象</span><span class="ctfull">每层一份 (K, V)</span><span class="cdesc">03 节；五个误解逐个排掉</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">不缓存</span><span class="cterma">Query</span><span class="ctfull">用完即弃</span><span class="cdesc">历史 q 不会被后续 token 使用</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">不缓存</span><span class="cterma">attention 矩阵 / logits / hidden state</span><span class="ctfull">临时量或一次性产物</span><span class="cdesc">权重随新 query 变化 / 只在末层用一次 / 逐层变换的中间量</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">落到显存</span><span class="cterma">_kv_buffer</span><span class="ctfull">[2, L, pages, page_size, kv_heads, head_dim]</span><span class="cdesc">06 节；MHAKVCache 一次分配，读取全是 view</span></div>
+                </div>
+              </details>
+              <details>
+                <summary><span class="ctag ct-incl">包含</span><span class="cterma">两阶段读写</span><span class="ctfull">Prefill 建库 / Decode 记账</span><span class="cdesc">04 节；写入与读取的分工</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">Prefill</span><span class="cterma">一次写入 p 份</span><span class="ctfull">O(p) 投影 + O(p²) 注意力</span><span class="cdesc">prompt 最后一个 token 仍要算，供采样第一个新 token</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">Decode</span><span class="cterma">每步追加 1 份、读 T_t 份</span><span class="ctfull">单步 O(T²) → O(T)</span><span class="cdesc">先 store_kv 写入，再读本层 K/V 查询</span></div>
+                </div>
+              </details>
+              <details>
+                <summary><span class="ctag ct-isa">怎么算</span><span class="cterma">复杂度账本</span><span class="ctfull">四个口径一张表</span><span class="cdesc">05 节；“O(n²)→O(n)”只指被缓存消除的重复投影</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">累计 K/V 投影</span><span class="ctfull">O(n²) → O(n)</span><span class="cdesc">KV Cache 最直接的收益</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">累计注意力</span><span class="ctfull">O(n³) → O(n²)</span><span class="cdesc">逐 token 查历史的必要成本，不因缓存消失</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">代价</span><span class="cterma">缓存显存</span><span class="ctfull">0 → O(T) 空间</span><span class="cdesc">随层数、batch、序列长度线性增长（第 4 章账本公式）</span></div>
+                </div>
+              </details>
+              <details>
+                <summary><span class="ctag ct-map">映射到代码</span><span class="cterma">读写回收链路</span><span class="ctfull">存 → 址 → 写读 → 回收</span><span class="cdesc">06–07 节；mini-sglang 四个组件各司其职</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-map">存储</span><span class="cterma">MHAKVCache</span><span class="ctfull">k_cache / v_cache / store_kv</span><span class="cdesc">只认层号与 slot，不知道请求是谁</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">地址</span><span class="cterma">page_table → out_loc</span><span class="ctfull">逻辑位置 → 物理 slot</span><span class="cdesc">先 allocate_paged 补页表，再查 out_loc，次序不可颠倒</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">复用</span><span class="cterma">前缀缓存</span><span class="ctfull">match / lock / insert</span><span class="cdesc">只匹配最后一个 token 之前的前缀；命中先锁定再用</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">回收</span><span class="cterma">cache_req(finished=…)</span><span class="ctfull">解锁 → 登记 → 归还</span><span class="cdesc">三类位置：旧前缀解锁、新前缀保留、尾部归还 free_slots</span></div>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，试着一句话说清它和父亲的关系（例如“out_loc 是 page_table 查出来的本轮写入地址列表”）；答不出就回对应小节。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>一棵树四个分枝——问题（重算）、对象（每层 K/V）、两阶段（写/读+追加）、落地（存储/地址/复用/回收）；复杂度是贯穿四枝的度量衡。</div>
+    </section>
+    <!-- ==================== 09 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>6 道选择题热身，再对上游 7 道原文测试题</h2>
+        <p class="lead-copy">先自己选，再看反馈。答错没关系，它就是为了帮你找到还没通的地方。后面附上游主文 §5.2 四题与代码走读 §6.2 三题的参考答案，以及本章术语小抄。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">上游主文 §5.2 四道测试题 · 参考答案</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · 为什么没有 KV Cache 时，历史 token 的 Key 和 Value 会在每个 decode 步被重复计算？</summary>
+          <div class="ans-body">
+            <p>因为模型 forward 是<strong>无状态</strong>的：每次调用都把传入的输入从头算一遍，不会记得上一步算过什么。无 Cache 时每一步的输入都是“prompt + 已生成 token”的完整历史，历史 token 的 K/V 上一步虽已算过、数值也没变，但因为没有被保存下来，这一步只能重新投影一遍。第 t 步要重新计算 1 到 t 所有 token 的 K/V，累计成 Σ T<sub>t</sub> = O(n²) 的重复量。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · KV Cache 为什么只缓存 Key 和 Value，而不缓存 Query、attention 矩阵或 logits？</summary>
+          <div class="ans-body">
+            <ul>
+              <li><strong>Query</strong>：历史 token 的 q 只服务它自己那一步的注意力，后续每个新 token 都带自己的新 q，旧 q 不会再被使用，缓存纯属浪费；而 K/V 会被之后每一个新 token 反复读取。</li>
+              <li><strong>attention 矩阵</strong>：注意力权重是每一步临时算出来的，且随新 query 变化，不存在可复用的一份固定结果。</li>
+              <li><strong>logits</strong>：只在最后一层产生，只用于当前步的采样，是输出端的一次性产物。</li>
+              <li>另外它也<strong>不缓存 hidden state</strong>（逐层变换的中间量）——缓存对象恰恰是每层注意力内部的 K/V 投影结果。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 比较 Prefill 与 Decode 阶段对 KV Cache 的读写方式，以及它们各自的计算特点。</summary>
+          <div class="ans-body">
+            <ol>
+              <li><strong>Prefill（写为主）</strong>：prompt 一次性送入模型，所有 token 并行前向；每层算完全部位置的 Q/K/V（注意力是 p×p 的整段并行），把全部 K/V 写入缓存；只有最后一个位置的 logits 用于采样第一个新 token。K/V 投影量 O(p)、注意力 O(p²)。</li>
+              <li><strong>Decode（读为主、写为辅）</strong>：每步只输入 1 个新 token，只算它的 q<sub>t</sub>/k<sub>t</sub>/v<sub>t</sub>（K/V 投影 O(1)）；新 k/v 追加进缓存（写 1 份），当前 q 读取缓存里全部 T<sub>t</sub> 份历史 K/V 做注意力（O(T<sub>t</sub>)）。</li>
+              <li>合起来：历史 K/V 只算一次，单步注意力从 O(T²) 降为 O(T)。</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>第 4 题 · “KV Cache 将复杂度从 O(n²) 降到 O(n)”具体指哪部分计算？为什么完整 Decode 过程的累计注意力复杂度仍为 O(n²)？</summary>
+          <div class="ans-body">
+            <p><strong>指的是历史 token 的 K/V 投影</strong>：无 Cache 时第 t 步要重投影全部 T<sub>t</sub> 个 token，累计 Σ T<sub>t</sub> = O(n²)；有 Cache 后每步只投影当前 1 个 token，累计 Σ 1 = O(n)——被缓存消除的就是这份重复投影。</p>
+            <p><strong>累计注意力仍是 O(n²)</strong>：Decode 的当前 token 必须查询所有历史 Key，单步是 O(T<sub>t</sub>)，n 步累计 Σ T<sub>t</sub> = O(n²)。这是“逐 token 与历史交互”的必要成本，不因缓存消失。所以“降到 O(n)”不是说整个推理变成线性——除非进一步使用滑窗注意力、稀疏注意力或线性注意力等优化。</p>
+          </div>
+        </details>
+      </div>
+      <h3 class="section-subhead">上游《代码走读》§6.2 三道测试题 · 参考答案</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · MHAKVCache._kv_buffer 的第 0、1、2、3 个维度分别表达什么？为什么读取时还需要 layer_id？</summary>
+          <div class="ans-body">
+            <p>第 0 维 <code>2</code> 区分 Key 和 Value；第 1 维 <code>num_layers</code> 是每个 Transformer 层各一份 K/V；第 2 维 <code>num_pages</code> 是物理页数量；第 3 维 <code>page_size</code> 是每页可容纳的 token 数（后两维是 local_kv_heads × head_dim）。</p>
+            <p>读取需要 <code>layer_id</code>，因为每层用各自的 W<sub>K</sub>、W<sub>V</sub> 投影，K/V 数值互不相同：k_cache(layer_id) 就是从 _k_buffer 里沿 layer 维度取出当前层的层视图 [num_pages, page_size, kv_heads, head_dim]。即使两层使用相同的物理 slot 编号，它们也在不同的 layer 维度里，不会共享同一组 K/V 数值。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 若 page_size=4，free_slots 中一个值为 8，它代表哪一页？_page_to_token 会把它展开成哪些 token slot？</summary>
+          <div class="ans-body">
+            <p>值 8 是一个<strong>空闲页的起始 token slot</strong>：8 ÷ 4 = 2，即第 2 号（0 起始计数）空闲页，覆盖 token slot 8–11。_page_to_token 把页起始加上 0…page_size−1 的偏移再摊平，展开成 <code>[8, 9, 10, 11]</code> 四个 token slot。free_slots 按页记账、out_loc 按 token 指向实际写入位置，这正是“页分配、逐 token 写入”的两级地址体系。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 为什么 Scheduler 要先调用 allocate_paged，再用 page_table[input_mapping] 生成 batch.out_loc？如果这两个步骤错位，K/V 会被写到哪里？</summary>
+          <div class="ans-body">
+            <p><code>page_table[input_mapping]</code> 查的是“这个请求在逻辑位置 p 的 token，其 K/V 放在哪个物理 slot”。只有先用 <code>allocate_paged</code> 为 <code>[cached_len, device_len)</code> 覆盖到的页补齐页表项，这个查询才能返回有效的新地址。</p>
+            <p>如果错位（先查后分配），新 token 的表项还没有被写入——out_loc 会取到初始值 0 或指向其他请求/旧数据的 slot，本轮 K/V 就会被<strong>写到错误的物理位置</strong>：既污染了别人的缓存数据，也让自己下一步从缓存读回错误的历史 K/V，注意力计算整体出错。</p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>KV Cache（Key-Value 缓存）</dt><dd>按层保存历史 token 经 K/V 线性投影后的张量；Decode 每步追加 1 份、读取全部历史，避免重算。本章主角。</dd></div>
+          <div class="glossary-item"><dt>投影（projection）</dt><dd>向量乘可学习权重矩阵的变换，如 K = x·W_K；“K/V 投影”即历史 token 经 W_K/W_V 得到 Key/Value 的那步乘法。</dd></div>
+          <div class="glossary-item"><dt>Prefill / Decode</dt><dd>Prefill 预填充：整段输入一次并行算完并写入缓存；Decode 解码：每步只算 1 个新 token 的 q/k/v 并追加。概念详见第 2 章、第 4 章。</dd></div>
+          <div class="glossary-item"><dt>复杂度 / 大 O 记号</dt><dd>计算量随规模增长的趋势；O(n)、O(n²)、O(n³) 分别表示规模翻倍时工作量约翻倍/翻 4 倍/翻 8 倍，忽略常数因子。</dd></div>
+          <div class="glossary-item"><dt>序列长度记号</dt><dd>p = prompt 长度；n = 生成 token 数；T_t = p + t = 第 t 个 decode 步的序列总长（原文 §4 口径）；T 泛指当前输入长度。</dd></div>
+          <div class="glossary-item"><dt>batch / B</dt><dd>批大小：一次同时处理的请求数。注意力张量形状 B×H×T×D 里的第一维。</dd></div>
+          <div class="glossary-item"><dt>buffer / 缓冲区</dt><dd>显存里预留的连续存储空间；_kv_buffer 就是一块六维 K/V 缓冲。</dd></div>
+          <div class="glossary-item"><dt>显存占用公式要素</dt><dd>KV 字节数 = B×T×L×2×n_kv×d_h×s（批 × 长 × 层 × K/V 两份 × KV 头 × 头维 × 每元素字节）；完整推导见第 4 章账本。</dd></div>
+          <div class="glossary-item"><dt>logits</dt><dd>模型最后一层输出的未归一化打分向量，softmax 后成为“下一个 token”的概率分布；只有最后一个位置的 logits 被用于采样。</dd></div>
+          <div class="glossary-item"><dt>RoPE（Rotary Position Embedding）</dt><dd>旋转位置编码：把位置信息以旋转变换注入 Q/K。K 通常在应用旋转之后缓存；Q 当前步应用旋转后使用；V 一般不旋转。</dd></div>
+          <div class="glossary-item"><dt>FlashAttention</dt><dd>分块注意力算子：把 Q/K/V 分块搬进片上存储边算边合并，不把完整 T×T 分数矩阵写回显存；fa.py 里 _fa_sgl_impl 的输入就是缓存 view。</dd></div>
+          <div class="glossary-item"><dt>view（视图）</dt><dd>不复制数据、只改变解释方式的张量切片；_k_buffer、层视图、扁平视图都是 view。</dd></div>
+          <div class="glossary-item"><dt>page / page_size / slot</dt><dd>物理 KV 池按页管理：每页容纳 page_size 个 token 的 K/V；slot 是全局的 token 级存储位置（扁平行号）。</dd></div>
+          <div class="glossary-item"><dt>page_table / out_loc</dt><dd>page_table[request_row, position] = 物理 slot（逻辑→物理映射表）；out_loc 是当前 batch 本轮新增 token 的写入地址列表。</dd></div>
+          <div class="glossary-item"><dt>free_slots / _page_to_token</dt><dd>空闲页按起始 slot 记账；_page_to_token 把页起始展开成逐 token 的 slot 列表（如 8 → [8,9,10,11]，page_size=4）。</dd></div>
+          <div class="glossary-item"><dt>前缀缓存（Prefix Cache）</dt><dd>记录“某段 token 已对应哪些物理位置”，让同一段前缀的 K/V 被多个请求经各自 page_table 复用；radix 策略见第 8 章。</dd></div>
+          <div class="glossary-item"><dt>cache_handle / lock / unlock</dt><dd>前缀缓存的句柄与锁定：命中位置使用前必须锁定，防止被其他请求淘汰回收导致 page_table 指向错误数据。</dd></div>
+          <div class="glossary-item"><dt>TP（Tensor Parallelism）/ local_kv_heads</dt><dd>张量并行：权重与注意力头切分到多卡协同计算；每卡只存自己负责的 KV 头（div_even 分摊，allow_replicate 时可复制）。</dd></div>
+          <div class="glossary-item"><dt>CUDA Graph / dummy page</dt><dd>CUDA Graph 把整步前向录制成可重放的图，需要固定形状，故预留 dummy request；KV 池因此多分配 1 页。</dd></div>
+          <div class="glossary-item"><dt>PagedAttention</dt><dd>按页读写 KV 的注意力实现：把请求的变长序列拆成若干物理页 + 页表映射；原理在第 7 章展开。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>本章小结（上游主文 §5.1 + 代码走读 §6.1）：</strong>无 Cache 时每生成一个 token 都重新处理完整历史——K/V 投影累计 O(n²)、完整注意力矩阵累计 O(n³)；
+        KV Cache 按层保存历史 token 的 K/V 投影结果，Prefill 一次写入、Decode 每步追加并用当前 Query 查询历史，把重复投影降到 O(n)、单步注意力从 O(T²) 降到 O(T)，代价是缓存显存随层数、批大小和序列长度线性增长。
+        落到 mini-sglang：MHAKVCache 存数值、page_table 记地址、out_loc 定写入、前缀缓存管复用、cache_req 管回收——下一章看 HTTP 服务与并发怎么把这条链路用起来。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 4 章（课件第 9 章）</span>
+      <span class="footer-links">
+        <a href="chapter-8-forward-generation.html">上一章：前向与生成</a>
+        ·
+        <a href="chapter-10-http-service.html">下一章：HTTP 服务与并发</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">本章原文（主文）</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">本章原文（代码走读）</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const fmt = (n) => n.toLocaleString("en-US");
+      /* ---------- 02 · Complexity bench ---------- */
+      function workloads(p, n) {
+        let kvNc = 0, kvWc = 0, atNc = 0, atWc = 0;
+        const perStep = [];
+        for (let t = 1; t <= n; t++) {
+          const Tt = p + t;
+          const ncKv = Tt, wcKv = 1;
+          const ncAt = Tt * Tt, wcAt = Tt;
+          kvNc += ncKv; kvWc += wcKv; atNc += ncAt; atWc += wcAt;
+          perStep.push({ t, Tt, ncKv, wcKv, ncAt, wcAt });
+        }
+        kvWc += p; atWc += p * p; // Prefill：p 个 token 的投影 + p² 注意力元素
+        return { perStep, kvNc, kvWc, atNc, atWc, Tlast: p + n };
+      }
+      const kbP = $("#kbP"), kbN = $("#kbN"), kbBars = $("#kbBars");
+      const kbPresets = $$("#kbPresets .chip");
+      function renderKb() {
+        if (!kbP || !kbN || !kbBars) return;
+        const p = Number(kbP.value), n = Number(kbN.value);
+        $("#kbPOut").textContent = String(p);
+        $("#kbNOut").textContent = String(n);
+        const w = workloads(p, n);
+        const maxVal = Math.max(w.Tlast, 2);
+        kbBars.innerHTML = w.perStep.map((s) => `
+          <div class="kb-col" title="第 ${s.t} 步：无 Cache ${s.ncKv} 次投影 / ${fmt(s.ncAt)} 个注意力元素；有 Cache 1 次投影 / ${s.wcAt} 个">
+            <span class="kb-bar nc" style="height:${Math.max(2, Math.round(s.ncKv / maxVal * 150))}px"></span>
+            <span class="kb-bar wc" style="height:${Math.max(2, Math.round(s.wcKv / maxVal * 150))}px"></span>
+          </div>`).join("");
+        $("#kbKvSum").textContent = `${fmt(w.kvNc)} → ${fmt(w.kvWc)} 次`;
+        $("#kbKvRatio").textContent = `无 Cache Σ(p+t) vs 有 Cache p+n · 约 ${w.kvNc / w.kvWc >= 10 ? Math.round(w.kvNc / w.kvWc) : (w.kvNc / w.kvWc).toFixed(1)} 倍差距`;
+        $("#kbAttnSum").textContent = `${fmt(w.atNc)} → ${fmt(w.atWc)} 个元素`;
+        $("#kbAttnRatio").textContent = `无 Cache Σ(p+t)² vs 有 Cache p²+Σ(p+t) · 约 ${w.atNc / w.atWc >= 10 ? Math.round(w.atNc / w.atWc) : (w.atNc / w.atWc).toFixed(1)} 倍差距`;
+        $("#kbRead").innerHTML =
+          `<strong>读法：</strong>第 t 步无 Cache 要算 T<sub>t</sub> = p+t = <strong>${w.Tlast}</strong> 个 token 的 K/V（深柱），有 Cache 只算 <strong>1</strong> 个（浅柱）。` +
+          `生成 ${n} 步累计：K/V 投影 ${fmt(w.kvNc)} 次 → ${fmt(w.kvWc)} 次（${w.kvNc / w.kvWc >= 10 ? Math.round(w.kvNc / w.kvWc) : (w.kvNc / w.kvWc).toFixed(1)}×），注意力元素 ${fmt(w.atNc)} → ${fmt(w.atWc)}（${w.atNc / w.atWc >= 10 ? Math.round(w.atNc / w.atWc) : (w.atNc / w.atWc).toFixed(1)}×）。` +
+          `柱高按 K/V 投影口径等比缩放（示意口径：工作量计数，非实测耗时）；n 拉大时深柱按平方/立方拉开、浅柱保持 1 格——这就是 O(n²)/O(n³) 对 O(n) 的直观形状。`;
+      }
+      if (kbP && kbN) {
+        [kbP, kbN].forEach((el) => el.addEventListener("input", () => {
+          kbPresets.forEach((b) => b.classList.remove("active"));
+          renderKb();
+        }));
+        kbPresets.forEach((b) => b.addEventListener("click", () => {
+          kbP.value = b.dataset.p; kbN.value = b.dataset.n;
+          kbPresets.forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          renderKb();
+        }));
+        renderKb();
+      }
+      /* ---------- 03 · Layer demo ---------- */
+      const LD_LAYERS = [
+        { no: 1, tag: "词法级", first: "[0.31, −0.08, 0.77, 0.52, 0.19, −0.44, 0.66, 0.03]" },
+        { no: 2, tag: "句法级", first: "[−0.62, 0.51, 0.09, 0.28, −0.71, 0.33, 0.15, 0.58]" },
+        { no: 3, tag: "语义级", first: "[0.12, −0.83, 0.44, −0.21, 0.66, 0.27, −0.39, 0.71]" },
+        { no: 4, tag: "任务级", first: "[−0.24, 0.37, −0.55, 0.81, 0.06, −0.14, 0.92, −0.31]" },
+      ];
+      const ldStack = $("#ldStack"), ldDetail = $("#ldDetail");
+      function renderLd(active) {
+        if (!ldStack || !ldDetail) return;
+        ldStack.innerHTML = LD_LAYERS.map((l) => `
+          <button class="ld-layer ${l.no === active ? "active" : ""}" type="button" role="tab"
+            aria-selected="${l.no === active}" data-layer="${l.no}">
+            <span class="ld-no">L${l.no}</span>
+            <span><b>第 ${l.no} 层 K/V</b> · ${l.tag}特征</span>
+          </button>`).join("");
+        const l = LD_LAYERS[active - 1];
+        ldDetail.innerHTML = `
+          <h3>第 ${l.no} 层的 K/V 缓存（示意迷你模型：L=4, n_kv=2, d_h=4, bf16）</h3>
+          <div class="ld-shape">K 形状 [T, n_kv, d_h] = [T, 2, 4]　·　V 同形状　·　本层每 token 占 2(K/V)×2×4×2B = <b>32 B</b></div>
+          <p><strong>来源：</strong>第 ${l.no} 层<strong>自己的</strong> W_K<sup>(${l.no})</sup>、W_V<sup>(${l.no})</sup> 对历史 token 投影的结果。第 1 层偏向词法特征、越往上越语义化（${l.tag}特征的标签是示意归纳）。</p>
+          <div class="ld-shape">本层 k₁ = ${l.first}（示意首元素，仅示意各层数值互不相同）</div>
+          <p><strong>要点：</strong>其他任何层的缓存救不了这一层——第 ℓ 层的注意力只能用第 ℓ 层的 K/V；跳过或混用任何一层都得不到正确输出。真实模型是几十层、每层上百维，占用的账按层线性叠加。</p>`;
+      }
+      if (ldStack) {
+        ldStack.addEventListener("click", (e) => {
+          const btn = e.target.closest(".ld-layer");
+          if (btn) renderLd(Number(btn.dataset.layer));
+        });
+        renderLd(1);
+      }
+      /* ---------- 04 · Prefill/Decode demo ---------- */
+      const PD_WORDS = ["I", "love", "AI", "very", "much", "and", "more"];
+      const pdGrid = $("#pdGrid");
+      let pdState = { prefill: false, dec: 0 };
+      function renderPd(animNew) {
+        if (!pdGrid) return;
+        const total = 7;
+        let html = `<span class="cg-corner"></span>${PD_WORDS.slice(0, total).map((w, i) =>
+          `<span class="cg-col">${i < 3 ? `位置${i + 1} “${w}”` : `位置${i + 1}（${w}？）`}</span>`).join("")}`;
+        ["k", "v"].forEach((kind) => {
+          html += `<span class="cg-label">${kind === "k" ? "K 缓存" : "V 缓存"}</span>`;
+          for (let i = 0; i < total; i++) {
+            const filled = i < 3 ? pdState.prefill : i < 3 + pdState.dec;
+            const cls = [`cg-cell ${kind}`];
+            if (filled) cls.push("filled");
+            if (filled && animNew && i === 2 + pdState.dec && (i >= 3 || pdState.dec === 0)) cls.push("fresh");
+            if (filled && pdState.dec > 0 && animNew) cls.push("reading");
+            html += `<span class="${cls.join(" ")}">${filled ? `${kind}${i + 1}<small>已缓存</small>` : `—<small>${i < 3 ? "等 Prefill" : "待追加"}`}</small></span>`;
+          }
+        });
+        pdGrid.innerHTML = html;
+        const phase = $("#pdPhase");
+        if (phase) phase.textContent = !pdState.prefill ? "等待 Prefill" : pdState.dec === 0 ? "Prefill 完成 · 3 格已建" : `Decode 第 ${pdState.dec} 步完成`;
+        const writeN = !pdState.prefill ? "—" : pdState.dec === 0 ? "3（Prefill）" : "1";
+        const readN = !pdState.prefill ? "—" : pdState.dec === 0 ? "0（建库期不读）" : String(3 + pdState.dec);
+        $("#pdWriteN").textContent = writeN;
+        $("#pdWriteSub").textContent = !pdState.prefill ? "先做 Prefill" : pdState.dec === 0 ? "p = 3 个 token 一次写入" : "每步只算新 token 的 k/v";
+        $("#pdReadN").textContent = readN;
+        $("#pdReadSub").textContent = !pdState.prefill ? "Prefill 建库后才开始读" : pdState.dec === 0 ? "Prefill 只写不读" : "q 读取全部历史 + 刚写入的 1 格";
+        const cmp = $("#pdCompare");
+        if (cmp) {
+          if (!pdState.prefill) {
+            cmp.innerHTML = "<strong>点“Prefill 一次写入”开始。</strong>Prefill 会把 3 个 prompt token 的 K/V 同时写入——这一步省不掉，prompt 的 K/V 总得有人算第一遍。";
+          } else if (pdState.dec === 0) {
+            cmp.innerHTML = "<strong>建库完成。</strong>接下来每点一次“Decode 一步”，只追加 1 格新 K/V，同时读取全部已有格——历史一行不动。";
+          } else {
+            const Tt = 3 + pdState.dec;
+            cmp.innerHTML = `<strong>Decode 第 ${pdState.dec} 步：</strong>算 1 个新 token 的 K/V（写入 ${pdState.dec >= 4 ? "已满 4 步" : "第 " + (3 + pdState.dec) + " 格"}）、读 ${Tt} 格历史；若无 Cache，这一步要重新投影全部 <strong>${Tt}</strong> 个 token、重算 ${Tt}×${Tt} = ${Tt * Tt} 个注意力元素。`;
+          }
+        }
+        $("#pdCount").textContent = pdState.prefill
+          ? `缓存现状：K/V 各 ${3 + pdState.dec} 格（3 格 Prefill + ${pdState.dec} 格 Decode）`
+          : "缓存现状：空";
+      }
+      if (pdGrid) {
+        $("#pdPrefill").addEventListener("click", () => { pdState = { prefill: true, dec: 0 }; renderPd(true); });
+        $("#pdDecode").addEventListener("click", () => {
+          if (!pdState.prefill) { renderPd(false); return; }
+          pdState.dec = Math.min(pdState.dec + 1, 4);
+          renderPd(true);
+        });
+        $("#pdReset").addEventListener("click", () => { pdState = { prefill: false, dec: 0 }; renderPd(false); });
+        renderPd(false);
+      }
+      /* ---------- 06 · Buffer stepper ---------- */
+      const BD_SLOTS = 8;
+      const bdGrid = $("#bdGrid");
+      const BD_CAPS = [
+        "——",
+        "写入完成：out_loc=[4, 5] 的两个新 token 已落到第 4、5 号 slot（绿色闪现）；slot 0–3 是此前 prompt 前缀的 K（蓝）。下一轮注意力将从这些行读回 K/V——这正是图 8 路径的回程。",
+        "读取高亮：当前 q 通过页表定位，把 0–5 号 slot 全部读了一遍——历史 4 格 + 刚写入 2 格，一行都没重算。",
+      ];
+      let bdMode = 0; // 0=静态, 1=写入, 2=读取
+      function renderBdGrid() {
+        if (!bdGrid) return;
+        let html = "";
+        for (let i = 0; i < BD_SLOTS; i++) {
+          const cls = ["bd-cell"];
+          if (i < 6) cls.push("has");
+          if (bdMode === 1 && (i === 4 || i === 5)) cls.push("write");
+          if (bdMode === 2) cls.push("write");
+          if (i === 4) cls.push("pagebreak");
+          const tag = i < 4 ? "前缀" : i < 6 ? "新写入" : "空闲";
+          html += `<span class="${cls.join(" ")}">slot ${i}<small>${i < 6 ? tag : "—"}</small></span>`;
+        }
+        bdGrid.innerHTML = html;
+        const cap = $("#bdCap");
+        if (cap) cap.innerHTML = BD_CAPS[bdMode];
+      }
+      const bdSteps = $$("[data-bd]");
+      let bdIdx = 0;
+      function renderBd() {
+        bdSteps.forEach((el, i) => {
+          el.classList.toggle("open", i <= bdIdx);
+          el.classList.toggle("done", i < bdIdx);
+        });
+        const no = $("#bdStepNo");
+        if (no) no.textContent = `Step ${bdIdx} · 共 ${bdSteps.length} 步`;
+        $("#bdPrev").disabled = bdIdx <= 0;
+        const next = $("#bdNext");
+        next.disabled = bdIdx >= bdSteps.length - 1;
+        next.textContent = bdIdx >= bdSteps.length - 1 ? "已完成 ✓" : "下一步 →";
+        if (bdIdx >= 4) { bdMode = 1; } else { bdMode = 0; }
+        renderBdGrid();
+      }
+      if (bdGrid) {
+        $("#bdNext").addEventListener("click", () => {
+          if (bdIdx < bdSteps.length - 1) bdIdx += 1;
+          if (bdIdx === bdSteps.length - 1) { bdMode = 1; renderBdGrid(); setTimeout(() => { bdMode = 2; renderBdGrid(); }, 900); return; }
+          renderBd();
+        });
+        $("#bdPrev").addEventListener("click", () => { bdIdx = Math.max(bdIdx - 1, 0); bdMode = bdIdx >= 4 ? 1 : 0; renderBd(); });
+        $("#bdReset").addEventListener("click", () => { bdIdx = 0; bdMode = 0; renderBd(); });
+        renderBd();
+      }
+      /* ---------- Code panels: step highlight ---------- */
+      function highlightLines(panelId, spec) {
+        const panel = $(`#${panelId}`);
+        if (!panel) return;
+        $$(".ln", panel).forEach((ln) => ln.classList.remove("hi"));
+        if (!spec) return;
+        spec.split(",").forEach((part) => {
+          const [a, b] = part.split("-").map(Number);
+          const start = b ? a : a, end = b || a;
+          $$(".ln", panel).forEach((ln) => {
+            const no = Number($("i", ln).textContent);
+            if (no >= start && no <= end) ln.classList.add("hi");
+          });
+        });
+      }
+      $$(".cp-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const group = $$(`.cp-chip[data-cp="${chip.dataset.cp}"]`);
+          group.forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          highlightLines(chip.dataset.cp, chip.dataset.lines === "all" ? "" : chip.dataset.lines);
+        });
+      });
+      /* ---------- 07 · diff chips across two panels ---------- */
+      const DIFF_CAPS = {
+        all: {
+          a: "三处要害：第 5 行输入永远是<strong>完整历史</strong>；第 6 行所有位置的 logits 只有一个被用上；第 7 行拼完就翻篇，没有任何东西被保存。",
+          b: "三处对应：写入只在 Prefill（第 4 行）与每步 Decode 内部（第 10 行）各一次；读取（第 11 行）把历史当<strong>只读档案</strong>反复查；追加（第 13 行）不再重建序列。顺序不能反：先写后读。",
+        },
+        write: {
+          a: "无 Cache 版<strong>没有写入这一步</strong>——第 5 行算出的 K/V 在 forward 结束时就地丢弃，下一行再要就得从头算。",
+          b: "写入是右版的<strong>新增动作</strong>：Prefill 一次写入 p 份（第 4 行），Decode 每步经 store_kv 按 out_loc 写入 1 份（第 10 行）。真实代码见下方 fa.py 第 5 行。",
+        },
+        read: {
+          a: "第 6 行取 logits[-1]——历史位置的输出全部作废，等于读了整段却只用最后一行。",
+          b: "读取改为<strong>查档案</strong>（第 11 行）：k_cache/v_cache(layer_id) 取本层缓存 view，当前 q 与全部历史 K/V 做注意力；对应 fa.py 第 8–9 行。",
+        },
+        concat: {
+          a: "第 7 行 <code>seq = seq + [y]</code>：每步重建整个序列再整段送入——这就是“拼接重来”。",
+          b: "第 13 行 <code>seq.append(y)</code>：尾部追加；缓存侧同样是追加一格（第 10 行），历史 K/V 一个字节不动。",
+        },
+      };
+      const diffChips = $$("#diffChips .chip");
+      function applyDiff(key) {
+        ["cpGenA", "cpGenB"].forEach((pid) => {
+          const panel = $(`#${pid}`);
+          $$(".ln", panel).forEach((ln) => {
+            const k = ln.dataset.k;
+            ln.classList.toggle("hi", key === "all" ? false : k === key || (key === "write" && k === "concat" && pid === "cpGenB" && false));
+          });
+          if (key === "all") highlightLines(pid, "");
+        });
+        const capA = $("#cpCapA"), capB = $("#cpCapB");
+        if (capA && DIFF_CAPS[key]) capA.innerHTML = DIFF_CAPS[key].a;
+        if (capB && DIFF_CAPS[key]) capB.innerHTML = DIFF_CAPS[key].b;
+        if (key === "concat") {
+          ["cpGenA", "cpGenB"].forEach((pid) => {
+            $$(".ln", $(`#${pid}`)).forEach((ln) => {
+              if (ln.dataset.k === "concat") ln.classList.add("hi");
+            });
+          });
+        }
+        if (key === "write") {
+          $$(".ln", $("#cpGenB")).forEach((ln) => { if (ln.dataset.k === "write") ln.classList.add("hi"); });
+        }
+        if (key === "read") {
+          $$(".ln", $("#cpGenA")).forEach((ln) => { if (ln.dataset.k === "read") ln.classList.add("hi"); });
+          $$(".ln", $("#cpGenB")).forEach((ln) => { if (ln.dataset.k === "read") ln.classList.add("hi"); });
+        }
+      }
+      if (diffChips.length) {
+        diffChips.forEach((chip) => {
+          chip.addEventListener("click", () => {
+            diffChips.forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            applyDiff(chip.dataset.diff);
+          });
+        });
+        applyDiff("all");
+      }
+      /* ---------- 09 · Quiz ---------- */
+      const quizData = [
+        {
+          q: "KV Cache 缓存的是下列哪一组张量？",
+          options: [
+            "每个 token 的完整 hidden state",
+            "每层 self-attention 中历史 token 经 K/V 线性投影后的 Key 和 Value",
+            "每一步算出的 attention 权重矩阵",
+            "最后一层的 logits"
+          ],
+          answer: 1,
+          explain: "缓存对象 = 每层注意力内部的 K/V 投影结果（且每层各一份）。hidden state 是逐层变换的中间量、attention 权重随新 query 变化、logits 只在末层用一次——三者都不是缓存对象（03 节）。"
+        },
+        {
+          q: "无 KV Cache 时，生成 n 个新 token 的历史 K/V 重复投影总量是（原文 §2.4 口径，忽略 prompt）？",
+          options: ["O(n)", "O(n log n)", "O(n²)", "O(n³)"],
+          answer: 2,
+          explain: "第 1 步算 1 个、第 2 步 2 个……第 n 步 n 个：1+2+⋯+n = O(n²)。O(n³) 是另一个口径——每步完整 T×T 注意力矩阵元素的累计 Σt²。"
+        },
+        {
+          q: "“KV Cache 把复杂度从 O(n²) 降到 O(n)”，这句话具体指哪部分计算？",
+          options: [
+            "整个推理过程变成线性",
+            "被缓存消除的历史 K/V 重复投影：Σ T_t = O(n²) → 每步 1 次 × n = O(n)",
+            "注意力分数的计算",
+            "缓存显存的占用"
+          ],
+          answer: 1,
+          explain: "只指 K/V 投影的累计量。当前 token 每步仍要查询全部历史 Key，单步 O(T)、累计 Σ T_t = O(n²)——完整注意力的累计复杂度不因缓存变线性（05 节）。"
+        },
+        {
+          q: "有 KV Cache 后，Decode 单步注意力的复杂度从 O(T²) 降为 O(T)。原因是什么？",
+          options: [
+            "新 token 不需要与历史交互",
+            "历史 token 的注意力权重被缓存复用",
+            "当前 query 只有一行：只需与 T 个历史 Key 各算一次分数，不再构建 T×T 矩阵",
+            "softmax 被省掉了"
+          ],
+          answer: 2,
+          explain: "单步只剩 1 行 query 查 T 行历史缓存（1×T），不再是 T 行 query 对 T 行 key 的 T×T 全矩阵。但“查 T 行”本身是必要成本，所以单步是 O(T) 而不是 O(1)。"
+        },
+        {
+          q: "page_size=4 时，free_slots 中的值 8 代表什么？（代码走读 §4.2）",
+          options: [
+            "第 8 个空闲页",
+            "一个空闲页的起始 token slot，_page_to_token 展开成 [8, 9, 10, 11]",
+            "8 个空闲 token",
+            "页表的第 8 行"
+          ],
+          answer: 1,
+          explain: "free_slots 按页记账，记的是每页起始 token slot；8÷4=2 即 0 起始的第 2 号空闲页，覆盖 slot 8–11。页整体分配、逐 token 写入靠 out_loc。"
+        },
+        {
+          q: "fa.py 的 forward 里，store_kv 为什么必须发生在 k_cache/v_cache 读取之前？（代码走读 §5.3）",
+          options: [
+            "Python 语法要求",
+            "为了先释放显存",
+            "当前 token 的 K/V 也要被本次注意力读取：先写入，它才会进入当前层缓存，注意力才能在因果掩码允许范围内读到“历史 + 刚写入”的全部 K/V",
+            "无所谓顺序"
+          ],
+          answer: 2,
+          explain: "第 t 步的 q 要对 T_t 个 key 做注意力，其中最后一个就是当前 token 自己的 k_t——它必须先进缓存才能被读到。先写后读是硬顺序。"
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .bench, .table-wrap, .multi-flow, .pipeline, .formula-card, .quiz-list, .takeaway, figure.course-fig, .code-panel, .concept-map");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .bench, .formula-card, .code-panel");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

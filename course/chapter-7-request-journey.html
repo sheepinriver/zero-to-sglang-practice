@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 7 章 一个请求的旅程 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .howto { margin: 12px 0 0; padding: 9px 13px; border: 1px dashed #cdd6e0; border-radius: 11px; background: #f6f9fc; color: #5b6a7d; font-size: .82rem; }
+    .howto strong { color: var(--accent-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td code, th code { white-space: nowrap; }
+    .table-wrap.note-table table { min-width: 560px; }
+    /* ---------- qa / concept cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Journey (五站走一遍) ---------- */
+    .journey { margin-top: 18px; padding: 18px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .j-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px; }
+    .j-bar .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .j-dots { display: flex; flex-wrap: wrap; gap: 7px; }
+    .j-dot { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; color: #5d6570; padding: 6px 12px; font-size: .8rem; cursor: pointer; }
+    .j-dot .no { font-family: var(--mono); font-size: .68rem; color: #98a0aa; }
+    .j-dot:hover { border-color: #9aa6b4; }
+    .j-dot.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .j-dot.active .no { color: #c9ccd1; }
+    .j-dot.done { border-color: #9db1c5; color: #3f4c5c; }
+    .j-strip { display: flex; gap: 5px; margin-top: 12px; }
+    .j-strip i { flex: 1 1 0; height: 6px; border-radius: 999px; background: #e4e6ea; min-width: 10px; }
+    .j-strip i.done { background: #9db1c5; }
+    .j-strip i.active { background: linear-gradient(90deg, #4b6178, #7f9dbd); }
+    .j-step { display: none; margin-top: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .j-step.open { display: block; animation: stepIn .4s cubic-bezier(.2,.8,.2,1) both; }
+    .j-step h3 { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 4px; }
+    .j-step .j-site { font-family: var(--mono); font-size: .72rem; color: #7c8695; }
+    .j-step p { color: #5e6671; font-size: .92rem; margin: 8px 0; }
+    .j-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 0; }
+    .j-form .jf { padding: 10px 12px; border-radius: 12px; background: #f4f6f8; border: 1px solid #e2e5e9; font-size: .84rem; color: #4c5560; line-height: 1.55; }
+    .j-form .jf b { display: block; color: #6b7480; font-size: .7rem; letter-spacing: .06em; margin-bottom: 3px; }
+    .j-why { margin-top: 12px; padding: 10px 13px; border-left: 3px solid var(--accent); background: #f2f5f8; border-radius: 0 10px 10px 0; color: #465262; font-size: .88rem; }
+    .j-why strong { color: var(--accent-deep); }
+    .msg-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #e8edf3; border: 1px solid #c9d5e2; color: var(--accent-deep); font-family: var(--mono); font-size: .72rem; vertical-align: middle; }
+    .msg-tag.out { background: #edf1ed; border-color: #c9d6cb; color: #4c6355; }
+    .msg-tag.ctrl { background: #f3ece7; border-color: #dccfc0; color: #6d5c46; }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    /* ---------- Probability bars (采样演示) ---------- */
+    .samp-card { margin-top: 18px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .samp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .samp-head .prompt { font-family: var(--serif); font-size: 1.02rem; color: #3d4552; }
+    .samp-head .prompt code { background: transparent; border: 0; padding: 0; }
+    .samp-res { min-height: 1.7em; margin: 12px 0 0; padding: 10px 13px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; color: #465262; font-size: .9rem; }
+    .samp-res .picked { color: var(--accent-deep); font-weight: 700; }
+    .samp-tally { margin-top: 10px; color: #6c7480; font-size: .82rem; }
+    .prob-bars { display: grid; gap: 9px; margin: 14px 0 4px; }
+    .prob-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 56px; gap: 10px; align-items: center; font-size: .88rem; }
+    .prob-row .word { font-family: var(--serif); font-weight: 700; text-align: right; color: #454c57; }
+    .prob-row .track { height: 12px; border-radius: 999px; background: #e7e9ec; overflow: hidden; }
+    .prob-row .track span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #93a3b8, var(--accent)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+    .prob-row.win .track span { background: linear-gradient(90deg, #5c7a9b, #33475d); }
+    .prob-row.win .word { color: var(--accent-deep); }
+    .prob-row .pct { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); }
+    .prob-note { margin: 10px 0 0; color: #6c7480; font-size: .82rem; }
+    /* ---------- Process cards & timeline ---------- */
+    .proc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+    .proc-card { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .proc-card .ptag { display: inline-block; margin-bottom: 9px; padding: 3px 10px; border-radius: 999px; font-family: var(--mono); font-size: .74rem; font-weight: 700; background: #eef1f5; color: var(--accent-deep); }
+    .proc-card.gpu { border-top: 4px solid var(--accent); }
+    .proc-card.cpu { border-top: 4px solid var(--green); }
+    .proc-card.io { border-top: 4px solid var(--amber); }
+    .proc-card h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.14rem; }
+    .proc-card p { margin: 0 0 8px; color: #5e6671; font-size: .88rem; }
+    .proc-card .pwhy { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #d5d8dd; color: #686c72; font-size: .82rem; }
+    .proc-card .pwhy strong { color: var(--accent-deep); }
+    .tl-demo { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fafbfc; }
+    .tl-lane { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 8px; align-items: center; margin: 8px 0; }
+    .tl-lane .lab { color: #5c6672; font-size: .78rem; text-align: right; }
+    .tl-cells { display: flex; gap: 4px; }
+    .tl-cells i { flex: 1 1 0; height: 22px; border-radius: 6px; background: #e9ebef; border: 1px solid #dbe0e6; min-width: 10px; }
+    .tl-cells i.busy { background: #5b7794; border-color: #4a627c; }
+    .tl-cells i.cpu { background: #748c74; border-color: #5f755f; }
+    .tl-cells i.idle { background: repeating-linear-gradient(135deg, #f3dede, #f3dede 5px, #f8ebea 5px, #f8ebea 10px); border-color: #e3c6c6; }
+    .tl-cap { min-height: 3.4em; margin: 12px 0 0; color: #4d5866; font-size: .92rem; }
+    .tl-cap strong { color: var(--accent-deep); }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; color: #6c7480; font-size: .76rem; }
+    .legend-row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+    .legend-row .li-gpu i { background: #5b7794; }
+    .legend-row .li-cpu i { background: #748c74; }
+    .legend-row .li-idle i { background: repeating-linear-gradient(135deg, #f3dede, #f3dede 5px, #f8ebea 5px, #f8ebea 10px); border: 1px solid #e3c6c6; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid #232a33; border-radius: 16px; background: #161a20; color: #dfe3e9; overflow: hidden; }
+    .cp-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 16px; background: rgba(255, 255, 255, .04); border-bottom: 1px solid rgba(255, 255, 255, .08); font-family: var(--mono); font-size: .76rem; color: #8b95a3; }
+    .cp-file { color: #c8d2de; }
+    .cp-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 6px; }
+    .code-chip { border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05); color: #c6cdd7; border-radius: 999px; padding: 5px 12px; font-size: .78rem; cursor: pointer; font-family: var(--sans); }
+    .code-chip:hover { border-color: #7f97b1; color: #fff; }
+    .code-chip.active { background: linear-gradient(135deg, #2c3a4c, #4b6178); border-color: #4b6178; color: #fff; }
+    .codeview { margin: 0; padding: 12px 16px 14px; font-family: var(--mono); font-size: .8rem; line-height: 1.75; overflow-x: auto; }
+    .codeview .cl { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); border-left: 2px solid transparent; padding-right: 8px; }
+    .codeview .cl .ln { color: #59636f; text-align: right; padding-right: 10px; user-select: none; }
+    .codeview .cl.hl { background: rgba(103, 141, 180, .18); border-left-color: #7f9dbd; }
+    .codeview .cl.hl .ln { color: #9fc0e0; }
+    .cp-src { display: none; }
+    .tk-k { color: #9db8d6; }
+    .tk-s { color: #b8cfa6; }
+    .tk-c { color: #6f7a86; font-style: italic; }
+    .code-explain { padding: 11px 16px 13px; border-top: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .03); color: #b9c2cd; font-size: .86rem; line-height: 1.65; }
+    .code-explain strong { color: #e4eaf1; }
+    .code-explain:empty { display: none; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: var(--muted); font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .qa-grid, .concept-grid, .proc-grid { grid-template-columns: 1fr; }
+      .j-form { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kpi-row, .j-form { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      .prob-row { grid-template-columns: 76px minmax(0, 1fr) 48px; }
+      .tl-lane { grid-template-columns: 84px minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-lane.flow .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .ans-body code { overflow-wrap: anywhere; }
+    .cdesc { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 2 章（课件第 7 章）互动精讲</div>
+        <h1>一个请求的旅程，<br><span>从 HTTP 到 SSE</span></h1>
+        <p class="lead">
+          第 6 章看的是<strong>全景地图</strong>：推理引擎由哪些模块组成。这一章让一条真实请求——
+          “什么是 KV Cache？”——<strong>把地图走一遍</strong>：进入 HTTP 前台，被 tokenizer 切成
+          token，排队、被调度、上 GPU 算一步，再由 detokenizer 变回文字、流式吐回终端；
+          最后拆开源码，把每一段交接对上号。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#bridge">叙事桥</a>
+          <a class="hero-tag" href="#journey">五站走一遍</a>
+          <a class="hero-tag" href="#sampling">logits → 采样</a>
+          <a class="hero-tag" href="#processes">为什么拆进程</a>
+          <a class="hero-tag" href="#lifecycle">代码走读</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">一条请求的七站 · uid=42（示意）</span>
+          </span>
+          <span class="hc-live"><i></i>流式输出中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane flow">
+            <span class="hc-key">进入</span>
+            <div class="hc-blocks">
+              <span class="hc-block">HTTP POST</span>
+              <span class="hc-lane-tag">/v1/chat/completions · 前台发号 uid</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">分词</span>
+            <div class="hc-blocks">
+              <span class="hc-block">9707</span><span class="hc-block">102</span><span class="hc-block">362</span>
+              <span class="hc-lane-tag">文本 → token ids（示意）</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">调度</span>
+            <div class="hc-blocks">
+              <span class="hc-block">组批</span>
+              <span class="hc-lane-tag">排队 → 挑人 → 决定“算谁”</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">前向</span>
+            <div class="hc-blocks">
+              <span class="hc-block">logits</span><span class="hc-block">→</span><span class="hc-block">token</span>
+              <span class="hc-lane-tag">engine 算一步 + 采样</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">返回</span>
+            <div class="hc-blocks">
+              <span class="hc-block">SSE 增量块</span>
+              <span class="hc-lane-tag">detokenizer 变回文字 → 流式吐字</span>
+            </div>
+          </div>
+          <p class="hc-lane-note">
+            下一页（02 节）把这七站做成逐站点亮的动画，每站说清“干了什么、为什么需要它”。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>uid 贯穿</strong> 跨进程不变</span>
+          <span><strong>三次表示转换</strong> 文本↔token↔分数</span>
+        </div>
+        <p class="hc-takeaway">
+          控制台里的 token id 为构造示意，不来自真实分词结果；流程结构对照课程原文图 2-1。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">流程</span>
+      <a href="#bridge"><span class="num">01</span>承接第 6 章</a>
+      <a href="#journey"><span class="num">02</span>五站走一遍</a>
+      <a href="#sampling"><span class="num">03</span>logits → 采样 → 文字</a>
+      <span class="toc-group">设计</span>
+      <a href="#processes"><span class="num">04</span>为什么拆多个进程</a>
+      <span class="toc-group">代码</span>
+      <a href="#lifecycle"><span class="num">05</span>走读开篇·进程与消息</a>
+      <a href="#front"><span class="num">06</span>前台 api_server</a>
+      <a href="#tok"><span class="num">07</span>分词 tokenizer</a>
+      <a href="#sched"><span class="num">08</span>调度 scheduler</a>
+      <a href="#engine"><span class="num">09</span>计算 engine</a>
+      <a href="#detok"><span class="num">10</span>反分词与收尾</a>
+      <a href="#compare"><span class="num">11</span>对照真实 SGLang</a>
+      <span class="toc-group">检验</span>
+      <a href="#tree"><span class="num">12</span>概念树</a>
+      <a href="#quiz"><span class="num">13</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC2%E7%AB%A0_%E4%B8%80%E4%B8%AA%E8%AF%B7%E6%B1%82%E7%9A%84%E6%97%85%E7%A8%8B.md" target="_blank" rel="noreferrer">第 2 章原文</a>
+      与配套
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC2%E7%AB%A0_%E4%B8%80%E4%B8%AA%E8%AF%B7%E6%B1%82%E7%9A%84%E6%97%85%E7%A8%8B_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码走读文档</a>
+      改编（课件编号第 7 章），链路、进程分工、测试题全部保留，出处随文标注。三条约定：
+      ① <strong>数字属性</strong>——标“示意”的是本页为演示构造的数据（hero 控制台的 token id、采样演示的 logits、时序演示的 prompt 长度等，且各演示的示意数字相互独立）；原文给定的内容（模型名 Qwen/Qwen3-0.6B、<code>max_tokens: 128</code>、<code>--num-tokenizer 4</code> 等）随文标注“原文”。
+      ② <strong>代码属性</strong>——代码均来自 mini-sglang 仓库 <code>python/minisgl/</code>，原文已注明“节选和简化，<code>...</code> 表示省略的部分，不能直接复制运行”，本页原样保留这些节选标记，未改动任何语句。
+      ③ <strong>前置知识</strong>——可回到 <a class="inline-link" href="chapter-2-inference-intro.html#numbers">第 2 章</a>复习 TTFT（Time To First Token，首 token 延迟）、Prefill（预填充）、Decode（解码）。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 6 章的全景地图，列出本章学习目标（原文两份文档 §1）。
+      <br><strong>02</strong> 五站走一遍：接收 → 分词 → 排队/调度 → 前向与采样 → 反分词 → 流式返回，配逐站动画与图 2-1。
+      <br><strong>03</strong> 生成那一步发生了什么：logits（词表分数）怎么变成下一个 token，greedy 与温度采样两条路。
+      <br><strong>04</strong> 为什么拆成多个进程：重叠工作、多卡协同、按瓶颈扩容、通信与排查边界。
+      <br><strong>05–10</strong> 源码走读：从启动命令到请求生命周期钩子——初始化 → 排队 → 被调度 → 生成中 → 结束清理。
+      <br><strong>11</strong> 对照真实 SGLang 的文件分工；<strong>12</strong> 概念层级树；<strong>13</strong> 自测（原文 9 题）与术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapter 6</div>
+        <h2>第 6 章给了全景地图，这一章让一条请求把地图走一遍</h2>
+        <p class="lead-copy">
+          第 6 章我们看到推理引擎由哪些模块组成。本章沿着一条请求把这些模块串起来（原文开篇）。
+          大家需要区分的就几块：<strong>tokenizer（分词器）、scheduler（调度器）、engine（计算引擎，
+          包括 attention backend、forward、memory allocation 等，本章只需知道模块大概是啥）以及前端的 serving</strong>。
+          运行命令、消息类型与源码走读放在 05–10 节；下一章（第 8 章）再动手实现模型前向与生成循环。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>一条请求（request，请求：用户发给服务的一次任务）在系统里走过
+        前台 → tokenizer → scheduler/engine → detokenizer → 回到前台；每站只改<strong>一次表示</strong>
+        （文字 ↔ token id ↔ 分数），而 <strong>uid（请求唯一标识）贯穿全程</strong>把各站状态重新连起来。
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文两份文档 §1 合并）</h3>
+      <p class="howto"><strong>概念文档 4 条：</strong>学完你将能够——</p>
+      <ol class="def-list">
+        <li>画出一条请求从进入服务到返回结果的完整链路，说明每个组件的输入、输出和职责。</li>
+        <li>区分调度器与计算引擎，说明 prefill 和 decode 在请求生命周期中的位置。</li>
+        <li>解释流式输出为什么需要保留解码状态，以及请求结束或取消后为什么要回收资源。</li>
+        <li>说明多进程设计带来的并行、扩容与排查便利，以及相应的通信成本。</li>
+      </ol>
+      <p class="howto"><strong>代码走读文档 4 条：</strong>学完你将能够——</p>
+      <ol class="def-list">
+        <li>启动 mini-sglang 服务，发送流式请求并观察相关进程（process，进程：操作系统里一份独立运行的程序，各有自己的内存空间）。</li>
+        <li>找到 API Server、tokenizer、scheduler、engine 和 detokenizer 分别在哪些文件里。</li>
+        <li>对着代码说清楚：请求在哪里排队（queue，队列：先到先排的一串等待者），在哪里执行计算，结果又怎么返回。</li>
+        <li>找到请求正常结束或被用户取消后，负责清理它的代码。</li>
+      </ol>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>“请求”和“响应”各指什么？</h3>
+          <p>
+            <strong>请求（request）</strong>是客户端发给服务的一次任务：这段文本、这些采样参数；
+            <strong>响应（response）</strong>是服务沿同一连接送回的结果。第 5 章的 HTTP 服务与并发
+            已把报文格式讲清，本章关心的是<strong>请求进入之后</strong>的内部旅程。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么值得单独走一遍？</h3>
+          <p>
+            后续章节的每个优化（KV Cache 显存管理、前缀缓存、投机解码）都要回答同一个问题：
+            “它发生在请求旅程的哪一站、改变了哪一站的状态”。先把主线走熟，后面的分支才挂得上去。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>本章只讲一条请求的主线——谁接收、谁切分、谁排班、谁计算、谁还原、谁送回；实现细节逐节展开。</div>
+    </section>
+    <!-- ==================== 02 · journey ==================== -->
+    <section class="lesson" id="journey">
+      <div class="section-head">
+        <div class="section-index">02 · The journey</div>
+        <h2>一条请求的旅程：五站（七步）走一遍</h2>
+        <p class="lead-copy">
+          假设用户发来“什么是 KV Cache？”，并希望边生成边看到回答（原文 §2 场景）。
+          这条请求可以按五个环节理解：<strong>接收请求、分词、调度与计算、反分词、返回结果</strong>。
+          最后一个环节由最初接单的 API Server 完成；<strong>这五个环节并不对应五个独立进程</strong>——
+          下一站是谁不等于下一进程是谁。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>请求依次经过三次主要的表示转换——<strong>输入文本 → token ids →
+        （模型生成）新 token → 反分词回文本</strong>；请求标识 uid 贯穿整条链路，让各阶段能关联同一个请求。
+      </div>
+      <div class="journey" id="journeyDemo">
+        <div class="j-bar">
+          <span class="stepno" id="jStepNo">站点 0 · 共 7 站</span>
+          <span class="hint">点站点或用按钮逐站推进；“自动播一遍”按约 1.8 秒一站连播。</span>
+          <span style="flex:1 1 auto"></span>
+          <button class="btn" type="button" id="jAuto">▶ 自动播一遍</button>
+          <button class="btn" type="button" id="jPrev">← 上一站</button>
+          <button class="btn primary" type="button" id="jNext">下一站 →</button>
+          <button class="btn" type="button" id="jReset">重置</button>
+        </div>
+        <div class="j-dots" id="jDots" role="tablist" aria-label="请求旅程站点"></div>
+        <div class="j-strip" id="jStrip" aria-hidden="true"></div>
+        <div class="j-step open" id="jStep">
+          <h3 id="jTitle"></h3>
+          <div class="j-site" id="jSite"></div>
+          <p id="jDesc"></p>
+          <div class="j-form" id="jForm"></div>
+          <div class="j-why" id="jWhy"></div>
+        </div>
+      </div>
+      <p class="howto"><strong>玩法：</strong>点上面的站点圆片（0–6），每站给出“输入形式 / 这一站干什么 / 输出形式”三栏与一句“为什么需要它”；看完全部 7 站，正好对应图 2-1 的一条完整闭环。</p>
+      <figure class="course-fig">
+        <img src="images/2-1-请求流转.png" alt="请求从 API Server 经 tokenizer 到 scheduler 与 engine，生成 token 后经 detokenizer 回到同一个 API Server；scheduler 与 engine 在同一进程中循环执行">
+        <div class="img-fallback">图 2-1 未加载：请求从 API Server 经 tokenizer 到 scheduler 与 engine，生成 token 后经 detokenizer 回到同一个 API Server；scheduler 与 engine 在同一进程中循环执行。</div>
+        <figcaption>图 2-1 · 请求流转全图。图的左右两端是同一个 API Server；scheduler 与 engine 放在同一个框内，表示它们运行在同一进程，通过函数调用配合。生成循环每产生一个新 token，就会把结果交给 detokenizer，再由前台返回新增文字。图源：课程原文
+          <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC2%E7%AB%A0_%E4%B8%80%E4%B8%AA%E8%AF%B7%E6%B1%82%E7%9A%84%E6%97%85%E7%A8%8B.md" target="_blank" rel="noreferrer">第 2 章 §2.6</a>。</figcaption>
+      </figure>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>三次表示转换（原文 §2.6）</h3>
+          <p>① 输入文本转换成 token ids；② 模型根据上下文生成新 token（内部先算 logits 再采样）；③ 反分词再把输出 token 转回文本。每站只改一次表示，请求标识贯穿整条链路。</p>
+        </div>
+        <div class="concept-card">
+          <h3>自查三问（原文 §2.6）</h3>
+          <p>① 能否说明每个环节处理的数据形式？② scheduler 与 engine 的职责区别？③ 生成循环从哪里开始、在哪里结束？答不出就回到上方对应站点再看一遍。</p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>两个容易混的点（随站点给白话）：</strong>
+        <strong>tokenizer / detokenizer</strong>——一个把文字切成 token（token：模型词表里的一个编号，
+        可能是词、子词或标点），一个把 token 拼回文字，二者不是同一个组件；
+        <strong>scheduler / engine</strong>——调度器决定“算谁”（挑请求、组批处理、查显存），
+        引擎负责“怎么算”（模型前向与采样）。原文特别说明：在 mini-sglang 中两者位于同一个进程，
+        scheduler 直接调用 engine——<strong>模块边界不一定就是进程边界</strong>。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>五个环节、七站、三次表示转换，uid 把它们串成一条闭环；最后一个环节由最初接单的前台完成。</div>
+    </section>
+    <!-- ==================== 03 · sampling ==================== -->
+    <section class="lesson" id="sampling">
+      <div class="section-head">
+        <div class="section-index">03 · Logits → sampling</div>
+        <h2>生成那一步：logits 怎么变成下一个 token</h2>
+        <p class="lead-copy">
+          请求开始时，模型先处理 prompt（提示词：用户输入的那段上下文），这个阶段叫 <strong>prefill（预填充）</strong>；
+          随后进入 <strong>decode（解码）</strong>，每一步利用已有上下文生成后续 token
+          （概念回顾见第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#lifecycle">Prefill/Decode 生命周期</a>）。
+          本章讨论普通自回归生成，每次推进通常为请求产生一个新 token，投机解码留到后续章节。
+          模型前向输出 <strong>logits</strong>——词表中每个候选 token 的分数（logits：模型对全词表打出的原始分数，
+          还不是概率），采样器（sampler）根据这些分数选出下一个 token（原文 §2.3、代码走读 §4.5）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>logits 只是分数，不是概率；<strong>greedy（贪心）直接取最高分</strong>，不需要 softmax；
+        带温度的随机采样先调温度、再 softmax 变概率、最后按概率抽签——抽到的新 token 接回序列，
+        作为下一步生成的上下文。
+      </div>
+      <div class="samp-card" id="sampDemo">
+        <div class="samp-head">
+          <span class="prompt">场景（示意）：上下文 = “注意力里的 K 和 V 可以”，下一步词表里有 5 个候选——</span>
+        </div>
+        <div class="controls">
+          <span class="control-label">采样方式：</span>
+          <span class="chip-row" id="sampMode">
+            <button class="chip active" type="button" data-mode="greedy">greedy 贪心</button>
+            <button class="chip" type="button" data-mode="0.5">温度 T=0.5</button>
+            <button class="chip" type="button" data-mode="1">温度 T=1</button>
+            <button class="chip" type="button" data-mode="2">温度 T=2</button>
+          </span>
+          <button class="btn primary" type="button" id="sampDraw">采一次</button>
+          <button class="btn" type="button" id="sampReset">重置计数</button>
+        </div>
+        <div class="prob-bars" id="sampBars"></div>
+        <div class="samp-res" id="sampRes">点“采一次”看这一步选中谁（greedy 模下永远选最高分；温度越高分布越平）。</div>
+        <div class="samp-tally" id="sampTally">累计：尚未抽签。</div>
+        <p class="prob-note">
+          本演示 5 个候选词与 logits 分数（3.1 / 2.4 / 1.7 / 0.6 / −0.5）均为<strong>构造示意</strong>，
+          概率按同一 softmax 公式计算（T=1 时 ≈ 0.54 / 0.27 / 0.13 / 0.04 / 0.01），
+          与本页其他演示的示意数字相互独立；真实词表是几十万个候选，这里只留 5 个便于观察。
+        </p>
+      </div>
+      <p class="howto"><strong>玩法：</strong>先在 greedy 下点几次“采一次”——每次都选中“存起来”；切到 T=1 或 T=2 再抽，低分候选开始偶被抽中；T=0.5 时分布变尖，几乎回退到贪心。抽中的词会高亮并计入累计。</p>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么 greedy 不用算 softmax？</h3>
+          <p>
+            softmax（软化最大值：把一组分数按指数归一化成总和为 1 的概率）是<strong>单调</strong>变换——
+            分数大小顺序不变，最大分对应的 token 不变。所以贪心直接取 logits 的最大值就能得到同一个 token
+            （代码走读 §4.5：整批请求都 greedy 时直接 <code>argmax</code>，省一遍 softmax）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>温度（temperature）在调什么？</h3>
+          <p>
+            先用温度缩放 logits（除以 T），再 softmax。T 越小分布越尖（几乎贪心）、越大越平（低分候选也有机会）。
+            代码里的 <code>sample(logits, args)</code> 把“温度缩放 + softmax + 按概率抽取”封装在内部，
+            并不是拿 logits 当概率直接抽样——top-k、top-p（只在前 k 个/累计概率 p 内抽）等分支先按下不表。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>logits 是“分数”，概率是“softmax 之后”，选字是“再往下走一步”——greedy 与温度采样是两条不同的路，图 2-2（09 节）把这两条路径分开画了出来。</div>
+    </section>
+    <!-- ==================== 04 · processes ==================== -->
+    <section class="lesson" id="processes">
+      <div class="section-head">
+        <div class="section-index">04 · Why processes</div>
+        <h2>为什么拆成多个进程</h2>
+        <p class="lead-copy">
+          上一节画的是一条请求的路径，但真实服务会同时处理许多请求：有的刚到达，有的正在分词，
+          还有的已经开始生成（原文 §3）。HTTP 收发主要涉及<strong>网络 I/O</strong>，
+          分词和反分词主要消耗 <strong>CPU</strong>，模型前向主要使用 <strong>GPU</strong>。
+          如果串行完成这些工作，就符合<strong>短板原理</strong>场景——一个环节变慢，其他环节跟着等。
+          进程划分要解决的就是“不同请求、不同阶段怎样同时往前走”：
+          好处是可以<strong>叠加工作规避短板原理</strong>，坏处是<strong>通信本身是额外开销</strong>。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>拆进程是拿“通信与管理成本”换“执行重叠与清晰的资源归属”——
+        系统设计永远都是 tradeoff（权衡取舍）与平衡，不可能有完美的设计（原文 §4.1）。
+      </div>
+      <div class="tl-demo" id="tlDemo">
+        <div class="controls">
+          <span class="control-label">视角：</span>
+          <span class="chip-row">
+            <button class="chip active" type="button" id="tlSerial">全塞一个进程（串行）</button>
+            <button class="chip" type="button" id="tlSplit">拆开进程（重叠）</button>
+          </span>
+          <button class="btn primary" type="button" id="tlNext">下一步 →</button>
+          <button class="btn" type="button" id="tlReset">重置</button>
+          <span class="stepno" id="tlStepNo" style="font-family: var(--mono); font-size:.8rem; color: var(--accent-deep);">第 0 / 5 幕</span>
+        </div>
+        <div class="tl-lane"><span class="lab">CPU · tokenizer</span><span class="tl-cells" id="tlLaneCpu"></span></div>
+        <div class="tl-lane"><span class="lab">GPU · scheduler+engine</span><span class="tl-cells" id="tlLaneGpu"></span></div>
+        <div class="legend-row">
+          <span class="li-cpu"><i></i>CPU 忙（分词）</span>
+          <span class="li-gpu"><i></i>GPU 忙（前向）</span>
+          <span class="li-idle"><i></i>等待（想干活没活干）</span>
+        </div>
+        <div class="tl-cap" id="tlCap">点“下一步”开始演：请求 A 正在生成，此时请求 B 带着一段很长的 prompt 到达（长度为示意值）。</div>
+      </div>
+      <p class="howto"><strong>玩法：</strong>两个视角各 5 幕，点“下一步”逐幕推进，看同一段时间里 CPU 与 GPU 的忙碌格分布——串行视角里 GPU 会出现红色的“等待”格；拆开视角里两条泳道同时忙。</p>
+      <div class="note">
+        <strong>单进程真的做不到并发吗？（原文 §3.1）</strong>
+        单进程也能借助线程、异步 I/O 和异步 GPU 执行实现并发；
+        多进程便于<strong>分开管理这些执行流程</strong>，但不会消除单条请求内部的依赖。
+        所以问题不是“能不能并发”，而是“并发之后，资源和排查边界清不清楚”。
+      </div>
+      <h3 class="section-subhead">进程分工卡：四个“工人”各自干什么、为什么单独拆</h3>
+      <div class="proc-grid">
+        <div class="proc-card io">
+          <span class="ptag">主进程 · API Server</span>
+          <h3>前台：接单、发号、送回</h3>
+          <p>接收 HTTP 请求，读取用户输入和采样参数，为请求分配内部唯一标识 uid；生成期间保留每个请求的响应状态，detokenizer 的新文字一到就沿原连接流式送回。</p>
+          <p class="pwhy"><strong>为什么单独拆：</strong>纯网络 I/O 活，量大且要一直守着连接；不该让守门员去干重计算。</p>
+        </div>
+        <div class="proc-card cpu">
+          <span class="ptag">tokenizer worker × N</span>
+          <h3>分词：文字 → token ids</h3>
+          <p>把文本（多轮对话还要先套 chat template，聊天模板：把角色和对话内容组织成模型所需格式的模板）转成 token ids，连同 uid 与采样参数发往 scheduler。</p>
+          <p class="pwhy"><strong>为什么单独拆：</strong>吃 CPU 的活；长 prompt 一多就会在分词前排队，扩容时可以只加 tokenizer 进程（<code>--num-tokenizer 4</code>，原文），不必动 GPU。</p>
+        </div>
+        <div class="proc-card gpu">
+          <span class="ptag">scheduler worker（TP0）</span>
+          <h3>调度 + 计算：排班并上 GPU</h3>
+          <p>维护等待队列与运行批，决定算谁、组怎样的批处理（batch，批处理：把多条请求拼成一批一次前向）、显存能否容纳 KV Cache；同一进程内直接调用 engine 执行模型前向与采样。</p>
+          <p class="pwhy"><strong>为什么单独拆：</strong>这是全系统最贵的资源（GPU）的独家管理方；调度与输入/输出解耦后，GPU 的节奏不被前台和分词拖住。</p>
+        </div>
+        <div class="proc-card cpu">
+          <span class="ptag">detokenizer worker</span>
+          <h3>反分词：token ids → 增量文字</h3>
+          <p>把新生成的 token 转回文字，<strong>保留每条请求的解码状态</strong>，只把新增的可输出部分交给前台（详见 10 节）。</p>
+          <p class="pwhy"><strong>为什么单独拆：</strong>同样是 CPU 活，且按 uid 维护大量状态；拆开后生成与解码互不阻塞。</p>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>什么时候“拆”才值得？——按瓶颈调整组件数量（原文 §3.3）</h3>
+          <p>
+            长文本请求很多、输入已在 tokenizer 前排队，而 GPU 没有足够就绪请求可算时，只加 GPU 未必有效；
+            增加 tokenizer worker 才有机会让多个 CPU 进程分担输入处理。反过来，瓶颈已经在 GPU 时，
+            加 tokenizer 只会让后续队列积压更多请求。<strong>扩容前要先观察时间花在哪一段。</strong>
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>多卡也要协同（原文 §3.2）</h3>
+          <p>
+            模型放不进一张 GPU 或想分担计算时，用张量并行（TP，Tensor Parallelism：每张卡存部分权重、
+            执行相应计算，通过集合通信交换结果共同完成一次前向）。mini-sglang 为每张 GPU 启动一个
+            scheduler worker，四个 worker 服务<strong>同一批请求</strong>，必须在调度和通信上保持一致，
+            不能各自独立挑请求——具体实现第 9 章展开。
+          </p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>通信与排查边界（原文 §3.4）：</strong>拆分后，任务交接从普通函数调用变成了跨进程消息传递
+        （IPC，Inter-Process Communication，进程间通信）。mini-sglang 的控制消息主要通过 ZeroMQ（ZMQ：
+        一个轻量消息队列库，负责在进程间收发消息）传输，张量并行中的 GPU 数据交换则使用集合通信。
+        沿着 uid 检查各站日志，就能逐步缩小问题范围：问题出在分词？调度？还是前台？
+        但这种边界<strong>不会自动提供故障恢复</strong>：某个进程退出时，它持有的请求状态可能丢失，
+        其他进程还可能等待它的消息，仍需要协调退出、清理或重启；消息传输、初始化和状态同步也都有成本。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>拆进程 = 用跨进程消息（IPC）的成本，换“分词不卡生成、生成不等前台”的重叠执行，外加清晰的扩容与排查边界。</div>
+    </section>
+    <!-- ==================== 05 · lifecycle ==================== -->
+    <section class="lesson" id="lifecycle">
+      <div class="section-head">
+        <div class="section-index">05 · Code walkthrough</div>
+        <h2>源码走读开篇：跑起来、看进程、认消息</h2>
+        <p class="lead-copy">
+          配套代码走读文档（原文 §2–§4）的方法论：先启动服务、发一条流式请求；然后按请求经过的顺序读代码，
+          暂时不用弄懂每一个参数，先看<strong>当前函数收到了什么、做了什么、又把结果交给了谁</strong>。
+          batch 怎么组、显存怎么分配，后面的章节会单独讲。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>走读的钥匙是<strong>消息类型 + uid</strong>：请求在进程之间不是被“调用”的，
+        而是被“消息”搬运的；<code>TokenizeMsg → UserMsg → … → UserReply</code> 这条消息链，就是请求对象的完整生命周期。
+      </div>
+      <h3 class="section-subhead">准备：启动服务、发请求、看进程（原文代码走读 §2–§3）</h3>
+      <div class="code-panel" data-lang="shell">
+        <div class="cp-head"><span class="cp-file">终端 · 启动与请求（原文给定命令）</span><span class="cp-lang">Shell</span></div>
+        <pre class="cp-src" hidden>python -m minisgl --model "Qwen/Qwen3-0.6B"
+
+# 另开终端发送流式请求，观察返回的 SSE 数据块和最后的 data: [DONE]
+curl http://localhost:1919/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "Qwen/Qwen3-0.6B",
+    "messages": [{"role": "user", "content": "什么是 KV Cache？"}],
+    "max_tokens": 128,
+    "stream": true
+  }'</pre>
+        <div class="codeview" aria-label="启动与请求命令"></div>
+        <div class="code-explain"><strong>怎么用：</strong>先起服务；curl（命令行 HTTP 工具）发一条 OpenAI 格式的请求，<code>stream: true</code> 表示要流式响应。报文主体是 JSON（JavaScript Object Notation，一种“键—值”文本格式）；<code>POST</code> 是 HTTP 方法（向服务器提交数据），正常响应状态码 200 OK。</div>
+      </div>
+      <div class="code-panel" data-lang="shell">
+        <div class="cp-head"><span class="cp-file">终端 · 观察进程与消息类型</span><span class="cp-lang">Shell</span></div>
+        <pre class="cp-src" hidden>ps aux | grep '[m]inisgl'
+
+# 反复出现的几个消息类型，先在仓库根目录搜一下，看看哪些文件在使用它们：
+rg -n 'TokenizeMsg|UserMsg|DetokenizeMsg|UserReply|AbortMsg|AbortBackendMsg' python/minisgl</pre>
+        <div class="codeview" aria-label="观察进程与消息类型命令"></div>
+        <div class="code-explain"><strong>怎么用：</strong><code>ps aux | grep '[m]inisgl'</code> 列出服务相关进程（<code>[m]</code> 写法避免 grep 匹配到自己）；<code>rg</code>（ripgrep，代码搜索工具）按消息类型名搜源码，得到下一张表里每个消息的生产者与消费者。</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>进程名（原文）</th><th>职责</th><th>对应站点</th></tr></thead>
+          <tbody>
+            <tr><td><code>minisgl-TP0-scheduler</code></td><td>单卡时的 scheduler worker，内部调用 engine</td><td>调度 + 计算（08、09 节）</td></tr>
+            <tr><td><code>minisgl-tokenizer-0</code></td><td>将输入文本转成 token ids</td><td>分词（07 节）</td></tr>
+            <tr><td><code>minisgl-detokenizer-0</code></td><td>将生成 token 转成增量文字</td><td>反分词（10 节）</td></tr>
+            <tr><td>主进程</td><td>运行 API Server，接收请求和返回响应</td><td>前台（06 节）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">原文：启动命令后加 <code>--num-tokenizer 4</code> 再看进程列表，分词进程会变成 4 个；如果使用张量并行，每张 GPU 还会对应一个 scheduler worker。</p>
+      <h3 class="section-subhead">消息类型速查：请求对象的生命周期钩子</h3>
+      <div class="table-wrap note-table">
+        <table>
+          <thead><tr><th>消息（Msg）</th><th>谁产出 → 谁接收</th><th>装着什么</th><th>生命周期阶段</th></tr></thead>
+          <tbody>
+            <tr><td><code>TokenizeMsg</code></td><td>前台 → tokenizer</td><td>uid + 原始文本 + 采样参数</td><td>初始化（发号与交接）</td></tr>
+            <tr><td><code>UserMsg</code></td><td>tokenizer → scheduler</td><td>uid + input_ids + 采样参数</td><td>排队（进入等待队列）</td></tr>
+            <tr><td><code>BatchBackendMsg</code></td><td>tokenizer → scheduler</td><td>一批 <code>UserMsg</code> 打包</td><td>排队（批量交接）</td></tr>
+            <tr><td><code>DetokenizeMsg</code></td><td>scheduler → detokenizer</td><td>uid + next_token + finished</td><td>生成中 → 判结束</td></tr>
+            <tr><td><code>UserReply</code></td><td>detokenizer → 前台</td><td>uid + incremental_output + finished</td><td>返回（SSE 增量块）</td></tr>
+            <tr><td><code>AbortMsg</code></td><td>前台 → tokenizer</td><td>取消指令</td><td>结束清理（用户断开）</td></tr>
+            <tr><td><code>AbortBackendMsg</code></td><td>tokenizer → scheduler</td><td>取消指令（转成后端格式）</td><td>结束清理（回收资源）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">server/launch.py</span><span class="cp-lang">Python · 节选（结构示意，args / kwargs 省略具体值）</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="2-5" data-note="<strong>初始化·拉起子进程：</strong>解析命令行参数后，用 multiprocessing（Python 标准库的多进程模块）创建子进程——先为每张 GPU（world_size 张）启动一个 scheduler worker，再启动 detokenizer 与若干 tokenizer 进程。注意分词和反分词的入口是同一个 tokenize_worker 函数。">① 拉起子进程</button>
+          <button class="code-chip" type="button" data-lines="7" data-note="<strong>初始化·前台起跑：</strong>主进程运行 FastAPI（一个 Python 异步 Web 框架）提供的 API Server。此时回答还没开始——还要先等子进程就绪。">② 前台起跑</button>
+        </div>
+        <pre class="cp-src" hidden># server/launch.py（结构示意，args / kwargs 省略具体值）
+for i in range(world_size):
+    mp.Process(target=_run_scheduler, args=..., name=f"minisgl-TP{i}-scheduler").start()
+mp.Process(target=tokenize_worker, kwargs=..., name="minisgl-detokenizer-0").start()
+for i in range(num_tokenizers):
+    mp.Process(target=tokenize_worker, kwargs=..., name=f"minisgl-tokenizer-{i}").start()
+
+run_api_server(server_args, start_subprocess, run_shell=run_shell)</pre>
+        <div class="codeview" aria-label="launch.py 代码"></div>
+        <div class="code-explain"><strong>初始化（读法）：</strong>调用 <code>.start()</code> 后，子进程还不能马上接请求：词表和模型需要加载，显存也需要初始化。因此主进程会等它们准备好——tokenizer 和 detokenizer 各自报告就绪；多个 scheduler 先同步，再由主 rank（rank：并行中的进程编号，主 rank 即 0 号）报告就绪（原文 §4.1）。</div>
+      </div>
+      <div class="note">
+        <strong>生命周期五钩子总览：</strong>
+        ① <strong>初始化</strong>——进程拉起、发号 uid、<code>TokenizeMsg</code> 交接（05、06 节）；
+        ② <strong>排队</strong>——<code>UserMsg</code> 入等待队列、长度检查（07、08 节）；
+        ③ <strong>被调度</strong>——组批、决定“算谁”（08 节）；
+        ④ <strong>生成中</strong>——前向 + 采样、新 token 接回序列（09 节）；
+        ⑤ <strong>结束清理</strong>——判 max_tokens/EOS、<code>DetokenizeMsg</code> → <code>UserReply</code> → <code>data: [DONE]</code>；用户断开走 <code>AbortMsg</code> → <code>AbortBackendMsg</code> 回收（10 节）。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>先跑起来再读码——进程名对站点、消息类型对生命周期钩子，uid 是贯穿始终的线索。</div>
+    </section>
+    <!-- ==================== 06 · front ==================== -->
+    <section class="lesson" id="front">
+      <div class="section-head">
+        <div class="section-index">06 · api_server.py</div>
+        <h2>前台：发号、交班、守着连接等结果</h2>
+        <p class="lead-copy">
+          API Server 是服务的前台，负责接收 HTTP 请求，读取用户输入和采样参数，并为请求分配内部唯一标识
+          （原文 §2.1）。后续消息携带这个标识，前台才能把不同请求的生成结果送回各自的连接；
+          等待模型生成期间，它继续接收其他用户的请求，并保留当前请求的响应状态。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>前台返回 <code>StreamingResponse</code> 时<strong>回答还没生成完</strong>——
+        它让 HTTP 连接保持打开；后台一个常驻 <code>listen</code> 协程按 uid 收结果、唤醒等待者，
+        这就是“异步事件循环”在服务里的样子。
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">server/api_server.py</span><span class="cp-lang">Python · 节选</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="4-5" data-note="<strong>初始化·发号：</strong><code>state.new_user()</code> 给这条请求分配一个内部唯一 uid。之后所有消息都带这个号——它是跨进程不变的请求身份证。">① 发号 uid</button>
+          <button class="code-chip" type="button" data-lines="6" data-note="<strong>初始化·交班：</strong>把输入文本和采样参数装进 <code>TokenizeMsg</code>，交给 tokenizer 进程。<code>await</code>（等待一个异步操作完成而不卡住整个线程）在这里把消息发出去后立即返回，前台马上可以接下一单。">② 装 TokenizeMsg 交班</button>
+          <button class="code-chip" type="button" data-lines="7-9" data-note="<strong>返回·先回后算：</strong>流式请求返回 <code>StreamingResponse</code>（流式响应：让 HTTP 连接保持打开、后续陆续发内容的响应类型）。注意此刻回答一个字都没生成——连接先立起来，文字后到。">③ StreamingResponse 先立连接</button>
+        </div>
+        <pre class="cp-src" hidden># server/api_server.py（节选）
+@app.post("/v1/chat/completions")
+async def v1_completions(req: OpenAICompletionRequest, request: Request):
+    state = get_global_state()
+    uid = state.new_user()                     # 发号
+    await state.send_one(TokenizeMsg(uid=uid, text=prompt, sampling_params=...))
+    if req.stream:
+        return StreamingResponse(...)          # 返回一个会持续吐字的响应</pre>
+        <div class="codeview" aria-label="api_server.py v1_completions 代码"></div>
+        <div class="code-explain"><strong>读法：</strong><code>@app.post("/v1/chat/completions")</code> 把函数注册为 HTTP POST 处理器；<code>async def</code> 声明协程（coroutine：可以暂停再恢复的函数），由 asyncio（Python 的异步 I/O 库）的事件循环（event loop：一个不断轮询“谁就绪了”的调度器）驱动。临时不用弄懂每个参数——看收了什么、做了什么、交给了谁。</div>
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">server/api_server.py · listen 协程</span><span class="cp-lang">Python · 节选</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="3" data-note="<strong>收：</strong>后台常驻的 <code>listen</code> 协程从队列里取 detokenizer 送回的结果。不同请求的结果都会经过这里，所以必须按 uid 分拣。">① 收 UserReply</button>
+          <button class="code-chip" type="button" data-lines="4-5" data-note="<strong>存 + 唤醒：</strong>按 uid 把结果存进对应请求的结果列表（<code>ack_map</code>），再 <code>event_map[msg.uid].set()</code> 唤醒正在等这个结果的协程——“有新结果了，该你上场”。">② 按 uid 存、唤醒等待协程</button>
+        </div>
+        <pre class="cp-src" hidden># server/api_server.py（节选）
+async def listen(self):
+    while True:
+        msg = await self.recv_tokenizer.get()   # 收回来的结果
+        for msg in _unwrap_msg(msg):
+            self.ack_map[msg.uid].append(msg)   # 按 uid 存进对应请求的结果列表
+            self.event_map[msg.uid].set()       # 唤醒在等这个结果的协程</pre>
+        <div class="codeview" aria-label="api_server.py listen 代码"></div>
+        <div class="code-explain"><strong>读法：</strong>这就是 02 节“返回结果”一站的内部实现：<code>UserReply</code> 回来 → 按 uid 存 → 唤醒 → 等结果的协程恢复执行，把新增文字包成 SSE（Server-Sent Events，服务器单向持续推送文本块的标准格式）数据块发给客户端。收到 <code>finished=True</code> 后，前台再发送 <code>data: [DONE]</code> 结束这次响应（原文 §4.7）。</div>
+      </div>
+      <div class="note">
+        <strong>用户中途断开怎么办？</strong>在 curl 的终端按 Ctrl+C，客户端就断开了。前台检测到断开后发送
+        <code>AbortMsg</code>，tokenizer 再把它转成 <code>AbortBackendMsg</code>，交给 scheduler 取消请求、回收资源。
+        否则用户已经不等了，GPU 还可能继续为这条请求生成 token（原文 §4.2）。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>前台 = 发号员 + 守门员：发号 uid、交出 <code>TokenizeMsg</code>、立起流式连接，再用 <code>listen</code> 协程按 uid 收结果并唤醒等待者；断开连接触发取消链。</div>
+    </section>
+    <!-- ==================== 07 · tokenizer ==================== -->
+    <section class="lesson" id="tok">
+      <div class="section-head">
+        <div class="section-index">07 · tokenizer/server.py</div>
+        <h2>分词：把文字换成 token ids，再装进 UserMsg</h2>
+        <p class="lead-copy">
+          模型接收的是 token id（词表编号），而不是字符串。tokenizer 把文本转换成一串整数；
+          如果输入是多轮对话，还要先通过 chat template 把角色和对话内容组织成模型所需的格式（原文 §2.2）。
+          这一站改变的是输入的<strong>表示方式</strong>：文本变成 token ids，请求标识和采样参数仍随请求向后传递。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>tokenizer 是“收—转—发”的纯加工站：<code>TokenizeMsg</code> 进，
+        套模板、切 token，<code>UserMsg</code> 出；scheduler 从此只见 <code>input_ids</code>，不再碰原始字符串。
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">tokenizer/server.py</span><span class="cp-lang">Python · 节选</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="2" data-note="<strong>收：</strong>循环里先取前台发来的消息并拆包（<code>_unwrap_msg</code>：把打包消息还原成一条条 <code>TokenizeMsg</code>）。收发之间夹着一次纯 CPU 的转换。">① 收 TokenizeMsg</button>
+          <button class="code-chip" type="button" data-lines="3" data-note="<strong>转：</strong><code>tokenize_manager.tokenize(tokenize_msg)</code> 把文本转成 token ids。刚才 curl 用的是 <code>messages</code> 对话格式，所以分词前还要套 chat template。">② 文本 → token ids</button>
+          <button class="code-chip" type="button" data-lines="4-8" data-note="<strong>发：</strong>把结果装进 <code>UserMsg(uid, input_ids, sampling_params)</code>，打包成 <code>BatchBackendMsg</code> 发给 scheduler。uid 与采样参数原样随行——表示变了，身份没变。">③ 装 UserMsg 发 scheduler</button>
+        </div>
+        <pre class="cp-src" hidden># tokenizer/server.py（节选）
+while True:
+    pending_msg = _unwrap_msg(recv_listener.get())        # 收
+    ...
+    tensors = tokenize_manager.tokenize(tokenize_msg)     # 文本 → token ids
+    send_backend.put(BatchBackendMsg(data=[
+        UserMsg(uid=msg.uid, input_ids=t, sampling_params=msg.sampling_params)
+        for msg, t in zip(tokenize_msg, tensors)
+    ]))                                                   # 发</pre>
+        <div class="codeview" aria-label="tokenizer/server.py 代码"></div>
+        <div class="code-explain"><strong>读法：</strong>这也是 04 节“为什么拆进程”的活例：这段循环在独立的 tokenizer 进程里跑，分词期间前台照常接单、scheduler 照常推进别的请求；交接靠跨进程消息，不是函数调用。</div>
+      </div>
+      <div class="note">
+        <strong>为什么要 chat template？</strong>多轮对话输入是“角色 + 内容”的结构（system/user/assistant），
+        模型却只认一串 token。模板把这些结构拼成模型训练时见过的文本形状（含特殊标记），
+        然后统一交给分词器——所以 scheduler 收到的永远是拼装完的 <code>input_ids</code>。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>tokenizer 改的是表示、不是身份：uid 与采样参数随行，出站之后系统里只有 token ids 在流动。</div>
+    </section>
+    <!-- ==================== 08 · scheduler ==================== -->
+    <section class="lesson" id="sched">
+      <div class="section-head">
+        <div class="section-index">08 · scheduler/scheduler.py</div>
+        <h2>调度：排队、组批、判收——四个钩子一个循环</h2>
+        <p class="lead-copy">
+          scheduler（调度器）收到 <code>UserMsg</code> 后，不会马上调用模型。它先检查输入长度，
+          超过模型上限的请求无法继续处理；通过检查的请求进入等待队列（相关代码在 <code>scheduler/prefill.py</code>，
+          原文 §4.4）。排队之后什么时候轮到它计算？看 scheduler 的主循环——下面用 <code>normal_loop</code>
+          说明最基本的流程：<strong>收消息、组批、执行计算、处理结果</strong>（实际实现还有让调度与计算重叠的
+          <code>overlap_loop</code>，这里先看普通版本）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>scheduler 决定“算谁”，engine 负责“怎么算”；<code>normal_loop</code> 每圈
+        收消息 → 组批 → 前向一步 → 处理结果，prefill 批优先、组不出才组 decode 批。
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">scheduler/scheduler.py</span><span class="cp-lang">Python · 简化</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="2-4" data-note="<strong>钩子①·收消息：</strong><code>blocking</code> 的取值很讲究——只要还有 prefill 或 decode 任务可跑（runnable），就<strong>不阻塞</strong>地收消息（收不到就跳过）；只有完全空闲时才阻塞等待新请求。这就是“有空就干活、没活才歇”的循环。">① 收消息（忙时不阻塞）</button>
+          <button class="code-chip" type="button" data-lines="5" data-note="<strong>钩子②·被调度：</strong><code>_schedule_next_batch()</code> 挑人、组批——prefill 批优先，组不出才组 decode 批（下一段代码展开）。这是“算谁”的决定者。">② 挑人组批</button>
+          <button class="code-chip" type="button" data-lines="6-9" data-note="<strong>钩子③·生成中：</strong>组出了批就 <code>_forward(forward_input)</code> 交给 engine 算一步——同进程的普通函数调用（09 节展开）。">③ 交给 GPU 算一步</button>
+          <button class="code-chip" type="button" data-lines="10" data-note="<strong>钩子④·处理结果：</strong>新 token 接回序列、判结束、发 <code>DetokenizeMsg</code>（下一段代码展开）。一圈结束，回到①。">④ 处理结果、判收</button>
+        </div>
+        <pre class="cp-src" hidden># scheduler/scheduler.py（简化）
+def normal_loop(self) -> None:
+    blocking = not (self.prefill_manager.runnable or self.decode_manager.runnable)
+    for msg in self.receive_msg(blocking=blocking):  # ① 有计算任务时不阻塞，空闲时等待
+        self._process_one_msg(msg)
+    forward_input = self._schedule_next_batch()    # ② 挑人，组 batch
+    ongoing = None
+    if forward_input is not None:
+        ongoing = (forward_input, self._forward(forward_input))   # ③ 交给 GPU 算一步
+    self._process_last_data(ongoing)               # ④ 处理算完的结果</pre>
+        <div class="codeview" aria-label="scheduler normal_loop 代码"></div>
+        <div class="code-explain"><strong>读法：</strong>主循环每圈四个钩子对应请求生命周期的四个阶段：新消息进来是“排队”，②是“被调度”，③是“生成中”，④是“结束清理”的入口。Continuous Batching（连续批处理，概念见第 2 章）正是靠“每圈重新组批”实现的。</div>
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">scheduler/scheduler.py · 组批优先级</span><span class="cp-lang">Python · 节选</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="2-4" data-note="<strong>组批规则：</strong>先尝试组 prefill 批（处理等待中的输入）；组不出可执行的 prefill 批，才组 decode 批，让正在生成的请求继续算下一个 token。">① prefill 优先，decode 兜底</button>
+          <button class="code-chip" type="button" data-lines="1" data-note="<strong>队列里 ≠ 一定算：</strong>调度器还要检查 KV Cache 能不能放得下、是否有已缓存的前缀可以复用，以及这一批的 token 数有没有超过预算。所以，队列里有请求，也不代表这一轮一定能安排它计算（原文 §4.4）。">② 预算与显存检查</button>
+        </div>
+        <pre class="cp-src" hidden># scheduler/scheduler.py（节选）
+batch = (
+    self.prefill_manager.schedule_next_batch(self.prefill_budget)
+    or self.decode_manager.schedule_next_batch()
+)</pre>
+        <div class="codeview" aria-label="scheduler 组批代码"></div>
+        <div class="code-explain"><strong>读法：</strong><code>prefill_budget</code>（本轮 prefill 的 token 预算）等约束把“队列里有人”和“这轮轮到他算”区分开——组批是资源决策，不只是排队叫号。</div>
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">scheduler/scheduler.py · 结果处理与判收</span><span class="cp-lang">Python · 节选（省略了分块 prefill 等分支）</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="2" data-note="<strong>接龙：</strong>新 token 接到请求序列末尾（<code>req.append_host(next_token)</code>），成为下一步生成的上下文。">① 新 token 接回序列</button>
+          <button class="code-chip" type="button" data-lines="3-6" data-note="<strong>判收：</strong>到 <code>max_tokens</code> 上限（<code>not req.can_decode</code>）就结束；<code>ignore_eos</code> 为假时，生成 EOS（End Of Sequence，结束符 token）也算正常收尾。">② 判 max_tokens / EOS</button>
+          <button class="code-chip" type="button" data-lines="7-8" data-note="<strong>交棒：</strong>新 token 连同 uid 和结束状态装进 <code>DetokenizeMsg</code> 发给 detokenizer；还没结束的请求留待后续循环继续处理，结束的请求释放资源。">③ 发 DetokenizeMsg</button>
+        </div>
+        <pre class="cp-src" hidden># scheduler/scheduler.py（节选）
+for i, req in enumerate(batch.reqs):
+    req.append_host(next_token)                        # 新 token 接上
+    finished = not req.can_decode                      # 到 max_tokens 了？
+    if not req.sampling_params.ignore_eos:
+        finished |= next_token == self.eos_token_id    # 生成 EOS 了？
+    reply.append(DetokenizeMsg(uid=req.uid, next_token=..., finished=finished))
+self.send_result(reply)</pre>
+        <div class="codeview" aria-label="scheduler 结果处理代码"></div>
+        <div class="code-explain"><strong>读法：</strong>结束判定发生在 scheduler 这一侧，detokenizer 和前台只认 <code>finished</code> 标志——这就是“结束清理”钩子的第一半；资源释放（KV Cache、队列状态）也在这里完成。取消路径（用户断开）则由 <code>AbortBackendMsg</code> 触发，同样落在 scheduler。</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>调度器一圈四钩子：忙时不阻塞地收、prefill 优先组批、同进程函数调用 engine、按 max_tokens/EOS 判收并交棒 detokenizer。</div>
+    </section>
+    <!-- ==================== 09 · engine ==================== -->
+    <section class="lesson" id="engine">
+      <div class="section-head">
+        <div class="section-index">09 · engine/engine.py</div>
+        <h2>计算：一次前向 + 采样，结果拷回 CPU</h2>
+        <p class="lead-copy">
+          scheduler 组好批后，通过 <code>_forward</code> 调用 engine，执行模型前向和采样。
+          两者在同一个进程里，这里就是<strong>一次普通的函数调用</strong>，不需要像 tokenizer 那样跨进程发消息
+          （原文 §4.5）。进入 <code>engine.forward_batch</code> 后，模型先算出 logits，采样器再选出下一个 token，
+          最后把结果从 GPU 拷贝回 CPU，交给 scheduler 处理。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>“怎么算”三步走：<strong>前向出 logits → 采样出 next_token → GPU 拷回 CPU</strong>；
+        采样内部是“greedy 直接 argmax / 温度缩放 + softmax + 按概率抽取”两条路（图 2-2）。
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">scheduler/scheduler.py · _forward</span><span class="cp-lang">Python · 节选（主循环第 ③ 步调用的就是它）</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="3" data-note="<strong>取料：</strong>从 token 池里按映射取出这一圈要算的 token id（<code>input_mapping</code>：批内请求 → 池中位置的对应关系）。">① 取出本圈 token id</button>
+          <button class="code-chip" type="button" data-lines="4" data-note="<strong>调用 engine：</strong>同进程普通函数调用，<code>engine.forward_batch(batch, sample_args)</code> 完成前向与采样。">② 调 engine.forward_batch</button>
+          <button class="code-chip" type="button" data-lines="5" data-note="<strong>写回：</strong>新 token 写回 token 池（<code>output_mapping</code>），下次循环取的就是它。">③ 新 token 写回池子</button>
+        </div>
+        <pre class="cp-src" hidden># scheduler/scheduler.py（节选，主循环第 ③ 步调用的就是它）
+def _forward(self, forward_input: ForwardInput) -> ForwardOutput:
+    batch, sample_args, input_mapping, output_mapping = forward_input
+    batch.input_ids = self.token_pool[input_mapping]        # 取出这一圈要算的 token id
+    forward_output = self.engine.forward_batch(batch, sample_args)   # 直接函数调用 engine
+    self.token_pool[output_mapping] = forward_output.next_tokens_gpu # 新 token 写回池子
+    return forward_output</pre>
+        <div class="codeview" aria-label="_forward 代码"></div>
+        <div class="code-explain"><strong>读法：</strong><code>token_pool</code>（token 池：集中存放当前所有请求 token 的缓冲区）+ 两个映射，让“取料—算—写回”不碰 Python 层的逐请求循环——这也是后续章节性能优化的落点之一。</div>
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">engine/engine.py · forward_batch</span><span class="cp-lang">Python · 简化</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="2" data-note="<strong>前向：</strong>模型算出 logits——词表中每个候选 token 的分数，还不是概率。">① 前向出 logits</button>
+          <button class="code-chip" type="button" data-lines="3" data-note="<strong>采样：</strong><code>sampler.sample(logits, args)</code> 内部处理 softmax 和 token 选择（下一块代码展开）。">② 采样出 next_token</button>
+          <button class="code-chip" type="button" data-lines="4" data-note="<strong>拷回：</strong>结果从 GPU 拷回 CPU（<code>non_blocking=True</code>：异步拷贝，不等拷完才返回），交给 scheduler 处理。">③ GPU → CPU 拷贝</button>
+        </div>
+        <pre class="cp-src" hidden># engine/engine.py（简化）
+def forward_batch(self, batch, args):
+    logits = self.model.forward()                     # 前向：算出候选 token 的分数
+    next_tokens = self.sampler.sample(logits, args)   # 内部处理 softmax 和 token 选择
+    next_tokens_cpu = next_tokens.to("cpu", non_blocking=True)   # 结果拷回 CPU
+    ...</pre>
+        <div class="codeview" aria-label="engine forward_batch 代码"></div>
+        <div class="code-explain"><strong>读法：</strong>03 节的交互演示（分数→概率→抽签）就发生在 <code>sample()</code> 这一行内部；想继续往下读，模型结构在 <code>models/</code>，attention 实现在 <code>attention/</code>，engine 里还包含 CUDA Graph、异步拷贝等优化，目前先不展开（原文 §4.5）。</div>
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">engine/sample.py</span><span class="cp-lang">Python · 简化（合并 sample 与 sample_impl 的逻辑）</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="2-3" data-note="<strong>greedy 路：</strong>整批请求都使用贪心时直接 <code>argmax</code> 取最大分——不需要真的算一遍 softmax，因为它不会改变分数的大小顺序（03 节演示过）。">① greedy：直接 argmax</button>
+          <button class="code-chip" type="button" data-lines="4-5" data-note="<strong>随机路：</strong>温度缩放 + softmax 得到概率分布，再按概率抽取 token。这里的 <code>sampling</code> 指 <code>flashinfer.sampling</code>，省略了 top-k、top-p 等分支（原文注明）。">② 温度 + softmax + 抽取</button>
+        </div>
+        <pre class="cp-src" hidden># engine/sample.py（简化，合并 sample 与 sample_impl 的逻辑）
+def sample(self, logits, args):
+    if args.temperatures is None:                      # 整批请求都使用 greedy
+        return torch.argmax(logits, dim=-1)
+    probs = sampling.softmax(logits.float(), args.temperatures)  # 温度缩放 + softmax
+    return sampling.sampling_from_probs(probs)         # 按概率抽取 token</pre>
+        <div class="codeview" aria-label="engine sample.py 代码"></div>
+        <div class="code-explain"><strong>读法：</strong>“拿 logits 当概率直接抽样”是常见误解——sample 内部先做温度缩放与 softmax，两条路径在图里分开画（下图）。<code>args.temperatures is None</code> 判断整批是否全贪心。</div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/2-2-logits与采样.png" alt="logits 通过 greedy 直接取最大值，或经温度缩放和 softmax 后按概率采样，得到下一个 token">
+        <div class="img-fallback">图 2-2 未加载：logits 通过 greedy 直接取最大值，或经温度缩放和 softmax 后按概率采样，得到下一个 token。</div>
+        <figcaption>图 2-2 · logits 与采样两条路径：greedy 直接取最大值（左）；带温度的随机采样先调整 logits，再用 softmax 转成概率、按概率抽取（右）。图中随机采样路径只展示温度与 softmax，暂不展开 top-k、top-p。图源：课程
+          <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC2%E7%AB%A0_%E4%B8%80%E4%B8%AA%E8%AF%B7%E6%B1%82%E7%9A%84%E6%97%85%E7%A8%8B_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码走读文档 §4.5</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>engine 是“怎么算”的家：前向出分数、采样出 token、拷回 CPU 交棒；贪心与温度采样在 <code>sample()</code> 里分道扬镳。</div>
+    </section>
+    <!-- ==================== 10 · detok ==================== -->
+    <section class="lesson" id="detok">
+      <div class="section-head">
+        <div class="section-index">10 · detokenizer</div>
+        <h2>反分词与收尾：拼回文字、流式吐字、取消与清理</h2>
+        <p class="lead-copy">
+          算出的 token 还不能直接显示给用户。detokenizer（反分词器）收到 <code>DetokenizeMsg</code> 后，
+          需要把它转回文字，装进 <code>UserReply(uid, incremental_output, finished)</code>，再发给前台
+          （原文代码走读 §4.6）。这里不能简单地把每个 token 单独解码再拼接：
+          <strong>有些 token 只包含一个字符的部分字节</strong>，单独解码可能出现替代字符（乱码符“�”）或不完整文本。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>反分词必须<strong>保留每条请求的解码状态</strong>：结合已有 token 判断哪些文字已经完整，
+        只把新增的可输出部分交给前台——这就是流式输出“边生成边吐字”的底气。
+      </div>
+      <div class="code-panel" data-lang="py">
+        <div class="cp-head"><span class="cp-file">tokenizer/detokenize.py</span><span class="cp-lang">Python · 节选</span></div>
+        <div class="cp-chips">
+          <button class="code-chip active" type="button" data-lines="1-4" data-note="<strong>拼完整才放行：</strong>新文本是从已缓冲字符串后面长出来的增量（<code>read_str[len(surr_str):]</code>）；只要不以替代字符“�”结尾，就说明这个字符拼完整了，可以整段发给前台。">① 完整才放行</button>
+          <button class="code-chip" type="button" data-lines="5-6" data-note="<strong>没拼完先扣着：</strong>新文本以“�”结尾（字符只来了一半字节），就只放出<strong>安全的部分</strong>（<code>find_printable_text</code>），剩下的留在解码状态里等下一个 token 来拼。">② 不完整先扣住</button>
+        </div>
+        <pre class="cp-src" hidden># tokenizer/detokenize.py（节选）
+new_text = read_str[len(surr_str):]
+if len(new_text) > 0 and not new_text.endswith("�"):    # 拼完整了，放行
+    output_str = s.decoded_str + new_text
+    ...
+else:
+    new_text = find_printable_text(new_text)             # 没拼完，只放出安全的部分</pre>
+        <div class="codeview" aria-label="detokenize.py 代码"></div>
+        <div class="code-explain"><strong>读法：</strong>为什么一个 token 会是“半个字”？分词的切分单位是字节级的子词，一个汉字/emoji 可能被拆进两个相邻 token；逐 token 独立解码就会出现乱码或丢字，所以解码状态按 uid 一路维护到收尾。</div>
+      </div>
+      <h3 class="section-subhead">终点：回到前台，三种结局</h3>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>① 正常流式返回</h3>
+          <p><code>UserReply</code> 回前台 → <code>listen</code> 按 uid 存好并唤醒 → 等待协程把增量文字包成 SSE 数据块，通过一直保持打开的 HTTP 连接发给客户端；收到 <code>finished=True</code> 后发送 <code>data: [DONE]</code> 结束响应（原文 §4.7）。</p>
+        </div>
+        <div class="concept-card">
+          <h3>② 非流式</h3>
+          <p>不开流式时，等待完整 decode 完成，用户才能一次收到整段答案。原文点评：流式不是性能优化的 feature，而是优化 TTFT 和用户体验——用户感知到的是模型一个字一个字地吐输出；现在几乎所有用户端都是流式。</p>
+        </div>
+        <div class="concept-card">
+          <h3>③ 中途取消</h3>
+          <p>客户端 Ctrl+C 断开 → 前台发 <code>AbortMsg</code> → tokenizer 转成 <code>AbortBackendMsg</code> → scheduler 取消请求、回收资源（KV Cache、队列状态），避免继续执行已经无人接收的计算。</p>
+        </div>
+        <div class="concept-card">
+          <h3>④ 自然收尾</h3>
+          <p>达到生成长度上限（<code>max_tokens</code>）或生成 EOS，scheduler 标记 <code>finished</code>，请求停止生成，前台完成响应；对应的缓存与队列状态随之释放。</p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>自查（原文 §4.7 提示）：</strong>uid 在这最后一段路里出现几次？
+        <code>DetokenizeMsg(uid)</code> → <code>UserReply(uid)</code> → <code>ack_map[msg.uid]</code> / <code>event_map[msg.uid]</code> → SSE 块归属。
+        数一遍，就明白“uid 跨组件不变”这句话落在代码的哪些行。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>detokenizer 用解码状态把“半个字”攒完整再吐字；前台按 finished 收尾、按断开取消——请求在这里闭环。</div>
+    </section>
+    <!-- ==================== 11 · compare ==================== -->
+    <section class="lesson" id="compare">
+      <div class="section-head">
+        <div class="section-index">11 · vs real SGLang</div>
+        <h2>对照真实 SGLang：同一份工作，不同的文件拆法</h2>
+        <p class="lead-copy">
+          读完 mini-sglang 再看 SGLang 源码，可以先从下面这些文件入手（原文代码走读 §5）。
+          文件的拆法不完全一样，但刚才看到的几项工作都能找到对应位置。
+          SGLang 还要处理 LoRA 加载、权重更新、多模态输入等情况，代码会多不少——
+          第一次读时，先跟普通文本请求，顺着它的消息类型找到接收和处理的位置，暂时跳过其他分支。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>概念和职责是稳定坐标，文件名只是它们的投影——把“前台 / tokenizer / scheduler / engine / detokenizer / 站间通信”六个站点当成翻译词典去读 SGLang 源码。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>站点</th><th>mini-sglang</th><th>真实 SGLang（<code>python/sglang/srt/</code>）</th></tr></thead>
+          <tbody>
+            <tr><td>前台</td><td><code>server/api_server.py</code></td><td><code>entrypoints/http_server.py</code> + <code>managers/tokenizer_manager.py</code></td></tr>
+            <tr><td>tokenizer</td><td><code>tokenizer/server.py</code></td><td><code>managers/tokenizer_manager.py</code></td></tr>
+            <tr><td>scheduler</td><td><code>scheduler/scheduler.py</code></td><td><code>managers/scheduler.py</code>（<code>event_loop_normal</code> / <code>event_loop_overlap</code>）</td></tr>
+            <tr><td>engine</td><td><code>engine/engine.py</code></td><td><code>managers/tp_worker.py</code> + <code>model_executor/model_runner.py</code></td></tr>
+            <tr><td>detokenizer</td><td><code>tokenizer/detokenize.py</code></td><td><code>managers/detokenizer_manager.py</code></td></tr>
+            <tr><td>站间通信</td><td>ZMQ</td><td>ZMQ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">mini-sglang 的 <code>normal_loop</code> 对应 SGLang 的 <code>event_loop_normal</code>，让调度与计算重叠的版本对应 <code>event_loop_overlap</code>（08 节提过 mini-sglang 的 <code>overlap_loop</code>）。</p>
+      <div class="note">
+        <strong>本章小结（原文两份文档 §6.1 合并）：</strong>
+        一条请求经过 API Server、tokenizer、scheduler 与 engine、detokenizer，再由 API Server 返回结果。
+        请求标识连接各阶段的状态；tokenizer 和 detokenizer 完成文本与 token 之间的转换，
+        scheduler 管理计算顺序和资源，engine 执行模型前向与采样。多进程让不同组件能够重叠工作，
+        并为扩容和排查提供清晰的边界，也带来通信与同步成本。
+        <strong>读码时 uid 是一条很有用的线索：它总是串联始终、跨组件不变。</strong>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>六个站点坐标不变，SGLang 只是换了文件名——顺着消息类型与 uid 走，读哪个仓库都是同一条路。</div>
+    </section>
+    <!-- ==================== 12 · tree ==================== -->
+    <section class="lesson" id="tree">
+      <div class="section-head">
+        <div class="section-index">12 · Concept tree</div>
+        <h2>概念层级总览：请求旅程的家族树</h2>
+        <p class="lead-copy">把本章的概念挂成一棵树，用来自查“每个词挂在哪一站、和谁相邻”。</p>
+      </div>
+      <div class="concept-map" id="conceptmap">
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。一条请求的旅程：站点管的是它、消息搬的是它、进程装的是它。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">一个请求的旅程</span><span class="ctfull">Request lifecycle</span><span class="cdesc">本章主角：从 HTTP 进入到 SSE 吐字离开的完整闭环</span></summary>
+            <div class="ckids">
+              <details><summary><span class="ctag ct-incl">按…切分</span><span class="cterma">五个环节 · 七站</span><span class="ctfull">§2</span><span class="cdesc">接收→分词→调度与计算→反分词→返回；不对应五个独立进程</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">站点</span><span class="cterma">前台 API Server</span><span class="ctfull">server/api_server.py</span><span class="cdesc">接单、发号 uid、StreamingResponse、listen 收结果</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">站点</span><span class="cterma">tokenizer</span><span class="ctfull">tokenizer/server.py</span><span class="cdesc">chat template + 文本 → token ids（TokenizeMsg→UserMsg）</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">站点</span><span class="cterma">scheduler</span><span class="ctfull">scheduler/scheduler.py</span><span class="cdesc">决定“算谁”：等待队列、组批、显存与预算检查、判收</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">站点</span><span class="cterma">engine</span><span class="ctfull">engine/engine.py + sample.py</span><span class="cdesc">决定“怎么算”：前向 logits、采样、GPU→CPU 拷回；与 scheduler 同进程</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">站点</span><span class="cterma">detokenizer</span><span class="ctfull">tokenizer/detokenize.py</span><span class="cdesc">按 uid 保留解码状态，拼完整才放行增量文字</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">按…切分</span><span class="cterma">三次表示转换</span><span class="ctfull">§2.6</span><span class="cdesc">每站只改一次表示，uid 不变</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">转换</span><span class="cterma">文本 → token ids</span><span class="ctfull">tokenize</span><span class="cdesc">多轮对话先套 chat template</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">转换</span><span class="cterma">上下文 → 新 token</span><span class="ctfull">forward + sample</span><span class="cdesc">prefill 一次、decode 每步一个</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">转换</span><span class="cterma">token → 文本</span><span class="ctfull">detokenize</span><span class="cdesc">字节级子词要拼完整，防替代字符</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">包含</span><span class="cterma">生成那一步（03、09 节）</span><span class="ctfull">logits → token</span><span class="cdesc">两条采样路径</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">路径</span><span class="cterma">greedy 贪心</span><span class="ctfull">argmax</span><span class="cdesc">直接取最高分，免 softmax（单调性）</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">路径</span><span class="cterma">温度随机采样</span><span class="ctfull">temp → softmax → 抽取</span><span class="cdesc">T 越小越尖；top-k/top-p 先按下不表</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">概念</span><span class="cterma">logits</span><span class="ctfull">词表分数</span><span class="cdesc">不是概率；softmax 后才是总和为 1 的分布</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-isa">一族</span><span class="cterma">进程设计（04 节）</span><span class="ctfull">Why processes</span><span class="cdesc">tradeoff：通信成本 ↔ 重叠执行 + 边界</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">收益</span><span class="cterma">重叠工作</span><span class="ctfull">规避短板原理</span><span class="cdesc">分词不卡生成、生成不等前台</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">收益</span><span class="cterma">多卡协同</span><span class="ctfull">TP worker × N</span><span class="cdesc">每卡一个 scheduler worker，第 9 章展开</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">收益</span><span class="cterma">按瓶颈扩容</span><span class="ctfull">--num-tokenizer</span><span class="cdesc">先观察时间花在哪一段再加资源</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">收益</span><span class="cterma">排查边界</span><span class="ctfull">沿 uid 看各站日志</span><span class="cdesc">不自动提供故障恢复，需协调退出</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">成本</span><span class="cterma">跨进程通信</span><span class="ctfull">IPC · ZeroMQ</span><span class="cdesc">函数调用 → 消息传递；初始化与状态同步也有成本</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">包含</span><span class="cterma">消息与钩子（05–10 节）</span><span class="ctfull">Msg types</span><span class="cdesc">请求对象生命周期的五钩子</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-isa">钩子</span><span class="cterma">初始化</span><span class="ctfull">uid + TokenizeMsg</span><span class="cdesc">发号、交班、立流式连接</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">钩子</span><span class="cterma">排队</span><span class="ctfull">UserMsg 入等待队列</span><span class="cdesc">长度检查通过才入队</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">钩子</span><span class="cterma">被调度</span><span class="ctfull">_schedule_next_batch</span><span class="cdesc">prefill 优先、decode 兜底</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">钩子</span><span class="cterma">生成中</span><span class="ctfull">_forward → forward_batch</span><span class="cdesc">同进程函数调用；新 token 接回序列</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">钩子</span><span class="cterma">结束清理</span><span class="ctfull">max_tokens / EOS / Abort</span><span class="cdesc">DetokenizeMsg→UserReply→[DONE]；断开走取消链</span></div>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，一句话说清它和父亲的关系（例如“engine 是 scheduler 同进程的下属执行件，detokenizer 则是另一个进程，靠 DetokenizeMsg 交接”）；答不出就回对应小节。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>树有五根枝：七站、三次转换、一次生成、一套进程设计、五个生命周期钩子——枝枝都通向 uid。</div>
+    </section>
+    <!-- ==================== 13 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">13 · Self check</div>
+        <h2>自测：原文 9 题互动版 + 参考答案</h2>
+        <p class="lead-copy">
+          题目来自原文两份文档 §4.2（概念 5 题）与 §6.2（代码 4 题），逐题录入并改造成选择题；
+          选择后立即判分并给解析。只使用本章与前文（第 1–6 章）知识。
+        </p>
+      </div>
+      <div class="big-idea"><strong>一句话：</strong>合上文章能画链路、能分清“算谁/怎么算”、能讲清解码状态与取消链，本章就算过关。</div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 9</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原文测试题 · 结构化参考答案</h3>
+      <div class="answers">
+        <details>
+          <summary>概念第 1 题 · 合上文章，画出请求从进入到返回的完整链路，标注各组件的输入、输出，以及三次主要的表示转换。</summary>
+          <div class="ans-body">
+            <p><strong>链路（可对照 02 节动画与图 2-1）：</strong>客户端 → <strong>API Server（前台）</strong>：输入 HTTP 请求（文本 + 采样参数），输出 uid + <code>TokenizeMsg</code> → <strong>tokenizer</strong>：输入文本，输出 token ids，装进 <code>UserMsg</code> → <strong>scheduler</strong>：等待队列排队，组批决定“算谁” → <strong>engine</strong>：输入这一批 token ids，前向输出 logits、采样得到 next token（同进程函数调用） → <strong>detokenizer</strong>：输入 <code>DetokenizeMsg</code>（token），输出增量文字 <code>UserReply</code> → 回到<strong>同一个 API Server</strong>：沿保持打开的连接以 SSE 流式返回。</p>
+            <ol>
+              <li><strong>转换一（tokenizer）</strong>：输入文本 → token ids（多轮对话先套 chat template）；</li>
+              <li><strong>转换二（engine）</strong>：上下文 → 新 token（内部先 logits 分数、再采样）；</li>
+              <li><strong>转换三（detokenizer）</strong>：输出 token → 文本增量。</li>
+            </ol>
+            <p>uid 贯穿各站：各阶段凭它关联同一个请求的状态（结果列表、解码状态、KV Cache 等）。</p>
+          </div>
+        </details>
+        <details>
+          <summary>概念第 2 题 · 在图上标出生成循环，说明 scheduler 和 engine 分别负责什么，以及它们是否必须位于不同进程。</summary>
+          <div class="ans-body">
+            <p><strong>生成循环的位置：</strong>从 scheduler 组出第一批（prefill）开始，到请求结束（EOS / max_tokens / 取消）为止；每圈“组批 → 前向 → 采样 → 新 token 接回序列 → 发 DetokenizeMsg”跑一遍（08、09 节的钩子①–④）。</p>
+            <p><strong>分工：</strong>scheduler 决定“算谁”——从队列挑请求、组怎样的批、显存能否容纳 KV Cache；engine 负责“怎么算”——模型前向算 logits、采样选 token、结果拷回 CPU。</p>
+            <p><strong>是否必须不同进程？</strong>不是。原文明确：mini-sglang 中两者位于同一进程，scheduler 直接调用 engine，是普通函数调用——<strong>模块边界不一定就是进程边界</strong>。</p>
+          </div>
+        </details>
+        <details>
+          <summary>概念第 3 题 · 为什么 detokenizer 需要保留每条请求的状态？逐 token 独立解码可能出现什么问题？</summary>
+          <div class="ans-body">
+            <p><strong>原因：</strong>分词的切分单位是字节级子词，一个 token 可能只包含某个字符的部分字节。</p>
+            <ul>
+              <li><strong>逐 token 独立解码的问题</strong>：不完整字节单独解码会出现替代字符（“�”乱码）或不完整文本；把这些残片直接拼给用户就会看到乱码、丢字。</li>
+              <li><strong>正确做法（10 节代码）</strong>：按 uid 保留解码状态，把新 token 拼进已缓冲字符串，判断哪些文字已完整——不以“�”结尾才整段放行；不完整时先用 <code>find_printable_text</code> 只放出安全部分，余下留待与后续 token 拼接。</li>
+            </ul>
+            <p>这也是流式输出能“边生成边吐字”的前提：增量输出 + 完整性判断都要靠这份状态。</p>
+          </div>
+        </details>
+        <details>
+          <summary>概念第 4 题 · 用户中途断开连接时，前台和调度器分别需要处理什么？</summary>
+          <div class="ans-body">
+            <p><strong>前台（API Server）</strong>：检测到连接断开，发送 <code>AbortMsg</code>（取消请求），并清理该 uid 的响应状态（结果列表、等待事件）。</p>
+            <p><strong>tokenizer</strong>：把 <code>AbortMsg</code> 转成 <code>AbortBackendMsg</code> 交给 scheduler（跨进程消息需要转格式）。</p>
+            <p><strong>调度器</strong>：取消请求、回收资源（KV Cache 空间、队列与批内状态），让后续循环不再安排它计算。目的：避免继续执行已经无人接收的计算（否则 GPU 还在为没人看的请求吐 token）。原文也提醒：多进程边界<strong>不会自动提供故障恢复</strong>，进程退出时其持有的状态可能丢失，需要协调退出、清理或重启。</p>
+          </div>
+        </details>
+        <details>
+          <summary>概念第 5 题 · tokenizer 与 scheduler 分成两个进程有什么收益？为什么多进程仍然需要考虑通信成本？</summary>
+          <div class="ans-body">
+            <p><strong>收益（04 节）：</strong>① <strong>重叠工作、规避短板原理</strong>——请求 B 长输入分词时，scheduler 可以同时推进请求 A 的生成，GPU 不必等 CPU；② <strong>按瓶颈扩容</strong>——分词是 CPU 瓶颈时只加 tokenizer 进程（<code>--num-tokenizer 4</code>），不必为每个 tokenizer 加载一份 GPU 模型；③ <strong>清晰的排查边界</strong>——沿 uid 看各站日志就能定位问题在分词、调度还是前台。</p>
+            <p><strong>通信成本：</strong>拆分后任务交接从普通函数调用变成跨进程消息传递（IPC，mini-sglang 用 ZeroMQ）；消息传输、进程初始化和状态同步都有成本，且需处理取消/退出等协调问题。系统设计永远都是 tradeoff 与平衡。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码第 1 题 · 在源码中找到创建请求标识、发送 TokenizeMsg、接收 UserReply 的位置，确认同一条请求如何关联这些消息。</summary>
+          <div class="ans-body">
+            <p><strong>创建 uid</strong>：<code>server/api_server.py</code> 的 <code>v1_completions</code> 里 <code>uid = state.new_user()</code>。</p>
+            <p><strong>发送 TokenizeMsg</strong>：同一函数内 <code>await state.send_one(TokenizeMsg(uid=uid, text=prompt, sampling_params=...))</code>。</p>
+            <p><strong>接收 UserReply</strong>：同一文件的 <code>listen</code> 协程 <code>msg = await self.recv_tokenizer.get()</code>。</p>
+            <p><strong>关联方式</strong>：所有消息字段都携带同一个 <code>uid</code>；前台用 <code>ack_map[msg.uid]</code> 存结果、<code>event_map[msg.uid].set()</code> 唤醒等待协程——uid 跨组件不变，是串联始终的钥匙。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码第 2 题 · 对照 _schedule_next_batch 与 _forward，指出哪部分决定“算谁”，哪部分调用 engine。</summary>
+          <div class="ans-body">
+            <p><strong>“算谁”</strong>：<code>_schedule_next_batch()</code>——先 <code>prefill_manager.schedule_next_batch(self.prefill_budget)</code> 尝试组 prefill 批，组不出才 <code>decode_manager.schedule_next_batch()</code>；组批时还要检查 KV Cache 能否放下、前缀可否复用、token 预算是否超限（队列里有请求 ≠ 本轮一定算它）。</p>
+            <p><strong>调用 engine</strong>：<code>_forward(forward_input)</code>——取出本圈 token id，<code>self.engine.forward_batch(batch, sample_args)</code> 执行前向与采样（同进程普通函数调用），再把 next_tokens 写回 token 池。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码第 3 题 · 在流式请求未结束时中断客户端，沿 AbortMsg 的处理路径查找请求取消与资源释放逻辑。</summary>
+          <div class="ans-body">
+            <ol>
+              <li><strong>前台</strong>（<code>api_server.py</code>）：检测到客户端断开，发送 <code>AbortMsg</code>；</li>
+              <li><strong>tokenizer</strong>（<code>tokenizer/server.py</code>）：收到消息按类型分派，把 <code>AbortMsg</code> 转成 <code>AbortBackendMsg</code> 发往 scheduler；</li>
+              <li><strong>scheduler</strong>（<code>scheduler/</code>）：按 <code>AbortBackendMsg</code> 中的标识取消请求、释放其 KV Cache 与队列/批内状态；</li>
+              <li>可用 05 节的 <code>rg 'TokenizeMsg|UserMsg|…|AbortMsg|AbortBackendMsg' python/minisgl</code> 逐站定位这些位置。</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>代码第 4 题 · 找到生成长度上限与 EOS 的判断位置，再找到将结束状态转成 data: [DONE] 的位置。</summary>
+          <div class="ans-body">
+            <p><strong>判收位置</strong>：<code>scheduler/scheduler.py</code> 结果处理段——<code>finished = not req.can_decode</code>（到 <code>max_tokens</code> 上限）；<code>finished |= next_token == self.eos_token_id</code>（生成 EOS，且 <code>ignore_eos</code> 为假时才生效）。结束标志装进 <code>DetokenizeMsg(..., finished=finished)</code>。</p>
+            <p><strong>转成 [DONE] 的位置</strong>：前台——detokenizer 回传 <code>UserReply(..., finished=True)</code> 后，<code>listen</code> 按 uid 存好并唤醒对应协程，该协程完成最后的响应；前台确认 finished 后发送 <code>data: [DONE]</code> 结束 SSE 流。</p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>request / response</dt><dd>请求/响应：客户端发给服务的一次任务，与服务沿同一连接送回的结果；本章全程跟的是一条请求的 request。</dd></div>
+          <div class="glossary-item"><dt>token / token id</dt><dd>token 是模型词表里的一个编号单位（词、子词或标点）；模型只接收 token id（整数），不接收字符串。</dd></div>
+          <div class="glossary-item"><dt>tokenizer / detokenizer</dt><dd>分词器把文本转成 token ids（多轮对话先套 chat template）；反分词器按 uid 保留解码状态，把 token 拼完整再吐增量文字。</dd></div>
+          <div class="glossary-item"><dt>scheduler</dt><dd>调度器：决定“算谁”——等待队列、组批、显存与预算检查、判收；mini-sglang 中与 engine 同进程。</dd></div>
+          <div class="glossary-item"><dt>engine</dt><dd>计算引擎：决定“怎么算”——模型前向出 logits、采样出 next token、结果拷回 CPU；内部还含 CUDA Graph 等优化（本章不展开）。</dd></div>
+          <div class="glossary-item"><dt>batch / 批处理</dt><dd>批处理：把多条请求拼成一批一次前向；Continuous Batching 每轮动态换人（概念见第 2 章）。</dd></div>
+          <div class="glossary-item"><dt>logits</dt><dd>模型对全词表打出的原始分数，不是概率；softmax 后才是总和为 1 的概率分布。</dd></div>
+          <div class="glossary-item"><dt>采样 / greedy / 温度</dt><dd>采样（sampling）按概率选下一个 token；greedy 直接取最高分（免 softmax）；温度 T 缩放 logits 后再 softmax，T 越小分布越尖。</dd></div>
+          <div class="glossary-item"><dt>softmax</dt><dd>把一组分数按指数归一化成总和为 1 的概率；单调变换，不改变大小顺序。</dd></div>
+          <div class="glossary-item"><dt>EOS / max_tokens</dt><dd>EOS（End Of Sequence）是结束符 token；max_tokens 是生成长度上限，二者触发正常收尾（ignore_eos 为真时不因 EOS 停）。</dd></div>
+          <div class="glossary-item"><dt>进程 / 多进程 / IPC</dt><dd>进程（process）是操作系统里独立运行的程序实例；多进程让各组件重叠工作；IPC（Inter-Process Communication）是进程间通信，mini-sglang 用 ZeroMQ 传控制消息。</dd></div>
+          <div class="glossary-item"><dt>ZeroMQ（ZMQ）</dt><dd>轻量消息队列库，负责进程间收发消息；张量并行中的 GPU 数据交换则用集合通信。</dd></div>
+          <div class="glossary-item"><dt>队列（queue）</dt><dd>先到先排的等待结构；scheduler 的等待队列是请求进入计算前的候车室，入队 ≠ 本轮必算。</dd></div>
+          <div class="glossary-item"><dt>asyncio / 事件循环 / 协程</dt><dd>asyncio 是 Python 的异步 I/O 库；事件循环（event loop）不断轮询“谁就绪了”并调度协程（可暂停再恢复的函数）；前台的 listen 协程即由它驱动。</dd></div>
+          <div class="glossary-item"><dt>HTTP 方法 / 状态码 / JSON</dt><dd>POST 是向服务器提交数据的 HTTP 方法；200 OK 是成功状态码；JSON（JavaScript Object Notation）是请求体的“键—值”文本格式。</dd></div>
+          <div class="glossary-item"><dt>SSE / StreamingResponse</dt><dd>SSE（Server-Sent Events）是服务器单向持续推送文本块的标准格式（data: …，结尾 data: [DONE]）；StreamingResponse 是保持连接打开、持续吐字的响应类型。</dd></div>
+          <div class="glossary-item"><dt>uid</dt><dd>请求内部唯一标识：发号后贯穿全部消息与各站状态（ack_map / event_map / 解码状态 / KV Cache），跨进程不变。</dd></div>
+          <div class="glossary-item"><dt>chat template</dt><dd>聊天模板：把“角色 + 对话内容”组织成模型训练时所需文本格式的模板，分词前套用。</dd></div>
+          <div class="glossary-item"><dt>TP / rank</dt><dd>张量并行（Tensor Parallelism）把权重与计算切到多卡；rank 是并行中的进程编号，每张 GPU 一个 scheduler worker（第 9 章展开）。</dd></div>
+          <div class="glossary-item"><dt>TTFT</dt><dd>Time To First Token，首 token 延迟：从发出请求到收到第一个输出 token 的等待时间；流式输出主要优化它和用户体验（回链第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#numbers">数字实验</a>）。</dd></div>
+          <div class="glossary-item"><dt>token_pool / 映射</dt><dd>集中存放当前所有请求 token 的缓冲区；input_mapping/output_mapping 把批内请求映射到池中位置，让取料—算—写回避免逐请求循环。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>下一步：</strong>本章走完请求主线；下一章（第 8 章·上游 Part II 第 3 章）进入模型内部，
+        动手实现前向与生成循环，把 <code>forward_batch</code> 和 <code>sample()</code> 的内部展开写一遍。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 2 章（课件第 7 章）</span>
+      <span class="footer-links">
+        <a href="chapter-6-engine-architecture.html">上一章：引擎架构全景</a>
+        ·
+        <a href="chapter-8-forward-generation.html">下一章：前向与生成循环</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC2%E7%AB%A0_%E4%B8%80%E4%B8%AA%E8%AF%B7%E6%B1%82%E7%9A%84%E6%97%85%E7%A8%8B.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC2%E7%AB%A0_%E4%B8%80%E4%B8%AA%E8%AF%B7%E6%B1%82%E7%9A%84%E6%97%85%E7%A8%8B_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码走读文档</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      /* ---------- 02 · Journey stations ---------- */
+      const STATIONS = [
+        { name: "前台接收", site: "API Server · server/api_server.py",
+          desc: "服务的前台：接收 HTTP 请求，读取用户输入和采样参数，并为请求分配内部唯一标识 uid。",
+          form: [["输入形式", "HTTP POST /v1/chat/completions（JSON 文本 + 采样参数）"], ["这一站干什么", "发号 uid、把输入装进 TokenizeMsg 交给 tokenizer、立起流式连接"], ["输出形式", "uid + TokenizeMsg（响应先回一个空壳 StreamingResponse）"]],
+          why: "<strong>为什么需要它：</strong>统一入口 + 发号——没有 uid，多请求并发时结果无法送回各自的连接；前台还要腾出手继续接单。" },
+        { name: "分词", site: "tokenizer worker · tokenizer/server.py",
+          desc: "模型只认 token id，不认字符串：tokenizer 把文本转换成一串整数；多轮对话先套 chat template。",
+          form: [["输入形式", "原始文本（对话格式先拼成模板文本）"], ["这一站干什么", "chat template + tokenize：文本 → token ids"], ["输出形式", "UserMsg(uid, input_ids, sampling_params) → scheduler"]],
+          why: "<strong>为什么需要它：</strong>表示转换的第一步——改变的是输入的表示方式，请求标识和采样参数原样随行。" },
+        { name: "排队", site: "scheduler 等待队列 · scheduler/prefill.py",
+          desc: "scheduler 先检查输入长度，超过模型上限的请求无法继续处理；通过的请求进入等待队列。",
+          form: [["输入形式", "UserMsg（token ids）"], ["这一站干什么", "长度检查 → 入队（入队 ≠ 本轮必算）"], ["输出形式", "队列中的一个候补请求"]],
+          why: "<strong>为什么需要它：</strong>GPU 是独占的贵资源，必须有人排队；队列也是调度决策（显存、预算）的输入。" },
+        { name: "调度组批", site: "scheduler worker · scheduler/scheduler.py",
+          desc: "调度器决定“算谁”：组怎样的批、显存能否容纳这些请求的 KV Cache、这一批 token 数是否超预算。",
+          form: [["输入形式", "等待队列 + 运行中请求的状态"], ["这一站干什么", "_schedule_next_batch：prefill 批优先，组不出才组 decode 批"], ["输出形式", "一个可执行的 batch（ForwardInput）"]],
+          why: "<strong>为什么需要它：</strong>批处理与显存管理是吞吐的关键——队列里有请求，也不代表这一轮一定轮到它算。" },
+        { name: "前向与采样", site: "engine（与 scheduler 同进程）· engine/engine.py",
+          desc: "真正执行模型前向和采样的是 engine：模型先算 logits，采样器选下一个 token，结果拷回 CPU。",
+          form: [["输入形式", "batch 的 token ids（从 token_pool 取出）"], ["这一站干什么", "forward 出 logits → sample 出 next_token → GPU 拷回 CPU"], ["输出形式", "next_token（写回 token_pool，交给 scheduler）"]],
+          why: "<strong>为什么需要它：</strong>“怎么算”的家——scheduler 与 engine 同进程，这里是一次普通函数调用，不是跨进程消息（详见 03、09 节）。" },
+        { name: "反分词", site: "detokenizer worker · tokenizer/detokenize.py",
+          desc: "把新生成的 token ids 转回文字：按 uid 保留解码状态，拼完整才放行，只把新增的可输出部分交给前台。",
+          form: [["输入形式", "DetokenizeMsg(uid, next_token, finished)"], ["这一站干什么", "增量解码 + 完整性判断（防“�”残字）"], ["输出形式", "UserReply(uid, incremental_output, finished) → 前台"]],
+          why: "<strong>为什么需要它：</strong>有些 token 只含一个字符的部分字节，逐 token 独立解码会出现替代字符或不完整文本。" },
+        { name: "流式返回", site: "回到 API Server · listen 协程 + SSE",
+          desc: "每段增量文字携带 uid 回到前台，沿保持打开的 HTTP 连接以 SSE 分块返回；finished 后发 data: [DONE]。",
+          form: [["输入形式", "UserReply（增量文字）"], ["这一站干什么", "按 uid 存结果、唤醒等待协程、包成 SSE 块"], ["输出形式", "data: {...} × N → data: [DONE]（或非流式整段）"]],
+          why: "<strong>为什么需要它：</strong>优化 TTFT（Time To First Token，首 token 延迟，回链<a class=\"inline-link\" href=\"chapter-2-inference-intro.html#numbers\">第 2 章数字实验</a>）和用户体验；断开连接时前台发 AbortMsg 触发取消与回收。" },
+      ];
+      const jDots = $("#jDots");
+      const jStrip = $("#jStrip");
+      if (jDots) {
+        jDots.innerHTML = STATIONS.map((s, i) =>
+          `<button class="j-dot" type="button" data-i="${i}"><span class="no">${i}</span>${s.name}</button>`).join("");
+        jStrip.innerHTML = STATIONS.map(() => "<i></i>").join("");
+        let jIdx = 0;
+        let jTimer = 0;
+        function renderJ() {
+          $$("#jDots .j-dot").forEach((dot, i) => {
+            dot.classList.toggle("active", i === jIdx);
+            dot.classList.toggle("done", i < jIdx);
+          });
+          $$("#jStrip i").forEach((seg, i) => {
+            seg.classList.toggle("active", i === jIdx);
+            seg.classList.toggle("done", i < jIdx);
+          });
+          const s = STATIONS[jIdx];
+          $("#jStepNo").textContent = `站点 ${jIdx} · 共 ${STATIONS.length} 站`;
+          $("#jTitle").textContent = `${jIdx} · ${s.name}`;
+          $("#jSite").textContent = s.site;
+          $("#jDesc").textContent = s.desc;
+          $("#jForm").innerHTML = s.form.map(([k, v]) => `<div class="jf"><b>${k}</b>${v}</div>`).join("");
+          $("#jWhy").innerHTML = s.why;
+        }
+        function jOpen(i) {
+          jIdx = Math.max(0, Math.min(STATIONS.length - 1, i));
+          renderJ();
+        }
+        $$("#jDots .j-dot").forEach((dot) => dot.addEventListener("click", () => {
+          stopAuto(); jOpen(Number(dot.dataset.i));
+        }));
+        $("#jNext").addEventListener("click", () => { stopAuto(); jOpen(jIdx + 1); });
+        $("#jPrev").addEventListener("click", () => { stopAuto(); jOpen(jIdx - 1); });
+        $("#jReset").addEventListener("click", () => { stopAuto(); jOpen(0); });
+        function stopAuto() {
+          if (jTimer) { window.clearInterval(jTimer); jTimer = 0; $("#jAuto").textContent = "▶ 自动播一遍"; }
+        }
+        $("#jAuto").addEventListener("click", () => {
+          if (jTimer) { stopAuto(); return; }
+          jOpen(0);
+          $("#jAuto").textContent = "⏸ 停止播放";
+          jTimer = window.setInterval(() => {
+            if (jIdx >= STATIONS.length - 1) { stopAuto(); return; }
+            jOpen(jIdx + 1);
+          }, 1800);
+        });
+        renderJ();
+      }
+      /* ---------- 03 · Sampling demo ---------- */
+      const CANDS = [
+        { w: "存起来", logit: 3.1 },
+        { w: "缓存", logit: 2.4 },
+        { w: "记住", logit: 1.7 },
+        { w: "算出来", logit: 0.6 },
+        { w: "随机词", logit: -0.5 },
+      ];
+      const sampBars = $("#sampBars");
+      if (sampBars) {
+        sampBars.innerHTML = CANDS.map((c, i) =>
+          `<div class="prob-row" data-i="${i}"><span class="word">${c.w}</span><span class="track"><span></span></span><span class="pct">—</span></div>`).join("");
+        let sampMode = "greedy";
+        const tally = Object.fromEntries(CANDS.map((c) => [c.w, 0]));
+        const logitOf = (w) => CANDS.find((c) => c.w === w).logit;
+        function softmax(ts) {
+          const m = Math.max(...ts);
+          const ex = ts.map((t) => Math.exp(t - m));
+          const s = ex.reduce((a, b) => a + b, 0);
+          return ex.map((e) => e / s);
+        }
+        function renderSamp(picked = null) {
+          const T = sampMode === "greedy" ? 1 : Number(sampMode);
+          const probs = softmax(CANDS.map((c) => c.logit / T));
+          let maxI = 0;
+          probs.forEach((p, i) => { if (p > probs[maxI]) maxI = i; });
+          $$("#sampBars .prob-row").forEach((row, i) => {
+            const pct = (probs[i] * 100).toFixed(probs[i] < 0.001 ? 2 : 1) + "%";
+            row.querySelector(".pct").textContent = pct;
+            row.querySelector(".track span").style.width = `${Math.max(probs[i] * 100, 0.4)}%`;
+            row.classList.toggle("win", picked === null ? i === maxI : picked === i);
+          });
+          const res = $("#sampRes");
+          if (picked === null) {
+            res.innerHTML = sampMode === "greedy"
+              ? "greedy 模式：每次都选最高分 <span class=\"picked\">存起来</span>（不需要 softmax——见 09 节 argmax）。点“采一次”开始。"
+              : `当前 T=${T}：概率分布已按温度缩放重新计算（T 越小越尖）。点“采一次”按此分布抽签。`;
+          } else {
+            res.innerHTML = `这一步选中 <span class="picked">${picked}</span>${picked !== CANDS[maxI].w ? `（注意：不是最高分“${CANDS[maxI].w}”——随机采样允许低分候选中奖）` : "（正好是最高分）"}。新 token 将接回请求序列，成为下一步的上下文。`;
+          }
+          const n = Object.values(tally).reduce((a, b) => a + b, 0);
+          $("#sampTally").innerHTML = n === 0
+            ? "累计：尚未抽签。"
+            : `累计 ${n} 次：` + CANDS.map((c) => `${c.w} ×${tally[c.w]}`).join(" · ");
+        }
+        $$("#sampMode .chip").forEach((chip) => chip.addEventListener("click", () => {
+          sampMode = chip.dataset.mode;
+          $$("#sampMode .chip").forEach((c) => c.classList.toggle("active", c === chip));
+          renderSamp();
+        }));
+        $("#sampDraw").addEventListener("click", () => {
+          let picked;
+          if (sampMode === "greedy") {
+            picked = CANDS.reduce((a, b) => (b.logit > a.logit ? b : a)).w;
+          } else {
+            const T = Number(sampMode);
+            const probs = softmax(CANDS.map((c) => c.logit / T));
+            let r = Math.random();
+            picked = CANDS[CANDS.length - 1].w;
+            for (let i = 0; i < CANDS.length; i++) {
+              r -= probs[i];
+              if (r <= 0) { picked = CANDS[i].w; break; }
+            }
+          }
+          tally[picked] += 1;
+          renderSamp(picked);
+        });
+        $("#sampReset").addEventListener("click", () => {
+          CANDS.forEach((c) => { tally[c.w] = 0; });
+          renderSamp();
+        });
+        renderSamp();
+      }
+      /* ---------- 04 · Serial vs split timeline ---------- */
+      const TL = {
+        serial: [
+          { cpu: ["cpu", "idle", "idle"], gpu: ["busy", "idle", "idle"],
+            cap: "<strong>幕 1 · 背景</strong>：请求 A 正在生成回答（GPU 忙）；此时请求 B 到达，带着一段很长的 prompt（示意：2000 个 token）。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "idle", "idle"],
+            cap: "<strong>幕 2 · 全塞一个进程</strong>：调度循环必须先完成 B 的分词才能发起下一步计算——CPU 忙于分词。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "idle", "idle"],
+            cap: "<strong>幕 3 · 短板出现</strong>：A 的下一步要等调度循环空出手；GPU 可能等不到新任务提交——A 的输出出现停顿（红色格 = 想干活没活干）。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "idle", "idle"],
+            cap: "<strong>幕 4 · B 排队中</strong>：分词完成前，B 也进不了计算。一个环节变慢，其他环节跟着等——这就是短板原理场景。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "busy", "busy"],
+            cap: "<strong>幕 5 · 终于交棒</strong>：分词结束，B 才进入计算，A 恢复推进。串行链路的等待时间已经发生且无法追回。" },
+        ],
+        split: [
+          { cpu: ["cpu", "idle", "idle"], gpu: ["busy", "idle", "idle"],
+            cap: "<strong>幕 1 · 同样的背景</strong>：A 生成中，B 带长 prompt（示意：2000 token）到达。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "busy", "busy"],
+            cap: "<strong>幕 2 · tokenizer 进程干活</strong>：B 的输入在 tokenizer 进程里分词（CPU 忙）——不占用调度循环。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "busy", "busy"],
+            cap: "<strong>幕 3 · scheduler 同时推进 A</strong>：调度循环继续为 A 发起下一步计算（GPU 忙）——两条泳道同时往前走，A 的输出不停顿。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "busy", "busy"],
+            cap: "<strong>幕 4 · 只有 B 自己等分词</strong>：B 要等分词完成后才能加入计算；其他请求不受牵连。" },
+          { cpu: ["idle", "cpu", "cpu"], gpu: ["busy", "busy", "busy"],
+            cap: "<strong>幕 5 · 代价</strong>：交接不再是函数调用，而是跨进程消息（ZeroMQ）——通信本身是额外开销。拆进程 = 通信成本换执行重叠与清晰边界。" },
+        ],
+      };
+      const tlLaneCpu = $("#tlLaneCpu");
+      if (tlLaneCpu) {
+        let tlMode = "serial";
+        let tlIdx = 0;
+        function renderTl() {
+          const sc = TL[tlMode][tlIdx];
+          $("#tlLaneCpu").innerHTML = sc.cpu.map((c) => `<i class="${c}"></i>`).join("");
+          $("#tlLaneGpu").innerHTML = sc.gpu.map((c) => `<i class="${c}"></i>`).join("");
+          $("#tlCap").innerHTML = sc.cap;
+          $("#tlStepNo").textContent = `第 ${tlIdx + 1} / ${TL[tlMode].length} 幕`;
+          $("#tlNext").disabled = tlIdx >= TL[tlMode].length - 1;
+          $("#tlNext").textContent = tlIdx >= TL[tlMode].length - 1 ? "已演完 ✓" : "下一步 →";
+          $("#tlSerial").classList.toggle("active", tlMode === "serial");
+          $("#tlSplit").classList.toggle("active", tlMode === "split");
+        }
+        $("#tlNext").addEventListener("click", () => { tlIdx = Math.min(tlIdx + 1, TL[tlMode].length - 1); renderTl(); });
+        $("#tlReset").addEventListener("click", () => { tlIdx = 0; renderTl(); });
+        $("#tlSerial").addEventListener("click", () => { tlMode = "serial"; tlIdx = 0; renderTl(); });
+        $("#tlSplit").addEventListener("click", () => { tlMode = "split"; tlIdx = 0; renderTl(); });
+        renderTl();
+      }
+      /* ---------- Code panels ---------- */
+      const PY_KW = new Set(["def", "for", "if", "elif", "else", "not", "in", "or", "and", "return", "while", "await", "async", "None", "True", "False", "with", "class", "import", "from", "break", "continue", "lambda", "is", "yield", "pass", "as", "try", "except", "finally", "raise", "global", "del", "nonlocal", "assert"]);
+      function escHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function paintSegment(seg) {
+        let out = escHtml(seg);
+        if (out) out = out.replace(/(^|[^A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)(?![A-Za-z0-9_])/g, (m, pre, word) =>
+          PY_KW.has(word) ? `${pre}<span class="tk-k">${word}</span>` : m);
+        return out;
+      }
+      function paintLine(line, lang) {
+        let code = line;
+        let comment = "";
+        const hash = line.indexOf("#");
+        if (hash >= 0) { code = line.slice(0, hash); comment = line.slice(hash); }
+        let html = "";
+        if (lang === "py") {
+          const re = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g;
+          let last = 0;
+          let m;
+          while ((m = re.exec(code)) !== null) {
+            html += paintSegment(code.slice(last, m.index));
+            html += `<span class="tk-s">${escHtml(m[0])}</span>`;
+            last = m.index + m[0].length;
+          }
+          html += paintSegment(code.slice(last));
+        } else {
+          html = escHtml(code);
+        }
+        if (comment) html += `<span class="tk-c">${escHtml(comment)}</span>`;
+        return html || "&nbsp;";
+      }
+      $$(".code-panel").forEach((panel) => {
+        const src = panel.querySelector(".cp-src");
+        const view = panel.querySelector(".codeview");
+        if (!src || !view) return;
+        const lang = panel.dataset.lang || "py";
+        const lines = src.textContent.replace(/^\n+|\s+$/g, "").split("\n");
+        view.innerHTML = lines.map((line, i) =>
+          `<span class="cl" data-l="${i + 1}"><span class="ln">${i + 1}</span><span class="cd">${paintLine(line, lang)}</span></span>`).join("");
+        const chips = $$(".code-chip", panel);
+        if (chips.length) {
+          const explain = panel.querySelector(".code-explain");
+          chips.forEach((chip) => chip.addEventListener("click", () => {
+            chips.forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            const [a, b] = chip.dataset.lines.split("-").map(Number);
+            $$(".cl", view).forEach((row) => {
+              const n = Number(row.dataset.l);
+              row.classList.toggle("hl", n >= a && n <= (b || a));
+            });
+            if (chip.dataset.note && explain) {
+              explain.dataset.default = explain.innerHTML;
+              explain.innerHTML = chip.dataset.note;
+            }
+          }));
+          const first = chips[0];
+          if (first) first.click();
+        }
+      });
+      /* ---------- 13 · Quiz ---------- */
+      const quizData = [
+        { src: "概念 1",
+          q: "请求从进入到返回的完整链路中，三次主要的表示转换依次是？",
+          options: [
+            "文本 → token ids → 新 token → 文本（detokenizer）",
+            "HTTP → JSON → 文本 → HTTP",
+            "文本 → logits → 概率 → token ids",
+            "token ids → 文本 → token ids → logits"
+          ],
+          answer: 0,
+          explain: "三次转换：tokenizer 把输入文本变成 token ids；engine（forward+sample）生成新 token；detokenizer 把输出 token 转回文本。logits→概率是生成内部的事，不算输入输出表示转换（02 节）。" },
+        { src: "概念 2",
+          q: "关于生成循环、scheduler 与 engine 的职责，下列说法正确的是？",
+          options: [
+            "scheduler 负责“怎么算”，engine 决定“算谁”，二者必须在不同的进程",
+            "scheduler 决定“算谁”，engine 负责“怎么算”；mini-sglang 中二者同进程，用普通函数调用配合",
+            "生成循环从 detokenizer 开始，到 API Server 结束",
+            "engine 每步要重新分词，所以和 tokenizer 必须同进程"
+          ],
+          answer: 1,
+          explain: "scheduler 管计算顺序和资源（组批、显存），engine 执行模型前向与采样；模块边界不一定就是进程边界——原文明确两者在同一进程内直接函数调用（02、08、09 节）。" },
+        { src: "概念 3",
+          q: "detokenizer 为什么必须保留每条请求的解码状态？",
+          options: [
+            "为了加快 GPU 计算",
+            "因为一个 token 可能只包含某个字符的部分字节，需要结合已有 token 判断哪些文字已完整，只放出新增可输出部分",
+            "为了让采样有随机性",
+            "为了节省显存"
+          ],
+          answer: 1,
+          explain: "字节级子词会被拆进相邻 token；逐 token 独立解码会出现替代字符“�”或不完整文本（10 节代码：拼完整才放行，不完整先只放安全部分）。" },
+        { src: "概念 4",
+          q: "用户中途断开连接时，前台和调度器分别需要处理什么？",
+          options: [
+            "前台什么都不用做，等 GPU 算完自然结束",
+            "调度器负责发 AbortMsg，前台负责分词",
+            "前台检测到断开并发送 AbortMsg（tokenizer 转成 AbortBackendMsg），调度器取消请求并回收资源，避免继续执行无人接收的计算",
+            "前台立即删除模型权重以释放显存"
+          ],
+          answer: 2,
+          explain: "取消链：前台 AbortMsg → tokenizer 转 AbortBackendMsg → scheduler 取消请求、回收资源（06、10 节）。否则 GPU 还会为没人看的请求继续吐 token。" },
+        { src: "概念 5",
+          q: "tokenizer 与 scheduler 分成两个进程的收益与代价，下列哪组说法符合原文？",
+          options: [
+            "收益：GPU 可以同时当 CPU 用；代价：显存翻倍",
+            "收益：重叠工作（分词不卡调度）、按瓶颈扩容、排查边界清晰；代价：跨进程通信（消息传递、初始化与状态同步）有额外开销",
+            "收益：消除单条请求内部的依赖；代价：必须放弃线程和异步 I/O",
+            "收益：彻底避免进程崩溃；代价：代码量减少"
+          ],
+          answer: 1,
+          explain: "04 节：多进程让不同组件重叠工作、便于扩容与排查；但函数调用变成跨进程消息（ZMQ），通信/初始化/状态同步都有成本，且不自动提供故障恢复。多进程并不会消除单条请求内部的依赖。" },
+        { src: "代码 1",
+          q: "创建请求标识（uid）、发送 TokenizeMsg、接收 UserReply 分别在哪个文件里实现？",
+          options: [
+            "launch.py / api_server.py / detokenize.py",
+            "api_server.py（v1_completions 与 listen 都在 server/api_server.py）",
+            "scheduler.py / scheduler.py / engine.py",
+            "tokenize_worker 内部 / scheduler.py / detokenize.py"
+          ],
+          answer: 1,
+          explain: "发号与发 TokenizeMsg 都在 v1_completions（api_server.py），收 UserReply 在同文件的 listen 协程；同一条请求靠消息里的 uid 关联（06 节）。" },
+        { src: "代码 2",
+          q: "对照 _schedule_next_batch 与 _forward，哪部分决定“算谁”，哪部分调用 engine？",
+          options: [
+            "_schedule_next_batch 决定“算谁”（组批），_forward 调用 engine.forward_batch",
+            "两者都决定“算谁”，分工只按请求长度划分",
+            "_forward 决定“算谁”，_schedule_next_batch 调用 engine",
+            "决定“算谁”的是 tokenizer 的 UserMsg 顺序"
+          ],
+          answer: 0,
+          explain: "08 节：组批（prefill 批优先、显存/预算检查）是“算谁”；_forward 取 token、engine.forward_batch 前向+采样、写回 token_pool 是“怎么算”的入口。" },
+        { src: "代码 3",
+          q: "流式请求未结束时客户端中断（Ctrl+C），取消请求沿哪条路径传播？",
+          options: [
+            "AbortMsg：前台 → tokenizer（转 AbortBackendMsg） → scheduler（取消并回收资源）",
+            "AbortMsg：直接发给 GPU 驱动",
+            "由 detokenizer 检测断开并停止生成",
+            "取消通过 UserReply 的 finished=True 实现"
+          ],
+          answer: 0,
+          explain: "06 节：前台检测断开发 AbortMsg，tokenizer 转成 AbortBackendMsg 交给 scheduler 取消请求、回收资源；可用 rg 搜 AbortMsg|AbortBackendMsg 定位。" },
+        { src: "代码 4",
+          q: "生成长度上限与 EOS 在哪里判断？data: [DONE] 由谁发出？",
+          options: [
+            "都在 detokenizer 内部判断",
+            "scheduler 判收（not req.can_decode 到 max_tokens；EOS 且非 ignore_eos），前台在收到 finished=True 后发送 data: [DONE]",
+            "都在 api_server.py 的 v1_completions 里判断",
+            "由 tokenizer 的 chat template 决定"
+          ],
+          answer: 1,
+          explain: "08 节代码：finished = not req.can_decode；finished |= next_token == eos_token_id（ignore_eos 为假时）。结束状态经 DetokenizeMsg/UserReply 传到前台，由前台发 [DONE]（10 节）。" },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q} <span class="hint">（原文 ${item.src}）</span></p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => { raf = 0; update(); });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .proc-card, .journey, .samp-card, .tl-demo, .code-panel, .table-wrap, .big-idea, .takeaway, .note, .quiz-list, figure.course-fig");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) el.classList.add("in-view");
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => { if (!el.classList.contains("in-view")) observer.observe(el); });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .proc-card, .samp-card, .tl-demo, .j-step, .concept-map");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

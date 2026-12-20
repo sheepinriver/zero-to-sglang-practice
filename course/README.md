@@ -4,7 +4,7 @@
 
 ## 归档规则
 
-- 一章（或一个主题）一篇，文件名用主题名，不用序号或日期，例如 `kv-cache.md`、`radix-attention.md`。
+- 互动课件使用 `chapter-序号-主题.html`，独立笔记用主题名，例如 `kv-cache.md`、`radix-attention.md`。
 - 讲"是什么/为什么"的通用概念放 [concepts/](../concepts/)；这里是**跟课程进度走的章节笔记**，两者可以互相链接。
 - 环境相关的内容（一次性搭建）已经在 [environment/](../environment/)，不重复写在这里。
 
@@ -36,17 +36,36 @@
 
 ## 互动精讲
 
+本地打开 [互动课件目录](index.html)，可以按章阅读，也可以跳到某个实验或自测。正文、演示和 [插图](images/) 均可离线使用。上游原文和外部视频需要联网。
+
+### Part I · 基础概念
+
 - [attention-from-zero.html](attention-from-zero.html) — 第 1 章前置垫层（零基础版）：不预设任何词汇，用"字变数字、两种动作、谁能看谁、干满 32 遍"四块地基建到能听懂第 1 章；含人话↔黑话对照表。
 
 Part I 五章课件已全部完成，按编号顺序读，页脚有上一章/下一章链接，页内可跳转。**每章自测前都放了「概念层级树」**：点开看每个术语挂在谁里面，关系标签分“包含 / 是一种 / 映射到”三种，先对树再答题。
 
 - [chapter-1-llm-intro.html](chapter-1-llm-intro.html) — 第 1 章 LLM 入门完整互动讲解：用开放问题“月亮像什么？”走通 Token → Embedding → Transformer → 概率 → 自回归（含 Token 入门图示与真实切分示例、逐 token 生成演示、概率抽样实验解释“为什么答案有时不同”、维度对照表讲清 d_model/d_k/embedding API 输出维度、位置编码数值小实验），再深入注意力、Q/K/V 来源、多头与因果遮罩、LayerNorm、FFN、现代名词地图与自测题。
 - [chapter-2-inference-intro.html](chapter-2-inference-intro.html) — 第 2 章 推理入门互动讲解：训练 vs 推理与 Teacher Forcing、Prefill/Decode 交互慢动作、KV Cache、FLOPs 与带宽计算器、Roofline 交互图、Agent/多轮对话与 RAG 场景、重复 Prefill 对比（明确指出与完整 TTFT 的边界）与自测题。
-> 课件所用课程原图已镜像到 [images/](images/)（18 张，来自上游仓库 `course-material/ch/part1/images/`），离线打开也能看图；图注里保留上游原链。
-
 - [chapter-3-gpu-intro.html](chapter-3-gpu-intro.html) — 第 3 章 GPU 入门互动讲解：把第 2 章"算力 vs 带宽"的账落到硬件——GPU 简史、CPU/GPU 设计哲学、A100 逐层解剖（GPC→TPC→SM→CUDA/Tensor Core 钻取交互）、CUDA 核心与 Tensor Core 术语辨析、SIMT/Warp 分支动画、内存金字塔、Prefill=GEMM / Decode=GEMV 的硬件归因；课程 8 张插图配齐。
 - [chapter-4-kv-cache.html](chapter-4-kv-cache.html) — 第 4 章 KV Cache 互动讲解：从 Attention 公式推导为什么只缓存 K/V；用原文极简模型（词表 10、4 维、单层单头）做**分步手算器**，S→softmax→O→候选概率每格可验算；缓存生命周期四阶段动画；Qwen3-4B 显存计算器（含 MiB/MB 单位陷阱卡）；naive 连续显存管理的碎片可视化；§6.2 五道测试题参考答案。
 - [chapter-5-benchmark.html](chapter-5-benchmark.html) — 第 5 章 Benchmark 互动讲解：TTFT/TPOT/ITL/E2E 请求时间轴实验（原书 5225ms 例）；并发-吞吐-TTFT 跷跷板与 Goodput 判定；百分位数实验室（注入慢请求看均值骗人、P99 爆炸）；四类请求集与四个官方工具的场景匹配器；9 大误区翻牌卡；§6.2 六题参考答案。
+
+### Part II · 动手实现 mini-sglang
+
+本仓库沿用连续编号，第 6–15 章对应上游第二部分第 1–10 章。每章末尾都有互动题和原文练习的参考答案。代码展示的是关键片段，适合边读边追踪数据变化。
+
+| 章节 | 动手试一试 | 练习 |
+| --- | --- | --- |
+| [第 6 章 · 推理引擎的整体架构](chapter-6-engine-architecture.html) | [追踪请求从排队到结束的状态变化](chapter-6-engine-architecture.html#state-machine) | [自测与答案](chapter-6-engine-architecture.html#quiz) |
+| [第 7 章 · 一个请求的旅程](chapter-7-request-journey.html) | [看一句话如何变成编号，再变回文字](chapter-7-request-journey.html#journey) | [自测与答案](chapter-7-request-journey.html#quiz) |
+| [第 8 章 · 前向计算与生成](chapter-8-forward-generation.html) | [逐行看模型如何遮住未来的词](chapter-8-forward-generation.html#maskwalk) | [自测与答案](chapter-8-forward-generation.html#quiz) |
+| [第 9 章 · 键值缓存的读写与复用](chapter-9-kv-cache-optim.html) | [比较每轮重算和复用历史的工作量](chapter-9-kv-cache-optim.html#work-calculator) | [自测与答案](chapter-9-kv-cache-optim.html#quiz) |
+| [第 10 章 · 网络服务与并发请求](chapter-10-http-service.html) | [看两条回复交错到达时如何分发](chapter-10-http-service.html#buffer) | [自测与答案](chapter-10-http-service.html#quiz) |
+| [第 11 章 · 连续批处理与调度](chapter-11-continuous-batching.html) | [观察短请求结束后谁能接替它](chapter-11-continuous-batching.html#cb) | [自测与答案](chapter-11-continuous-batching.html#quiz) |
+| [第 12 章 · 分页缓存与显存管理](chapter-12-paged-kv-cache.html) | [查块表，找到每个词对应的显存位置](chapter-12-paged-kv-cache.html#paging) | [自测与答案](chapter-12-paged-kv-cache.html#quiz) |
+| [第 13 章 · RadixAttention 与前缀缓存](chapter-13-radix-attention.html) | [给两段相似的开头画出共享分支](chapter-13-radix-attention.html#grow) | [自测与答案](chapter-13-radix-attention.html#check) |
+| [第 14 章 · 多进程与张量并行](chapter-14-multiprocess-tp.html) | [把同一个矩阵按行、按列切开再合并](chapter-14-multiprocess-tp.html#split) | [自测与答案](chapter-14-multiprocess-tp.html#quiz) |
+| [第 15 章 · 投机解码](chapter-15-speculative-decoding.html) | [调节猜中的概率，找出提速的条件](chapter-15-speculative-decoding.html#speed) | [自测与答案](chapter-15-speculative-decoding.html#quiz) |
 
 ## 章节练习
 

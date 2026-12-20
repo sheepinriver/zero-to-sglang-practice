@@ -1,0 +1,1895 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 13 章 RadixAttention 与前缀缓存 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.25rem, 2.6vw, 1.8rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .formula-details { margin: 18px 0 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .formula-details summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .formula-details .ans-body p { margin: 0 0 10px; }
+    .formula-details .ans-body ul, .formula-details .ans-body ol { padding-left: 1.2em; margin: 6px 0 12px; }
+    .formula-details .ans-body li { margin: 5px 0; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    /* ---------- QKV / qa / concept cards ---------- */
+    .qkv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0; }
+    .qkv-card { padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: #fff; }
+    .qkv-card .tag { display: inline-block; margin-bottom: 10px; border-radius: 999px; padding: 4px 10px; font-family: var(--mono); font-size: .76rem; font-weight: 700; }
+    .qkv-card.q { border-top: 4px solid var(--accent); }
+    .qkv-card.q .tag { background: #f0f1f3; color: var(--accent-deep); }
+    .qkv-card.k { border-top: 4px solid var(--blue); }
+    .qkv-card.k .tag { background: var(--blue-soft); color: var(--blue); }
+    .qkv-card.v { border-top: 4px solid var(--green); }
+    .qkv-card.v .tag { background: var(--green-soft); color: var(--green); }
+    .qkv-card h3 { margin-bottom: 6px; font-family: var(--serif); font-size: 1.25rem; }
+    .qkv-card p { margin: 0; color: #5e6671; font-size: .91rem; }
+    .qkv-card .example { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #d5d8dd; font-size: .84rem; color: #686c72; }
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-step .fs-note { color: #8a919c; font-size: .76rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Growth stepper (radix tree) ---------- */
+    .growbox { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .growbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+    .growbar .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .growstep { display: none; padding: 18px; margin-top: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .growstep.open { display: block; animation: stepIn .4s cubic-bezier(.2,.8,.2,1) both; }
+    .growstep.done { opacity: .96; }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .growstep h3 { font-family: var(--serif); font-size: 1.22rem; margin-bottom: 4px; }
+    .growstep .saw { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: #f2f5f8; border-radius: 0 10px 10px 0; color: #465262; font-size: .88rem; }
+    .growstep .saw strong { color: var(--accent-deep); }
+    .growstep p { color: #5e6671; font-size: .92rem; margin: 8px 0; }
+    /* ---------- Radix tree visualization ---------- */
+    .rtviz { margin: 14px 0 6px; padding: 16px 8px 10px; border: 1px solid var(--line); border-radius: 16px; background: #fbfcfd; overflow-x: auto; }
+    .rtviz-note { margin: 8px 0 0; color: #8a919c; font-size: .78rem; }
+    .rtree, .rtree ul { list-style: none; margin: 0; padding: 0; }
+    .rtree { display: flex; justify-content: center; min-width: max-content; margin: 0 auto; }
+    .rtree ul { display: flex; justify-content: center; padding-top: 24px; position: relative; }
+    .rtree ul::before { content: ""; position: absolute; top: 0; left: 50%; width: 0; height: 24px; border-left: 2px solid #cdd4dc; }
+    .rtree ul ul::before { top: 0; }
+    .rtree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 24px 12px 0; }
+    .rtree li::before, .rtree li::after { content: ""; position: absolute; top: 0; right: 50%; border-top: 2px solid #cdd4dc; width: 50%; height: 24px; }
+    .rtree li::after { right: auto; left: 50%; border-left: 2px solid #cdd4dc; }
+    .rtree li:only-child::before { display: none; }
+    .rtree li:only-child::after { border-top: 0; }
+    .rtree li:first-child::before { border: 0 none; }
+    .rtree li:last-child::after { border-top: 0; }
+    .rtree li:first-child::after { border-radius: 7px 0 0 0; }
+    .rtree > li { padding-top: 0; }
+    .rtree > li::before, .rtree > li::after { display: none; }
+    .rt-node { display: inline-flex; flex-direction: column; gap: 6px; min-width: 108px; max-width: 380px; padding: 10px 12px; border-radius: 13px; border: 1px solid #d5dade; background: #fff; text-align: center; transition: border-color .3s ease, box-shadow .3s ease, opacity .3s ease, background .3s ease; }
+    .rt-node .rt-name { font-family: var(--mono); font-size: .64rem; color: #8a919c; letter-spacing: .06em; }
+    .rt-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+    .tk { font-family: var(--mono); font-size: .72rem; padding: 2px 7px; border-radius: 7px; background: #f0f1f3; border: 1px solid #dcdfe3; color: #3d4552; }
+    .tk.dup { background: #e7eef6; border-color: #b7c9dc; color: #33475d; font-weight: 600; }
+    .tk.fresh { background: #e9f2ec; border-color: #bcd4c3; color: #3f5a4b; font-weight: 600; animation: chipPop .4s ease both; }
+    .pv { font-family: var(--mono); font-size: .68rem; padding: 2px 7px; border-radius: 7px; background: #e7edf5; border: 1px solid #c8d5e3; color: #33475d; }
+    .pv.fresh { background: #f4ede1; border-color: #ddcda2; color: #7a6432; animation: chipPop .4s ease both; }
+    .rt-node .rt-meta { font-size: .68rem; color: #7c8590; }
+    .rt-node.rt-new { border-color: #7fa08a; box-shadow: 0 0 0 3px rgba(95, 116, 106, .15); }
+    .rt-node.rt-split { border-color: #cfa96a; background: #fdfaf3; box-shadow: 0 0 0 3px rgba(196, 154, 74, .15); }
+    .rt-node.rt-gone { opacity: .38; border-style: dashed; filter: grayscale(.75); }
+    .rt-node.rt-locked { border-color: #9fb8cf; background: #f2f7fb; }
+    .rt-node.rt-doomed { border-color: #c98a86; background: #fbf3f2; box-shadow: 0 0 0 3px rgba(178, 96, 90, .12); }
+    .badge { display: inline-block; font-size: .62rem; padding: 1px 7px; border-radius: 999px; font-family: var(--mono); background: #eef0f2; border: 1px solid #d8dcdf; color: #5d6570; }
+    .badge.ref0 { background: #f0f3f0; border-color: #c9d6cb; color: #4f675d; }
+    .badge.refN { background: #e7eef6; border-color: #b7c9dc; color: #33475d; font-weight: 700; }
+    .badge.lru { background: #f4efe6; border-color: #ddcfa8; color: #7a6a45; }
+    .badge.split { background: #fbf3e6; border-color: #ddc289; color: #8a6420; }
+    @keyframes chipPop {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .grow-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; color: #6c7480; font-size: .76rem; }
+    .grow-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; border: 1px solid rgba(17,18,22,.15); }
+    .li-new i { background: #e9f2ec; }
+    .li-split i { background: #fbf3e6; }
+    .li-gone i { background: #ececee; border-style: dashed; }
+    .li-lock i { background: #e7eef6; }
+    /* ---------- Lifecycle / page table strip ---------- */
+    .lc-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .lc-grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.15fr); gap: 18px; align-items: start; }
+    .lc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 12px; }
+    .lc-btn-col { display: grid; gap: 9px; }
+    .lc-desc { min-height: 4.2em; margin: 0; color: #4d5866; font-size: .9rem; }
+    .lc-desc strong { color: var(--accent-deep); }
+    .pt-title { color: #5b6572; font-size: .8rem; font-weight: 700; }
+    .pt-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; min-height: 38px; }
+    .pt-cell { font-family: var(--mono); font-size: .74rem; padding: 8px 10px; border-radius: 9px; border: 1px solid #dcdfe3; background: #f2f3f5; color: #9aa1ab; }
+    .pt-cell small { display: block; font-size: .62rem; color: #a3a9b2; }
+    .pt-cell.hit { background: #e3eaf2; border-color: #b9c8da; color: #33475d; }
+    .pt-cell.hit small { color: #6d87a3; }
+    .pt-cell.calc { background: #f6efee; border-color: #ddc6c4; color: #8a5b56; }
+    .pt-cell.calc small { color: #b08a86; }
+    .pt-cell.fresh { animation: chipPop .35s ease both; }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .verdict { margin-top: 4px; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .verdict strong { color: var(--accent-deep); }
+    /* ---------- Eviction demo ---------- */
+    .evict-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .ev-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+    .ev-freebar { margin: 12px 0 4px; }
+    .ev-freebar .sb-track { display: flex; height: 28px; border-radius: 10px; overflow: hidden; border: 1px solid #cfd4da; background: #eef0f2; }
+    .ev-freebar .sb-seg { position: relative; transition: flex-grow .45s cubic-bezier(.2,.8,.2,1); }
+    .ev-freebar .sb-seg span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .68rem; color: rgba(255,255,255,.9); white-space: nowrap; overflow: hidden; }
+    .ev-freebar .sb-used { background: linear-gradient(180deg, #7f9ab6, #5b7794); }
+    .ev-freebar .sb-freed { background: linear-gradient(180deg, #7d9a84, #57755f); }
+    .ev-log { margin: 12px 0 0; padding: 12px 14px; border: 1px solid #e0e3e7; border-radius: 12px; background: #fff; font-family: var(--mono); font-size: .76rem; color: #525a64; max-height: 260px; overflow-y: auto; }
+    .ev-log p { margin: 0 0 6px; }
+    .ev-log .ok { color: #3f5a4b; }
+    .ev-log .skip { color: #8a5b56; }
+    .ev-log .info { color: #8a919c; }
+    /* ---------- Hit-rate lab ---------- */
+    .hitlab { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type= "range" ] { width: 100%; accent-color: var(--accent); }
+    .stackbar { margin-top: 12px; }
+    .stackbar .sb-track { display: flex; height: 30px; border-radius: 10px; overflow: hidden; border: 1px solid #cfd4da; background: #eef0f2; }
+    .stackbar .sb-saved { background: linear-gradient(180deg, #7d9a84, #57755f); }
+    .stackbar .sb-rest { background: linear-gradient(180deg, #4d5560, #3a424c); }
+    .stackbar .sb-seg { transition: flex-grow .45s cubic-bezier(.2,.8,.2,1); position: relative; }
+    .stackbar .sb-seg span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .68rem; color: rgba(255,255,255,.9); white-space: nowrap; overflow: hidden; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; color: #6c7480; font-size: .76rem; }
+    .legend-row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+    .legend-row .li-saved i { background: #57755f; }
+    .legend-row .li-rest i { background: #3a424c; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 22px 0; border: 1px solid #2a313c; border-radius: 18px; background: var(--navy); color: #e8ebef; overflow: hidden; }
+    .cp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); }
+    .cp-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cp-tab { border: 1px solid rgba(255,255,255,.16); background: transparent; color: #c6ccd4; border-radius: 999px; padding: 5px 13px; font-size: .82rem; cursor: pointer; font-family: var(--mono); transition: background .2s ease, color .2s ease; }
+    .cp-tab:hover { color: #fff; border-color: rgba(255,255,255,.3); }
+    .cp-tab.active { background: linear-gradient(135deg, #59687f, #3d4a5c); color: #fff; border-color: transparent; }
+    .cp-file { margin-left: auto; font-family: var(--mono); font-size: .72rem; color: #8f97a3; white-space: nowrap; }
+    .cp-body { display: none; padding: 10px 0 0; }
+    .cp-body.active { display: block; animation: stepIn .35s ease both; }
+    .cp-code { margin: 0; padding: 12px 16px 12px 0; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; }
+    .cp-code .cl { display: flex; }
+    .cp-code .no { flex: 0 0 3.2em; text-align: right; padding-right: 12px; color: #57606d; user-select: none; }
+    .cp-code .tx { flex: 1; white-space: pre; padding-right: 16px; color: #ccd2da; }
+    .cp-code .cl.hl .tx { background: rgba(196, 154, 74, .18); box-shadow: inset 2px 0 0 #c89a5a; color: #f0e3cd; }
+    .cp-code i.cm { font-style: normal; color: #6f7885; }
+    .cp-desc { margin: 0 16px 16px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); color: #b9c1cb; font-size: .86rem; line-height: 1.65; }
+    .cp-desc strong { color: #fff; }
+    .cp-desc code { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.14); color: #e3d9c2; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+      .lc-grid, .ev-grid, .calc-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .qkv-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+      .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      .rtree li { padding: 24px 6px 0; }
+      .rt-node { min-width: 92px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; text-decoration: none; cursor: pointer; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 60%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 48%; }
+      to { width: 76%; }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .ev-grid > * { min-width: 0; }
+    .ev-freebar { overflow-x: auto; }
+    .answers summary, .ans-body code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 8 章互动精讲</div>
+        <h1>RadixAttention，<br><span>大家共用的开头算一次就够</span></h1>
+        <p class="lead">
+          上一章的分页解决了“放得下”，这一章解决“少算”。在线服务里大量请求的开头几乎一模一样——
+          这段公共开头叫<strong>前缀（prefix，序列开头那段人人一样的部分）</strong>，把它算好的 KV 留下来跨请求复用，
+          就是<strong>前缀缓存（Prefix Cache）</strong>；而 RadixAttention 用一棵<strong>基数树（radix tree，一种按“逐 token 公共前缀”合并路径的树：公共开头只存一份）</strong>
+          把“哪些开头算过、放在哪”管理得井井有条。本章把这棵树从插入、匹配、分裂一路玩到淘汰。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#prefix">为何只复用前缀</a>
+          <a class="hero-tag" href="#radix">树长什么样</a>
+          <a class="hero-tag" href="#grow">生长动画·分裂</a>
+          <a class="hero-tag" href="#lifecycle">生命周期</a>
+          <a class="hero-tag" href="#code">源码走读</a>
+          <a class="hero-tag" href="#evict">淘汰演示</a>
+          <a class="hero-tag" href="#lab">命中率实验</a>
+          <a class="hero-tag" href="#check">自测题</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">Radix Tree · 三条请求共享前缀</span>
+          </span>
+          <span class="hc-live"><i></i>匹配中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">请求 B</span>
+            <div class="hc-blocks">
+              <span class="hc-block">101</span><span class="hc-block">11</span><span class="hc-block">12</span>
+              <span class="hc-block">31</span><span class="hc-block">32</span>
+              <span class="hc-lane-tag">前 3 个命中复用，只算后 2 个</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">请求 C</span>
+            <div class="hc-blocks">
+              <span class="hc-block">101</span><span class="hc-block">11</span><span class="hc-block">99</span>
+              <span class="hc-lane-tag">前 2 个命中，只算 1 个——树为此分裂一次</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">命中</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>请求 B：3 / 5</b>
+          </div>
+          <p class="hc-lane-note">
+            token id 是词表里的编号（第 1 章讲过）；p0…p7 是 KV Cache Pool（存放真实 K/V 的显存池）里的物理槽位编号。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>树只存映射</strong> 不存 K/V 本体</span>
+          <span><strong>ref_count&gt;0</strong> 谁也不能动</span>
+        </div>
+        <p class="hc-takeaway">
+          本页所有 token id、槽位编号（p0…p10）均来自课程原文的 5-token 教学示例，属教学示意，不是真实请求。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">探因</span>
+      <a href="#bridge"><span class="num">01</span>从“放得下”到“少算”</a>
+      <a href="#prefix"><span class="num">02</span>为何只复用前缀</a>
+      <span class="toc-group">结构</span>
+      <a href="#radix"><span class="num">03</span>Radix Tree 长什么样</a>
+      <a href="#grow"><span class="num">04</span>生长动画·插入与分裂</a>
+      <span class="toc-group">机制</span>
+      <a href="#lifecycle"><span class="num">05</span>请求的一生·缓存协同</a>
+      <a href="#code"><span class="num">06</span>源码走读·四类操作</a>
+      <a href="#evict"><span class="num">07</span>淘汰与 LRU</a>
+      <a href="#lab"><span class="num">08</span>命中率实验·对照 SGLang</a>
+      <span class="toc-group">检验</span>
+      <a href="#check"><span class="num">09</span>概念树·自测·小抄</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">第 8 章原文</a>
+      与
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码分析篇</a>
+      改编，关键示例（请求 A/B/C、R1/R2、S=[900,10,11,12]）、源码片段与测试题全部保留，出处随文标注。三条约定：① <strong>数字属性</strong>——标“原文”的是课程给定值；标“示意”的是为演示构造的数字，各演示（生长动画、生命周期、淘汰、命中率实验）的示意数字<strong>相互独立</strong>、不能互相换算。
+      ② <strong>槽位口径</strong>——原文为教学方便假设“每个 token id 对应一个物理槽位”（p0、p1…各存 1 个 token 的 KV）；真实实现按 page（页：KV Cache 分配和回收的基本单位，含 page_size 个 token slot）管理，06 节会回到真实口径。
+      ③ <strong>前置知识</strong>——回顾缓存的生命周期，见
+      <a class="inline-link" href="chapter-4-kv-cache.html#lifecycle">第 4 章 05 节</a>。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接上一章：分页解决了“放得下”，这一章解决“少算”。
+      <br><strong>02</strong> 为什么偏偏能复用前缀、不能复用后缀？因果注意力一句话讲清；RadixAttention 到底改没改 Attention。
+      <br><strong>03</strong> 数据结构：Radix Tree 节点里装了什么，为什么不用逐 token 的 Trie。
+      <br><strong>04</strong> 亲手把树养大：三条请求依次插入，两次节点分裂全程可回放。
+      <br><strong>05</strong> 一次请求的一生：match → schedule → lock → allocate → insert → unlock → evict/free，三档命中各省多少计算。
+      <br><strong>06</strong> 打开 mini-sglang 源码：insert / match_prefix / split / evict 四类操作逐行走读。
+      <br><strong>07</strong> 显存吃紧时怎么办：LRU 从叶子往回摘，ref_count&gt;0 的谁也不能动。
+      <br><strong>08</strong> 算一笔收益账 + 对照真实 SGLang 的模块分布；<strong>09</strong> 概念树、自测与术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From PagedKVCache to PrefixCache</div>
+        <h2>分页解决了“放得下”，这一章解决“少算”</h2>
+        <p class="lead-copy">
+          上一章用<strong>分页</strong>把 KV Cache 切成小块按需领取，解决了“碎片多、放不下”的问题。
+          但还有一类浪费它没碰：在线服务里，大量请求的<strong>前缀（prefix，序列开头那段公共的部分）</strong>几乎一字不差——
+          同一个 system prompt（系统提示词，例如“你是一个专家……”）、同一份工具描述、多轮对话里已经聊过的历史。
+          每个请求都把这段开头重新 Prefill（对整段输入并行计算 KV 的阶段）算一遍，纯属重复劳动。
+          本章的主角就是解决这件事的<strong>前缀缓存（Prefix Cache）</strong>：公共开头算一次，大家共用。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>前缀缓存改的是 KV Cache 的<strong>所有权</strong>——不再绑定单个请求，而是归属到一段可复用的
+        KV 前缀序列上；请求结束了，前缀 KV 留在共享池里，由<strong>淘汰（eviction，显存不够时按策略把某些缓存清出去）</strong>策略决定何时释放。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>上一章留下的两个尾巴</h3>
+          <p>
+            原文开篇点出的两个问题：① 传统管理把 KV Cache 的生命周期与单个请求严格绑定——请求到达时分配显存、
+            请求结束时全部释放，于是出现<strong>跨请求重复计算</strong>；② 分页管的是“怎么摆”，还没管“哪些能共享”。
+            前缀缓存把两件事一起收掉。KV Cache 的请求内生命周期（分配→写入→读+追加→释放）见
+            <a class="inline-link" href="chapter-4-kv-cache.html#lifecycle">第 4 章 05 节</a>。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>RadixAttention 是改了 Attention 吗？</h3>
+          <p>
+            没有。原文 §2.3 特别澄清：注意力公式与计算流程完全不变，它只是一套高效的 KV Cache 管理与调度机制——名字容易让人误会。
+            真正新增的是：把 KV Cache 的物理块映射、前缀匹配、调度协同与 LRU 淘汰整合成一套<strong>token 粒度</strong>的自动共享机制。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1 的六个问题）</h3>
+      <ol class="def-list">
+        <li>传统管理的 KV Cache 在请求结束后会留下哪些问题？</li>
+        <li>为什么可以直接复用的是前缀，而非任意片段？</li>
+        <li>为什么采用路径压缩的 radix tree（基数树，按“逐 token 公共前缀”合并路径：公共开头只存一份），比逐 token 的普通 Trie（前缀字典树，每个 token 一个节点）更合适？</li>
+        <li>最长前缀匹配、插入、分叉与节点分裂的完整流程是什么，能否用一个简单例子从头推导出来？</li>
+        <li>树节点里保存了什么？逻辑 token 序列与 KV Cache Pool 的物理槽位如何对应？</li>
+        <li>完整生命周期里 match、schedule、lock、evict 与 free 各扮演什么角色？</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>动机</strong>公共开头反复算 = 浪费（01–02 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>结构</strong>radix tree 只存索引映射（03–04 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>机制</strong>match → lock → insert → evict（05 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>实现</strong>mini-sglang 四类操作源码（06 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>回收</strong>LRU（Least Recently Used，最久未用先淘汰）淘汰与收益账（07–08 节）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>上一章让 KV Cache “放得下”，这一章让它“少算”——把所有权交还给公共前缀，算一次就够。</div>
+    </section>
+    <!-- ==================== 02 · why prefix ==================== -->
+    <section class="lesson" id="prefix">
+      <div class="section-head">
+        <div class="section-index">02 · Causality decides</div>
+        <h2>为什么能复用的是前缀，不是任意片段</h2>
+        <p class="lead-copy">
+          前缀缓存的基本动作按结果分三档：<strong>命中（hit：新请求的开头在缓存里找得到现成 KV）</strong>、
+          <strong>部分命中（partial hit：只找得到开头一小段）</strong>与<strong>未命中（miss：一段现成的都没有）</strong>。
+          在把缓存当“百宝箱”随便翻之前，因果注意力先划了一条硬线：能直接复用的，只有<strong>从序列开头开始、一字不差</strong>的那一段。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>先记住结论：</strong>每个 token 的隐藏状态都融合了它<strong>左侧全部上下文</strong>；
+        左边差一个字，右边所有层的 K、V 就全变。能共享的只有<strong>完整一致的前缀</strong>。
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">因果注意力的硬约束（原文 §2.2）</div>
+        <div class="formula">h<sub>i</sub> <span class="f-mut">=</span> Attention( q<sub>i</sub> , K<sub>0:i</sub> , V<sub>0:i</sub> )</div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>位置 i</b>只看得到 0…i，看不到未来 token——训练时靠因果掩码强制，推理时序列本身如此。</div>
+          <div class="annotation"><b>h<sub>i</sub> 融合左侧</b>从第一层起，h<sub>i</sub> 就带着“序列起点到当前位置”的全部信息。</div>
+          <div class="annotation"><b>K/V 继承前缀</b>后续层的 K<sub>i</sub>、V<sub>i</sub> 由 h<sub>i</sub> 线性投影而来，天然携带左侧前缀信息。</div>
+          <div class="annotation"><b>推理口径</b>Prefill 需显式加因果掩码；Decode 先写历史 KV 再算当前 token，过程本身保证因果性。跨请求前缀匹配发生在进入 Prefill 之前，Decode 不再匹配、只复用已有 KV 并追加新的。</div>
+        </div>
+      </div>
+      <p>
+        换句话说：当前面<strong>任意一个 token 不同</strong>，后面所有位置的 KV 都会跟着变。看原文 §2.2 的反例——
+      </p>
+      <div class="note">
+        <strong>原文反例：相同后缀 ≠ 相同 KV。</strong>
+        请求 A 是 <code>["天气", "很", "好"]</code>，请求 B 是 <code>["心情", "很", "好"]</code>。
+        两者共享<strong>后缀</strong>（序列末尾那段）<code>["很", "好"]</code>，位置也相同，但 A 里“很”的左侧是“天气”、B 里是“心情”。
+        隐藏状态逐层融合左侧上下文，层数越深，后续层的 K、V 差得越远，所以这段后缀的 KV <strong>不能跨请求复用</strong>。
+        即使不考虑位置编码也一样；再加上 RoPE 等位置编码显式依赖 token 的绝对位置，相同 token 出现在不同位置时同样不能直接复用。
+        ——能直接复用的，只剩<strong>从第一个 token 开始就完全一致的前缀</strong>。
+      </div>
+      <h3 class="section-subhead">RadixAttention 的准确定位：三个组件（原文 §2.3）</h3>
+      <div class="qkv-grid">
+        <div class="qkv-card q">
+          <span class="tag">存储层</span>
+          <h3>KV Cache Pool</h3>
+          <p>在 GPU 上保存真实的 K、V 张量——真正参与注意力计算的数据，也是显存的大头。</p>
+          <div class="example">对应 mini-sglang 的 <code>mha_pool.py</code>（06 节走读）。</div>
+        </div>
+        <div class="qkv-card k">
+          <span class="tag">索引层</span>
+          <h3>Radix Tree</h3>
+          <p>把 token 序列映射到 Pool 的物理索引，支持高效的<strong>匹配（match：拿新请求的 token 序列去树上找公共开头）</strong>、加入、节点分裂与淘汰。树本身不存任何 K/V 浮点数据。</p>
+          <div class="example">对应 <code>radix_cache.py</code>（06 节走读）。</div>
+        </div>
+        <div class="qkv-card v">
+          <span class="tag">调度层</span>
+          <h3>Cache-aware scheduler</h3>
+          <p>根据匹配结果安排请求顺序，让最近使用的共享前缀尽量留在缓存里，提升命中率。</p>
+          <div class="example">原文：调度策略分前缀感知（lpm、dfs-weight、hrrn、shortest-prefill-first）与不感知（fcfs、lof、random、routing-key 等）两类。</div>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">定位</span>
+        <p><strong>RadixAttention 是为注意力计算“准备并管理可复用 KV”的缓存与调度层</strong>——不是新的注意力算法。
+        理解了这个定位，后面整棵树、整条生命周期都只是在回答两个问题：哪些 KV 可以复用（索引），以及谁有权用、用到什么时候（所有权）。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>因果注意力决定了“只有前缀能共享”；RadixAttention 不改公式，只管好这份共享 KV 的索引、调度与淘汰。</div>
+    </section>
+    <!-- ==================== 03 · radix tree structure ==================== -->
+    <section class="lesson" id="radix">
+      <div class="section-head">
+        <div class="section-index">03 · Data structure</div>
+        <h2>核心数据结构：Radix Tree 长什么样</h2>
+        <p class="lead-copy">
+          想缓存前缀，就得回答：给定一条新请求的 token id 序列，怎么<strong>快速找出与已有缓存共享的最长公共前缀</strong>（最长前缀匹配），
+          怎么在不打乱现有结构的前提下把新序列加进来，怎么让公共前缀只存一份、分叉后的后缀各自独立，还得省元数据。
+          原文 §3.1 按这四个需求筛了一遍树结构，结论是<strong>路径压缩</strong>的 radix tree（基数树）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>radix tree 把“连续无分叉的一串 token”压进<strong>一条边、一个节点</strong>；
+        只在真正分叉的地方才把节点拆开。节点少、指针少，还天然表达“公共前缀只存一份”。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>结构</th><th>边标签</th><th>长单分支路径</th><th>前缀场景代价（原文 §3.1）</th></tr></thead>
+          <tbody>
+            <tr><td>普通树 / 自定义树</td><td>无统一约束</td><td>取决于具体实现</td><td>难以直接保证高效最长前缀匹配查询</td></tr>
+            <tr><td>逐 token Trie</td><td>1 个 token</td><td>每个 token 一个节点</td><td>逻辑简单，但节点与指针开销大——LLM prompt 动辄数千到数万 token，逐 token 建节点会产生大量对象、指针和遍历开销</td></tr>
+            <tr><td><strong>Radix Tree</strong></td><td>一段 token（路径压缩）</td><td>压缩为一条边 / 一个节点</td><td>节点少；仅在真正分裂时需要 split</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="section-subhead">节点里装了什么（原文 §3.2 · 图 1）</h3>
+      <p>
+        一个 Radix Tree 节点保存父节点指针、子节点字典、用于从 key 张量提取子节点索引的 <code>key_fn</code>，
+        以及自身的 <code>_key</code>（这段边的 token id 序列）、<code>_value</code>（对应的物理槽位索引）、长度，
+        外加 <code>ref_count</code>（引用计数：记录当前有几个活动请求正通过这个节点用这份 KV）和 <code>timestamp</code>（访问时间戳，供淘汰排序）。
+        完整的 token 序列 = 从根到该节点路径上所有 <code>_key</code> 的拼接；对应的物理缓存位置 = 同一路径上所有 <code>_value</code> 的拼接。
+      </p>
+      <figure class="course-fig">
+        <img src="images/8-1-RadixTreeNode%E7%BB%93%E6%9E%84%E7%A4%BA%E6%84%8F%E5%9B%BE.png" alt="图1 RadixTreeNode 结构示意图：key/value/ref_count/uuid/timestamp/children" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 images/8-1-RadixTreeNode结构示意图.png 有原图。要点：key=token id 段，value/indices=物理槽位，ref_count=引用计数，timestamp=访问时间戳（供 LRU 使用），children=子节点字典。</div>
+        <figcaption>图 1 · RadixTreeNode 结构示意图。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">课程原文 §3.2</a>。</figcaption>
+      </figure>
+      <details class="formula-details">
+        <summary>展开：节点定义代码（原文 §3.2，教学版）</summary>
+        <div class="ans-body">
+          <div class="calc-line" style="white-space:normal">class RadixTreeNode:</div>
+          <div class="calc-line" style="white-space:normal">&nbsp;&nbsp;_parent = None&nbsp; <i># 父节点指针</i>&nbsp;&nbsp;children = {}&nbsp; <i># 子节点字典（key → 子节点）</i>&nbsp;&nbsp;key_fn = key_fn&nbsp; <i># 从 key 张量提取子节点索引的函数</i></div>
+          <div class="calc-line" style="white-space:normal">&nbsp;&nbsp;ref_count = 0&nbsp; <i># 引用计数</i>&nbsp;&nbsp;uuid = counter&nbsp; <i># 递增整数唯一标识</i>&nbsp;&nbsp;timestamp = time.monotonic()&nbsp; <i># 访问时间戳（LRU 用）</i></div>
+          <div class="calc-line" style="white-space:normal">&nbsp;&nbsp;_key: torch.Tensor&nbsp;&nbsp;_value: torch.Tensor&nbsp;&nbsp;_length: int&nbsp; <i># 仅注解，后续经 set_key_value 赋值</i></div>
+          <ul>
+            <li><code>len(node.key) == len(node.value)</code>：每个逻辑 token id 都有对应的物理缓存位置，K/V 一一对应（原文强调）。</li>
+            <li><code>_key</code>、<code>_value</code>、<code>_length</code> 在 <code>__init__</code> 只做类型注解不赋值——方便新节点加入或匹配中的分裂时灵活设置。</li>
+            <li>根节点为空，不保存任何信息；每个节点用递增整数 uuid 区分。</li>
+          </ul>
+        </div>
+      </details>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法（原文 §3.2 表）</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>set_key_value</code></td><td>设置节点的 key 和 value</td></tr>
+            <tr><td><code>set_parent</code></td><td>设置节点的父节点</td></tr>
+            <tr><td><code>length / parent / value</code></td><td>获取节点长度、父节点、value</td></tr>
+            <tr><td><code>is_root / is_leaf</code></td><td>判断是否为根节点或叶节点（叶子=没有子节点的节点；淘汰只从叶子下手，见 07 节）</td></tr>
+            <tr><td><code>get_match_len</code></td><td>获取与输入的最长公共前缀长度</td></tr>
+            <tr><td><code>split_at</code></td><td>在指定位置进行<strong>节点分裂（split：把一个压缩节点从中间拆成“公共前缀 + 后缀”两层）</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">关键</span>
+        <p><strong>树只存映射，不存 KV 本体。</strong><code>_key</code> 是逻辑索引（token id 序列，用来判断两个请求是否共享前缀），
+        <code>_value</code> 是地址索引（token slot / page indices，指向 KV Cache Pool 中对应的存储位置）。
+        巨大的 K、V 张量永远只在 Pool 里——为了好管理，K/V 通常分页存储（原文注：SGLang 的相关实现正是采用了这种方式）。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>radix tree = 路径压缩的前缀索引：一条边一段 token，节点里 key 管“是谁”、value 管“在哪”，分裂只在分叉处发生。</div>
+    </section>
+    <!-- ==================== 04 · tree growth animation ==================== -->
+    <section class="lesson" id="grow">
+      <div class="section-head">
+        <div class="section-index">04 · Insert, match, split</div>
+        <h2>亲手把树养大：三条请求、两次分裂</h2>
+        <p class="lead-copy">
+          原文 §3.3 用三条请求把整棵树的构建从头推了一遍。先把 prompt 经 tokenizer 换成 token id 序列，
+          并沿用原文的教学假设“每个 token id 对应一个物理槽位”：
+          <strong>请求 A</strong>“你好，世界！”→ <code>[101, 11, 12, 21, 22]</code>，
+          <strong>请求 B</strong>“你好，川西~”→ <code>[101, 11, 12, 31, 32]</code>，
+          <strong>请求 C</strong>“你怎么样？”→ <code>[101, 11, 99]</code>。
+          按 A → B → C 依次插入，点“下一步”看着树逐条生长——第三条进来时你会亲眼看到树怎么为共享前缀让路。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>新请求先与树上已有路径做最长前缀匹配——
+        匹配到多少就<strong>白捡多少 KV</strong>，只算没命中的尾巴；匹配停在节点中间时，就地把该节点分裂。
+      </div>
+      <div class="growbox" id="growbox">
+        <div class="growbar">
+          <button class="btn" type="button" id="rtPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="rtNext">下一步 →</button>
+          <button class="btn" type="button" id="rtReset">重新开始</button>
+          <span class="stepno" id="rtStepNo">Step 0 · 共 5 步</span>
+          <span class="hint">每步重画整棵树；绿色=本步新加，琥珀色=本步分裂产物</span>
+        </div>
+        <div class="rtviz" id="rtViz" aria-live="polite"></div>
+        <p class="rtviz-note" id="rtVizNote0"></p>
+        <div class="grow-legend">
+          <span class="li-new"><i></i>新加的节点 / 新写入的槽位</span>
+          <span class="li-split"><i></i>分裂产物（原节点被拆成的公共前缀层）</span>
+          <span class="li-lock"><i></i>蓝色 token = 与前面请求共享、直接复用的 KV</span>
+          <span class="li-gone"><i></i>07 节会出现的“被摘除”状态</span>
+        </div>
+        <div class="kpi-row" style="margin-top:12px">
+          <div class="kpi"><div class="k-label">累计写入 KV 槽位（示意）</div><div class="k-value" id="rtKpiSlots">0</div><div class="k-sub" id="rtKpiSlotsSub">树为空，Pool 里一个槽位都没占</div></div>
+          <div class="kpi"><div class="k-label">累计命中复用 token（白捡）</div><div class="k-value" id="rtKpiReuse">0</div><div class="k-sub" id="rtKpiReuseSub">还没有请求做过匹配</div></div>
+        </div>
+        <div class="growstep" data-step="0">
+          <h3>Step 0 · 开局：树为空，只有 root</h3>
+          <p>
+            根节点不保存任何信息，<code>children</code> 字典也是空的。任何一条新请求到来，此时都谈不上
+            <strong>命中</strong>（hit：新请求的开头在缓存里找得到现成 KV）——注定是<strong>未命中</strong>（miss：一段现成的都没有）。
+          </p>
+          <p class="saw"><strong>看到了什么：</strong>空树上只有一个 root。下面每一步，树都按“最长前缀匹配 → 能复用就复用 → 停在中间就分裂”的同一套规则生长。</p>
+        </div>
+        <div class="growstep" data-step="1">
+          <h3>Step 1 · 插入请求 A：<code>[101, 11, 12, 21, 22]</code></h3>
+          <p>
+            树为空，无从匹配——A 的 5 个 token 全部要算（Prefill 一次算完），
+            算出的 KV 写入物理槽位 <code>[p0, p1, p2, p3, p4]</code>。整条序列没有分叉，于是压缩成<strong>一个节点、一条边</strong>挂在 root 下。
+            这就是<strong>新节点加入</strong>：第一个请求直接加到根节点后面。
+          </p>
+          <p class="saw"><strong>看到了什么：</strong>一个绿色节点：key=<code>[101,11,12,21,22]</code>，value=<code>[p0…p4]</code>，key 与 value 一一对应。对应课程<strong>图 2</strong>（下方原图可对照）。</p>
+        </div>
+        <div class="growstep" data-step="2">
+          <h3>Step 2 · 插入请求 B：<code>[101, 11, 12, 31, 32]</code> → 第一次分裂！</h3>
+          <p>
+            B 先与 A 的节点逐 token 比较：<strong>最长公共前缀长度为 3</strong>（<code>[101, 11, 12]</code>），从第 4 个 token 开始分歧（<code>21</code> vs <code>31</code>）。
+            分歧发生在节点<strong>内部</strong>（0 &lt; match_len &lt; node.length），于是<strong>节点分裂（split）</strong>：
+            在第 3 个位置拆开——新节点持有公共前缀 <code>[101,11,12]</code>（继承 <code>[p0,p1,p2]</code> 与原引用计数），
+            原节点缩成后缀 <code>[21,22]</code> 挂到新节点下，B 未命中的尾巴 <code>[31,32]</code> 算完后写入 <code>[p5,p6]</code> 也挂上去。
+          </p>
+          <p class="saw"><strong>看到了什么：</strong>琥珀色节点就是分裂产物。注意：<strong>分裂只重组树的元数据</strong>——共享前缀仍指向原来的物理槽位 <code>[p0,p1,p2]</code>，KV 一个字节都没复制（原文注）。对应<strong>图 3</strong>。</p>
+        </div>
+        <div class="growstep" data-step="3">
+          <h3>Step 3 · 插入请求 C：<code>[101, 11, 99]</code> → 第二次分裂，树出现多级分支</h3>
+          <p>
+            C 沿 root 进入首节点 <code>[101,11,12]</code>，只匹配前 2 个 token（<code>[101, 11]</code>，因为 <code>12</code> ≠ <code>99</code>）。
+            又一次停在了节点中间——在第 2 个位置再分裂：<code>[101,11]</code> 成为新的公共前缀层（继承 <code>[p0,p1]</code>），
+            <code>[12]</code> 缩短后挂其下（它的两个孩子 <code>[21,22]</code>、<code>[31,32]</code> 跟着搬家换爹，但槽位原封不动），
+            C 的尾巴 <code>[99]</code> 写入 <code>[p7]</code> 挂为另一支。现在 A、B、C 三条路径全部完好。
+          </p>
+          <p class="saw"><strong>看到了什么：</strong>三层结构：公共前缀 <code>[101,11]</code> → 分叉 → 各自后缀。整棵树里 <code>[101,11]</code> 的 KV 只存了一份——这就是“公共开头只存一份”。对应<strong>图 4</strong>。</p>
+        </div>
+        <div class="growstep" data-step="4">
+          <h3>Step 4 · 复盘：三类关键操作全部到齐</h3>
+          <p>
+            以 A 的路径为例：原来的 <code>[101, 11, 12, 21, 22]</code> 最后被拆成 <code>[101,11]</code>、<code>[12]</code>、<code>[21,22]</code> 三段（原文原话）。
+            回头数一数计算量（示意：每 token 计 1 份 prefill 计算）：
+            A 算 5 份；B 命中 3 份、只算 2 份；C 命中 2 份、只算 1 份——共 8 份；若没有前缀缓存要算 5+5+3=13 份，<strong>省下 5 份 ≈ 38%</strong>。
+          </p>
+          <p class="saw"><strong>看到了什么：</strong>① <strong>新节点加入</strong>——请求把自己的新后缀挂上树；② <strong>最长前缀匹配</strong>——能白捡的都白捡；③ <strong>节点分裂</strong>——只重组元数据、不复制 KV。这套流程正是 RadixAttention 实现 KV Cache 管理的基础（06 节进源码）。</p>
+        </div>
+      </div>
+      <h3 class="section-subhead">对照课程原图：初始构建 → 节点分裂 → 多级分支</h3>
+      <figure class="course-fig">
+        <img src="images/8-2-Radix%20Tree%20%E5%88%9D%E5%A7%8B%E6%9E%84%E5%BB%BA.png" alt="图2 Radix Tree 初始构建：root 下一条压缩边 [101,11,12,21,22]→[p0..p4]" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 images/8-2-Radix Tree 初始构建.png 有原图。要点：请求 A 整条序列压缩为一个节点，键值并排存储。</div>
+        <figcaption>图 2 · Radix Tree 初始构建（请求 A 插入后）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">课程原文 §3.3</a>。</figcaption>
+      </figure>
+      <figure class="course-fig">
+        <img src="images/8-3-Radix%20Tree%E8%8A%82%E7%82%B9%E5%88%86%E8%A3%82.png" alt="图3 Radix Tree 节点分裂：B 与 A 共享 [101,11,12]，[31,32] 为新后缀" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 images/8-3-Radix Tree节点分裂.png 有原图。要点：共享前缀层 + 分叉后缀；B 复用 [101,11,12]，仅计算 [31,32]。</div>
+        <figcaption>图 3 · Radix Tree 节点分裂（请求 B 插入后）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">课程原文 §3.3</a>。</figcaption>
+      </figure>
+      <figure class="course-fig">
+        <img src="images/8-4-Radix%20Tree%E5%A4%9A%E7%BA%A7%E5%88%86%E6%94%AF.png" alt="图4 Radix Tree 多级分支：[101,11] 为公共层，下挂 [12] 与 [99] 两支" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 images/8-4-Radix Tree多级分支.png 有原图。要点：三层结构与完整路径 A/B/C 列表；每条边都是压缩片段，键与槽位一一对应。</div>
+        <figcaption>图 4 · Radix Tree 多级分支（请求 C 插入后）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">课程原文 §3.3</a>。</figcaption>
+      </figure>
+      <div class="note">
+        <strong>缓存驻留的前提。</strong>原文提醒：以上复用发生在“缓存仍然驻留且上下文配置兼容”的情况下——每个节点对应的 token 序列只需计算一次；
+        <strong>若对应缓存节点被淘汰，后续请求再次命中该前缀时仍需重新计算</strong>。什么时候淘汰、怎么淘汰，07 节专讲。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>树的生长只有三个动作——加入、匹配、分裂；分裂搬的是索引不是 KV，共享前缀从分叉那一刻起就只算一次。</div>
+    </section>
+    <!-- ==================== 05 · lifecycle ==================== -->
+    <section class="lesson" id="lifecycle">
+      <div class="section-head">
+        <div class="section-index">05 · One request, seven steps</div>
+        <h2>从请求到达到结束：缓存的一生怎么过</h2>
+        <p class="lead-copy">
+          第 04 节聚焦“树怎么建”，这一节看它怎么和 KV Cache Pool、调度器、物理内存协同——也就是
+          <strong>match → schedule → lock → allocate → insert → unlock → evict/free</strong> 这条生命周期。
+          原文 §4.2 给了六个前置概念，先把词典备好：
+        </p>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-card"><h3>page（页）</h3><p>KV Cache 分配和回收的基本单位；一个 page 通常包含 page_size 个 token slot。04 节的教学假设“1 token=1 槽位”在这里升级为真实口径。</p></div>
+        <div class="concept-card"><h3>token slot</h3><p>一个 token 在 KV Cache Pool 中对应的物理存储位置或索引。</p></div>
+        <div class="concept-card"><h3>page table（页表）</h3><p>记录请求逻辑 token 位置到物理 page 的映射；Prefill 和 Decode 共用同一张。</p></div>
+        <div class="concept-card"><h3>free list（空闲页列表）</h3><p>保存当前尚未分配、可用于存新 KV 的物理 page；不同实现可能叫 free_pages、release_pages 等。</p></div>
+        <div class="concept-card"><h3>ref_count（引用计数）</h3><p>记录活动请求或缓存句柄对某树节点的引用数量；加锁/解锁时沿当前节点向根逐级 ±1。与第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#lifecycle">05 节</a>“共享块计数归零才回收”一脉相承。</p></div>
+        <div class="concept-card"><h3>handle（缓存句柄）</h3><p>匹配结果的“钥匙”：记录匹配到的节点 + 本请求持有的共享前缀长度，用于写入 page table 与 lock/unlock。</p></div>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>“命中”只是生命周期的起点——match 找到地址，lock 保证地址在使用期间有效，
+        insert 把新结果加入共享索引，evict 与 free 才决定物理空间何时真正释放。
+      </div>
+      <h3 class="section-subhead">舞台布置（原文 §4.2 的 R1/R2 例子）</h3>
+      <p>
+        树结构已稳定：历史请求形成共享前缀 <code>S = [900, 10, 11, 12]</code>，KV 在 <code>[p0, p1, p2, p3]</code>，
+        节点 <code>ref_count = 0</code>、访问时间较早。等待中的两个请求：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>请求</th><th>Prompt</th><th>匹配结果</th><th>本次还需计算</th></tr></thead>
+          <tbody>
+            <tr><td>R1</td><td><code>[900, 10, 11, 12, 31, 32]</code></td><td>cache_hit_len = 4，value = [p0, p1, p2, p3]</td><td><code>[31, 32]</code></td></tr>
+            <tr><td>R2</td><td><code>[900, 10, 11, 12, 41, 42, 43]</code></td><td>cache_hit_len = 4，value = [p0, p1, p2, p3]</td><td><code>[41, 42, 43]</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pipeline" aria-label="缓存生命周期七步">
+        <div class="pipeline-step"><div class="step-no">1</div><div><h3>Match 产生候选信息</h3><p>R1/R2 各拿到 cache_hit_len=4、节点 handle 与物理索引 [p0…p3]。但此刻<strong>尚未加锁</strong>——路径理论上仍可能被淘汰，<strong>“匹配到”不等于“已经安全持有”</strong>。</p></div></div>
+        <div class="pipeline-step"><div class="step-no">2</div><div><h3>Schedule 决定谁先运行</h3><p>mini-sglang 按 pending_list 到达顺序尝试入批，空间不足就 break（简化 FCFS）。完整 SGLang 则有前缀感知策略：这里假设 shortest-prefill-first——两者共享前缀相同，R1 未命中后缀更短（2 个新槽位），优先处理 R1；调度还可能做 in-batch 前缀检查，避免同一 batch 内重复计算相近前缀。</p></div></div>
+        <div class="pipeline-step"><div class="step-no">3</div><div><h3>Lock 把候选变成受保护的引用</h3><p>对匹配节点加锁：<strong>从该节点向根逐级 ref_count += 1</strong>；对应 token 序列从 evictable_size 移入 protected_size，退出可淘汰集合。命中前缀的索引写入 page table——<strong>加锁只负责保护，不负责分配新 page</strong>。</p></div></div>
+        <div class="pipeline-step"><div class="step-no">4</div><div><h3>Allocate 只为缺口分配</h3><p>R1 未命中后缀长 2，从 free list 分配 [p6, p7]，page table 变为 [p0, p1, p2, p3, p6, p7]。<strong>不会重新申请已命中的 [p0…p3]</strong>；空闲不足时分配器先请求 CacheManager 腾空间（07 节的 evict 登场）。</p></div></div>
+        <div class="pipeline-step"><div class="step-no">5</div><div><h3>Insert 把新结果变成共享缓存</h3><p>Prefill 完成后用 R1 的 token 序列与 page table 更新树：已有的 S 节点继续复用，只在其下新增 <code>[31,32] → [p6,p7]</code>。<strong>若 insert 发现部分前缀已在树中（竞争态），会立即 free 请求侧重复占用的索引</strong>，避免池里留双份。</p></div></div>
+        <div class="pipeline-step"><div class="step-no">6</div><div><h3>Unlock 与请求结束处理</h3><p>计算完成后对匹配路径解锁（ref_count -= 1）：降到 0 的节点变为可淘汰状态（回到 evictable_size）；仍 &gt;0 说明还有别的请求在用，不能动。注意：<strong>引用变成 0 也不会立即被摘除或释放</strong>，先留在树上等人复用。</p></div></div>
+        <div class="pipeline-step"><div class="step-no">7</div><div><h3>evict（有策略）与 free（无策略归还）</h3><p><strong>evict</strong>：后续请求（如 R2）发现空闲不够时触发，只挑选当前引用次数为 0 的叶子节点从树中摘除、归还物理空间（此时 [31,32] 无引用就可能被选中，[p6,p7] 随之释放）。<strong>free</strong>：insert 发现竞争态重复 page 时立即 free；请求真正结束时只 free 无法再加入树的非共享序列。<strong>成功共享的前缀 page 请求结束时不会被 free，只会 unlock</strong>，等空间压力触发 evict 才释放。</p></div></div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/8-5-Radix%20Cache%E7%AE%A1%E7%90%86%E7%9A%84%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F.png" alt="图5 Radix Cache 管理的生命周期：匹配/调度/锁定/分配/前缀解码/插入/解锁/驱逐八阶段" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 images/8-5-Radix Cache管理的生命周期.png 有原图。要点：申请与保护（匹配→调度→锁定→分配）、计算与回收（前缀/解码→插入→解锁→驱逐）、所有权不变量三条。</div>
+        <figcaption>图 5 · Radix Cache 管理的生命周期。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">课程原文 §4.2</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">三档命中，各省多少？（点按钮对比）</h3>
+      <p>
+        同一条 6-token 请求（沿用 R1：<code>[900,10,11,12,31,32]</code>），树里的现成前缀长短不同，省下的 Prefill 计算完全不同。
+        示意口径：每 token 的 Prefill 计算量记 1 份（本演示独立于其他各节的示意数字）。
+      </p>
+      <div class="lc-demo" id="lcDemo">
+        <div class="lc-grid">
+          <div class="lc-controls">
+            <div class="lc-btn-col">
+              <button class="btn primary" type="button" id="lcHit">✓ 命中：前 4 个 token 有现成 KV</button>
+              <button class="btn" type="button" id="lcPart">~ 部分命中：只有前 2 个</button>
+              <button class="btn" type="button" id="lcMiss">✗ 未命中：一个都没有</button>
+            </div>
+            <p class="lc-desc" id="lcDesc"></p>
+          </div>
+          <div>
+            <div class="pt-title">请求的 page table（p=物理槽位；蓝=直接复用已有 KV，红=本次要算并写入）</div>
+            <div class="pt-strip" id="ptStrip"></div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">本次 Prefill 要算</div><div class="k-value" id="lcKpiCalc">—</div><div class="k-sub" id="lcKpiCalcSub">份 token 计算（示意）</div></div>
+              <div class="kpi"><div class="k-label">相比全算省下</div><div class="k-value" id="lcKpiSave">—</div><div class="k-sub" id="lcKpiSaveSub">对照未命中=全算 6 份</div></div>
+            </div>
+            <div class="verdict" id="lcVerdict"></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <strong>原文补注（两条容易被误解的）。</strong>
+        ① Prefill 与 Decode 使用<strong>同一张</strong> page table；默认会把请求结束时的 prompt+output 都写入 Radix Tree，
+        并通过 prompt 边界 split 方便后续按需淘汰生成部分——并不是“只缓存 prompt、Decode 一律私有直接归还”。
+        ② SGLang 的 <code>evict</code> 直接释放物理空间；mini-SGLang 的 <code>evict</code> 只负责摘节点、返回物理索引，
+        实际释放由调度层完成（06 节源码里能看到这条分工）。另：SGLang 最新的 Unified Radix Cache 进一步支持混合注意力模型，
+        见原文给出的 <a class="inline-link" href="https://www.lmsys.org/blog/2026-08-11-unified-radix-cache" target="_blank" rel="noreferrer">LMSYS 博文</a>。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>命中只是起点——match 找地址、lock 保有效、insert 进共享、evict/free 定生死；共享的前缀在请求结束后只会被解锁，不会被回收。</div>
+    </section>
+    <!-- ==================== 06 · code walkthrough ==================== -->
+    <section class="lesson" id="code">
+      <div class="section-head">
+        <div class="section-index">06 · Source walkthrough</div>
+        <h2>打开 mini-sglang：四类操作的源码走读</h2>
+        <p class="lead-copy">
+          代码篇的主线一句话：<strong>Radix Tree 负责记录映射，KV Cache Pool 负责保存数据</strong>。
+          读每段代码前先问一个问题：它是在改变<strong>映射</strong>，还是在操作<strong>物理 KV</strong>？
+          下面按一条带缓存命中的请求依次经历的四类操作展开：insert（登记）→ match_prefix（匹配）→ split_at（分裂）→ evict（淘汰）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>Radix Tree = 索引（token id → 物理槽位）；MHAKVCache = 真正存放 KV 的显存池。
+        树上任何一个动作都不碰 float16/bfloat16 的 K/V 本体。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>组件</th><th>职责</th><th>存什么</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Radix Tree</strong>（<code>kvcache/radix_cache.py</code>）</td><td>前缀匹配与索引</td><td><strong>token id 序列 → 物理槽位 indices</strong> 的映射（以及树拓扑、ref_count、timestamp 等）</td></tr>
+            <tr><td><strong>MHAKVCache</strong>（<code>kvcache/mha_pool.py</code>）</td><td>物理 KV 存储池</td><td>连续的 K/V Tensor 缓冲区（paged layout）；<code>store_kv</code> 由 CUDA kernel（<code>store.cu → store_cache</code>）按 indices 写入</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="calc-line">_kv_buffer = torch.empty((2, num_layers, num_pages, page_size, local_kv_heads, head_dim))&nbsp;&nbsp;<i># KV 本体的大头</i></div>
+      <div class="calc-line">store_kv(k, v, out_loc, layer_id)&nbsp;&nbsp;<i># out_loc=事先分配好的物理槽位索引，来自调度阶段的 page table</i></div>
+      <div class="note">
+        <strong>先定位文件（代码篇 §2 的精简版）。</strong>
+        <code>kvcache/radix_cache.py</code>：树、句柄、匹配、插入、加锁与淘汰逻辑；
+        <code>scheduler/cache.py</code>：连接树、free_slots 与 page table；
+        <code>scheduler/prefill.py</code>：入批前匹配、锁定、写入命中段；
+        <code>kvcache/mha_pool.py</code>：GPU 上的 K/V 张量；
+        <code>kernel/csrc/{jit/store.cu, src/radix.cpp}</code>：KV 写入与树上 key 的加速比较。
+        每个函数先问：改映射，还是动物理 KV？
+      </div>
+      <h3 class="section-subhead">四步走读（点标签切换）</h3>
+      <div class="code-panel" id="codePanel">
+        <div class="cp-head">
+          <div class="cp-tabs">
+            <button class="cp-tab active" type="button" data-cp="0">① insert 登记进树</button>
+            <button class="cp-tab" type="button" data-cp="1">② match_prefix 最长前缀匹配</button>
+            <button class="cp-tab" type="button" data-cp="2">③ split_at 就地分裂</button>
+            <button class="cp-tab" type="button" data-cp="3">④ evict 淘汰腾位</button>
+          </div>
+          <span class="cp-file">python/minisgl/（mini-sglang，对照阅读用）</span>
+        </div>
+        <div class="cp-body active" data-cp="0">
+          <div class="cp-code">
+            <div class="cl"><span class="no">1</span><span class="tx"><i class="cm"># scheduler/cache.py（节选）：Prefill 前向结束后，把结果写回前缀缓存</i></span></div>
+            <div class="cl"><span class="no">2</span><span class="tx">def cache_req(self, req: Req, *, finished: bool) -&gt; None:</span></div>
+            <div class="cl"><span class="no">3</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;insert_ids = req.input_ids[: req.cached_len]</span></div>
+            <div class="cl"><span class="no">4</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;page_indices = self.page_table[req.table_idx, : req.cached_len]</span></div>
+            <div class="cl"><span class="no">5</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;old_handle = req.cache_handle</span></div>
+            <div class="cl hl"><span class="no">6</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;cached_len, new_handle = self.prefix_cache.insert_prefix(insert_ids, page_indices)</span></div>
+            <div class="cl"><span class="no">7</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;self.unlock(old_handle)</span></div>
+            <div class="cl hl"><span class="no">8</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;self._free(page_indices[old_handle.cached_len : cached_len])&nbsp;&nbsp;<i class="cm"># 已被其他请求写入 prefix cache 的部分，释放避免泄漏</i></span></div>
+            <div class="cl"><span class="no">9</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;if finished:</span></div>
+            <div class="cl"><span class="no">10</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self._free(page_indices[new_handle.cached_len :])&nbsp;&nbsp;<i class="cm"># 请求结束，释放尾部</i></span></div>
+            <div class="cl"><span class="no">11</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;else:</span></div>
+            <div class="cl"><span class="no">12</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;req.cache_handle = new_handle</span></div>
+            <div class="cl hl"><span class="no">13</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.lock(new_handle)&nbsp;&nbsp;<i class="cm"># 继续保护，留给 decode</i></span></div>
+          </div>
+          <div class="cp-desc">
+            <strong>读什么：</strong><code>insert_prefix(insert_ids, page_indices)</code> 把“这段 token 序列 → 这些物理槽位”登记进树（真正的 KV 已在 Prefill 时经 <code>store_kv</code> 写进 Pool）。
+            返回的 <code>cached_len</code> 是树最终接受的前缀长度——第 8 行高亮就是竞争态处理：若中途某段已被其他请求抢先写入树，本请求重复占用的索引要<strong>立即 free</strong>，否则池里留双份就是内存泄漏。
+            请求结束时（<code>finished=True</code>）只 free 无法入树的尾部；成功共享的前缀不 free，只随第 13 行继续被锁保护着留给 Decode。
+            这正是 05 节 Step5/Step7 的代码形态。
+          </div>
+        </div>
+        <div class="cp-body" data-cp="1">
+          <div class="cp-code">
+            <div class="cl"><span class="no">1</span><span class="tx"><i class="cm"># kvcache/radix_cache.py（节选）：按 token 序列在树上走，找最长可复用前缀</i></span></div>
+            <div class="cl"><span class="no">2</span><span class="tx">def _tree_walk(self, input_ids):</span></div>
+            <div class="cl"><span class="no">3</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;prefix_len = 0</span></div>
+            <div class="cl"><span class="no">4</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;node = self.root_node</span></div>
+            <div class="cl"><span class="no">5</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;tic = time.monotonic_ns()</span></div>
+            <div class="cl"><span class="no">6</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;while prefix_len &lt; len(input_ids):</span></div>
+            <div class="cl hl"><span class="no">7</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;child = node.children.get(self.key_fn(input_ids[prefix_len:]))</span></div>
+            <div class="cl"><span class="no">8</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if child is None:</span></div>
+            <div class="cl"><span class="no">9</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return node, prefix_len</span></div>
+            <div class="cl"><span class="no">10</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node = child</span></div>
+            <div class="cl hl"><span class="no">11</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;match_len = node.get_match_len(input_ids[prefix_len:])</span></div>
+            <div class="cl hl"><span class="no">12</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;match_len = align_down(match_len, self.page_size)&nbsp;&nbsp;<i class="cm"># 按 page 向下对齐，不共享非整页前缀</i></span></div>
+            <div class="cl"><span class="no">13</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prefix_len += match_len</span></div>
+            <div class="cl hl"><span class="no">14</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if match_len != node.length:&nbsp;&nbsp;<i class="cm"># 停在节点中间 → 拆分</i></span></div>
+            <div class="cl hl"><span class="no">15</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node = node.split_at(match_len)</span></div>
+            <div class="cl"><span class="no">16</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node.timestamp = tic</span></div>
+            <div class="cl"><span class="no">17</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return node, prefix_len</span></div>
+            <div class="cl hl"><span class="no">18</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node.timestamp = tic&nbsp;&nbsp;<i class="cm"># 整节点命中，刷新 LRU 时间</i></span></div>
+            <div class="cl"><span class="no">19</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;return node, prefix_len</span></div>
+            <div class="cl"><span class="no">20</span><span class="tx">&nbsp;</span></div>
+            <div class="cl"><span class="no">21</span><span class="tx"><i class="cm"># 结果封进 handle（cached_len + 匹配节点），供 page table 填充与 lock 使用</i></span></div>
+            <div class="cl"><span class="no">22</span><span class="tx">def match_prefix(self, input_ids):</span></div>
+            <div class="cl"><span class="no">23</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;node, prefix_len = self._tree_walk(input_ids)</span></div>
+            <div class="cl"><span class="no">24</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;return MatchResult(RadixCacheHandle(prefix_len, node))</span></div>
+          </div>
+          <div class="cp-desc">
+            <strong>读什么：</strong>第 7 行用 <code>key_fn</code> 从剩余 input_ids 里取出子节点索引（page_size=1 时是下一个 token id；page_size&gt;1 时是整页 token id 元组）在 children 字典里探路；
+            第 11–12 行用 <code>get_match_len</code>（内部走 <code>fast_compare_key</code>，见 <code>kernel/csrc/src/radix.cpp</code> 的 C++ 加速）得到本段可匹配长度，并<strong>按 page_size 向下对齐</strong>——不共享非整页前缀。
+            第 14–15 行就是 04 节动画里那次“停在中间就分裂”；第 18 行给整节点命中的路径刷新 <code>timestamp</code>，供 07 节的 LRU 挑选“最近使用”。
+            即使什么都没匹配到（prefix_len == 0）也会走到这里——未命中部分随后照常分配、计算、再由 insert_prefix 登记。
+          </div>
+        </div>
+        <div class="cp-body" data-cp="2">
+          <div class="cp-code">
+            <div class="cl"><span class="no">1</span><span class="tx"><i class="cm"># kvcache/radix_cache.py（节选）：在分歧处拆出公共前缀节点（_tree_walk 触发）</i></span></div>
+            <div class="cl"><span class="no">2</span><span class="tx">def split_at(self, pos):</span></div>
+            <div class="cl"><span class="no">3</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;parent = self.parent</span></div>
+            <div class="cl"><span class="no">4</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;new_node = RadixTreeNode(self.key_fn, self.timestamp)</span></div>
+            <div class="cl hl"><span class="no">5</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;new_node.set_key_value(self._key[:pos], self._value[:pos])&nbsp;&nbsp;<i class="cm"># 新节点拿公共前缀</i></span></div>
+            <div class="cl"><span class="no">6</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;new_node.set_parent(parent)</span></div>
+            <div class="cl hl"><span class="no">7</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;new_node.ref_count = self.ref_count&nbsp;&nbsp;<i class="cm"># 继承引用计数</i></span></div>
+            <div class="cl hl"><span class="no">8</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;self.set_key_value(self._key[pos:], self._value[pos:])&nbsp;&nbsp;<i class="cm"># 原节点缩成后缀</i></span></div>
+            <div class="cl"><span class="no">9</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;self.set_parent(new_node)</span></div>
+            <div class="cl"><span class="no">10</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;return new_node</span></div>
+          </div>
+          <div class="cp-desc">
+            <strong>读什么：</strong>原节点 key 为 <code>[10,11,12,13]</code>、本次只匹配到 <code>[10,11]</code> 时，<code>split_at(2)</code> 让新节点持有公共前缀 <code>[10,11]</code>，
+            原节点缩成后缀 <code>[12,13]</code> 挂到新节点下。<strong>物理 KV 不搬移，只拆分 indices</strong>；
+            公共段仍被原引用保护，所以第 7 行让新节点<strong>继承 ref_count</strong>——这正是 04 节动画里琥珀色节点每次出现时干的事。
+            顺带对照 04 节结尾：A 的 <code>[101,11,12,21,22]</code> 被 B、C 两轮分裂拆成 <code>[101,11]</code> / <code>[12]</code> / <code>[21,22]</code>，走的全是这一个函数。
+          </div>
+        </div>
+        <div class="cp-body" data-cp="3">
+          <div class="cp-code">
+            <div class="cl"><span class="no">1</span><span class="tx"><i class="cm"># scheduler/cache.py（节选）：free list 不够时，先从树上摘叶子腾位</i></span></div>
+            <div class="cl"><span class="no">2</span><span class="tx">def _allocate(self, needed_pages: int) -&gt; torch.Tensor:</span></div>
+            <div class="cl"><span class="no">3</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;if needed_pages &gt; (free_pages := len(self.free_slots)):</span></div>
+            <div class="cl hl"><span class="no">4</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evicted = self.prefix_cache.evict((needed_pages - free_pages) * self.page_size)</span></div>
+            <div class="cl hl"><span class="no">5</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.free_slots = torch.cat([self.free_slots, evicted[:: self.page_size]])</span></div>
+            <div class="cl"><span class="no">6</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...</span></div>
+            <div class="cl"><span class="no">7</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;allocated = self.free_slots[:needed_pages]</span></div>
+            <div class="cl"><span class="no">8</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;self.free_slots = self.free_slots[needed_pages:]</span></div>
+            <div class="cl"><span class="no">9</span><span class="tx">&nbsp;&nbsp;&nbsp;&nbsp;return allocated</span></div>
+          </div>
+          <div class="cp-desc">
+            <strong>读什么：</strong><code>RadixPrefixCache.evict</code> 只负责<strong>从树中摘 ref_count==0 的叶子节点</strong>并返回物理索引；
+            真正把页放回分配器的是这里的 <code>CacheManager._allocate</code>（以及 <code>_free</code>、<code>lazy_free_region</code>）——第 5 行把每页起始 slot 拼回 <code>free_slots</code>，
+            且 <code>free_slots</code> 始终是 page-aligned 的（页对齐的起始 token 索引）。mini-SGLang 里“摘树”与“还页”分开，SGLang 的 evict 则直接释放物理空间（05 节补注②）。
+            下节把这个过程做成可点按的演示。
+          </div>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">口径</span>
+        <p><strong>教学假设 vs 真实代码。</strong>04–05 节按原文假设“1 token=1 槽位”；这份代码是真实口径：子节点索引、匹配长度、淘汰量都以 page（页）为粒度对齐（<code>align_down</code>、<code>page_size</code>）。
+        两条线是同一套逻辑在不同粒度上的重演。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>树上改的是“token → 槽位”的映射，Pool 里躺的是 KV 本体；登记、匹配、分裂、淘汰四类操作，没有一个在复制或重算张量。</div>
+    </section>
+    <!-- ==================== 07 · eviction ==================== -->
+    <section class="lesson" id="evict">
+      <div class="section-head">
+        <div class="section-index">07 · LRU eviction</div>
+        <h2>显存吃紧时：LRU 从叶子往回摘</h2>
+        <p class="lead-copy">
+          树会越长越大，显存不会。<strong>淘汰（eviction）</strong>在 free list 不够分配时触发，
+          只从<strong>引用计数为 0 的叶子节点</strong>下手，且按 <strong>LRU（Least Recently Used，最久未用先淘汰）</strong>排序——
+          每个节点上的 <code>timestamp</code>（03 节见过、06 节第 18 行每次命中都会刷新）就是排序依据。
+          把 05 节的 R1/R2 场景接上：S=<code>[900,10,11,12]</code> 在树上，R1 已入批并锁住这条前缀。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>能摘的叶子 = ref_count 为 0（没有活动请求在用）；摘叶子的顺序 = 最久没用先走；
+        内部节点和被锁的路径谁也动不了——摘掉内部节点等于毁掉所有以它为前缀的下游路径。
+      </div>
+      <div class="evict-demo" id="evictDemo">
+        <div class="growbar">
+          <button class="btn primary" type="button" id="evStep">显存吃紧 → evict 一批（目标腾 5 个槽位）</button>
+          <button class="btn" type="button" id="evReset">重新开始</button>
+          <button class="btn" type="button" id="evTryRoot">试试直接摘内部节点 [900,10,11,12]</button>
+          <span class="stepno" id="evStepNo">已腾出 0 / 5 个槽位（示意）</span>
+        </div>
+        <div class="ev-grid">
+          <div>
+            <div class="rtviz" id="evViz" aria-live="polite"></div>
+            <div class="ev-freebar">
+              <div class="sb-track">
+                <div class="sb-seg sb-used" id="evSegUsed" style="flex-grow:10"><span>树上缓存 10 个槽位（含被锁的）</span></div>
+                <div class="sb-seg sb-freed" id="evSegFreed" style="flex-grow:0"><span id="evSegFreedLabel"></span></div>
+                <div class="sb-seg" id="evSegEmpty" style="flex-grow:0; background:#e7e9ec"><span id="evSegEmptyLabel">free list 0</span></div>
+              </div>
+            </div>
+            <div class="grow-legend">
+              <span class="li-lock"><i></i>蓝底=ref_count&gt;0，锁保护中，不能淘汰</span>
+              <span class="li-new"><i></i>琥珀=ref_count=0 的叶子，可淘汰（按 LRU 排序）</span>
+              <span class="li-gone"><i></i>虚灰=已被摘除，槽位归还 free list</span>
+            </div>
+            <p class="rtviz-note">示意树：root → [900,10,11,12]（R1 持有，ref=1）→ 三片叶子。每片叶子标了 LRU 时间戳（数字越小越久未用）与槽位数。</p>
+          </div>
+          <div>
+            <div class="ev-log" id="evLog" aria-live="polite"></div>
+            <div class="kpi-row" style="margin-top:12px">
+              <div class="kpi"><div class="k-label">protected_size（被锁保护）</div><div class="k-value" id="evKpiProt">5</div><div class="k-sub">S 段 4 + 叶子 [61] 1</div></div>
+              <div class="kpi"><div class="k-label">evictable_size（可淘汰）</div><div class="k-value" id="evKpiEvict">5</div><div class="k-sub">两片无引用叶子：2 + 3，随淘汰递减</div></div>
+            </div>
+            <div class="verdict" id="evVerdict">新请求 R4 需要 5 个槽位而 free list 为空——点上面的按钮，看 evict 怎么挑、怎么跳过受保护的节点。</div>
+          </div>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">呼应</span>
+        <p><strong>与第 4 章引用计数一脉相承。</strong><a class="inline-link" href="chapter-4-kv-cache.html#lifecycle">第 4 章 05 节</a>讲过：共享块要等<strong>所有</strong>使用者的引用都释放（计数归零）才能回池。
+        这里把同一机制放到了树上：lock 沿匹配节点向根逐级 +1，unlock 逐级 −1，归零只是回到“可淘汰”候选，真正释放要等 evict 按策略挑选——
+        两章合起来才是完整闭环。</p>
+      </div>
+      <div class="note">
+        <strong>为什么只能从叶子开始？</strong>内部节点的 token 序列是它<strong>所有后代路径的公共前缀</strong>；
+        直接摘掉内部节点，等于让所有更长的路径断粮——即使它们各自的后缀 KV 还在，page table 拼不出完整地址。
+        所以内部节点只有等孩子全被摘光、自己变成叶子之后，才可能进入候选。根节点永远空、永远轮不到。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>evict 的候选集 = “ref_count==0 的叶子”，排序键 = 最久未用；锁住的前缀和内部节点是禁区，摘完叶子它们才有资格上榜。</div>
+    </section>
+    <!-- ==================== 08 · hit-rate lab + real sglang ==================== -->
+    <section class="lesson" id="lab">
+      <div class="section-head">
+        <div class="section-index">08 · Payoff &amp; real SGLang</div>
+        <h2>算一笔收益账，再对照真实 SGLang</h2>
+        <p class="lead-copy">
+          前面都是单请求视角。放到一天的请求流里，前缀缓存的收益取决于两个数：<strong>共享前缀有多长</strong>、
+          <strong>命中率有多高</strong>（命中率：到来的请求里能复用到的现成 KV 比例——受调度策略、淘汰时机、请求相似度影响）。
+          下面拉滑杆感受量级；数字全部为构造示意，用于建立直觉，不是实测。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>省下的 prefill 计算 ≈ 请求条数 × 共享前缀长 × 命中率；共享前缀越长、命中最稳，收益越接近“翻倍再翻倍”。
+      </div>
+      <div class="hitlab" id="hitlab">
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row"><label for="labP">每条请求的共享前缀长度（token）<output id="labPVal">512</output></label><input type="range" id="labP" min="0" max="4096" step="64" value="512"></div>
+            <div class="slider-row"><label for="labN">请求条数<output id="labNVal">100</output></label><input type="range" id="labN" min="10" max="500" step="10" value="100"></div>
+            <div class="slider-row"><label for="labH">平均命中率<output id="labHVal">60%</output></label><input type="range" id="labH" min="0" max="100" step="5" value="60"></div>
+            <p class="hint">示意模型：每条请求 = 共享前缀 + 64 个独有尾部 token（尾部固定，示意值）。忽略 page 对齐、调度顺序、淘汰波动等真实因素。</p>
+          </div>
+          <div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">不开前缀缓存：总 prefill 计算</div><div class="k-value" id="labNo">—</div><div class="k-sub">条数 × (前缀+尾部)</div></div>
+              <div class="kpi"><div class="k-label">开前缀缓存：总 prefill 计算</div><div class="k-value" id="labYes">—</div><div class="k-sub">条数 × 尾部 + 条数 × 前缀 × (1−命中率)</div></div>
+            </div>
+            <div class="kpi-row" style="margin-top:10px">
+              <div class="kpi"><div class="k-label">累计省下</div><div class="k-value" id="labSaved">—</div><div class="k-sub">token 计算（示意）</div></div>
+              <div class="kpi"><div class="k-label">计算量降幅</div><div class="k-value" id="labCut">—</div><div class="k-sub">省下 ÷ 不开缓存</div></div>
+            </div>
+            <div class="stackbar">
+              <div class="sb-track">
+                <div class="sb-seg sb-saved" id="labSegSaved" style="flex-grow:0"><span id="labSegSavedLabel"></span></div>
+                <div class="sb-seg sb-rest" id="labSegRest" style="flex-grow:1"><span id="labSegRestLabel"></span></div>
+              </div>
+            </div>
+            <div class="legend-row"><span class="li-saved"><i></i>命中复用、跳过重算</span><span class="li-rest"><i></i>仍然要算的部分</span></div>
+            <div class="verdict" id="labVerdict"></div>
+          </div>
+        </div>
+      </div>
+      <h3 class="section-subhead">对照真实 SGLang（代码篇 §5）</h3>
+      <p>
+        mini-sglang 的主线在真实 SGLang 里模块更细，但生命周期一一可对：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>功能</th><th>mini-sglang（<code>python/minisgl/</code>）</th><th>SGLang（<code>python/sglang/</code>）</th></tr></thead>
+          <tbody>
+            <tr><td>Radix / 前缀缓存</td><td><code>kvcache/radix_cache.py</code></td><td><code>srt/mem_cache/radix_cache.py</code>；正向 unified_cache/（Unified Radix Cache）收敛，另有 HiCache 等变体</td></tr>
+            <tr><td>请求侧缓存协调（match / lock / 分配 / 释放）</td><td><code>scheduler/cache.py</code></td><td>分散在 <code>srt/mem_cache/</code> 与 <code>srt/managers/scheduler.py</code>；Prefill 逻辑多在 <code>srt/managers/schedule_policy.py</code></td></tr>
+            <tr><td>调度策略</td><td>简化 FCFS：按 pending_list 顺序 + 空间不够就 break</td><td><code>srt/managers/schedule_policy.py</code>（lpm、dfs-weight 等前缀感知策略）</td></tr>
+            <tr><td>Kernel</td><td><code>kernel/</code></td><td>统一入口 <code>kernels/</code>（ops/、jit/ 等）；预编译实现常走独立包 sgl-kernel</td></tr>
+            <tr><td>KV 物理存储 / 分配</td><td><code>kvcache/mha_pool.py</code> 等</td><td><code>srt/mem_cache/pool/</code>、<code>srt/mem_cache/storage/</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        读真实 SGLang 时按同一条主线追踪：<strong>匹配结果在哪生成</strong>（mem_cache）→ <strong>何时加锁</strong>（lock_ref / handle 保护）→
+        <strong>未命中部分在哪分配</strong>（allocator + pool）→ <strong>完成或取消时谁写入与释放</strong>（cache insert / free）。
+      </p>
+      <details class="formula-details">
+        <summary>展开：本章参考资料（原文 §参考资料 选取）</summary>
+        <div class="ans-body">
+          <ul>
+            <li><a class="inline-link" href="https://arxiv.org/html/2312.07104v2" target="_blank" rel="noreferrer">SGLang: Efficient Execution of Structured Language Model Programs（RadixAttention 原论文）</a></li>
+            <li><a class="inline-link" href="https://github.com/sgl-project/mini-sglang/blob/main/python/minisgl/kvcache/radix_cache.py" target="_blank" rel="noreferrer">mini-sglang：radix_cache.py</a> · <a class="inline-link" href="https://github.com/sgl-project/mini-sglang/blob/main/python/minisgl/scheduler/cache.py" target="_blank" rel="noreferrer">CacheManager</a></li>
+            <li><a class="inline-link" href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/mem_cache/radix_cache.py" target="_blank" rel="noreferrer">sglang：radix_cache.py</a> · <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/managers/schedule_policy.py" target="_blank" rel="noreferrer">schedule_policy.py</a></li>
+            <li><a class="inline-link" href="https://www.lmsys.org/blog/2026-08-11-unified-radix-cache" target="_blank" rel="noreferrer">Unified Radix Cache（LMSYS 博文）</a></li>
+          </ul>
+        </div>
+      </details>
+      <div class="takeaway"><strong>本节带走一句话：</strong>收益公式简单到能口算——条数 × 前缀长 × 命中率；而真实 SGLang 只是把 mini 版的四个角色拆进了更多文件，主线不变。</div>
+    </section>
+    <!-- ==================== 09 · check yourself ==================== -->
+    <section class="lesson" id="check">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>概念树、6 道选择题、原文 8 道讨论题</h2>
+        <p class="lead-copy">
+          先做 6 道选择题，再试着用自己的话回答概念篇和代码篇的讨论题。每道讨论题下方都有参考答案。
+        </p>
+      </div>
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：前缀缓存世界的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">是一种</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。前缀缓存这一件事：RadixAttention 管的是它、生命周期过的是它、淘汰回收的是它。</p>
+        <div class="ctree"><details open><summary><span class="cterma">前缀缓存</span><span class="ctfull">Prefix Cache</span><span class="cdesc">公共开头算一次、跨请求复用——本章的主角</span></summary><div class="ckids"><details><summary><span class="ctag ct-incl">为什么可行</span><span class="cterma">只有前缀能共享</span><span class="ctfull">因果注意力</span><span class="cdesc">h_i 融合左侧全部上下文，左边差一个字右边全变</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">三档命中</span><span class="ctfull">hit / partial / miss</span><span class="cdesc">全有→跳过 prefill；有一部分→只算尾巴；没有→全算（05 节演示）</span></div></div></details><details><summary><span class="ctag ct-isa">是一种</span><span class="cterma">RadixAttention</span><span class="ctfull">缓存与调度层，不改注意力公式</span><span class="cdesc">把物理块映射、匹配、调度、LRU 淘汰整合成 token 粒度共享</span></summary><div class="ckids"><details><summary><span class="ctag ct-incl">三个组件</span><span class="cterma">三件套</span><span class="ctfull">Pool / Tree / Scheduler</span><span class="cdesc">存储、索引、调度各司其职（02 节）</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">KV Cache Pool</span><span class="ctfull">真实 K/V 张量</span><span class="cdesc">mini-sglang: mha_pool.py，paged layout</span></div><div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">Radix Tree</span><span class="ctfull">token 序列→物理槽位</span><span class="cdesc">只存索引映射，不存 KV 本体</span></div></div></details><details><summary><span class="ctag ct-incl">树的组成</span><span class="cterma">RadixTreeNode</span><span class="ctfull">key / value / ref_count / uuid / timestamp</span><span class="cdesc">key=token id 段，value=物理槽位，路径拼接=完整序列（03 节·图 1）</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">路径压缩</span><span class="ctfull">一条边一段 token</span><span class="cdesc">对比逐 token Trie：节点少、指针少，只在分裂处建结构</span></div><div class="ctleaf"><span class="cterma">节点分裂 split</span><span class="ctfull">split_at(pos)</span><span class="cdesc">停在节点中间时拆成“公共前缀+后缀”两层；只重组元数据（04 节动画）</span></div></div></details><details><summary><span class="ctag ct-incl">调度</span><span class="cterma">Cache-aware scheduler</span><span class="ctfull">前缀感知 vs 不感知</span><span class="cdesc">lpm / dfs-weight / hrrn / shortest-prefill-first vs fcfs / lof / random</span></summary><div class="ckids"></div></details></div></details><details><summary><span class="ctag ct-incl">七个阶段</span><span class="cterma">生命周期</span><span class="ctfull">match→schedule→lock→allocate→insert→unlock→evict/free</span><span class="cdesc">命中只是起点（05 节·图 5）</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">lock / unlock</span><span class="ctfull">向根逐级 ref_count ±1</span><span class="cdesc">匹配到≠安全持有；加锁只保护、不分配新 page</span></div><div class="ctleaf"><span class="cterma">handle</span><span class="ctfull">缓存句柄</span><span class="cdesc">匹配节点 + 持有的前缀长度；page table 写入与 lock/unlock 的钥匙</span></div><div class="ctleaf"><span class="cterma">evict vs free</span><span class="ctfull">有策略 vs 无策略</span><span class="cdesc">evict 摘 ref=0 叶子；free 直接归还 page（竞争态、非共享尾部）</span></div></div></details><details><summary><span class="ctag ct-incl">回收</span><span class="cterma">淘汰 eviction</span><span class="ctfull">LRU 从叶子往回</span><span class="cdesc">候选=ref_count==0 的叶子；timestamp=最近使用依据（07 节）</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">呼应 Part I</span><span class="cterma">引用计数</span><span class="ctfull">ref_count</span><span class="cdesc">第 4 章 05 节：共享块计数归零才回收；树上沿路径逐级 ±1</span></div><div class="ctleaf"><span class="cterma">两个尺寸</span><span class="ctfull">protected / evictable</span><span class="cdesc">加锁移入 protected；解锁降回 evictable，等 evict 挑选</span></div></div></details><details><summary><span class="ctag ct-isa">承接上一章</span><span class="cterma">分页 PagedKVCache</span><span class="ctfull">Part II 第 7 章</span><span class="cdesc">解决“放得下”；本章在其上叠加“少算”</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">page / token slot</span><span class="ctfull">分配与回收的单位</span><span class="cdesc">page table 记录逻辑位置→物理页；free list 存空闲页</span></div></div></details></div></details></div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，一句话说清它和父亲的关系（例如“handle 是 lock/unlock 用的钥匙，记录匹配到的节点和前缀长度”）；答不出就回对应小节。</p>
+      </div>
+      <h3 class="section-subhead">6 道选择题热身</h3>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead" id="origQuiz">原文测试题 · 逐条参考答案（3 + 5 = 8 道，讨论式）</h3>
+      <div class="answers">
+        <details>
+          <summary>原文 §5.2 第 1 题 · 为什么 Prefix Cache 选用 Radix Tree（路径压缩），而不选择普通 trie？</summary>
+          <div class="ans-body">
+            <p><strong>节点数量：</strong>逐 token 的 Trie 每条边只对应 1 个 token，LLM 请求的系统提示、多轮对话等<strong>长公共前缀</strong>动辄成百上千 token，逐 token 建节点会产生大量节点对象与指针开销；radix tree 把连续无分叉的 token 序列<strong>压缩进一条边、一个节点</strong>，节点数从“前缀长度级”降到“分叉次数级”。</p>
+            <p><strong>查找步数：</strong>Trie 逐 token 比较逐层下走，步数与公共前缀长度成正比；radix tree 在每个节点用 <code>get_match_len</code> 一段一段地比（06 节源码里还有 C++ 加速 <code>fast_compare_key</code>），长公共前缀一步跨过。</p>
+            <p><strong>结构改动：</strong>radix tree 只在真正分叉处需要 <code>split_at</code> 拆节点，其余时间结构稳定；这正是 03 节对比表“仅在真正分裂时需要 split”的含义。</p>
+          </div>
+        </details>
+        <details>
+          <summary>原文 §5.2 第 2 题 · 为什么 evict 只能从叶子节点开始，不能直接淘汰内部节点或根节点？</summary>
+          <div class="ans-body">
+            <p><strong>内部节点是公共前缀。</strong>从根到任意叶子的路径拼出一条完整 token 序列；内部节点的 <code>_key</code> 是它<strong>所有后代路径共享的开头</strong>。若直接摘掉内部节点：它所有后代虽然后缀 KV 还在，但从根到后缀的地址映射断了——page table 拼不出完整索引，<strong>已经算好的共享 KV 无法再被任何请求命中</strong>，前缀复用的核心优化就此破坏。</p>
+            <p><strong>正确顺序：</strong>先摘光一个内部节点的所有孩子（它们必须是 ref_count==0 的叶子），它自己变成新叶子后才进入候选。根节点保存空序列，是所有路径的祖先，永远轮不到。</p>
+            <p><strong>再加一层保险：</strong>即使真是叶子，也要 ref_count==0 才可摘——ref&gt;0 说明仍有活动请求通过 handle 持有它（05 节 Step3 的 lock）。07 节演示里“直接摘内部节点”按钮的拒绝日志就是这两条规则。</p>
+          </div>
+        </details>
+        <details>
+          <summary>原文 §5.2 第 3 题 · 调度过程中 evict 和 free 分别在什么场景使用，本质区别是什么？</summary>
+          <div class="ans-body">
+            <p><strong>使用场景：</strong>evict 在<strong>空间不足、需要腾位</strong>时触发（如 05 节 Step7：R2 分配发现 free 不够，调用 <code>prefix_cache.evict</code>），只挑 ref_count==0 的叶子、按策略（LRU）从树中摘除；free 在两个<strong>确定性场景</strong>下使用：insert 发现竞争态重复 page 时立即归还，请求真正结束时归还<strong>无法再加入树的非共享 token 序列</strong>。</p>
+            <p><strong>本质区别（原文提示）：</strong>两者最终都会释放物理 page，但作用层次不同——<strong>evict 是树节点的淘汰</strong>（改变树的拓扑：节点被摘、其序列今后不再可命中），<strong>free 是直接归还 page</strong>（树不变，某个物理槽位回到 free list）。时机也不同：evict 由压力驱动、有策略；free 由事件驱动（竞争态、请求结束）、无策略。</p>
+            <p><strong>一条关键界限：</strong>成功共享的前缀 page 在请求结束时<strong>不会 free，只会 unlock</strong>——它们要留给后续请求复用，直到空间压力触发 evict。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 §6.2 第 1 题 · 为什么 match_req 只传入 input_ids[:input_len-1]？如果整个 prompt 全部命中会怎样？</summary>
+          <div class="ans-body">
+            <p><strong>提示词给了答案：Prefill 既要写出本轮要算的 KV，也要产出第一个输出 token 的 logits。</strong>Prefill 前向的输入必须<strong>至少包含一个未命中的 token</strong>：这样模型才能在该位置计算新的 KV，并用最后位置的隐藏状态采样出下一个 token。若整个 prompt 全部命中、一个新 token 都没有算，这次前向就无事可做，也产生不了第一个输出 token。</p>
+            <p><strong>工程意义：</strong>故意少匹配最后一个 token，保证进入 forward 的请求一定带着“真正要算的一段”——命中段由 <code>handle.get_matched_indices()</code> 填进 page table，最后一段留给 extend 计算。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 §6.2 第 2 题 · 为什么 _try_allocate_one 要在 lock(handle) 前后各检查一次 available_size？</summary>
+          <div class="ans-body">
+            <p><strong>两次检查的对象相同</strong>：<code>estimated_len + reserved_size</code>（本次 Prefill 扩展 + Decode 预留 + 已有预留）对比 <code>available_size</code>（可淘汰前缀缓存 + 空闲页对应的 token 数）。</p>
+            <p><strong>区别在中间发生的事：</strong>第一次检查用<strong>加锁前</strong>的资源快照初判；随后的 <code>lock(handle)</code> 会把命中前缀从 evictable_size 挪进 protected_size——可用的“可淘汰规模”变小了。第二次检查在加锁<strong>后</strong>用新状态复算：若预算因此不足，就 <code>unlock</code> 回退（unlock 返回 None 表示放弃入批）。一句话：lock 改变了可用规模，所以预算必须在 lock 前后各验一次。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 §6.2 第 3 题 · RadixCacheHandle.get_matched_indices 为什么要沿父节点走到根后再反转拼接？</summary>
+          <div class="ans-body">
+            <p><strong>树的存储方式决定的：</strong>每个节点只存<strong>本段</strong> value（本段 token 的物理槽位），完整序列的索引分散在从根到匹配节点的整条路径上，必须逐段收集。</p>
+            <p><strong>为什么反转：</strong>从匹配节点沿 <code>parent</code> 向上走，收集到的 value 顺序是<strong>从叶子到根</strong>（后缀在前、前缀在后），与 token 序列的实际顺序（前缀在前）正好相反——所以拼接前要 reverse，再 <code>torch.cat</code> 成按序列顺序排列的物理索引，交给 attention 使用。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 §6.2 第 4 题 · cache_req 中 page_indices[old_handle.cached_len:cached_len] 对应哪种场景？不释放会怎样？</summary>
+          <div class="ans-body">
+            <p><strong>场景（提示词）：本请求 Prefill 时为未命中后缀分配了新页；insert_prefix 时发现其中一段已被其它请求抢先写入树</strong>——即发生了竞争态，树返回的 cached_len 大于本请求加锁时记录的 old_handle.cached_len。这段“本请求自己分配、但树已用别人那份”的 page 成了本请求私占的重复索引。</p>
+            <p><strong>不释放的后果：</strong>池里同一 token 序列存在两份物理 KV，其中一份永远无人引用却占着显存——<strong>page 泄漏</strong>。这正是代码篇说的“避免池里留双份造成内存泄漏”，也是 <code>check_integrity</code>（free_slots + 树上页数 == 总页数）要兜底检查的不变量。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 §6.2 第 5 题 · 为什么 evict 必须从无引用叶子开始？谁负责把页真正放回 free list？</summary>
+          <div class="ans-body">
+            <p><strong>为什么从无引用叶子开始：</strong>见原文 §5.2 第 2 题的同源逻辑——叶子没有后代，摘掉不影响任何更长路径；ref_count==0 保证没有活动请求正通过 handle/page table 依赖这些槽位。二者缺一不可：有引用的叶子摘了会让在跑的请求读到失效地址，摘内部叶子更会让整条子树断粮。</p>
+            <p><strong>谁真正还页（mini-SGLang 分工）：</strong><code>RadixPrefixCache.evict</code> 只按策略摘节点、返回物理索引 tensor；<strong>真正把页放回 free list 的是 CacheManager._allocate</strong>（以及 _free、lazy_free_region）——它把 <code>evicted[::page_size]</code>（每页起始 slot）拼回 <code>free_slots</code>。SGLang 的 evict 则直接释放物理空间（原文 §4.2 注）。</p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄</summary>
+        <div class="glossary-grid">
+          <dl class="glossary-item"><dt>前缀 prefix</dt><dd>序列开头那段公共的部分；因果注意力决定了只有它能跨请求复用（02 节）。</dd></dl>
+          <dl class="glossary-item"><dt>前缀缓存 Prefix Cache</dt><dd>把公共前缀的 KV 留在共享池中跨请求复用；所有权从“请求”改为“序列”（01 节）。</dd></dl>
+          <dl class="glossary-item"><dt>RadixAttention</dt><dd>不改注意力公式的 KV Cache 管理与调度层：Pool + Radix Tree + cache-aware 调度（02 节）。</dd></dl>
+          <dl class="glossary-item"><dt>radix tree 基数树</dt><dd>按“逐 token 公共前缀”合并路径的树：公共开头只存一份；连续无分叉的 token 压进一条边（03 节）。</dd></dl>
+          <dl class="glossary-item"><dt>路径压缩</dt><dd>把长单分支压成一条边/一个节点，对比逐 token Trie 的核心优势（03 节）。</dd></dl>
+          <dl class="glossary-item"><dt>节点分裂 split</dt><dd>匹配停在压缩节点中间时，把节点从分歧点拆成“公共前缀 + 后缀”两层；只重组元数据不复制 KV（04 节）。</dd></dl>
+          <dl class="glossary-item"><dt>匹配 match</dt><dd>拿新请求的 token 序列在树上找最长公共前缀，得到 cache_hit_len 与 handle（05 节）。</dd></dl>
+          <dl class="glossary-item"><dt>命中 hit / 部分命中 partial hit / 未命中 miss</dt><dd>现成前缀全找到 / 找到一段 / 一段都没有；对应省下全部 / 部分 / 零 prefill 计算（02、05 节）。</dd></dl>
+          <dl class="glossary-item"><dt>引用计数 ref_count</dt><dd>活动请求对树节点的引用数；lock/unlock 沿路径向根逐级 ±1，归零才可淘汰（05、07 节；呼应第 4 章 05 节）。</dd></dl>
+          <dl class="glossary-item"><dt>淘汰 eviction</dt><dd>空间不足时按策略把 ref_count==0 的叶子从树中摘除并归还物理空间（07 节）。</dd></dl>
+          <dl class="glossary-item"><dt>LRU（Least Recently Used）</dt><dd>最久未用先淘汰；依据是每次命中刷新的 timestamp（07 节）。</dd></dl>
+          <dl class="glossary-item"><dt>free</dt><dd>无策略的物理页归还：竞争态重复页立即归还、请求结束归还非共享尾部（05 节）。</dd></dl>
+          <dl class="glossary-item"><dt>page / token slot</dt><dd>KV 分配回收的基本单位（含 page_size 个槽位）/ 一个 token 的物理存储位置（05 节）。</dd></dl>
+          <dl class="glossary-item"><dt>page table / free list</dt><dd>请求逻辑 token 位置→物理页的映射 / 尚未分配的空闲页列表（05 节）。</dd></dl>
+          <dl class="glossary-item"><dt>handle 缓存句柄</dt><dd>匹配结果的“钥匙”：匹配到的节点 + 持有的前缀长度，用于写 page table 与 lock/unlock（05 节）。</dd></dl>
+          <dl class="glossary-item"><dt>evictable / protected size</dt><dd>可淘汰前缀对应的 token 数 / 被锁保护、不可淘汰的 token 数；加锁时前者的份额移入后者（05 节）。</dd></dl>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 8 章</span>
+      <span class="footer-links">
+        <a href="chapter-12-paged-kv-cache.html">上一章：PagedKVCache 与显存管理</a>
+        ·
+        <a href="chapter-14-multiprocess-tp.html">下一章：多进程与张量并行</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC8%E7%AB%A0_RadixAttention%E4%B8%8E%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码篇原文</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const fmt = (n) => Math.round(n).toLocaleString("en-US");
+      /* ---------- 04 · Radix tree growth animation ---------- */
+      const GN = (name, key, val, children) => ({ name, key, val, children: children || [] });
+      const GROW_STEPS = [
+        {
+          tree: GN("root", [], []),
+          hl: {}, slots: 0, reuse: 0, splits: 0,
+          kpiSub: "树为空，Pool 里一个槽位都没占",
+          reuseSub: "还没有请求做过匹配",
+          vizNote: "空树：root 不保存任何 token，children 字典为空。",
+        },
+        {
+          tree: GN("root", [], [], [
+            GN("节点①", [101, 11, 12, 21, 22], ["p0", "p1", "p2", "p3", "p4"]),
+          ]),
+          hl: { "节点①": "new" }, slots: 5, reuse: 0, splits: 0,
+          kpiSub: "请求 A 整条算完写入 p0–p4",
+          reuseSub: "A 是第一条请求，无从复用",
+          vizNote: "请求 A 插入后：一条压缩边 = 一个节点，key 5 个 token、value 5 个槽位一一对应（对照图 2）。",
+        },
+        {
+          tree: GN("root", [], [], [
+            GN("节点②", [101, 11, 12], ["p0", "p1", "p2"], [
+              GN("节点①", [21, 22], ["p3", "p4"]),
+              GN("节点③", [31, 32], ["p5", "p6"]),
+            ]),
+          ]),
+          hl: { "节点②": "split", "节点③": "new" }, slots: 7, reuse: 3, splits: 1,
+          kpiSub: "新增 p5–p6；分裂只重组元数据，没复制 KV",
+          reuseSub: "B 命中 [101,11,12] 共 3 个 token，只算 2 个",
+          vizNote: "请求 B 插入后：匹配 3 个 token → 原节点在分歧处分裂；琥珀色=分裂产物，绿色=新叶（对照图 3）。",
+        },
+        {
+          tree: GN("root", [], [], [
+            GN("节点④", [101, 11], ["p0", "p1"], [
+              GN("节点②", [12], ["p2"], [
+                GN("节点①", [21, 22], ["p3", "p4"]),
+                GN("节点③", [31, 32], ["p5", "p6"]),
+              ]),
+              GN("节点⑤", [99], ["p7"]),
+            ]),
+          ]),
+          hl: { "节点④": "split", "节点⑤": "new" }, slots: 8, reuse: 5, splits: 2,
+          kpiSub: "新增 p7；[101,11] 的 KV 从此只存一份",
+          reuseSub: "C 命中 [101,11] 共 2 个 token，只算 1 个",
+          vizNote: "请求 C 插入后：第二次分裂造出公共前缀层 [101,11]，树变成多级分支（对照图 4）。",
+        },
+        {
+          tree: GN("root", [], [], [
+            GN("节点④", [101, 11], ["p0", "p1"], [
+              GN("节点②", [12], ["p2"], [
+                GN("节点①", [21, 22], ["p3", "p4"]),
+                GN("节点③", [31, 32], ["p5", "p6"]),
+              ]),
+              GN("节点⑤", [99], ["p7"]),
+            ]),
+          ]),
+          hl: {}, slots: 8, reuse: 5, splits: 2,
+          kpiSub: "三条请求共写入 8 个槽位",
+          reuseSub: "B+C 共白捡 5 个 token 的 KV（13 份里省 5 份 ≈ 38%）",
+          vizNote: "复盘：A 的 [101,11,12,21,22] 最终被拆成 [101,11] / [12] / [21,22] 三段——加入、匹配、分裂三类操作全部到齐。",
+        },
+      ];
+      function countNodes(node) {
+        return 1 + node.children.reduce((sum, c) => sum + countNodes(c), 0);
+      }
+      function treeHTML(node, hl, isRoot) {
+        const st = hl[node.name] || "";
+        const cls = st === "new" ? "rt-new" : st === "split" ? "rt-split" : "";
+        const keyCls = st === "new" ? "fresh" : st === "split" ? "dup" : "";
+        const body = node.name === "root"
+          ? `<span class="rt-meta">不保存任何 token</span><span class="badge">root · 空</span>`
+          : `<div class="rt-row">${node.key.map((t) => `<span class="tk ${keyCls}">${t}</span>`).join("")}</div>
+             <div class="rt-row">${node.val.map((p) => `<span class="pv ${st === "new" ? "fresh" : ""}">${p}</span>`).join("")}</div>
+             <span class="badge ref0">ref_count 0 · 可淘汰</span>`;
+        const card = `<div class="rt-node ${cls}"><span class="rt-name">${node.name}</span>${body}</div>`;
+        if (!node.children.length) return `<li>${card}</li>`;
+        return `<li>${card}<ul>${node.children.map((c) => treeHTML(c, hl, false)).join("")}</ul></li>`;
+      }
+      const rtViz = $("#rtViz");
+      let rtOpened = 0;
+      function renderGrow() {
+        const s = GROW_STEPS[rtOpened];
+        if (rtViz) rtViz.innerHTML = `<ul class="rtree">${treeHTML(s.tree, s.hl, true)}</ul>`;
+        const note = $("#rtVizNote0");
+        if (note) note.textContent = s.vizNote;
+        const slotK = $("#rtKpiSlots"), reuseK = $("#rtKpiReuse");
+        if (slotK) { slotK.textContent = fmt(s.slots); $("#rtKpiSlotsSub").textContent = s.kpiSub; }
+        if (reuseK) { reuseK.textContent = fmt(s.reuse); $("#rtKpiReuseSub").textContent = s.reuseSub; }
+        $$("#growbox .growstep").forEach((el, i) => {
+          el.classList.toggle("open", i <= rtOpened);
+          el.classList.toggle("done", i < rtOpened);
+        });
+        const no = $("#rtStepNo");
+        if (no) no.textContent = `Step ${rtOpened} · 共 ${GROW_STEPS.length} 步`;
+        const prev = $("#rtPrev"), next = $("#rtNext");
+        if (prev) prev.disabled = rtOpened <= 0;
+        if (next) {
+          next.disabled = rtOpened >= GROW_STEPS.length - 1;
+          next.textContent = rtOpened >= GROW_STEPS.length - 1 ? "已完成 ✓" : "下一步 →";
+        }
+      }
+      if (rtViz) {
+        $("#rtNext").addEventListener("click", () => { rtOpened = Math.min(rtOpened + 1, GROW_STEPS.length - 1); renderGrow(); });
+        $("#rtPrev").addEventListener("click", () => { rtOpened = Math.max(rtOpened - 1, 0); renderGrow(); });
+        $("#rtReset").addEventListener("click", () => { rtOpened = 0; renderGrow(); });
+        renderGrow();
+      }
+      /* ---------- 05 · lifecycle three-hit comparison ---------- */
+      const LC_SCENARIOS = {
+        hit: {
+          desc: "<strong>命中（hit）：</strong>cache_hit_len=4——树里现成的前缀 S=[900,10,11,12] 与请求开头完全一致。它的 KV 索引经 handle 直接写进 page table，<strong>一个 token 都不用算</strong>；只对尾巴 [31,32] 做 Prefill，算完写入 p6、p7。",
+          cells: [["900", "p0", "hit"], ["10", "p1", "hit"], ["11", "p2", "hit"], ["12", "p3", "hit"], ["31", "新算", "calc"], ["32", "新算", "calc"]],
+          calc: 2, save: 4,
+          verdict: "<strong>4 复用 + 2 新算</strong>：Prefill 计算量 6 份 → 2 份（示意口径），省 <strong>4/6 ≈ 67%</strong>。这就是 cache-aware 调度最想促成的形态。",
+        },
+        part: {
+          desc: "<strong>部分命中（partial hit）：</strong>只匹配到前 2 个 token（例如 S 的中间被淘汰过、或 prompt 从第 3 个 token 开始分岔）。前 2 个白捡，后 4 个要算、算完 insert 进树供下次复用。",
+          cells: [["900", "p0", "hit"], ["10", "p1", "hit"], ["11", "新算", "calc"], ["12", "新算", "calc"], ["31", "新算", "calc"], ["32", "新算", "calc"]],
+          calc: 4, save: 2,
+          verdict: "<strong>2 复用 + 4 新算</strong>：6 份 → 4 份，省 <strong>2/6 ≈ 33%</strong>。命中的那部分仍要走 lock/复用流程，省一半是一半。",
+        },
+        miss: {
+          desc: "<strong>未命中（miss）：</strong>树上没有可复用前缀（冷启动、或共享段刚被淘汰光）。整条 6 个 token 全算、全写新槽位——这就是没有前缀缓存时每个请求的默认命运。",
+          cells: [["900", "新算", "calc"], ["10", "新算", "calc"], ["11", "新算", "calc"], ["12", "新算", "calc"], ["31", "新算", "calc"], ["32", "新算", "calc"]],
+          calc: 6, save: 0,
+          verdict: "<strong>0 复用 + 6 新算</strong>：省 <strong>0%</strong>。对照 07 节：共享段被淘汰后再次请求就要付这个全价——淘汰策略直接决定命中率。",
+        },
+      };
+      const ptStrip = $("#ptStrip");
+      function renderLc(mode) {
+        const s = LC_SCENARIOS[mode];
+        if (ptStrip) {
+          ptStrip.innerHTML = s.cells.map(([tok, slot, kind], i) =>
+            `<span class="pt-cell ${kind} fresh" style="animation-delay:${i * 40}ms">${tok}<small>${slot}</small></span>`).join("");
+        }
+        const desc = $("#lcDesc"); if (desc) desc.innerHTML = s.desc;
+        const calc = $("#lcKpiCalc"); if (calc) calc.textContent = `${s.calc} 份`;
+        const save = $("#lcKpiSave"); if (save) save.textContent = `${s.save} 份（${Math.round(s.save / 6 * 100)}%）`;
+        const verdict = $("#lcVerdict"); if (verdict) verdict.innerHTML = s.verdict;
+        ["lcHit", "lcPart", "lcMiss"].forEach((id, i) => {
+          const b = $(`#${id}`);
+          if (b) b.classList.toggle("primary", ["hit", "part", "miss"][i] === mode);
+        });
+      }
+      if (ptStrip) {
+        $("#lcHit").addEventListener("click", () => renderLc("hit"));
+        $("#lcPart").addEventListener("click", () => renderLc("part"));
+        $("#lcMiss").addEventListener("click", () => renderLc("miss"));
+        renderLc("hit");
+      }
+      /* ---------- 06 · code panel tabs ---------- */
+      const cpTabs = $$(".cp-tab"), cpBodies = $$(".cp-body");
+      cpTabs.forEach((tab) => tab.addEventListener("click", () => {
+        const idx = tab.dataset.cp;
+        cpTabs.forEach((t) => t.classList.toggle("active", t === tab));
+        cpBodies.forEach((b) => b.classList.toggle("active", b.dataset.cp === idx));
+      }));
+      /* ---------- 07 · eviction demo ---------- */
+      const EV_META = {
+        "S段": { ref: 1, ts: 2, slots: 4, label: "ref_count 1 · R1 持有" },
+        "叶子A": { ref: 0, ts: 1, slots: 2, label: "ref_count 0 · ts=1（最久未用）" },
+        "叶子B": { ref: 0, ts: 3, slots: 3, label: "ref_count 0 · ts=3（较近使用）" },
+        "叶子C": { ref: 1, ts: 2, slots: 1, label: "ref_count 1 · 活动请求持有" },
+      };
+      const EV_TREE = GN("root", [], [], [
+        GN("S段", [900, 10, 11, 12], ["p0", "p1", "p2", "p3"], [
+          GN("叶子A", [31, 32], ["p6", "p7"]),
+          GN("叶子B", [41, 42, 43], ["p8", "p9", "p10"]),
+          GN("叶子C", [61], ["p11"]),
+        ]),
+      ]);
+      const EV_ROUNDS = [
+        { gone: [], log: [], freed: 0, doomed: null },
+        {
+          gone: ["叶子A"], freed: 2, doomed: null,
+          log: [
+            { cls: "info", txt: "evict 目标：腾 5 个槽位（R4 的未命中后缀，示意）；free list 当前为空" },
+            { cls: "info", txt: "候选集 = ref_count==0 的叶子：叶子A(ts=1)、叶子B(ts=3)；按 LRU 排序 → 先看叶子A" },
+            { cls: "ok", txt: "✓ 摘除 叶子A [31,32]（ref_count=0，最久未用）→ p6,p7 归还 free list；已腾 2/5" },
+          ],
+        },
+        {
+          gone: ["叶子A", "叶子B"], freed: 5, doomed: null,
+          log: [
+            { cls: "skip", txt: "✗ 候选 叶子C [61]：ref_count=1（有请求正持有）→ 跳过，谁也不能动" },
+            { cls: "info", txt: "内部节点 S段 [900,10,11,12]：不是叶子，且 ref_count=1 → 不在候选集" },
+            { cls: "ok", txt: "✓ 摘除 叶子B [41,42,43]（ref_count=0）→ p8,p9,p10 归还 free list；已腾 5/5，够 R4 分配了" },
+          ],
+        },
+      ];
+      let evRound = 0;
+      function evTreeHTML(node, gone, doomed) {
+        const meta = EV_META[node.name];
+        const isGone = gone.includes(node.name);
+        const isDoomed = doomed === node.name;
+        const cls = isGone ? "rt-gone" : isDoomed ? "rt-doomed" : meta && meta.ref > 0 ? "rt-locked" : "";
+        const badge = meta ? `<span class="badge ${meta.ref > 0 ? "refN" : "lru"}">${meta.label}</span>` : `<span class="badge">root · 空</span>`;
+        const body = node.name === "root"
+          ? `<span class="rt-meta">不保存任何 token</span>${badge}`
+          : `<div class="rt-row">${node.key.map((t) => `<span class="tk">${t}</span>`).join("")}</div>
+             <div class="rt-row">${node.val.map((p) => `<span class="pv">${p}</span>`).join("")}</div>${badge}`;
+        const card = `<div class="rt-node ${cls}"><span class="rt-name">${node.name} · ${meta ? meta.slots : 0} 槽位</span>${body}</div>`;
+        if (!node.children.length) return `<li>${card}</li>`;
+        return `<li>${card}<ul>${node.children.map((c) => evTreeHTML(c, gone, doomed)).join("")}</ul></li>`;
+      }
+      function renderEvict() {
+        const r = EV_ROUNDS[evRound];
+        const viz = $("#evViz");
+        if (viz) viz.innerHTML = `<ul class="rtree">${evTreeHTML(EV_TREE, r.gone, r.doomed)}</ul>`;
+        const used = $("#evSegUsed"), freed = $("#evSegFreed"), empty = $("#evSegEmpty");
+        const total = 10;
+        if (used) used.style.flexGrow = String(total - r.freed);
+        const usedLabel = used ? used.querySelector("span") : null;
+        if (usedLabel) usedLabel.textContent = `树上缓存 ${total - r.freed} 个槽位（含被锁的）`;
+        if (freed) { freed.style.flexGrow = String(r.freed); $("#evSegFreedLabel").textContent = r.freed ? `已腾出 ${r.freed}` : ""; }
+        if (empty) { empty.style.flexGrow = String(r.freed); $("#evSegEmptyLabel").textContent = r.freed ? `free list ${r.freed}` : "free list 0"; }
+        const prot = $("#evKpiProt"), ev = $("#evKpiEvict");
+        if (prot) prot.textContent = "5";
+        if (ev) ev.textContent = String(5 - r.freed);
+        const no = $("#evStepNo");
+        if (no) no.textContent = `已腾出 ${r.freed} / 5 个槽位（示意）`;
+        const log = $("#evLog");
+        if (log) {
+          let html = `<p class="info">初始：树上缓存 10 个槽位（S段 4 + 叶子A 2 + 叶子B 3 + 叶子C 1），free list 空。</p>`;
+          EV_ROUNDS.slice(1, evRound + 1).forEach((rr) => { html += rr.log.map((l) => `<p class="${l.cls}">${l.txt}</p>`).join(""); });
+          log.innerHTML = html;
+          log.scrollTop = log.scrollHeight;
+        }
+        const verdict = $("#evVerdict");
+        if (verdict) {
+          verdict.innerHTML = evRound === 0
+            ? "新请求 R4 需要 5 个槽位而 free list 为空——点上面的按钮，看 evict 怎么挑、怎么跳过受保护的节点。"
+            : evRound === 1
+              ? "腾出 2 个还差 3 个：候选集里还剩叶子B；叶子C 被锁着、S段 是内部节点——都动不了。继续按。"
+              : "<strong>完成：</strong>5 个槽位全部归入 free list，R4 可以分配了。注意树上还留着 S段 和叶子C——受保护的引用一个都没少。";
+        }
+        const btn = $("#evStep");
+        if (btn) {
+          btn.disabled = evRound >= EV_ROUNDS.length - 1;
+          btn.textContent = evRound >= EV_ROUNDS.length - 1 ? "已腾够 ✓" : "显存吃紧 → evict 一批（目标腾 5 个槽位）";
+        }
+      }
+      if ($("#evViz")) {
+        $("#evStep").addEventListener("click", () => { evRound = Math.min(evRound + 1, EV_ROUNDS.length - 1); renderEvict(); });
+        $("#evReset").addEventListener("click", () => { evRound = 0; renderEvict(); });
+        $("#evTryRoot").addEventListener("click", () => {
+          const log = $("#evLog");
+          if (log) {
+            log.insertAdjacentHTML("beforeend",
+              `<p class="skip">✗ 拒绝：[900,10,11,12] 不是叶子（下面还挂着 3 片叶子），且 ref_count=1——摘掉它，R1 的 page table 会指向失效地址，所有以它为前缀的路径全部断粮。evict 的候选集永远只有“ref_count==0 的叶子”。</p>`);
+            log.scrollTop = log.scrollHeight;
+          }
+        });
+        renderEvict();
+      }
+      /* ---------- 08 · hit-rate lab（构造示意） ---------- */
+      const labP = $("#labP"), labN = $("#labN"), labH = $("#labH");
+      const TAIL = 64; // 示意：每条请求 64 个独有尾部 token
+      function updateLab() {
+        if (!labP) return;
+        const P = Number(labP.value), Nn = Number(labN.value), h = Number(labH.value) / 100;
+        $("#labPVal").textContent = fmt(P);
+        $("#labNVal").textContent = fmt(Nn);
+        $("#labHVal").textContent = `${Math.round(h * 100)}%`;
+        const no = Nn * (P + TAIL);
+        const yes = Nn * TAIL + Nn * P * (1 - h);
+        const saved = Nn * P * h;
+        const cut = no > 0 ? saved / no : 0;
+        $("#labNo").textContent = `${fmt(no)} 份`;
+        $("#labYes").textContent = `${fmt(yes)} 份`;
+        $("#labSaved").textContent = `${fmt(saved)} 份`;
+        $("#labCut").textContent = `${(cut * 100).toFixed(1)}%`;
+        $("#labSegSaved").style.flexGrow = String(Math.max(saved, 0.0001));
+        $("#labSegRest").style.flexGrow = String(Math.max(yes, 0.0001));
+        $("#labSegSavedLabel").textContent = saved > no * 0.12 ? `省下 ${fmt(saved)}` : "";
+        $("#labSegRestLabel").textContent = `仍要算 ${fmt(yes)}`;
+        $("#labVerdict").innerHTML =
+          `<strong>示意公式：</strong>省下 = 条数 ${fmt(Nn)} × 前缀 ${fmt(P)} × 命中率 ${Math.round(h * 100)}% = ${fmt(saved)} 份 token 计算；` +
+          `总账从 ${fmt(no)} 份压到 ${fmt(yes)} 份，降幅 ${(cut * 100).toFixed(1)}%。` +
+          (P === 0 ? " 前缀为 0 时前缀缓存无从发力——共享开头是收益的前提。" :
+            h === 0 ? " 命中率 0% 时收益为 0——命中率受调度策略（lpm 等）与淘汰时机影响，07 节的 evict 直接决定它。" :
+            h === 1 ? " 命中率 100% 是理想上界：前缀永远驻留、从不被淘汰。" :
+            saved >= no * 0.5 ? " 已经过半——真实服务里“同 system prompt 的 Agent/多轮请求流”经常落在这个区间（示意）。" :
+            " 命中率或前缀长度再拉高，收益还会涨；两者归零收益就归零（示意）。");
+      }
+      [labP, labN, labH].forEach((el) => el && el.addEventListener("input", updateLab));
+      updateLab();
+      /* ---------- 09 · Quiz ---------- */
+      const quizData = [
+        {
+          q: "RadixAttention 到底改了什么？",
+          options: [
+            "把注意力公式改成了树形注意力",
+            "什么都不改：Attention 照旧，它是一套 KV Cache 的缓存管理与调度机制",
+            "把 K/V 换成 Q 的缓存",
+            "给注意力加了位置编码"
+          ],
+          answer: 1,
+          explain: "原文 §2.3：公式与计算流程完全不变；新增的是 KV Cache Pool 的组织、Radix Tree 索引与 cache-aware 调度。名字里的 Attention 指它服务的对象，不是它改动的东西。",
+        },
+        {
+          q: "请求 A=[天气,很,好] 与 B=[心情,很,好]，共享后缀 [很,好] 的 KV 为什么不能复用？",
+          options: [
+            "因为它们长度不同",
+            "因为隐藏状态逐层融合左侧上下文：左边差一个字，后面所有层的 K/V 都会变",
+            "因为 tokenizer 会把它们切成不同长度",
+            "只要位置相同就能复用，与上下文无关"
+          ],
+          answer: 1,
+          explain: "h_i = Attention(q_i, K_{0:i}, V_{0:i})——每个位置的 K/V 携带它左侧的全部信息。能直接复用的只有从第一个 token 起就完全一致的前缀（02 节原文反例）。",
+        },
+        {
+          q: "相比逐 token 的 Trie，radix tree 的核心优势是？",
+          options: [
+            "查找一定更快，因为树更矮",
+            "路径压缩：长公共前缀压进一条边一个节点，节点/指针开销小，只在分叉处需要 split",
+            "不需要存 value",
+            "支持随机访问任意子序列"
+          ],
+          answer: 1,
+          explain: "prompt 动辄数千 token，逐 token 建节点开销巨大；radix tree 把连续无分叉的序列压成一段，节点数只随分叉次数增长（03 节对比表）。",
+        },
+        {
+          q: "原节点 key=[10,11,12,13]，新请求只匹配到 [10,11]。split_at(2) 之后发生什么？",
+          options: [
+            "整棵树重建一遍",
+            "新节点持有 [10,11]，原节点缩成 [12,13] 挂到新节点下；物理 KV 不搬移，新节点继承 ref_count",
+            "原节点被删除，KV 重新计算",
+            "新节点复制一份 KV 保证安全"
+          ],
+          answer: 1,
+          explain: "分裂只重组树的元数据：_key/_value 按位置切片，物理槽位原封不动；公共段仍被原引用保护，所以 ref_count 要继承（06 节 split_at 源码）。",
+        },
+        {
+          q: "evict 为什么只挑 ref_count==0 的叶子，且按 LRU 排序？",
+          options: [
+            "叶子的 KV 数值最小，删了最不心疼",
+            "有引用说明有活动请求在用不能动；内部节点是下游路径的公共前缀不能动；LRU 让刚用过、大概率还会被命中的前缀尽量多留一会儿",
+            "叶子在显存末尾，释放最快",
+            "根节点的 KV 太大删不动"
+          ],
+          answer: 1,
+          explain: "候选集=ref_count==0 的叶子，这是所有权（05 节 lock）与前缀结构（07 节）的双重约束；timestamp 每次 match 命中都会刷新，LRU 用它决定摘谁。",
+        },
+        {
+          q: "请求结束后，成功共享进树的前缀 page 会被怎么处理？",
+          options: [
+            "立即 free 归还 free list",
+            "只会 unlock（ref_count 减 1），留在树上等后续请求复用，直到空间压力触发 evict 才可能释放",
+            "永久保留，永不释放",
+            "复制一份给下一个请求"
+          ],
+          answer: 1,
+          explain: "05 节 Step6/Step7：unlock 只是把引用降回 0、节点回到可淘汰集合；free 只发生在竞争态重复页和无法入树的非共享尾部上。",
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const doc = document.documentElement;
+          const max = doc.scrollHeight - window.innerHeight;
+          const p = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+          bar.style.transform = `scaleX(${p})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .growbox, .lc-demo, .evict-demo, .hitlab, .code-panel, .table-wrap, .multi-flow, .pipeline, .formula-card, .quiz-list, .takeaway, figure.course-fig");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .growbox, .lc-demo, .evict-demo, .hitlab, .code-panel, .formula-card");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

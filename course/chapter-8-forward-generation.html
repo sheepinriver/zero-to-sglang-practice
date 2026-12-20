@@ -1,0 +1,2092 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 8 章 前向与生成 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type= "range" ] { width: 100%; accent-color: var(--accent); }
+    /* ---------- Tables / matrices ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .matrix-panel { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .matrix-title { margin-bottom: 12px; color: #5b5f64; font-size: .86rem; }
+    .matrix-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .mini-mx { display: inline-grid; gap: 6px; margin: 4px 0; font-family: var(--mono); font-size: .8rem; }
+    .mini-mx .cell { min-width: 62px; padding: 7px 9px; text-align: center; border-radius: 9px; background: #fff; border: 1px solid #d9dde2; color: #2c333c; }
+    .mini-mx .cell.neg { color: #98a0aa; background: #eef0f2; }
+    .mini-mx .cell.hi { background: #dfe7ef; border-color: #b9c7d6; font-weight: 700; }
+    .mini-mx .cell.block { color: #b3756e; background: #f7edec; border-color: #e0c4c0; }
+    .mini-mx .rowlab { display: flex; align-items: center; justify-content: flex-end; color: #68707a; font-size: .72rem; padding-right: 2px; font-family: var(--sans); white-space: nowrap; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.15rem, 2.4vw, 1.6rem); line-height: 1.55; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    .details-card { margin: 18px 0 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .details-card summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .details-card[open] summary { border-bottom: 1px solid var(--line); }
+    .details-card .dc-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .details-card .dc-body p { margin: 0 0 10px; }
+    .details-card .dc-body ol, .details-card .dc-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .details-card .dc-body li { margin: 5px 0; }
+    .details-card .dc-body table { min-width: 520px; }
+    /* ---------- Cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .qa-card p + p { margin-top: 8px; }
+    .qa-card .example { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #d5d8dd; font-size: .84rem; color: #686c72; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .def-list li strong { color: #3d4552; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Hand calculator shell ---------- */
+    .handcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .hcbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
+    .hcbar .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .hcstep, .cpstep { display: none; padding: 18px; margin-top: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .hcstep.open, .cpstep.open { display: block; animation: stepIn .4s cubic-bezier(.2,.8,.2,1) both; }
+    .hcstep.done, .cpstep.done { opacity: .96; }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hcstep h3, .cpstep h3 { font-family: var(--serif); font-size: 1.18rem; margin-bottom: 4px; }
+    .hcstep .saw, .cpstep .saw { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: #f2f5f8; border-radius: 0 10px 10px 0; color: #465262; font-size: .88rem; }
+    .hcstep .saw strong, .cpstep .saw strong { color: var(--accent-deep); }
+    .hcstep p, .cpstep p { color: #5e6671; font-size: .92rem; margin: 8px 0; }
+    .mx-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .cachegrid-wrap { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+    .cachegrid { display: grid; grid-template-columns: auto repeat(6, minmax(72px, 1fr)); gap: 6px; min-width: 380px; }
+    .cachegrid .cg-corner { color: #8a919c; font-size: .72rem; display: flex; align-items: center; }
+    .cachegrid .cg-label { color: #5b6572; font-size: .78rem; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; white-space: nowrap; }
+    .cg-col { text-align: center; font-size: .72rem; color: #7a828d; font-family: var(--mono); }
+    .cg-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border-radius: 11px; border: 1px solid #dfe2e6; background: #f2f3f5; color: #9aa1ab; font-family: var(--mono); font-size: .72rem; transition: background .3s ease, border-color .3s ease, color .3s ease; }
+    .cg-cell small { font-size: .62rem; color: #a3a9b2; }
+    .cg-cell.k.filled { background: #e3eaf2; border-color: #b9c8da; color: var(--accent-deep); }
+    .cg-cell.v.filled { background: #e9f0eb; border-color: #bfcec4; color: #44584d; }
+    .cg-cell.fresh { animation: cellFresh .55s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes cellFresh {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .cachegrid-count { margin-top: 8px; color: var(--muted); font-size: .8rem; }
+    /* ---------- Probability bars ---------- */
+    .prob-bars { display: grid; gap: 9px; margin: 14px 0 4px; }
+    .prob-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) 56px; gap: 10px; align-items: center; font-size: .88rem; }
+    .prob-row .word { font-family: var(--serif); font-weight: 700; text-align: right; color: #454c57; }
+    .prob-row .track { height: 12px; border-radius: 999px; background: #e7e9ec; overflow: hidden; }
+    .prob-row .track span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #93a3b8, var(--accent)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+    .prob-row.cut .track span { background: #d4d8dd; }
+    .prob-row.cut .word { color: #a2a8b0; text-decoration: line-through; }
+    .prob-row.win .track span { background: linear-gradient(90deg, #5c7a9b, #33475d); }
+    .prob-row.win .word { color: var(--accent-deep); }
+    .prob-row .pct { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); }
+    .prob-note { margin: 10px 0 0; color: #6c7480; font-size: .82rem; }
+    /* ---------- Code panels ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid #cfd4db; border-radius: 18px; overflow: hidden; background: var(--navy); }
+    .cp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 16px; border-bottom: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.04); }
+    .cp-file { font-family: var(--mono); font-size: .78rem; color: #c8cdd4; }
+    .cp-note { font-size: .76rem; color: #8d949d; }
+    .cp-body { overflow-x: auto; padding: 12px 0; }
+    .cp-lines { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: .82rem; line-height: 1.85; min-width: 620px; }
+    .cp-line { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; padding: 0 16px; transition: background .25s ease; }
+    .cp-line .ln { text-align: right; color: #565d68; user-select: none; font-size: .76rem; line-height: inherit; padding-top: 1px; }
+    .cp-line .cc { color: #dfe3e8; white-space: pre; }
+    .cp-line[data-step]:not([data-step= "none" ]):hover { background: rgba(255,255,255,.05); }
+    .cp-line.cl-active { background: rgba(158, 183, 207, .16); box-shadow: inset 3px 0 0 #9fb8cf; }
+    .cp-line.cl-active .ln { color: #c5d5e3; }
+    .tk-kw { color: #9fc0e4; }
+    .tk-str { color: #b9c9a8; }
+    .tk-num { color: #d9b98f; }
+    .tk-com { color: #7b828c; font-style: italic; }
+    .tk-dec { color: #c9a8c4; }
+    .tk-fn { color: #e4d9c2; }
+    .cp-empty { padding: 14px 16px; color: #8d949d; font-size: .84rem; }
+    /* ---------- Shape tracker ---------- */
+    .tracker { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .tracker-controls { display: grid; gap: 13px; padding: 15px 16px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .station-grid { display: grid; gap: 8px; }
+    .station { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .station .st-no { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #eef1f5; color: var(--accent-deep); font-family: var(--mono); font-size: .74rem; }
+    .station h3 { margin: 0 0 3px; font-size: .98rem; }
+    .station .st-io { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); overflow-wrap: anywhere; }
+    .station .st-io .arr { color: #98a0aa; }
+    .station .st-what { margin: 5px 0 0; color: #5e6671; font-size: .87rem; }
+    .station .st-tag { display: inline-block; margin-left: 7px; padding: 1px 7px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .68rem; vertical-align: middle; font-family: var(--sans); }
+    .station .st-tag.demo { background: #eef2f0; color: #44584d; }
+    .dim-check { margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: #eef1f5; border: 1px solid #d7dde5; color: #41506a; font-size: .85rem; line-height: 1.65; }
+    .dim-check strong { color: var(--accent-deep); }
+    /* ---------- Mask walkthrough ---------- */
+    .maskwalk { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .mw-grid { display: grid; grid-template-columns: minmax(300px, 1.05fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+    /* ---------- Generation loop ---------- */
+    .genloop { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .gl-token-lane { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+    .gl-token { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 6px 10px; border-radius: 9px; border: 1px solid #c9d2dd; background: #e3eaf2; color: #33475d; font-family: var(--serif); font-size: .95rem; animation: chipPop .35s ease both; }
+    .gl-token.gen { background: #e9f0eb; border-color: #bfcec4; color: #44584d; }
+    .gl-token.eos { background: #f6efee; border-color: #ddc6c4; color: #8a5b56; font-family: var(--mono); font-size: .78rem; }
+    .gl-token.cursor { outline: 2px dashed #9fb8cf; outline-offset: 2px; }
+    .gl-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 10px 0 0; color: #5a626e; font-size: .84rem; }
+    .gl-meta b { font-family: var(--mono); color: var(--accent-deep); }
+    @keyframes chipPop {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    /* ---------- Concept map ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    /* ---------- Quiz & glossary & footer ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    .answers .ans-body .formula-mini { margin: 10px 0; padding: 11px 13px; border-radius: 10px; background: #fff; border: 1px solid #d9dbdf; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: normal; line-height: 1.65; }
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: var(--muted); font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+      .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+      .mw-grid { grid-template-columns: 1fr; }
+      .cachegrid { grid-template-columns: auto repeat(6, minmax(56px, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      .prob-row { grid-template-columns: 66px minmax(0, 1fr) 48px; }
+      .cp-line { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 0 10px; }
+      .station { grid-template-columns: 24px minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .mw-grid > * { min-width: 0; }
+    .cachegrid-wrap { overflow-x: auto; }
+    .section-subhead { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II 原文第 3 章 · 课件第 8 章</div>
+        <h1>前向与生成，<br><span>拆开引擎核心的那次计算</span></h1>
+        <p class="lead">
+          上一章，一个请求终于走到了推理引擎的门口；这一章走进引擎内部，看那次<strong>前向计算</strong>（Forward Pass：输入从embedding一路算到 logits 的完整一遍）到底发生了什么。
+          一个 token 的小分队如何被 <strong>embedding（嵌入：把 token 编号查表换成向量）</strong> 接收、如何穿过 Attention 互相通信、如何在 <strong>LM Head（输出头）</strong>变成 <strong>logits（未归一化分数）</strong>，又如何被采样成一个新 token、循环往复——
+          全程用<strong>形状追踪器</strong>盯着每一站的张量形状（shape，张量每一维的大小）。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#tokens">文字→向量</a>
+          <a class="hero-tag" href="#attention">形状追踪器</a>
+          <a class="hero-tag" href="#maskwalk">因果遮罩走读</a>
+          <a class="hero-tag" href="#head">LM Head 与采样</a>
+          <a class="hero-tag" href="#codefwd">forward 走读</a>
+          <a class="hero-tag" href="#genloop">生成循环动画</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">forward pass · [B=1, T=3]</span>
+          </span>
+          <span class="hc-live"><i></i>前向中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">输入</span>
+            <div class="hc-blocks">
+              <span class="hc-block">token</span><span class="hc-block">token</span><span class="hc-block">token</span>
+              <span class="hc-lane-tag">[1,3] 整数 → embedding 查表 → [1,3,4096]</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">N 层</span>
+            <div class="hc-blocks">
+              <span class="hc-block">QKV</span><span class="hc-block">32 头</span><span class="hc-block">mask</span><span class="hc-block">MLP</span>
+              <span class="hc-lane-tag">× L 层：每层 Attention 通信 + MLP 消化</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">输出</span>
+            <div class="hc-blocks">
+              <span class="hc-block">logits</span>
+              <span class="hc-lane-tag">最后一个位置 → [1, 词表大小] 分数</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">采样</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>softmax → 选 token ↺</b>
+          </div>
+          <p class="hc-lane-note">
+            03 节的形状追踪器会带你逐站核对：进什么形状 → 干了什么 → 出什么形状。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>跨 token</strong> Attention 通信</span>
+          <span><strong>单 token</strong> MLP 消化</span>
+        </div>
+        <p class="hc-takeaway">
+          本页维度例：教学复算例取自原文 §5（C=32、H_q=4、H_kv=2、d=8、词表 64）；Qwen3 级别数字（C=4096、32 头、词表约 15 万）为本页示意设定，两者独立、互不混用。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">链路</span>
+      <a href="#bridge"><span class="num">01</span>承接上一章</a>
+      <a href="#tokens"><span class="num">02</span>文字→向量</a>
+      <a href="#attention"><span class="num">03</span>Attention·形状追踪</a>
+      <span class="toc-group">机制</span>
+      <a href="#block"><span class="num">04</span>Block 结构</a>
+      <a href="#head"><span class="num">05</span>LM Head·采样</a>
+      <span class="toc-group">代码</span>
+      <a href="#maskwalk"><span class="num">06</span>因果遮罩走读</a>
+      <a href="#codefwd"><span class="num">07</span>forward 走读</a>
+      <a href="#genloop"><span class="num">08</span>生成循环</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">09</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">第 3 章《前向与生成》（概念篇）</a>与
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">第 3 章代码走读篇</a>改编，固定参考提交
+      <a class="inline-link" href="https://github.com/sgl-project/mini-sglang/tree/9a91cfafe754aa85daee49998176275667eb58f2" target="_blank" rel="noreferrer">mini-sglang 9a91cfa</a>。
+      四条约定：① <strong>数字属性</strong>——标“原文”的是课程给定值（随文标注节号）；标“示意”的是本页为演示构造的数据，两套示意数字相互独立、不混用。② <strong>布局口径</strong>——概念篇用规则布局 [B,T,C]（B 是 batch 维度：一次并行送入几条请求；T 是序列长度；C 是隐藏维度），代码篇的 mini-sglang 把本轮 N 个 token 的编号打包成一维序列，嵌入后的隐藏状态为 [N,C]，两种写法不要混用。③ <strong>维度例</strong>——原文 §5 的复算例为 B=1、T=3、C=32、H_q=4、H_kv=2、每头维度 d=8、词表 64；Qwen3 级别数字（C=4096、32 个 Q 头、8 个 KV 头、d=128、词表 151,936、L=36 层）是本页示意设定，用于让形状更有真实感。④ <strong>代码块</strong>为源码节选或明确标注的教学简化，需结合原文件阅读。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 7 章：请求到了引擎门口，引擎核心的那次前向计算里发生了什么。
+      <br><strong>02</strong> 从文字到向量：tokenize（分词）、embedding、位置编码三步翻译。
+      <br><strong>03</strong> Attention：Q/K/V 投影 → 多头拆分 → 打分 → 因果遮罩；交互<strong>形状追踪器</strong>逐站核对形状。
+      <br><strong>04</strong> Transformer Block：Attention + MLP + 残差 + Norm，以及现代变体一张表。
+      <br><strong>05</strong> LM Head 与 logits：从向量到全词表打分；采样策略交互台（温度 / Top-k / Top-p）。
+      <br><strong>06</strong> 因果遮罩：代码 + 矩阵双栏走读，看见 −∞ 如何经 softmax 变成 0。
+      <br><strong>07</strong> 代码走读：Qwen3Model.forward 与 DecoderLayer 逐行分步高亮。
+      <br><strong>08</strong> 自回归生成循环：动画演示每步做什么、KV 怎么被读写、何时退出；Prefill/Decode 对账。
+      <br><strong>09</strong> 概念树、自测与原文 8 道测试题参考答案、术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapter 7</div>
+        <h2>请求到了引擎门口，这一章拆开引擎核心的那次前向计算</h2>
+        <p class="lead-copy">
+          第 7 章我们看着一个请求经过调度器、排进批次，终于<strong>提交给模型</strong>。提交之后的第一件事，就是把 token 编号组成的张量送进 Transformer 网络做一次<strong>前向计算</strong>——本章把这次计算从输入到输出完整拆开：每一站进什么形状、干了什么、出什么形状。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>前向（Forward Pass）是一条“翻译流水线”——文本被 tokenizer 切成 token 编号，embedding 查表换成向量，穿过 N 层 Transformer Block 反复“通信 + 消化”，最后 LM Head 给出全词表打分 logits，采样选出下一个 token；生成就是这个单步的循环（自回归：用已生成的序列继续预测下一个，详见 08 节）。
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文两篇 §1 合并）</h3>
+      <ol class="def-list">
+        <li>能说清楚本章涉及的各个<strong>概念</strong>：embedding、Q/K/V、多头、因果遮罩、残差、Norm、logits、采样等。</li>
+        <li>能说清一个 token 从输入表示，到前向产生 logits，再到采样变成下一个 token 的<strong>完整概念链路</strong>。</li>
+        <li>能区分 Forward、Generation、Prefill / Decode（预填充/逐 token 解码：同一次生成的两个阶段，08 节详解）、KV Cache（键值缓存：把历史 token 的 K/V 缓存下来，见第 4 章）各自解决什么问题，以及它们为什么必须分开理解。</li>
+        <li>沿张量<strong>形状</strong>解释 Q/K/V、因果遮罩与残差连接；说明生成循环为什么只读取每条请求最后一个位置的 logits，以及何时停止。</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章主线流程">
+        <div class="flow-step"><strong>翻译</strong>文本 → tokenize → id → embedding 向量（02 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>通信</strong>Q/K/V（Query/Key/Value，查询/键/值）、多头（Multi-Head，拆成几份并行算）、因果遮罩（不让 token 偷看未来）（03、06 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>消化</strong>MLP + 残差 + Norm × N 层（04 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>打分</strong>LM Head → logits（05 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>选择</strong>softmax（分数变概率）→ 采样 → 下一个 token（05、08 节）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>“前向”是一次完整计算，“生成”是它的循环；本章先拆单步，再看循环。</div>
+    </section>
+    <!-- ==================== 02 · tokens to vectors ==================== -->
+    <section class="lesson" id="tokens">
+      <div class="section-head">
+        <div class="section-index">02 · Text becomes vectors</div>
+        <h2>从文字到向量：三步翻译</h2>
+        <p class="lead-copy">
+          一个汉字进入模型，第一步不是计算，是<strong>翻译成一个向量</strong>。神经网络只能处理数字，不能直接读字符串——所以先 tokenize，再 embedding，再注入位置信息。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>tokenizer 只做映射（文字 → token 编号），embedding 只做查表（编号 → 向量）；从这一刻起，模型内部只处理向量，不再处理文字。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>第一步 · tokenize（分词）</h3>
+          <p>
+            tokenize（词元化）= <strong>把一段文本切分成模型能处理的小单元（token），再把这些 token 转成数字 ID</strong>。原文 §2.1 的三步示例：原始文本 <code>"我爱datawhale"</code> → 切成 <code>["我", "爱", "datawhale"]</code> → 转成数字 ID，比如 <code>[123, 456, 789]</code>（示意）。
+          </p>
+          <div class="example">
+            常见分词方法：BPE（Byte Pair Encoding，字节对编码：把高频字符组合合并成子词）、WordPiece（类似 BPE，常用于 BERT）、SentencePiece（常用于多语言模型）。
+            <strong>tokenizer 不理解语义、不参与计算</strong>——它只是一张“文字 ↔ 编号”的对照表。
+          </div>
+        </div>
+        <div class="qa-card">
+          <h3>第二步 · embedding（嵌入）</h3>
+          <p>
+            embedding 是一张<strong>查找表</strong>，形状 [词表大小, C]。id=123 就去第 123 行取一个 C 维向量——这是模型内部对“我”这个 token 的<strong>初始表示</strong>：可学习，但还不含上下文信息。一句话变成一串 id，查表后得到 [T, C] 矩阵；加上 batch 维就是 [B, T, C]。
+          </p>
+          <div class="example">
+            <strong>张量（tensor）</strong>= 多维数组；<strong>形状（shape）</strong>= 每个维度的大小，如 [1, 3, 32] 表示 1 条请求、3 个 token、每个 token 用 32 维向量表示。原文 §5 复算例的 embedding 输出即 [1, 3, 32]。
+          </div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>第三步 · 位置编码：让模型知道顺序</h3>
+          <p>
+            embedding 查表<strong>按 id 取行，与位置无关</strong>——“猫追狗”和“狗追猫”的 token 集合一样，意思完全不同。所以要把<strong>第几个 token</strong> 这个信息注入向量。
+          </p>
+          <div class="example">
+            现代主流是 <strong>RoPE（Rotary Position Embedding，旋转位置编码）</strong>：不额外加向量，而是在 Attention 里对 Q/K 做旋转，让点积结果携带<strong>相对位置</strong>信息（原文 §2.2；细节见第 1 章课件）。做完这步，每个向量同时携带<strong>身份</strong>（是什么 token）和<strong>位置</strong>（在第几位）。
+          </div>
+        </div>
+        <div class="qa-card">
+          <h3>为什么要分“编号”和“向量”两层？</h3>
+          <p>
+            编号是<strong>离散</strong>的：123 和 124 这两个数本身没有几何意义，网络没法在“数值大小”上学出语义。embedding 查表把离散编号<strong>升维成连续向量</strong>，才能被矩阵乘法处理、才能通过训练调整——这是所有深度学习模型处理离散符号的标准起手式。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/3-1-tokenize%E4%B8%8Eembedding.png" alt="图 1 Tokenize 与 Embedding" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。上方两张卡已按原图要点展开：tokenizer 切分并映射成编号；embedding 按编号查表得到向量。</div>
+        <figcaption>图 1 · Tokenize 与 Embedding：文字 → token → 数字 ID → 查表得到向量。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.1</a>（本地 images/3-1-tokenize与embedding.png）。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>进入模型前，文字完成三步翻译：切分编号（tokenize）→ 查表成向量（embedding）→ 注入顺序（位置编码）；此后模型眼里的世界只剩形状 [B, T, C] 的张量。</div>
+    </section>
+    <!-- ==================== 03 · attention + shape tracker ==================== -->
+    <section class="lesson" id="attention">
+      <div class="section-head">
+        <div class="section-index">03 · Attention &amp; shape tracker</div>
+        <h2>Attention：token 之间开始通信（附形状追踪器）</h2>
+        <p class="lead-copy">
+          到目前为止，每个 token 的向量是独立的，互相不知道对方存在。Attention 是第一个让 token 之间交换信息的站：先用 <strong>Q/K/V 投影</strong>把同一个输入向量投影到三个不同空间，再<strong>多头拆分</strong>、打分、遮罩、加权求和。下面先看四步流程，再用形状追踪器逐站核对。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>Q 是“我在找什么”，K 是“我有什么”（身份标签），V 是“我实际传递什么”（内容本身）；Attention 输出后，每个 token 的向量已经混入了它能看到的<strong>所有历史 token 的信息</strong>。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>第一站 · Q/K/V 投影（线性层）</h3>
+          <p>
+            <strong>投影 / 线性层（Linear Layer）</strong>= 一次矩阵乘法：输入向量 × 权重矩阵 = 新空间里的向量。同一份输入分别乘 W_Q、W_K、W_V 三套权重，得到 Query（查询）、Key（键）、Value（值）三组向量——这就是 <strong>Q/K/V</strong>。Q 代表“我在找什么”，K 代表“我有什么”，V 代表“我实际传递什么”。
+          </p>
+          <div class="example">原文 §5 复算例：输入 [1,3,32]，QKV 投影后 q 为 [1,4,3,8]，k、v 为 [1,2,3,8]——4 与 2 是 Q 头数 H_q 与 KV 头数 H_kv（GQA：多个 Q 头共享 KV，见 04 节表），8 是每头维度 d。</div>
+        </div>
+        <div class="qa-card">
+          <h3>第二站 · 多头拆分（Multi-Head）</h3>
+          <p>
+            <strong>多头（Multi-Head Attention，多头注意力）</strong>= 把向量切成 H 个头，每个头独立做 Attention，最后拼回来。不同头可以关注不同模式：有的头盯语法、有的头盯指代——与其用一个大头硬算，不如分给多个小头并行分工。
+          </p>
+          <div class="example">拆分在形状上只是重排维度：[B, T, H_q×d] → [B, H_q, T, d]。原文例中 4 个头 × 8 维 = 32 = C，恰好对上。</div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>第三站 · 打分与因果遮罩</h3>
+          <p>
+            每个头的 q 与所有 k 做点积、除以 √d，得到注意力分数；再用 <strong>causal mask（因果遮罩/因果掩码）</strong>把未来位置的分数设为负无穷 −∞，保证第 t 个 token 只能看到第 1 到第 t 个，<strong>不能偷看后面</strong>。这是自回归生成在模型结构上的保证（代码实现见 06 节走读）。
+          </p>
+          <div class="example">原文例中分数形状 [1,4,3,3]：4 个头各自一张 3×3 的“谁看谁”分数表。</div>
+        </div>
+        <div class="qa-card">
+          <h3>第四站 · softmax 加权 → 拼回</h3>
+          <p>
+            每行分数经 <strong>softmax</strong>（把任意实数变成非负、总和为 1 的概率的函数）变成注意力权重，再对 V 加权求和；输出拼回 [B, T, C]，经输出投影 o_proj 映射回隐藏维度。Attention 到此完成一次“跨 token 通信”。
+          </p>
+          <div class="example">形状链：分数 [1,4,3,3] → 权重 [1,4,3,3] → 加权输出 [1,4,3,8] → concat 拼回 [1,3,32]。</div>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/3-2-QKV%E6%8A%95%E5%BD%B1.png" alt="图 2 Q/K/V 投影" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：同一输入分别乘 W_Q / W_K / W_V 得到三组向量。</div>
+        <figcaption>图 2 · Q/K/V 投影：一份输入、三套线性投影。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.3</a>（本地 images/3-2-QKV投影.png）。</figcaption>
+      </figure>
+      <figure class="course-fig">
+        <img src="images/3-3-%E5%A4%9A%E5%A4%B4%E6%8B%86%E5%88%86.png" alt="图 3 多头拆分" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：向量按头切开，各头独立计算。</div>
+        <figcaption>图 3 · 多头拆分：切成 H 个头，独立做 Attention 后拼回。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.3</a>（本地 images/3-3-多头拆分.png）。</figcaption>
+      </figure>
+      <figure class="course-fig">
+        <img src="images/3-4-%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%AE%A1%E7%AE%97.png" alt="图 4 多头注意力计算" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：每个头独立打分、softmax、加权求和。</div>
+        <figcaption>图 4 · 多头注意力计算：打分 → 遮罩 → softmax → 加权 V。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.3</a>（本地 images/3-4-多头注意力计算.png）。</figcaption>
+      </figure>
+      <h3 class="section-subhead">核心交互 · 形状追踪器：跟着 [B=1, T=3] 走完全程</h3>
+      <p style="color:#5e6671; font-size:.92rem">
+        每张卡片列三件事：<strong>进什么形状 → 干了什么 → 出什么形状</strong>。左上先选一套维度设定：
+        <strong>“原文复算例”</strong>取自原文 §5（B=1、T=3、C=32、H_q=4、H_kv=2、d=8、词表 64），
+        <strong>“Qwen3 级示意”</strong>是本页构造的 Qwen3-8B 级别设定（C=4096、32 头、8 组 KV、d=128、词表 151,936、36 层、MLP 中间维 12,288），两套相互独立。T 可调，看形状随长度变化。
+      </p>
+      <div class="tracker" id="tracker">
+        <div class="tracker-controls">
+          <div class="chip-row" id="trackerPresets">
+            <button class="chip active" type="button" data-preset="demo">原文复算例 · §5（C=32）</button>
+            <button class="chip" type="button" data-preset="qwen3">Qwen3 级示意（C=4096）</button>
+          </div>
+          <div class="slider-row">
+            <label><span>序列长度 T（token 个数，B 固定 1）</span><output id="tOut">3</output></label>
+            <input type="range" id="tSlider" min="1" max="6" step="1" value="3">
+          </div>
+          <p class="hint" style="margin:0">形状记法 [B, T, C]：batch 维度（几条请求一起算）× 序列长度（几个 token）× 隐藏维度（每个 token 的向量长度）。B&gt;1 时所有形状第一维变成 B，其余不变。</p>
+        </div>
+        <div class="station-grid" id="stationGrid"></div>
+        <div class="dim-check" id="dimCheck"></div>
+      </div>
+      <div class="details-card">
+        <summary>展开：这一站的“形状规则”只有一条——矩阵乘法的内维必须相等</summary>
+        <div class="dc-body">
+          <p>本章所有形状变化背后都是同一条规则：两个矩阵相乘，<strong>前者的列数必须等于后者的行数</strong>（内维相等），结果形状 = 外维拼接。自检一下：</p>
+          <ul>
+            <li>embedding 查表：等价于 [B,T] 的 one-hot 矩阵 [B,T,V] × 词表矩阵 [V,C] → [B,T,C]，内维 V 相等。</li>
+            <li>LM Head：[B,T,C] × [C,V] → [B,T,V]，内维 C 相等。</li>
+            <li>注意力分数：[B,H_q,T,d] × [B,H_q,d,T] → [B,H_q,T,T]，内维 d 相等；加权求和 [B,H_q,T,T] × [B,H_q,T,d] → [B,H_q,T,d]，内维 T 相等。</li>
+          </ul>
+          <p>多头拆分 [B,T,C] → [B,H,T,d] 要求 C = H×d？<strong>不一定</strong>——原文代码篇特别提醒：head_dim（每头维度 d）是独立配置，不能一概假设 C = H_q×d（Qwen3 用的就是 d=C/H_q 的常规拆法，但也有模型不拆满 C）。同理 concat 拼回时按实际的 d 拼回。</p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>Attention 四步走：投影（Q/K/V 分工）→ 拆头（分工并行）→ 打分遮罩（只看过去）→ softmax 加权（把历史信息混进自己）；形状每站对得上，内维相等是铁律。</div>
+    </section>
+    <!-- ==================== 04 · transformer block ==================== -->
+    <section class="lesson" id="block">
+      <div class="section-head">
+        <div class="section-index">04 · Transformer block</div>
+        <h2>Transformer Block：Attention + MLP + 残差 + Norm</h2>
+        <p class="lead-copy">
+          Attention 负责跨 token 通信，但单个模块还不够。一个 <strong>Transformer Block</strong>（模型的基本积木层）做两件事：先让 token 之间通信（Attention），再让每个 token 自己消化（MLP）；配上残差与 Norm，同样的积木可以堆很多层而不退化。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>Attention 是<strong>跨 token</strong> 的信息交换，MLP 是<strong>单 token</strong> 的非线性消化；残差（residual：把子层输入直接加回输出）让梯度直通深层，Pre-Norm（把 Norm 放在子层之前）让深层训练稳定——两者合起来模型才敢堆到几十层。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>MLP / FFN：每个 token 自己消化</h3>
+          <p>
+            <strong>MLP（Multi-Layer Perceptron，多层感知机）/ FFN（Feed-Forward Network，前馈网络）</strong>对每个位置<strong>独立</strong>做非线性变换，不跨位置。现代 LLM 常用门控 MLP：合并投影出 gate（门控）与 up 两部分，用 SiLU 激活算 <code class="math">silu(gate) × up</code>，再投影回隐藏维度（代码见 07 节）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>残差（Residual Connection）：给梯度开直通车</h3>
+          <p>
+            <strong>残差连接</strong>= 把子层的输入直接加到输出上：<code class="math">h = x + Attention(x)</code>。信息有一条不经过变换的“原路”保留下来，梯度（训练时的修正信号）也能直通深层——模型堆很多层而不退化。原文代码篇指出：mini-sglang 源码里没有显式的 <code>x + attention(x)</code>，相加被融进了 RMSNorm 算子（07 节展开）。
+          </p>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>Norm：让每层输入分布稳定</h3>
+          <p>
+            <strong>Norm（归一化）</strong>把向量缩放到稳定尺度，避免激活值爆炸或消失。<strong>LayerNorm</strong>（层归一化）按均值中心化再缩放；<strong>RMSNorm</strong>（Root Mean Square Norm，均方根归一化）去掉均值中心化，更简单、训练稳定——现代 LLM 标配。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Pre-Norm：Norm 放在子层之前</h3>
+          <p>
+            按 Norm 相对子层的位置分两种：<strong>Post-Norm</strong> 先算子层再归一化（原始 Transformer）；<strong>Pre-Norm</strong> 先归一化再进子层，训练更稳定，是现代 LLM 标配（原文 §2.4 图示结构）。N 层之后每个 token 的向量经过 N 轮“通信 + 消化”，最后接一个 <strong>final norm</strong> 把输出稳定到统一尺度。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/3-6-TransformerBlock%E7%BB%93%E6%9E%84.png" alt="图 5 Transformer Block 结构（Pre-Norm）" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：x → RMSNorm → Attention → 残差相加 → RMSNorm → MLP → 残差相加，重复 N 次。</div>
+        <figcaption>图 5 · Transformer Block 结构（Pre-Norm）：Norm 进子层、残差保底。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.4</a>（本地 images/3-6-TransformerBlock结构.png）。</figcaption>
+      </figure>
+      <h3 class="section-subhead">现代 LLM 的常见结构变体（原文 §2.6 表，仅提及不展开）</h3>
+      <div class="table-wrap">
+        <table aria-label="现代 LLM 常见结构变体（原文 §2.6）">
+          <thead>
+            <tr><th>模块</th><th>基础做法</th><th>SOTA / 现代变体</th><th>简单说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>FFN / MLP</td><td>单个稠密 MLP</td><td>MoE（Mixture of Experts，混合专家）</td><td>多个专家 FFN，Router 为每个 token 选 top-k 专家；参数量大，但激活计算量可控</td></tr>
+            <tr><td>Attention</td><td>MHA（Multi-Head Attention，多头注意力）</td><td>MQA / GQA（Grouped-Query Attention，分组查询注意力）</td><td>多个 Query 头共享少量 Key/Value 头，减少 KV Cache（键值缓存：缓存历史 token 的 K/V，详见第 4 章）和显存带宽</td></tr>
+            <tr><td>Norm</td><td>LayerNorm</td><td>RMSNorm</td><td>去掉均值中心化，更简单，训练稳定</td></tr>
+            <tr><td>Norm 位置</td><td>Post-Norm</td><td>Pre-Norm</td><td>Norm 放在子层之前，深层训练更稳定</td></tr>
+            <tr><td>位置编码</td><td>学习绝对位置 / 正弦编码</td><td>RoPE</td><td>在 Attention 中对 Q/K 做旋转，让点积携带相对位置信息</td></tr>
+            <tr><td>Attention 计算</td><td>标准 Attention</td><td>FlashAttention</td><td>IO 感知优化，减少显存访问，加速 Attention；多数现代推理框架</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文结论</span>
+        <p>这些变体不改变前向计算的本质：仍然是从 token 到 embedding，经过多层 Block，最后到 LM Head 和 logits。区别主要在 Attention、FFN、Norm、位置编码和缓存管理这些模块用了更现代的实现。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>Block = “通信（Attention，跨 token）+ 消化（MLP，单 token）+ 残差保底 + Norm 稳场”，堆 N 层就把静态向量炼成高度上下文化的表示。</div>
+    </section>
+    <!-- ==================== 05 · LM head & sampling ==================== -->
+    <section class="lesson" id="head">
+      <div class="section-head">
+        <div class="section-index">05 · LM head &amp; sampling</div>
+        <h2>LM Head 与 logits：从向量到全词表打分</h2>
+        <p class="lead-copy">
+          final norm 输出 [B, T, C]，但我们需要的是“下一个 token 是什么”。<strong>LM Head</strong>（Language Modeling Head，语言模型输出头：decoder-only 大模型最顶部的输出头）把最后一层输出的隐藏状态映射到整个词表空间，得到每个 token 的<strong>未归一化分数 logits</strong>。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>logits 不是概率——它可以取负、总和不为 1；它只是“下一个 token 是谁”的原始打分。训练时用所有位置的 logits 算交叉熵，<strong>推理时只取最后一个位置</strong>，经 softmax 变概率后由采样策略选 token。
+      </div>
+      <figure class="course-fig">
+        <img src="images/3-7-LMHead%E4%B8%8ELogits.png" alt="图 6 LM Head 与 Logits" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：隐藏状态 [B,T,C] 经线性层映射到词表 [B,T,V]，每个位置一行 logits。</div>
+        <figcaption>图 6 · LM Head 与 Logits：隐藏状态 → 词表空间打分。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.5</a>（本地 images/3-7-LMHead与Logits.png）。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么推理只看最后一个位置？</h3>
+          <p>
+            logits 的每个位置含义是“<strong>给定前 t 个 token，下一个 token 是谁</strong>”的分数。第 t 个位置的 logits 预测“读完第 t 个后的下一个”。推理要延续<strong>当前完整前缀</strong>，所以只有最后一个位置的 logits 有用——代码篇 §4.1 的例子：输入 [1,2,3]，位置 2（最后一个）的 logits 才是“读完 3 后的下一个 token”。前面的位置对应更早的预测，不能拿来继续当前前缀。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么需要采样，而不是永远取最高分？</h3>
+          <p>
+            语言生成本身是<strong>开放的、多解的、概率性</strong>的任务，而不是确定性的映射。同一段上文可以接出多种合理延续，所以要从概率分布里“按策略选 token”——这个策略就是<strong>采样（sampling）</strong>。有时相同提示词生成的结果不一样，就是采样<strong>随机性</strong>造成的；确定性场景（事实问答）也可以直接取最高分（贪心）。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">交互 · 采样策略台：温度 / Top-k / Top-p</h3>
+      <p style="color:#5e6671; font-size:.92rem">
+        以下四个候选 token 与 logits <code>[2.1, 1.2, 0.3, −0.5]</code> 为<strong>构造示意</strong>（设上文为“我爱晚饭后的”，候选：猫 / 散步 / 看书 / 失眠）。概率按公式 <code class="math">p_i = exp(logit_i / T) / Σ exp(logit_j / T)</code> 现算。
+      </p>
+      <div class="handcalc" id="sampler">
+        <div class="hcbar">
+          <span class="stepno">logits [2.1, 1.2, 0.3, −0.5] · 示意</span>
+          <span class="hint">先选温度，再选截断方式；被截掉的候选划线置灰</span>
+        </div>
+        <div class="controls">
+          <span class="control-label">温度 T：</span>
+          <div class="chip-row" id="tempChips">
+            <button class="chip" type="button" data-t="0.5">0.5（低温）</button>
+            <button class="chip active" type="button" data-t="1">1（原始）</button>
+            <button class="chip" type="button" data-t="2">2（高温）</button>
+          </div>
+          <span class="control-label">截断：</span>
+          <div class="chip-row" id="cutChips">
+            <button class="chip active" type="button" data-mode="none" data-v="0">不截断</button>
+            <button class="chip" type="button" data-mode="topk" data-v="1">Top-k k=1</button>
+            <button class="chip" type="button" data-mode="topk" data-v="3">Top-k k=3</button>
+            <button class="chip" type="button" data-mode="topp" data-v="0.85">Top-p 0.85</button>
+            <button class="chip" type="button" data-mode="topp" data-v="0.95">Top-p 0.95</button>
+          </div>
+        </div>
+        <div class="prob-bars" id="sampBars"></div>
+        <p class="prob-note" id="sampNote"></p>
+      </div>
+      <div class="table-wrap" style="margin-top:18px">
+        <table aria-label="采样策略总结（原文 §3.2.4）">
+          <thead>
+            <tr><th>名称</th><th>作用层级</th><th>改变什么</th><th>是否随机</th><th>极端 / 等价关系</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Greedy（贪心）</td><td>最终选择规则</td><td>直接选 argmax（概率最大的项）</td><td>否</td><td>可看作 top-k=1，或 T→0</td></tr>
+            <tr><td>Temperature（温度）</td><td>分布调节</td><td>放大 / 缩小 logits 差异</td><td>间接影响</td><td>T=1 原始；T&lt;1 更确定；T&gt;1 更随机；T→0 贪心</td></tr>
+            <tr><td>Top-k</td><td>候选截断</td><td>固定保留概率最高的前 k 个 token</td><td>之后可采样</td><td>k=1 等价贪心；k=词表大小等于不截断</td></tr>
+            <tr><td>Top-p（核采样）</td><td>候选截断</td><td>动态保留累计概率达到 p 的最小集合</td><td>之后可采样</td><td>p=1 不截断；p 很小时近似贪心</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>Top-k 和 Top-p 到底在防什么？</h3>
+          <p>
+            词表通常有几万到几十万 token，很多 token 概率极低但<strong>数量庞大</strong>。直接按完整分布采样，偶尔会抽到非常离谱的词，导致跑题、幻觉、不连贯。截断采样做三件事：保留高概率候选、截掉长尾噪声、在保留集合里<strong>重新归一化</strong>后采样——在“多样性”和“连贯性”之间做平衡（原文 §3.2.3）。Top-p 的候选数量由分布形状决定：分布尖锐时候选少，平坦时候选多。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>温度改的是“分数被多认真地对待”</h3>
+          <p>
+            温度不改变模型本身，只在推理时对 logits 做缩放：<strong>低温</strong>放大分数差异，高分 token 几乎垄断概率；<strong>高温</strong>抹平差异，低分 token 也有机会（原文 §3.2.2）。上面的交互台把 T 从 0.5 拉到 2，可以直接看到分布从“尖锐”变“平坦”。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>LM Head 一次乘法把向量变 logits（只取最后一个位置），softmax 变概率，采样策略（温度调形状、Top-k/Top-p 剪长尾）决定最终吐出哪个 token。</div>
+    </section>
+    <!-- ==================== 06 · causal mask walkthrough ==================== -->
+    <section class="lesson" id="maskwalk">
+      <div class="section-head">
+        <div class="section-index">06 · Causal mask, code + matrix</div>
+        <h2>因果遮罩：代码 + 矩阵双栏走读</h2>
+        <p class="lead-copy">
+          第 1 章我们<strong>看过</strong>遮罩的可视化（上三角不许看）；这次看<strong>代码怎么实现</strong>它。左栏是原文代码篇 §3.3 的教学简化片段（明确标注：不是 GPU 后端的真实源码），右栏是同一时刻的矩阵状态——点“下一步”两边同步走。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>因果遮罩 = 一张下三角布尔表（tril：<code class="math">j ≤ i</code> 才允许看），把上三角分数填成 −∞；−∞ 经 softmax 后精确变成 0——于是“不能偷看”从规矩变成了算术。
+      </div>
+      <div class="maskwalk" id="maskwalkBox">
+        <div class="hcbar">
+          <button class="btn" type="button" id="mwPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="mwNext">下一步 →</button>
+          <button class="btn" type="button" id="mwReset">重新开始</button>
+          <span class="stepno" id="mwStepNo">Step 0 · 共 5 步</span>
+          <span class="hint">左栏代码逐行高亮，右栏矩阵同步切换</span>
+        </div>
+        <div class="mw-grid">
+          <div id="mwCode"></div>
+          <div>
+            <div class="matrix-panel">
+              <div class="matrix-title" id="mwMxTitle">注意力分数（行 = 谁在看，列 = 被看）· 单头示意</div>
+              <div class="matrix-wrap"><div id="mwMx"></div></div>
+              <div id="mwMxNote" style="margin-top:10px; color:#6a7280; font-size:.82rem"></div>
+            </div>
+          </div>
+        </div>
+        <div id="mwSteps"></div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/3-5-CausalMask.png" alt="图 7 Causal Mask" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：上三角（未来位置）被置为不可见；对照左栏 tril + masked_fill 两行代码。</div>
+        <figcaption>图 7 · Causal Mask：把未来位置的分数设为负无穷。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.3</a>（本地 images/3-5-CausalMask.png）。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>Decode 单步还需要遮罩吗？</h3>
+          <p>
+            不需要。<strong>Decode 每步的 Query 只有一行</strong>，而缓存里本来就只存了截至当前位置的 K（第 4 章 03 节手算过）——“不能看未来”已经被“历史只有过去”这个事实保证，遮罩自然退化。遮罩真正的主战场是 <strong>Prefill</strong>：T 个位置同时进模型，必须靠下三角表防止并行计算时互相偷看。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么用 −∞ 而不是直接置 0？</h3>
+          <p>
+            因为下一步是 softmax（指数）。分数置 0 还有 e⁰=1 的概率份额，会污染分布；置 −∞ 则 e<sup>−∞</sup>=0，<strong>精确</strong>把该位置的概率清零（上方 Step 3 可见）。工程上用极小数（如 −1e9）近似 −∞，效果相同。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>遮罩实现只要两行——tril 生成下三角许可表、masked_fill 填 −∞；softmax 替我们完成“概率清零”，自回归的“不看未来”由此有了结构保证。</div>
+    </section>
+    <!-- ==================== 07 · forward code walkthrough ==================== -->
+    <section class="lesson" id="codefwd">
+      <div class="section-head">
+        <div class="section-index">07 · Code walkthrough: forward</div>
+        <h2>代码走读：一次前向在 mini-sglang 里怎么跑</h2>
+        <p class="lead-copy">
+          沿 mini-sglang 的 Qwen3 实现走读（固定参考提交 9a91cfa，路径均相对 <code>python/minisgl/</code>）。四段代码按调用顺序排列，每段配分步高亮：先看模型整体，再看一层、一个注意力、一个 MLP，最后到输出头。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>整段前向只有四层嵌套：Qwen3Model.forward（查表 → 循环 L 层 → final norm）→ Qwen3DecoderLayer（Norm → Attention → Norm → MLP）→ RopeAttn / GatedMLP → ParallelLMHead（选最后位置、做词表投影）。
+      </div>
+      <h3 class="section-subhead">① Qwen3Model.forward：从 token 编号到最终隐藏状态</h3>
+      <p style="color:#5e6671; font-size:.92rem">
+        注意布局口径：mini-sglang 把本轮需要计算的 token 打包为<strong>一维输入</strong>，隐藏状态为 [N, C]（N 是本轮 token 总数，C 是隐藏维度）；概念篇的 [B,T,C] 是便于解释的规则 batch 布局，两种表示不要混用（原文代码篇 §3.1）。
+      </p>
+      <div id="cwModel"></div>
+      <h3 class="section-subhead">② Qwen3DecoderLayer.forward：一层的主干只有五行</h3>
+      <p style="color:#5e6671; font-size:.92rem">
+        源码里没有显式的 <code>x + attention(x)</code>——相加被放进了 <code>RMSNormFused</code>（融合归一化算子）：首次调用保存原始 x 为 residual 并返回归一化结果；后续调用把当前计算结果加到 residual 再归一化。MLP 的残差相加延后到下一层的输入归一化，最后一层由模型末尾的 <code>self.norm</code> 完成（原文代码篇 §3.2）。展开后数学顺序不变：<code class="math">h = x + Attention(RMSNorm(x))</code>，<code class="math">out = h + MLP(RMSNorm(h))</code>。
+      </p>
+      <div id="cwLayer"></div>
+      <div class="grid-2" style="margin-top:18px">
+        <div id="cwAttn"></div>
+        <div id="cwMlp"></div>
+      </div>
+      <h3 class="section-subhead">③ ParallelLMHead：只对每条请求的最后一个位置做词表投影</h3>
+      <div id="cwHead"></div>
+      <div class="note">
+        <strong>读码小结（原文代码篇 §2 阅读地图）：</strong>先读模型计算（qwen3.py → utils.py → layers/*），再读采样（engine/sample.py，08 节）；调度器如何组织多个请求留到第 6 章课件（chapter-10）。Q/K 归一化、RoPE 与 Attention 后端的细节在 <code>layers/attention.py</code>；融合残差在 <code>layers/norm.py</code>；Embedding 与 LM Head 在 <code>layers/embedding.py</code>。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>五行的 DecoderLayer + 融合进 Norm 的残差 + 合并投影的 QKV/门控 MLP——数学没变，变的是为了 GPU 效率而做的算子融合与打包布局。</div>
+    </section>
+    <!-- ==================== 08 · generation loop ==================== -->
+    <section class="lesson" id="genloop">
+      <div class="section-head">
+        <div class="section-index">08 · The generation loop</div>
+        <h2>自回归生成循环：一次前向 × 无数次</h2>
+        <p class="lead-copy">
+          生成不是一次完成，是循环。<strong>自回归（autoregressive）</strong>= 根据已有 token 预测下一个 token，把新 token 追加到序列末尾，再用更新后的序列继续预测——每一步都只依赖当前及之前的 token，因果遮罩从结构上保证这一点。训练时真实答案已知、所有位置可并行；推理时下一个 token 必须模型自己生成，只能<strong>串行</strong>一个一个往外吐（原文 §3.3）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>循环体每步做五件事：送入最新 token → 前向（读历史 KV、算新 KV）→ LM Head 得 logits → 采样 → 追加；退出条件三选一：采到 EOS（End of Sequence，结束符 token）、达到 max_new_tokens（本次最多生成的新 token 数）、达到模型最大上下文长度。
+      </div>
+      <figure class="course-fig">
+        <img src="images/3-8-%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%E5%BE%AA%E7%8E%AF.png" alt="图 8 自回归生成循环" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：前向 → logits → 采样 → 拼接 → 再前向，直到停止条件。</div>
+        <figcaption>图 8 · 自回归生成循环：前向 → 采样 → 追加 → 再前向。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §3</a>（本地 images/3-8-自回归生成循环.png）。</figcaption>
+      </figure>
+      <h3 class="section-subhead">交互 · 生成循环动画：每步做什么、KV 怎么被读写</h3>
+      <p style="color:#5e6671; font-size:.92rem">
+        设定承接第 4 章 02–03 节的手算例（prompt “I love AI”，生成 “very” “much” 后采到 EOS）——<strong>生成文字为构造示意</strong>，真实输出取决于模型与采样参数；KV 格数变化逻辑与第 4 章一致（每 token 一格 K + 一格 V）。
+      </p>
+      <div class="genloop" id="genBox">
+        <div class="hcbar">
+          <button class="btn" type="button" id="glPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="glNext">下一步 →</button>
+          <button class="btn" type="button" id="glReset">重新开始</button>
+          <span class="stepno" id="glStepNo">第 1 / 6 幕</span>
+        </div>
+        <div class="gl-token-lane" id="glLane" aria-live="polite"></div>
+        <div class="gl-meta">
+          <span>本轮输入 token：<b id="glInput">—</b></span>
+          <span>KV Cache：<b id="glKv">0 格</b></span>
+          <span>本步动作：<b id="glAction">—</b></span>
+        </div>
+        <div class="cachegrid-wrap" style="margin-top:14px">
+          <div class="cachegrid" id="glGrid" aria-hidden="true"></div>
+          <div class="flow-step" style="max-width:280px"><strong>读 vs 写</strong>每步 Decode：<strong>读</strong>全部历史 KV 做注意力（蓝绿格不动），<strong>写</strong>当前 token 的新 K/V 各 1 格（追加）。Prefill 则一次写入整段 prompt。</div>
+        </div>
+        <div class="hcstep open" id="glCaption" style="display:block; margin-top:14px"><p style="margin:0"></p></div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/3-9-%E7%94%9F%E6%88%90%E5%BE%AA%E7%8E%AF%E7%A4%BA%E6%84%8F.png" alt="图 9 生成循环示意" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：prompt 先并行算完（Prefill），之后每步只喂一个新 token（Decode）。</div>
+        <figcaption>图 9 · 生成循环示意：Prefill 一次、Decode 多次。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §3.3</a>（本地 images/3-9-生成循环示意.png）。</figcaption>
+      </figure>
+      <h3 class="section-subhead">代码走读 · generate：把一步计算放进循环（教学简化）</h3>
+      <p style="color:#5e6671; font-size:.92rem">
+        下面是<strong>单请求、无 KV Cache 的教学简化</strong>（原文代码篇 §4.2），用于连接概念与真实引擎：<code>forward_all(tokens)</code> 返回所有位置的 [1,T,V] logits；这个版本<strong>反复计算整个前缀</strong>，正好引出第 9 章 KV Cache 要消除的重复工作。
+      </p>
+      <div id="cwGen"></div>
+      <h3 class="section-subhead">代码走读 · 采样：引擎里的两条选择路径</h3>
+      <div id="cwSampler"></div>
+      <h3 class="section-subhead">Prefill / Decode / KV Cache：同一循环的两阶段（概念回链）</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>Prefill：一次处理完整提示词</h3>
+          <p>
+            发生在生成第一个新 token 之前。此时<strong>上下文的所有 token 都是已知的</strong>，可以整段一次性送进 Transformer <strong>并行</strong>计算（因果遮罩仍然生效，各位置看不到未来）。任务三件事：并行处理完整提示词、<strong>建立后续生成要用的 KV Cache</strong>、产出第一个新 token。它决定<strong>首 token 延迟 TTFT</strong>（Time To First Token：从请求发出到看到第一个输出 token 的时间）。
+          </p>
+          <div class="example">概念详见第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#lifecycle">Prefill/Decode 生命周期</a>。</div>
+        </div>
+        <div class="qa-card">
+          <h3>Decode：逐 token 串行生成</h3>
+          <p>
+            第一个新 token 产生之后进入 Decode：每步把上一步生成的 token 作为当前输入，模型<strong>结合缓存的历史信息</strong>算隐藏状态 → LM Head → 采样 → 追加 → 继续。每步只处理 1 个新 token，计算量不大但要重复很多次，决定<strong>每 token 延迟 TPOT / ITL</strong>（Time Per Output Token / Inter-Token Latency：每个输出 token 的平均耗时）。
+          </p>
+          <div class="example">KV Cache 如何免掉历史重算，见 <a class="inline-link" href="chapter-4-kv-cache.html">第 4 章 KV Cache</a> 与第 9 章优化。</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Prefill 与 Decode 的核心区别（原文 §4.3）">
+          <thead>
+            <tr><th>维度</th><th>Prefill</th><th>Decode</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>输入</td><td>整段提示词（几百到几万 token）</td><td>通常只有 1 个新 token</td></tr>
+            <tr><td>并行性</td><td>所有位置同时进模型，矩阵计算高度并行，GPU 利用率高</td><td>下一个 token 依赖刚生成的 token，只能串行</td></tr>
+            <tr><td>瓶颈</td><td><strong>计算密集型</strong>，瓶颈在 GPU 算力（更像训练时的前向传播）</td><td><strong>显存带宽密集型</strong>：计算量小，却要频繁读取权重与历史 KV，瓶颈在数据搬运</td></tr>
+            <tr><td>发生次数</td><td>只发生一次</td><td>发生多次，直到停止条件</td></tr>
+            <tr><td>关键产出</td><td>每层每 token 的 K/V（KV Cache）+ 第一个新 token</td><td>每步追加 1 格 K/V + 1 个新 token</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">代码里的对应</span>
+        <p>原文 §4.3：后续代码中通常能看到这种结构——第一次前向传入完整提示词，得到第一个 token 和缓存；之后进入循环，每次只传入上一个 token 和缓存。“第一次”和“之后的循环”，对应的就是 Prefill 和 Decode。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>自回归 = “前向→采样→追加”的循环；Prefill 是循环前的整段并行（算力瓶颈、建缓存），Decode 是循环内的逐 token 串行（带宽瓶颈、读缓存）——不是两个模型，是同一循环的两个阶段。</div>
+    </section>
+    <!-- ==================== 09 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>8 道选择题，检查你是不是真的懂了</h2>
+        <p class="lead-copy">
+          先自己选，再看反馈。后面附<strong>原文两篇 §6.2 全部 8 道测试题</strong>（概念篇 3 + 代码篇 5）的参考答案与本章术语小抄。
+        </p>
+      </div>
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：一次前向的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">是一种/一族</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。</p>
+        <div class="ctree"><details open><summary><span class="cterma">一次前向计算</span><span class="ctfull">Forward Pass</span><span class="cdesc">从 token 编号到 logits 的完整一遍——本章主角</span></summary><div class="ckids"><details open><summary><span class="ctag ct-incl">输入端</span><span class="cterma">文字变向量</span><span class="ctfull">tokenize → embedding → 位置编码</span><span class="cdesc">编号是离散符号，查表升维成连续向量才能被矩阵乘</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">tokenize</span><span class="ctfull">BPE / WordPiece / SentencePiece</span><span class="cdesc">只做映射，不懂语义</span></div><div class="ctleaf"><span class="cterma">embedding</span><span class="ctfull">查找表 [V, C]</span><span class="cdesc">id=123 取第 123 行；输出 [B,T,C]</span></div><div class="ctleaf"><span class="cterma">RoPE</span><span class="ctfull">旋转位置编码</span><span class="cdesc">在 Attention 里转 Q/K，点积自带相对位置</span></div></div></details><details open><summary><span class="ctag ct-incl">主体</span><span class="cterma">N 层 Transformer Block</span><span class="ctfull">Attention + MLP + 残差 + Norm</span><span class="cdesc">每层“通信 + 消化”一轮，堆 N 层炼出上下文表示</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">Attention</span><span class="ctfull">跨 token 通信</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Q/K/V 投影</span><span class="ctfull">三套线性层</span><span class="cdesc">找什么 / 是什么 / 传什么</span></div><div class="ctleaf"><span class="cterma">多头拆分</span><span class="ctfull">H 个头独立算</span><span class="cdesc">GQA：多 Q 头共享 KV 头，省缓存</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">tril + −∞</span><span class="cdesc">softmax 后未来位置概率精确为 0（06 节走读）</span></div></div></details><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">MLP / FFN</span><span class="ctfull">单 token 消化</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">门控 MLP</span><span class="ctfull">silu(gate)×up</span><span class="cdesc">MoE：Router 给每个 token 选专家（变体）</span></div></div></details><div class="ctleaf"><span class="cterma">残差 + RMSNorm</span><span class="ctfull">Pre-Norm 结构</span><span class="cdesc">残差保梯度直通；源码里融合进 RMSNormFused（07 节）</span></div></div></details><details open><summary><span class="ctag ct-incl">输出端</span><span class="cterma">打分与选择</span><span class="ctfull">LM Head → logits → softmax → 采样</span><span class="cdesc">训练用全部位置算损失；推理只取最后一个位置</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">logits</span><span class="ctfull">未归一化分数</span><span class="cdesc">可为负、不求和为 1；softmax 后才是概率</span></div><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">采样策略</span><span class="ctfull">Greedy / Temperature / Top-k / Top-p</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">温度</span><span class="ctfull">对 logits 缩放</span><span class="cdesc">T&lt;1 尖锐、T&gt;1 平坦、T→0 退化贪心</span></div><div class="ctleaf"><span class="cterma">Top-k / Top-p</span><span class="ctfull">截断 + 重归一化</span><span class="cdesc">固定前 k 个 vs 累计概率到 p 的最小集合</span></div></div></details></div></details><details open><summary><span class="ctag ct-incl">循环</span><span class="cterma">自回归生成</span><span class="ctfull">前向→采样→追加 ↺</span><span class="cdesc">退出：EOS / max_new_tokens / 最大上下文</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefill</span><span class="ctfull">整段并行，建 KV Cache</span><span class="cdesc">算力密集；决定 TTFT（首 token 延迟）</span></div><div class="ctleaf"><span class="cterma">Decode</span><span class="ctfull">每步 1 个新 token</span><span class="cdesc">带宽密集；决定 TPOT（每 token 延迟）</span></div><div class="ctleaf"><span class="cterma">KV Cache</span><span class="ctfull">历史 K/V 按层存</span><span class="cdesc">Decode 读全部历史、追加 1 格；详见第 4 章</span></div></div></details></div></details></div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，一句话说清它和父亲的关系（例如“GQA 是多头的一种变体，为了把 KV Cache 的头数压下来”）；答不出就回对应小节。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 8</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原文测试题 · 逐题录入与参考答案（概念篇 §6.2 三题 + 代码篇 §6.2 五题）</h3>
+      <div class="answers">
+        <details>
+          <summary>概念篇 第 1 题 · 请描述一个 token 从输入表示，到 Forward Pass 产生 logits，再到采样变成下一个 token 的完整概念链路</summary>
+          <div class="ans-body">
+            <ol>
+              <li><strong>输入表示</strong>：原始文本经 tokenizer 切分并映射为 token id（整数编号）；id 到 embedding 查表，得到 [B, T, C] 的初始向量（静态表示，无上下文）；位置编码注入“第几位”信息（RoPE 在 Attention 中旋转 Q/K 实现）。</li>
+              <li><strong>前向</strong>：向量穿过 N 层 Transformer Block——每层先 Attention（Q/K/V 投影 → 多头拆分 → 打分 → 因果遮罩 → softmax 加权 V）完成跨 token 通信，再 MLP 逐 token 消化；残差与 Norm（RMSNorm / Pre-Norm）保证深层稳定。最后 final norm 统一尺度。</li>
+              <li><strong>logits</strong>：LM Head（线性层）把最终隐藏状态映射到词表空间，得到未归一化原始分数；推理时只取最后一个位置。</li>
+              <li><strong>采样</strong>：softmax 把 logits 变成概率分布；按策略（Greedy / Temperature / Top-k / Top-p）选出下一个 token，追加到序列末尾，进入自回归循环，直到 EOS / max_new_tokens / 最大上下文长度。</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>概念篇 第 2 题 · Logits 和概率分布有什么区别？为什么推理时有时采样、有时直接取 logits 最大值？Temperature、Top-k、Top-p 分别如何影响生成？</summary>
+          <div class="ans-body">
+            <p><strong>区别</strong>：logits 是未归一化原始分数——可以为负、总和不为 1；概率分布是经 softmax 归一化的结果——非负且总和为 1，才表示“下一个 token 是各候选词的概率”。</p>
+            <p><strong>为什么有时采样、有时取最大</strong>：语言生成是开放、多解、概率性任务，需要采样带来多样性与连贯性的平衡；事实问答等要确定输出的场景可直接取 argmax（贪心），牺牲多样性换稳定。</p>
+            <ul>
+              <li><strong>Temperature</strong>：对 logits 缩放改变分布形状——T&lt;1 放大差异、更确定；T&gt;1 抹平差异、更随机；T→0 退化为贪心。</li>
+              <li><strong>Top-k</strong>：固定保留概率最高的 k 个候选、其余丢弃，重归一化后采样——k 越小越保守。</li>
+              <li><strong>Top-p</strong>：动态保留累计概率达到 p 的最小集合——候选数量随分布形状自适应（尖锐时候选少、平坦时候选多）。</li>
+            </ul>
+            <p>两者都是“在多样性与连贯性之间做平衡”的截断策略，防止纯随机采样的离谱输出和贪心的死板重复。</p>
+          </div>
+        </details>
+        <details>
+          <summary>概念篇 第 3 题 · Prefill 和 Decode 阶段的核心区别是什么？为什么 Prefill 通常是计算密集型，而 Decode 通常是显存带宽密集型？</summary>
+          <div class="ans-body">
+            <p><strong>核心区别在输入长度与并行性</strong>：Prefill 输入整段提示词（几百到几万 token），所有位置同时进模型并行计算；Decode 输入通常只有 1 个新 token，且下一个 token 依赖刚生成的 token，只能串行循环。</p>
+            <p><strong>Prefill 计算密集</strong>：整段并行时矩阵乘法规模大（更像训练时的前向传播），GPU 算力被吃满，瓶颈在计算。</p>
+            <p><strong>Decode 带宽密集</strong>：每步只算 1 行新 token，实际计算量小；但每一步都要完整读取模型权重和之前缓存的历史 KV，频繁访问显存——瓶颈在数据搬运而不是纯计算。这也是 KV Cache、分页管理、投机解码等优化存在的原因。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 第 1 题 · 为什么 mini-sglang 的 prefill LM Head 不必对每个输入位置都做词表投影？</summary>
+          <div class="ans-body">
+            <p>
+              因为推理只需要“继续当前前缀”的预测。<code>ParallelLMHead.forward</code> 在 prefill 时先用 <code>get_last_indices</code> 选出<strong>每条请求最后一个位置</strong>的隐藏状态，再对这少量行做词表投影——供采样使用的是每条请求一行的 logits，而不是概念示例中的全部 [B,T,V] 行。
+            </p>
+            <p>
+              原理（原文代码篇 §4.1）：第 t 个位置的 logits 表示“给定前 t 个 token，下一个是谁”的分数；输入 [1,2,3] 时只有位置 2 的 logits 预测“读完 3 后的下一个 token”，前面的位置对应更早的预测、不能拿来继续当前前缀——对它们做 [C,V] 投影纯属浪费（词表维度 V 很大，这一步并不便宜）。训练时才需要所有位置的 logits 算交叉熵。
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 第 2 题 · Qwen3DecoderLayer.forward 没有显式残差加法，它在哪里完成？</summary>
+          <div class="ans-body">
+            <p>
+              残差相加被融合进 <code>RMSNormFused</code>（<code>layers/norm.py</code>）：<strong>首次调用</strong>时它把收到的原始 x 存为 residual，并返回归一化结果；<strong>后续调用</strong>把当前计算结果加到 residual 上、再归一化——即“相加 + 归一化”一步完成。
+            </p>
+            <p>
+              层内只有 <code>input_layernorm</code> 与 <code>post_attention_layernorm</code> 两次调用：前者的 residual 是本层输入 x（Attention 输出的相加），后者的 residual 是 Attention 后的 x（MLP 输出的相加）——MLP 的残差相加延后到<strong>下一层</strong>的输入归一化里完成；最后一层则由模型末尾的 <code>self.norm</code> 收尾。展开后数学顺序仍是 <code class="math">h = x + Attention(RMSNorm(x))</code>，<code class="math">out = h + MLP(RMSNorm(h))</code>；同时传递 x 与 residual 是为了 GPU 融合优化，不是数学变了。
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 第 3 题 · 若 H_kv 从 2 改为 1，第 5 节表中哪些形状会变化？</summary>
+          <div class="ans-body">
+            <p>原文 §5 表的设定：B=1、T=3、C=32、H_q=4、H_kv=2、d=8、V=64。把 H_kv 改为 1：</p>
+            <ul>
+              <li><strong>原始 K、V 形状</strong>：[1,2,3,8] → <strong>[1,1,3,8]</strong>（KV 头数这一维变化）。</li>
+              <li><strong>GQA 复制组数</strong>：groups = H_q / H_kv 从 2 变成 4（每个 KV 头要服务 4 个 Q 头）。</li>
+              <li><strong>不变</strong>：输入/Embedding [1,3,32]、Q [1,4,3,8]、Attention 分数 [1,4,3,3]、logits [1,3,64] / [1,64]——复制 K/V 后 Attention 数学不变。</li>
+            </ul>
+            <div class="formula-mini">检查：groups = 4//1 = 4；repeat_interleave 后 k/v 变 [1,4,3,8]；scores = q@kᵀ → [1,4,3,3] 不变 ✓</div>
+            <p>延伸：H_kv 越小，KV Cache 越小（缓存只随 KV 头数增长）——这正是 GQA/MQA 省显存的杠杆（第 4 章 06 节公式里的 n_kv）。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 第 4 题 · 去掉因果掩码后，修改未来 token 会影响哪些输出位置？</summary>
+          <div class="ans-body">
+            <p>
+              <strong>所有位置</strong>。有掩码时，第 i 个位置只能访问 0..i，未来 token 的改变不会影响更早位置的输出（这也是自回归“前缀决定后续”的结构保证）；去掉掩码后，Attention 允许每个位置看到所有位置——包括未来。于是修改未来 token 也会通过“未来 → 现在”的注意力通路反向影响过去位置的输出。
+            </p>
+            <p>
+              后果：训练-推理不一致被破坏——推理时未来本来就不存在，模型却按“能看见未来”的方式训练/计算，前面的位置的输出会依赖尚未生成的 token，自回归生成失去意义（原文代码篇 §5 的检查点：“修改未来输入不应改变较早位置的输出”）。
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇 第 5 题 · 无缓存生成循环重复计算了什么？下一步可以保存哪些结果？</summary>
+          <div class="ans-body">
+            <p>
+              教学版的 <code>generate</code> 每轮都把<strong>整个前缀</strong>重新送进模型：embedding 查表、每一层的 Q/K/V 投影与 Attention、MLP、LM Head——其中历史 token 的 <strong>K、V 投影结果</strong>每步都重新算了一遍，而这些值只依赖各自 token 本身和它在序列中的位置，根本不会变。
+            </p>
+            <p>
+              下一步可以保存的就是这些<strong>历史各层的 Key/Value</strong>（即 KV Cache）：Prefill 一次写入整段 prompt 的 K/V；之后 Decode 每步只算新 token 的 q/k/v——新 K/V 追加进缓存、新 q 与全部历史 K/V 做注意力。这把每步计算量从“整段重算”降为“一行查询”，代价是显存占用随序列长度线性增长（第 4 章算过账，第 9 章谈优化）。
+            </p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>token / tokenize</dt><dd>token 是模型处理文本的最小单元；tokenize（分词/词元化）把文本切分成 token 并映射成数字 ID。常见方法 BPE、WordPiece、SentencePiece。只做映射，不懂语义。</dd></div>
+          <div class="glossary-item"><dt>embedding</dt><dd>嵌入：一张 [词表大小, C] 的查找表，按 token id 取行得到初始向量；此刻还不含上下文。</dd></div>
+          <div class="glossary-item"><dt>张量 / 形状 / batch 维度</dt><dd>张量（tensor）= 多维数组；形状（shape）= 每维大小如 [B,T,C]；batch 维度（B）= 一次并行送入几条请求。</dd></div>
+          <div class="glossary-item"><dt>投影 / 线性层</dt><dd>一次矩阵乘法把向量换到新空间：输入 × 权重矩阵 = 输出；Q/K/V、o_proj、LM Head 都是线性层。</dd></div>
+          <div class="glossary-item"><dt>Q / K / V</dt><dd>Query（我在找什么）/ Key（我有什么，可被找到）/ Value（我实际传递的内容）；由同一输入经三套权重投影得到。</dd></div>
+          <div class="glossary-item"><dt>多头（Multi-Head）</dt><dd>把向量按头切开、各头独立做 Attention 再拼回；不同头关注不同模式。</dd></div>
+          <div class="glossary-item"><dt>Causal Mask（因果遮罩/掩码）</dt><dd>把未来位置的注意力分数设为负无穷，softmax 后概率为 0；保证第 t 个 token 只能看到 1..t。tril + masked_fill 两行实现。</dd></div>
+          <div class="glossary-item"><dt>残差（Residual）</dt><dd>把子层输入直接加到输出上（h = x + f(x)），让梯度直通深层；源码中融合进 RMSNormFused。</dd></div>
+          <div class="glossary-item"><dt>LayerNorm / RMSNorm</dt><dd>归一化：把向量缩放到稳定尺度。LayerNorm 做均值中心化；RMSNorm 去掉中心化、更简单，现代 LLM 标配；Pre-Norm 把 Norm 放在子层之前。</dd></div>
+          <div class="glossary-item"><dt>MLP / FFN</dt><dd>前馈网络：对每个位置独立做非线性变换，不跨位置；现代实现为门控 MLP（gate_up 合并投影 + SiLU + down）。</dd></div>
+          <div class="glossary-item"><dt>RoPE</dt><dd>Rotary Position Embedding，旋转位置编码：在 Attention 中对 Q/K 做旋转，让点积携带相对位置信息。</dd></div>
+          <div class="glossary-item"><dt>LM Head</dt><dd>Language Modeling Head，模型最顶部的输出头（一个线性层）：把 final norm 后的隐藏状态映射到词表空间。</dd></div>
+          <div class="glossary-item"><dt>Hidden State（隐藏状态）</dt><dd>每层输出的向量表示，形状 B×T×d_model；从静态 token 身份逐步变成上下文化的动态表示。</dd></div>
+          <div class="glossary-item"><dt>logits / softmax</dt><dd>logits 是未归一化原始分数（可负、不求和为 1）；softmax 把一行分数变成非负、总和为 1 的概率。</dd></div>
+          <div class="glossary-item"><dt>采样（sampling）</dt><dd>从概率分布选下一个 token 的策略；语言生成开放多解，所以需要采样。随机性来自采样，不是模型“变了”。</dd></div>
+          <div class="glossary-item"><dt>Temperature（温度）</dt><dd>推理超参数：对 logits 除以 T 再 softmax；T&lt;1 尖锐更确定，T&gt;1 平坦更随机，T→0 等价贪心。</dd></div>
+          <div class="glossary-item"><dt>Top-k / Top-p</dt><dd>截断采样：Top-k 固定保留前 k 个候选；Top-p 动态保留累计概率达到 p 的最小集合；都需重新归一化后采样。</dd></div>
+          <div class="glossary-item"><dt>自回归（autoregressive）</dt><dd>根据已有 token 预测下一个、追加后再预测；训练可并行、推理只能串行。</dd></div>
+          <div class="glossary-item"><dt>Prefill / Decode</dt><dd>同一生成循环的两阶段：Prefill 整段并行、建 KV Cache、产第一个 token（TTFT）；Decode 每步 1 token 串行（TPOT）。概念详见第 2 章。</dd></div>
+          <div class="glossary-item"><dt>KV Cache</dt><dd>按层、按 token 缓存的历史 Key/Value；Decode 每步读全部历史 K/V、追加 1 格。详见第 4 章，优化见第 9 章。</dd></div>
+          <div class="glossary-item"><dt>EOS / max_new_tokens / 最大上下文</dt><dd>生成循环三个停止条件：采到结束符 token；达到本次允许的新 token 上限；达到模型一次能处理的最大 token 数（含 prompt）。</dd></div>
+          <div class="glossary-item"><dt>TTFT / TPOT / ITL</dt><dd>Time To First Token 首 token 延迟（受 Prefill 影响）；Time Per Output Token / Inter-Token Latency 每 token 延迟（受 Decode 影响）。</dd></div>
+          <div class="glossary-item"><dt>GQA / MQA / MHA</dt><dd>KV 头共享的三档：MHA 每个 Q 头独立 KV；GQA 分组共享；MQA 全部共享。缓存随 KV 头数缩小。</dd></div>
+          <div class="glossary-item"><dt>MoE</dt><dd>Mixture of Experts，混合专家：多个专家 FFN，Router 为每个 token 选 top-k 专家；参数大、激活计算可控。</dd></div>
+          <div class="glossary-item"><dt>FlashAttention</dt><dd>IO 感知的注意力算子：分块计算、减少显存读写，不落完整的 T×T 分数矩阵。</dd></div>
+          <div class="glossary-item"><dt>[N,C] 打包布局</dt><dd>mini-sglang 把本轮要算的 token 压平成长度为 N 的一维编号序列。每个 token 对应 C 个数，隐藏状态就是 N 行、C 列的矩阵；与概念篇规则布局 [B,T,C] 不要混用。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>本章小结（概念篇 §6.1）：</strong>本章围绕“一个 token 如何进入模型、如何被生成出来”，建立了完整概念链路：前向链路（tokenizer → embedding → 位置编码 → N 层 Block → final norm → LM Head → logits）；Attention 与 Block（Q/K/V、多头、因果遮罩跨 token 通信；MLP 单 token 消化；残差与 Pre-Norm 保稳定）；logits 到文本（softmax → Greedy/Temperature/Top-k/Top-p 采样 → 自回归循环）；Prefill 与 Decode（同一循环两阶段，KV Cache 缓存历史 K/V 免去重复计算）。下一章继续深挖 KV Cache 的优化（第 9 章）。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 原文第 3 章 · 课件第 8 章</span>
+      <span class="footer-links">
+        <a href="chapter-7-request-journey.html">上一章：一个请求的旅程</a>
+        ·
+        <a href="chapter-9-kv-cache-optim.html">下一章：KV Cache 优化</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">本章原文（概念篇）</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">本章原文（代码篇）</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      /* ---------- Generic stepper (prev / next / reset + explanation cards) ---------- */
+      function makeStepper(options) {
+        const steps = $$(options.stepSel, options.root);
+        const prev = $(options.prevId);
+        const next = $(options.nextId);
+        const reset = $(options.resetId);
+        const no = $(options.noId);
+        let opened = 0;
+        function render() {
+          steps.forEach((el, i) => {
+            el.classList.toggle("open", i <= opened);
+            el.classList.toggle("done", i < opened);
+          });
+          if (no) no.textContent = `Step ${opened} · 共 ${steps.length} 步`;
+          if (prev) prev.disabled = opened <= 0;
+          if (next) {
+            next.disabled = opened >= steps.length - 1;
+            next.textContent = opened >= steps.length - 1 ? "已完成 ✓" : "下一步 →";
+          }
+          if (options.onRender) options.onRender(opened);
+        }
+        function open(i) {
+          if (i < 0 || i >= steps.length || i === opened) return;
+          opened = i;
+          render();
+        }
+        if (next) next.addEventListener("click", () => open(Math.min(opened + 1, steps.length - 1)));
+        if (prev) prev.addEventListener("click", () => open(Math.max(opened - 1, 0)));
+        if (reset) reset.addEventListener("click", () => { opened = 0; render(); if (options.onReset) options.onReset(); });
+        render();
+        return { open, get index() { return opened; } };
+      }
+      /* ---------- Minimal Python highlighter ---------- */
+      const KW = new Set(["def", "return", "for", "if", "in", "import", "None", "True", "False", "and", "or", "not", "with", "as", "break", "while", "elif", "else"]);
+      const BI = new Set(["int", "float", "range", "torch", "self"]);
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      function pyHighlight(line) {
+        if (line.trim().startsWith("#")) return `<span class="tk-com">${esc(line)}</span>`;
+        const re = /("""[\s\S]*?"""|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|@[A-Za-z_][\w.]*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g;
+        let out = "", last = 0, m;
+        while ((m = re.exec(line)) !== null) {
+          out += esc(line.slice(last, m.index));
+          const tok = m[0];
+          if (tok.startsWith('"') || tok.startsWith("'")) out += `<span class="tk-str">${esc(tok)}</span>`;
+          else if (tok.startsWith("@")) out += `<span class="tk-dec">${esc(tok)}</span>`;
+          else if (/^\d/.test(tok)) out += `<span class="tk-num">${esc(tok)}</span>`;
+          else if (KW.has(tok)) out += `<span class="tk-kw">${esc(tok)}</span>`;
+          else if (BI.has(tok)) out += `<span class="tk-fn">${esc(tok)}</span>`;
+          else out += esc(tok);
+          last = m.index + tok.length;
+        }
+        out += esc(line.slice(last));
+        return out;
+      }
+      /* ---------- Code walkthrough builder ---------- */
+      function codeWalk(mountId, cfg) {
+        const root = $(mountId);
+        if (!root) return null;
+        const panelId = `${cfg.id}-panel`;
+        const stepsId = `${cfg.id}-steps`;
+        const linesHtml = cfg.lines.map((line, li) => {
+          const step = cfg.map && cfg.map[li] !== undefined ? cfg.map[li] : "none";
+          return `<li class="cp-line" data-step="${step}" data-line="${li}">
+            <span class="ln">${li + 1}</span><span class="cc">${pyHighlight(line) || "&nbsp;"}</span></li>`;
+        }).join("");
+        root.innerHTML = `
+          <div class="code-panel" id="${panelId}">
+            <div class="cp-head"><span class="cp-file">${cfg.file}</span><span class="cp-note">${cfg.note || ""}</span></div>
+            <div class="cp-body"><ol class="cp-lines">${linesHtml}</ol></div>
+          </div>
+          ${cfg.steps ? `
+          <div class="hcbar">
+            <button class="btn" type="button" id="${cfg.id}-prev">← 上一步</button>
+            <button class="btn primary" type="button" id="${cfg.id}-next">下一步 →</button>
+            <button class="btn" type="button" id="${cfg.id}-reset">重新开始</button>
+            <span class="stepno" id="${cfg.id}-no">Step 0 · 共 ${cfg.steps.length} 步</span>
+          </div>
+          <div id="${stepsId}">
+            ${cfg.steps.map((s, si) => `<div class="cpstep" data-step="${si}">
+              <h3>Step ${si} · ${s.title}</h3>
+              <p>${s.body}</p>
+              ${s.saw ? `<p class="saw"><strong>看到了什么：</strong>${s.saw}</p>` : ""}
+            </div>`).join("")}
+          </div>` : ""}`;
+        if (!cfg.steps) return null;
+        const walker = makeStepper({
+          root: $(`#${stepsId}`),
+          stepSel: ".cpstep",
+          prevId: `#${cfg.id}-prev`,
+          nextId: `#${cfg.id}-next`,
+          resetId: `#${cfg.id}-reset`,
+          noId: `#${cfg.id}-no`,
+          onRender: (opened) => {
+            $$(`#${panelId} .cp-line`).forEach((el) => {
+              el.classList.toggle("cl-active", Number(el.dataset.step) === opened);
+            });
+          },
+        });
+        return walker;
+      }
+      /* ============================================================
+         03 · Shape tracker
+         ============================================================ */
+      const TRACK_PRESETS = {
+        demo: {
+          label: "原文复算例（原文代码篇 §5）",
+          C: 32, Hq: 4, Hkv: 2, D: 8, V: 64, L: 2, m: 64,
+          sourceTag: "原文", auxTag: "示意",
+        },
+        qwen3: {
+          label: "Qwen3 级示意（本页构造）",
+          C: 4096, Hq: 32, Hkv: 8, D: 128, V: 151936, L: 36, m: 12288,
+          sourceTag: "示意", auxTag: "示意",
+        },
+      };
+      const trackerPresets = $$("#trackerPresets .chip");
+      const tSlider = $("#tSlider");
+      const stationGrid = $("#stationGrid");
+      const dimCheck = $("#dimCheck");
+      let trackPreset = "demo";
+      function fmtN(n) { return n.toLocaleString("en-US"); }
+      function renderTracker() {
+        const p = TRACK_PRESETS[trackPreset];
+        const T = Number(tSlider.value);
+        const B = 1;
+        const groups = p.Hq / p.Hkv;
+        const gateUp = 2 * p.m;
+        const st = (no, name, inShape, what, outShape, tag, tagCls) => `
+          <div class="station">
+            <span class="st-no">${no}</span>
+            <div>
+              <h3>${name}<span class="st-tag ${tagCls || ""}">${tag}</span></h3>
+              <div class="st-io">${inShape} <span class="arr">→</span> ${outShape}</div>
+              <p class="st-what">${what}</p>
+            </div>
+          </div>`;
+        const arr = (a) => `[${a.join(",")}]`;
+        stationGrid.innerHTML = [
+          st(1, "tokenize（分词）", `文本 ${T} 个字`, "把文本切分成 token，再查词表换成整数 id；只做映射、不参与计算（原文 §2.1： tokenizer 只做映射）", arr([B, T]) + " 个 id", p.sourceTag === "原文" ? "流程原文" : "流程原文", ""),
+          st(2, "embedding 查表", `${arr([B, T])}（整数 id）`, `拿 id 去词表 [V=${fmtN(p.V)}, C=${fmtN(p.C)}] 里按行取向量：第 123 号 id 取第 123 行（原文 §2.1）`, arr([B, T, p.C]), p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
+          st(3, "QKV 投影", arr([B, T, p.C]), `同一输入乘三套权重 W_Q、W_K、W_V；q 拆成 ${p.Hq} 个头、k/v 拆成 ${p.Hkv} 个头，每头 ${p.D} 维（原文例：q [1,4,3,8]、k/v [1,2,3,8]）`, `q ${arr([B, p.Hq, T, p.D])} · k,v ${arr([B, p.Hkv, T, p.D])}`, p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
+          st(4, "多头拆分 + GQA 复制", `q ${arr([B, p.Hq, T, p.D])}`, `维度重排：[B,T,C] → [B,H,T,d]；GQA 把 ${p.Hq} 个 Q 头分成 ${groups} 组共享 KV，复制 k/v ${groups} 倍 → [B,${p.Hq},T,${p.D}]（原文代码篇 §3.3）`, arr([B, p.Hq, T, p.D]), "原文·流程", ""),
+          st(5, "打分 + 因果遮罩 + softmax", `q ${arr([B, p.Hq, T, p.D])} · k ${arr([B, p.Hq, T, p.D])}`, `分数 = q·kᵀ/√d：内维 d=${p.D} 相等；下三角遮罩把未来位置置 −∞（−∞ 经 softmax 变 0，06 节走读）`, arr([B, p.Hq, T, T]) + " 权重", p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
+          st(6, "加权求和 → concat 拼回", `权重 ${arr([B, p.Hq, T, T])} · v ${arr([B, p.Hq, T, p.D])}`, `权重 × V（内维 T=${T} 相等）→ [B,${p.Hq},${T},${p.D}]；H 头×d 维拼回 C，过输出投影 o_proj`, arr([B, T, p.C]), "原文·流程", ""),
+          st(7, "门控 MLP", arr([B, T, p.C]), `gate_up 合并投影到 ${fmtN(gateUp)} = 2×${fmtN(p.m)}；silu(gate)×up → [B,T,${fmtN(p.m)}]；down 投影回 C（原文代码篇 §3.4；m 为该设定的中间维）`, `${arr([B, T, gateUp])} → ${arr([B, T, p.C])}`, p.auxTag, "demo"),
+          st(8, `Block × L=${p.L} 层`, arr([B, T, p.C]), `同样的“Norm → Attention → Norm → MLP”重复 ${p.L} 层；形状不变，信息越来越上下文化（原文 §2.4；L 取该设定的层数）`, arr([B, T, p.C]), p.auxTag, "demo"),
+          st(9, "final norm + 取最后位置", arr([B, T, p.C]), `final norm 统一尺度；推理只取最后一个位置的隐藏状态（hidden state：网络每层输出的向量表示）——预测“读完第 ${T} 个 token 后的下一个”（原文 §2.5、代码篇 §4.1）`, arr([B, p.C]), "原文·流程", ""),
+          st(10, "LM Head → logits", arr([B, p.C]), `乘词表矩阵 [C, V=${fmtN(p.V)}]：内维 C=${fmtN(p.C)} 相等 → 每条请求一行全词表打分；softmax + 采样后成为新 token（原文 §2.5）`, `logits ${arr([B, p.V])}`, p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
+        ].join("");
+        dimCheck.innerHTML =
+          `<strong>内维相等自检（这一套设定）：</strong>` +
+          `embedding [${B},${T},${p.V}]→查表 [${fmtN(p.V)},${fmtN(p.C)}]（等价 one-hot 矩阵乘法，内维 V 相等）✓ · ` +
+          `LM Head [${B},${T},${fmtN(p.C)}]×[${fmtN(p.C)},${fmtN(p.V)}] → [${B},${T},${fmtN(p.V)}]（内维 C 相等）✓ · ` +
+          `分数 [${B},${p.Hq},${T},${p.D}]×[${B},${p.Hq},${p.D},${T}]（内维 d=${p.D}）✓ · ` +
+          `加权 [${B},${p.Hq},${T},${T}]×[${B},${p.Hq},${T},${p.D}]（内维 T=${T}）✓ · ` +
+          `concat ${p.Hq} 头×${p.D} 维 = ${fmtN(p.Hq * p.D)}${p.Hq * p.D === p.C ? ` = C=${fmtN(p.C)} ✓（本设定恰好拆满 C；head_dim 是独立配置，不必须 ${fmtN(p.C)}=H×d，见原文代码篇 §3.3）` : ` ≠ C=${fmtN(p.C)}（head_dim 独立配置，按实际 d 拼回）`}。` +
+          `<br><strong>数字属性：</strong>${p.label}——${trackPreset === "demo" ? "形状取自原文代码篇 §5 的复算例（“原文”），流程顺序与各行出处为原文；“原文·流程”意为流程与形状关系来自原文、本页未新增数字。" : "维度为本页按 Qwen3-8B 级别构造（“示意”），与左边的原文复算例相互独立。"}`;
+        $("#tOut").textContent = String(T);
+      }
+      trackerPresets.forEach((btn) => btn.addEventListener("click", () => {
+        trackPreset = btn.dataset.preset;
+        trackerPresets.forEach((b) => b.classList.toggle("active", b === btn));
+        renderTracker();
+      }));
+      tSlider.addEventListener("input", renderTracker);
+      renderTracker();
+      /* ============================================================
+         05 · Sampling console
+         ============================================================ */
+      const SAMP_LOGITS = [2.1, 1.2, 0.3, -0.5];
+      const SAMP_WORDS = ["猫", "散步", "看书", "失眠"];
+      let sampT = 1;
+      let sampMode = { mode: "none", v: 0 };
+      function softmaxT(logits, T) {
+        const e = logits.map((x) => Math.exp(x / T));
+        const s = e.reduce((a, b) => a + b, 0);
+        return e.map((x) => x / s);
+      }
+      function renderSampler() {
+        const probs = softmaxT(SAMP_LOGITS, sampT);
+        const order = probs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]).map(([, i]) => i);
+        let keepSet = new Set(order);
+        let note = "";
+        if (sampMode.mode === "topk") {
+          keepSet = new Set(order.slice(0, sampMode.v));
+          note = `Top-k：只保留概率最高的前 ${sampMode.v} 个候选（未截断概率和 ${(order.slice(0, sampMode.v).reduce((a, i) => a + probs[i], 0)).toFixed(4)}），重归一化后再采样；被划线的候选直接出局。k=1 即贪心。`;
+        } else if (sampMode.mode === "topp") {
+          keepSet = new Set();
+          let cum = 0;
+          for (const i of order) {
+            keepSet.add(i);
+            cum += probs[i];
+            if (cum >= sampMode.v) break;
+          }
+          note = `Top-p：按概率从高到低累计到 ${sampMode.v} 就停——保留 ${keepSet.size} 个候选、累计 ${(Array.from(keepSet).reduce((a, i) => a + probs[i], 0)).toFixed(4)}。候选数量由分布形状决定：温度越高分布越平，同一 p 下保留的候选越多。`;
+        } else {
+          note = `不截断：按完整分布采样（概率非零的候选都保留）。词表几万到几十万，直接采偶尔会抽到离谱长尾 token——这就是 Top-k / Top-p 要截掉的“长尾噪声”（原文 §3.2.3）。`;
+        }
+        const keptSum = Array.from(keepSet).reduce((a, i) => a + probs[i], 0);
+        $("#sampBars").innerHTML = probs.map((p, i) => {
+          const kept = keepSet.has(i);
+          const renorm = kept ? p / keptSum : 0;
+          const win = kept && i === order[0];
+          const cls = `prob-row${kept ? "" : " cut"}${win ? " win" : ""}`;
+          const pct = kept ? `${(renorm * 100).toFixed(1)}%` : "0%";
+          return `<div class="${cls}" data-p="${kept ? renorm : 0}"><span class="word">${SAMP_WORDS[i]} · z=${SAMP_LOGITS[i]}</span><span class="track"><span style="width:${(renorm * 100).toFixed(1)}%"></span></span><span class="pct">${pct}</span></div>`;
+        }).join("");
+        $("#sampNote").innerHTML = `${note} <strong>数字属性：</strong>四个候选与 logits 为构造示意；概率按公式现算（T=${sampT}）。`;
+        $$("#tempChips .chip").forEach((b) => b.classList.toggle("active", Number(b.dataset.t) === sampT));
+        $$("#cutChips .chip").forEach((b) => b.classList.toggle("active", b.dataset.mode === sampMode.mode && Number(b.dataset.v) === sampMode.v));
+      }
+      $$("#tempChips .chip").forEach((btn) => btn.addEventListener("click", () => {
+        sampT = Number(btn.dataset.t);
+        renderSampler();
+      }));
+      $$("#cutChips .chip").forEach((btn) => btn.addEventListener("click", () => {
+        sampMode = { mode: btn.dataset.mode, v: Number(btn.dataset.v) };
+        renderSampler();
+      }));
+      renderSampler();
+      /* ============================================================
+         06 · Causal mask walkthrough
+         ============================================================ */
+      const MASK_LINES = [
+        "groups = q.shape[1] // k.shape[1]",
+        "k = k.repeat_interleave(groups, dim=1)",
+        "v = v.repeat_interleave(groups, dim=1)",
+        "scores = q @ k.transpose(-1, -2) / q.shape[-1] ** 0.5",
+        "T = q.shape[-2]",
+        "allowed = torch.ones(T, T, dtype=torch.bool, device=q.device).tril()",
+        "scores = scores.masked_fill(~allowed, float(\"-inf\"))",
+        "weights = scores.float().softmax(dim=-1).to(q.dtype)",
+        "attention = weights @ v",
+      ];
+      const MASK_MAP = { 0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 3, 7: 4, 8: 5 };
+      const MASK_STEPS = [
+        {
+          title: "GQA 复制 + 原始分数",
+          body: `前三行把 KV 头按组复制（教学展示用；真实后端不显式复制），第 4 行算出注意力分数 <code>scores = q @ kᵀ / √d</code>：矩阵乘法内维 d 相等，得到每个头的 [T, T] 分数表。右栏显示的是<strong>单头、T=3</strong> 的示意分数。`,
+          saw: "此刻还没有任何遮罩：每个位置都能“看到”未来 token 的分数——训练-推理一致性问题就埋在这里。",
+        },
+        {
+          title: "确定序列长度 T",
+          body: `第 5 行从 q 的倒数第二维取出 T——遮罩表要和分数表同尺寸 [T, T] 才能逐格填充。`,
+        },
+        {
+          title: "tril：生成下三角许可表",
+          body: `第 6 行 <code>torch.ones(T,T).tril()</code>：全 1 矩阵取下三角——<code>allowed[i][j] = (j ≤ i)</code>。右栏切换为许可表：✓ 表示“第 i 个 token 允许看第 j 个”，✗ 表示未来位置。`,
+          saw: "“因果”二字落成一张布尔表：对角线及以下全真，以上全假。",
+        },
+        {
+          title: "masked_fill：未来位置填 −∞",
+          body: `第 7 行把 <code>~allowed</code>（上三角）的分数填成 <code>float("-inf")</code>（负无穷）。右栏：上三角变成 −∞ 格。为什么不用 0？——下一步 softmax 是指数运算，0 分仍会拿到 e⁰=1 的概率份额，而 −∞ 取指数精确为 0。`,
+          saw: "遮罩发生在 softmax <strong>之前</strong>：先在分数层面“判死刑”，再交给指数归一化。",
+        },
+        {
+          title: "softmax：−∞ 精确变成 0",
+          body: `第 8 行对每行做 softmax：e<sup>−∞</sup> = 0，未来位置的概率<strong>精确</strong>清零，行内剩余权重自动重归一化。右栏给出三行权重（行1 [1,0,0]、行2 [0.378,0.622,0]、行3 [0.295,0.219,0.486]）。`,
+          saw: "“不能偷看”从规矩变成算术：第 2 行对位置 3 的权重恰好为 0，而不是近似 0。",
+        },
+        {
+          title: "weights @ v：加权求和",
+          body: `第 9 行注意力输出 = 权重 × V（内维 T 相等）。每个 token 的输出向量只混入了它<strong>能看到</strong>的 token 的信息——第 1 个 token 的输出里永远不含第 2、3 个 token 的任何成分。`,
+          saw: "这就是自回归的结构保证：前缀决定后续，未来不影响过去。",
+        },
+      ];
+      const MASK_MX = [
+        { title: "原始分数 S（示意，未遮罩）", cells: [["1.0", ""], ["0.6", ""], ["0.2", ""], ["0.4", ""], ["0.9", ""], ["0.3", ""], ["0.8", ""], ["0.5", ""], ["1.3", ""]], labels: ["q₁", "q₂", "q₃"], note: "行 = 谁在看，列 = 被看。此刻第 1 行也能拿到未来位置 2、3 的分数——不该发生。" },
+        { title: "许可表 allowed = tril(ones(T,T))", cells: [["✓", "hi"], ["✗", "block"], ["✗", "block"], ["✓", "hi"], ["✓", "hi"], ["✗", "block"], ["✓", "hi"], ["✓", "hi"], ["✓", "hi"]], labels: ["q₁", "q₂", "q₃"], note: "j ≤ i 为真：对角线及以下允许看；上三角是未来。" },
+        { title: "遮罩后 S′（上三角 = −∞）", cells: [["1.0", "hi"], ["−∞", "block"], ["−∞", "block"], ["0.4", ""], ["0.9", "hi"], ["−∞", "block"], ["0.8", ""], ["0.5", ""], ["1.3", "hi"]], labels: ["q₁", "q₂", "q₃"], note: "masked_fill(~allowed, −inf)：只改上三角，可见格数值不变。" },
+        { title: "softmax 后权重 A", cells: [["1.000", "hi"], ["0.000", "neg"], ["0.000", "neg"], ["0.378", ""], ["0.622", "hi"], ["0.000", "neg"], ["0.295", ""], ["0.219", ""], ["0.486", "hi"]], labels: ["q₁", "q₂", "q₃"], note: "每行和为 1；−∞ 的格子权重恰为 0（非近似）。行 3 自己占 0.486，最高。" },
+        { title: "输出 O = A·V（每行一 token）", wide: true, cells: [["= v₁", "hi"], ["= 0.378v₁ + 0.622v₂", ""], ["= 0.295v₁ + 0.219v₂ + 0.486v₃", ""]], labels: ["o₁", "o₂", "o₃"], note: "o₁ 只含 v₁ 的成分——第 1 个 token 的输出与未来无关，自回归成立。" },
+      ];
+      function renderMx(spec) {
+        const perRow = spec.wide ? 1 : 3;
+        let html = `<div class="mini-mx" style="grid-template-columns:56px repeat(${perRow}, minmax(86px, 1fr))">`;
+        html += `<span class="cg-corner"></span><span class="cg-col">位置1</span><span class="cg-col">位置2</span><span class="cg-col">位置3</span>`;
+        for (let r = 0; r < 3; r++) {
+          html += `<span class="rowlab">${spec.labels[r]}</span>`;
+          for (let c = 0; c < perRow; c++) {
+            const cell = spec.wide ? spec.cells[r] : spec.cells[r * perRow + c];
+            html += `<span class="cell ${cell[1]}"${spec.wide ? " style=\"text-align:left; white-space:normal\"" : ""}>${cell[0]}</span>`;
+          }
+        }
+        html += `</div>`;
+        return html;
+      }
+      codeWalk("#mwCode", {
+        id: "mwc",
+        file: "models/utils.py · RopeAttn 内核的教学简化（原文代码篇 §3.3）",
+        note: "非 GPU 后端源码；假定 q、k 已完成 Q/K 归一化与 RoPE",
+        lines: MASK_LINES,
+        map: MASK_MAP,
+        steps: MASK_STEPS.map((s) => ({ title: s.title, body: s.body, saw: s.saw })),
+      });
+      const maskState = { idx: 0 };
+      function renderMaskMx() {
+        const spec = MASK_MX[Math.min(maskState.idx, MASK_MX.length - 1)];
+        $("#mwMx").innerHTML = renderMx(spec);
+        $("#mwMxTitle").textContent = spec.title;
+        $("#mwMxNote").textContent = spec.note;
+      }
+      const maskWalk = makeStepper({
+        root: $("#mwSteps"),
+        stepSel: ".cpstep",
+        prevId: "#mwPrev",
+        nextId: "#mwNext",
+        resetId: "#mwReset",
+        noId: "#mwStepNo",
+        onRender: (opened) => {
+          maskState.idx = opened;
+          renderMaskMx();
+          $$("#mwc-panel .cp-line").forEach((el) => {
+            el.classList.toggle("cl-active", Number(el.dataset.step) === opened);
+          });
+        },
+      });
+      renderMaskMx();
+      /* ============================================================
+         07 · forward code walkthrough
+         ============================================================ */
+      codeWalk("#cwModel", {
+        id: "cm",
+        file: "models/qwen3.py · Qwen3Model.forward（原文代码篇 §3.1）",
+        note: "打包布局：隐藏状态 [N,C]，N=本轮 token 总数",
+        lines: [
+          "x = self.embed_tokens.forward(input_ids)",
+          "residual: torch.Tensor | None = None",
+          "for layer in self.layers.op_list:",
+          "    x, residual = layer.forward(x, residual)",
+          "return self.norm.forward(x, residual)[0]",
+        ],
+        map: { 0: 1, 1: 2, 2: 2, 3: 2, 4: 3 },
+        steps: [
+          {
+            title: "embedding 查表",
+            body: `第 1 行：<code>input_ids</code> 是整数索引，Embedding 把每个索引换成 C 维向量。mini-sglang 打包输入 [N,C]（N 为本轮 token 总数）；概念篇的 [B,T,C] 是规则 batch 布局，两者不要混用。`,
+            saw: "进入模型的第一站与 02 节完全一致：编号 → 向量。",
+          },
+          {
+            title: "逐层循环（L 次 Block）",
+            body: `第 3–4 行：对每一层调用 <code>layer.forward(x, residual)</code>，同时传 x 和 residual——残差相加在层内的 RMSNormFused 里完成（见下一面板），所以这里要把两个量一路传递。`,
+            saw: "N 层 Block 就是这个 for 循环；形状 [N,C] 不变，变的是内容。",
+          },
+          {
+            title: "final norm 收尾",
+            body: `第 5 行：模型末尾的 <code>self.norm</code> 负责最后一层的残差相加 + 归一化，输出稳定到统一尺度的隐藏状态，交给 LM Head（03 面板）。`,
+            saw: "“循环 + 收尾”三行就是一次完整前向的主体；LM Head 不在这个函数里——它在最外层 ForCausalLM 中。",
+          },
+        ],
+      });
+      codeWalk("#cwLayer", {
+        id: "cl",
+        file: "models/qwen3.py · Qwen3DecoderLayer.forward（原文代码篇 §3.2）",
+        note: "一层主干五行；残差相加融合在 Norm 里",
+        lines: [
+          "x, residual = self.input_layernorm.forward(x, residual)",
+          "x = self.self_attn.forward(x)",
+          "x, residual = self.post_attention_layernorm.forward(x, residual)",
+          "x = self.mlp.forward(x)",
+          "return x, residual",
+        ],
+        map: { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5 },
+        steps: [
+          {
+            title: "输入归一化（含上一子层残差）",
+            body: `第 1 行 <code>RMSNormFused</code>：首次调用把原始 x 存为 residual、返回 RMSNorm(x)；数学上是 <code class="math">h = x + Attention(RMSNorm(x))</code> 的前半步。`,
+          },
+          {
+            title: "Attention：跨 token 通信",
+            body: `第 2 行：整个多头注意力（QKV 投影 → RoPE → 后端内核 → o_proj），对应 03、06 节的全部数学。`,
+          },
+          {
+            title: "Attention 输出与残差相加",
+            body: `第 3 行再次调用 RMSNormFused：把第 2 行的 Attention 输出加进 residual、再归一化——<code>x + Attention(RMSNorm(x))</code> 在这一行“隐形”完成。`,
+            saw: "源码没有显式的 x + attention(x)：相加被融合进 Norm 算子（GPU 效率），数学顺序不变。",
+          },
+          {
+            title: "MLP：单 token 消化",
+            body: `第 4 行：门控 MLP 对每个位置独立做非线性变换（下一面板展开），不跨位置。`,
+          },
+          {
+            title: "残差延后传递",
+            body: `第 5 行返回 (x, residual)：MLP 输出与残差的相加<strong>延后到下一层的 input_layernorm</strong>；最后一层则由模型末尾 self.norm 完成（上一面板 Step 3）。`,
+            saw: "五行代码 = “Norm → Attention → Norm → MLP”，残差像接力棒在层间传递。",
+          },
+        ],
+      });
+      codeWalk("#cwAttn", {
+        id: "ca",
+        file: "models/utils.py · RopeAttn.forward（原文代码篇 §3.3）",
+        note: "Qwen3 启用 has_qk_norm=True；Q/K 归一化 + RoPE 在 attn 内部",
+        lines: [
+          "qkv = self.qkv_proj.forward(x)",
+          "o = self.attn.forward(qkv)",
+          "return self.o_proj.forward(o)",
+        ],
+        map: { 0: 1, 1: 2, 2: 3 },
+        steps: [
+          {
+            title: "合并的 QKV 投影",
+            body: `第 1 行：一个线性层同时产出 Q、K、V（三套权重合并成一个大矩阵），省一次内核调度。`,
+          },
+          {
+            title: "注意力内核",
+            body: `第 2 行进入 <code>AttentionLayer.forward</code>：按 Q、K、V 拆开；Q/K 沿每头最后一维做 RMSNorm，再按 token 位置应用 RoPE（V 不做 RoPE），最后交给 Attention 后端。`,
+          },
+          {
+            title: "输出投影",
+            body: `第 3 行 <code>o_proj</code> 把所有 Q 头的结果映射回 C 维——多头 concat 拼回 [N,C] 的落点。`,
+          },
+        ],
+      });
+      codeWalk("#cwMlp", {
+        id: "cp",
+        file: "models/utils.py · GatedMLP.forward（原文代码篇 §3.4）",
+        note: "SiLU 门控；MLP 逐 token 变换，跨 token 交给 Attention",
+        lines: [
+          "gate_up = self.gate_up_proj.forward(x)",
+          "y = self.act_fn(gate_up)",
+          "return self.down_proj.forward(y)",
+        ],
+        map: { 0: 1, 1: 2, 2: 3 },
+        steps: [
+          {
+            title: "合并投影：gate 与 up 一起出",
+            body: `第 1 行：一个矩阵乘法同时算出 gate、up 两份（各 m 维，合起来 2m），与 QKV 合并投影同理。`,
+          },
+          {
+            title: "门控激活",
+            body: `第 2 行：<code>act_fn</code> 计算 <code class="math">silu(gate) × up</code>——gate 当“阀门”逐元素调制 up 的内容，让网络自己学哪些特征该放行。`,
+          },
+          {
+            title: "down 投影回 C",
+            body: `第 3 行：[N, m] → [N, C]，回到隐藏维度。形状进出都是 C，中间在 m 维“展开消化”。`,
+          },
+        ],
+      });
+      codeWalk("#cwHead", {
+        id: "ch",
+        file: "models/qwen3.py · Qwen3ForCausalLM.forward（原文代码篇 §4.1）",
+        note: "ParallelLMHead.forward 内部：先 get_last_indices 选每条请求最后一个位置，再做词表投影",
+        lines: [
+          "output = self.model.forward(get_global_ctx().batch.input_ids)",
+          "logits = self.lm_head.forward(output)",
+          "return logits",
+        ],
+        map: { 0: 1, 1: 2, 2: 2 },
+        steps: [
+          {
+            title: "跑完整模型",
+            body: `第 1 行：input_ids 经 embedding → L 层 Block → final norm，得到隐藏状态。`,
+          },
+          {
+            title: "LM Head：只投影最后位置",
+            body: `第 2–3 行：<code>ParallelLMHead.forward</code> 在 prefill 时先用 <code>get_last_indices</code> 选出<strong>每条请求最后一个位置</strong>的隐藏状态，再做词表投影——供采样的是每条请求一行 logits，而非全部 [B,T,V] 行（原文代码篇 §4.1：输入 [1,2,3]，只有位置 2 的 logits 预测“读完 3 后的下一个 token”）。`,
+            saw: "这一步省掉的词表投影相当可观：词表 V 数万到十几万，逐位置投影是纯浪费。",
+          },
+        ],
+      });
+      /* ============================================================
+         08 · Generation loop animation
+         ============================================================ */
+      const GL = {
+        prompt: ["I", "love", "AI"],
+        gens: ["very", "much", "<eos>"],
+      };
+      const GL_SCENES = [
+        {
+          input: "—", kv: 0, action: "准备",
+          caption: "<strong>幕 1 · 开局</strong>：请求带着 prompt “I love AI”（3 个 token）抵达引擎。此刻 KV Cache 还是空的，一个新 token 都没生成。",
+          lane: { gen: 0, cursor: -1 },
+        },
+        {
+          input: "I love AI（3 个）", kv: 3, action: "Prefill · 一次前向",
+          caption: "<strong>幕 2 · Prefill</strong>：整段 prompt 一次性并行前向（循环外的“第一次”）。每一层为 3 个 token 算出 K/V 并<strong>写入缓存</strong>（6 格 = 3 token × K/V 各一）；取最后一个位置的隐藏状态 → LM Head → logits → 采样出第一个新 token “very”（示意）。TTFT（首 token 延迟）主要花在这一幕。",
+          lane: { gen: 1, cursor: 0 },
+        },
+        {
+          input: "very", kv: 4, action: "Decode 步 1 · 读历史 + 追加",
+          caption: "<strong>幕 3 · Decode 步 1</strong>：只把 “very” 的 id 送回模型（循环体的“之后每次”）。每层：<strong>读</strong>缓存里全部 3 份历史 K/V 做注意力，<strong>写</strong>当前 token 的新 K/V 各 1 格（缓存 3→4 格）；LM Head + 采样出 “much”（示意）。历史 KV 没有被重算——省下的正是这笔。",
+          lane: { gen: 2, cursor: 1 },
+        },
+        {
+          input: "much", kv: 5, action: "Decode 步 2 · 读历史 + 追加",
+          caption: "<strong>幕 4 · Decode 步 2</strong>：同一循环再来一次：读 4 份历史 K/V、追加 1 格（4→5 格）、采样出 <code>&lt;eos&gt;</code>。每步读的量随长度线性增长——这就是 Decode 瓶颈在显存带宽的原因。",
+          lane: { gen: 3, cursor: 2 },
+        },
+        {
+          input: "—", kv: 5, action: "检查停止条件",
+          caption: "<strong>幕 5 · 停止判定</strong>：本步采到 <code>&lt;eos&gt;</code>（End of Sequence，结束符）→ 命中停止条件之一。三选一：① 采到 EOS；② 达到 max_new_tokens（本次允许的新 token 上限）；③ 达到模型最大上下文长度（含 prompt 与已生成）。调度器还支持自定义停止字符串、外部中断等。",
+          lane: { gen: 3, cursor: -1 },
+        },
+        {
+          input: "—", kv: 5, action: "结束",
+          caption: "<strong>幕 6 · 收尾</strong>：输出 “very much”（EOS 本身不计入文本；缓存交还或按前缀缓存策略保留——第 4 章 05 节的生命周期）。回想一下：这 5 格 KV 里，只有第 4、5 格是 Decode 阶段写的，前 3 格是 Prefill 的遗产。",
+          lane: { gen: 3, cursor: -1 },
+        },
+      ];
+      function renderGlLane(scene) {
+        const lane = $("#glLane");
+        let html = "";
+        GL.prompt.forEach((t, i) => {
+          html += `<span class="gl-token">${t}</span>`;
+        });
+        for (let i = 0; i < scene.lane.gen; i++) {
+          const t = GL.gens[i];
+          html += `<span class="gl-token ${t === "<eos>" ? "eos" : "gen"}">${t === "<eos>" ? "&lt;eos&gt;" : t}</span>`;
+        }
+        lane.innerHTML = html;
+      }
+      function renderGlGrid(kv) {
+        const grid = $("#glGrid");
+        let html = `<span class="cg-corner"></span>` + GL.prompt.map((t, i) => `<span class="cg-col">位置${i + 1} “${t}”</span>`).join("");
+        html += GL.gens.map((t, i) => `<span class="cg-col">位置${i + 4} ${t === "<eos>" ? "&lt;eos&gt;" : `“${t}”`}</span>`).join("");
+        for (const kind of ["k", "v"]) {
+          html += `<span class="cg-label">${kind.toUpperCase()} 缓存</span>`;
+          for (let i = 0; i < 6; i++) {
+            const filled = i < kv;
+            html += `<span class="cg-cell ${kind}${filled ? " filled" : ""}">${filled ? (kind + "₍" + (i + 1) + "₎") : "—"}<small>${filled ? "第" + (i + 1) + "token" : "待写入"}</small></span>`;
+          }
+        }
+        grid.innerHTML = html;
+      }
+      function renderGl() {
+        const scene = GL_SCENES[glIdx];
+        renderGlLane(scene);
+        renderGlGrid(scene.kv);
+        $("#glInput").textContent = scene.input;
+        $("#glKv").textContent = `${scene.kv} 格`;
+        $("#glAction").textContent = scene.action;
+        $("#glCaption").firstElementChild.innerHTML = scene.caption;
+        $("#glStepNo").textContent = `第 ${glIdx + 1} / ${GL_SCENES.length} 幕`;
+        $("#glNext").disabled = glIdx >= GL_SCENES.length - 1;
+        $("#glNext").textContent = glIdx >= GL_SCENES.length - 1 ? "已演完 ✓" : "下一步 →";
+        $("#glPrev").disabled = glIdx <= 0;
+      }
+      let glIdx = 0;
+      $("#glNext").addEventListener("click", () => { glIdx = Math.min(glIdx + 1, GL_SCENES.length - 1); renderGl(); });
+      $("#glPrev").addEventListener("click", () => { glIdx = Math.max(glIdx - 1, 0); renderGl(); });
+      $("#glReset").addEventListener("click", () => { glIdx = 0; renderGl(); });
+      renderGl();
+      /* ============================================================
+         08 · generate() code walkthrough
+         ============================================================ */
+      codeWalk("#cwGen", {
+        id: "cg",
+        file: "教学简化 · 单请求、无 KV Cache 的 generate（原文代码篇 §4.2）",
+        note: "forward_all(tokens) 返回 [1,T,V] logits；非 mini-sglang 同名 API",
+        lines: [
+          "@torch.inference_mode()",
+          "def generate(forward_all, tokens, max_new_tokens, eos_id=None):",
+          "    output = []",
+          "    for _ in range(max_new_tokens):",
+          "        logits = forward_all(tokens)[0, -1]",
+          "        token = int(logits.argmax())",
+          "        output.append(token)",
+          "        tokens = torch.cat((tokens, tokens.new_tensor([[token]])), dim=1)",
+          "        if token == eos_id:",
+          "            break",
+          "    return output",
+        ],
+        map: { 0: 1, 1: 1, 2: 2, 3: 2, 4: 3, 5: 4, 6: 4, 7: 5, 8: 6, 9: 6, 10: 7 },
+        steps: [
+          {
+            title: "关掉梯度：推理模式",
+            body: `第 1–2 行：<code>@torch.inference_mode()</code> 关闭梯度相关记录（推理不需要反向传播）；原文特别区分——<code>eval()</code> 控制模型层的推理行为（如 Dropout），<code>inference_mode()</code> 关闭梯度记录，两者作用不同。`,
+          },
+          {
+            title: "循环上限：max_new_tokens",
+            body: `第 3–4 行：<code>output</code> 只存<strong>新增</strong> token；<code>range(max_new_tokens)</code> 是硬上限之一（本例假设 ≥0，为 0 时不调用模型）。`,
+          },
+          {
+            title: "只取最后一个位置的 logits",
+            body: `第 5 行：<code>forward_all(tokens)[0, -1]</code>——前向返回全部 [1,T,V]，但只取 <code>[0, -1]</code>：第 1 条请求、最后一个位置。对应引擎里 ParallelLMHead 的“最后位置”选择（07 节 ③）。`,
+            saw: "这一行就是“prefill/decode 只看最后一行”在代码里的样子。",
+          },
+          {
+            title: "贪心选择",
+            body: `第 6–7 行：<code>logits.argmax()</code> 直接取分数最大的 token（贪心；教学简化没做温度/Top-k/Top-p），追加进 output。`,
+          },
+          {
+            title: "把新 token 拼回前缀",
+            body: `第 8 行：<code>torch.cat</code> 把 [1,1] 的新 token 拼到 <code>tokens</code> 尾部——序列从 [1,T] 长到 [1,T+1]，下一轮整体重新前向。`,
+            saw: "这就是“自回归”的追加动作；也暴露了无缓存版的代价：整段前缀每轮都重算。",
+          },
+          {
+            title: "停止条件：EOS",
+            body: `第 9–10 行：采到 <code>eos_id</code> 就 <code>break</code>——三个停止条件之一；其余两个（max_new_tokens 由 range 保证、最大上下文长度）在真实引擎里由调度器检查。`,
+          },
+          {
+            title: "返回新增 token",
+            body: `第 11 行：函数返回<strong>新增</strong> token 列表（EOS 本身计入结果，由调用方决定是否展示）。真实实现把循环分散在调度器与引擎中：Engine.forward_batch 算 logits 后调用 Sampler.sample（下一面板）。`,
+          },
+        ],
+      });
+      codeWalk("#cwSampler", {
+        id: "cs",
+        file: "engine/sample.py · Sampler.sample（原文代码篇 §4.3，节选）",
+        note: "profiling 上下文省略；保留两条选择路径",
+        lines: [
+          "if args.temperatures is None:",
+          "    return torch.argmax(logits, dim=-1)",
+          "return sample_impl(logits.float(), args.temperatures, args.top_k, args.top_p)",
+        ],
+        map: { 0: 1, 1: 1, 2: 2 },
+        steps: [
+          {
+            title: "全贪心路径",
+            body: `第 1–2 行：没给温度（temperatures 为 None）时直接 <code>argmax</code>——确定性输出，等价 top-k=1 或 T→0（05 节表）。`,
+          },
+          {
+            title: "温度 + Top-k/Top-p 路径",
+            body: `第 3 行：其余情况进入 <code>sample_impl</code>，带上温度、top_k、top_p——05 节采样台调的三个旋钮就是这里的参数。注意 <code>logits.float()</code>：半精度 logits 先升到 fp32 再做数值敏感的 softmax。`,
+            saw: "采样只负责选 token；输出长度与 EOS 的处理在调度器（上一面板 Step 6 提到的分工）。",
+          },
+        ],
+      });
+      /* ============================================================
+         09 · Quiz
+         ============================================================ */
+      const quizData = [
+        {
+          q: "tokenizer 和 embedding 的分工是？",
+          options: [
+            "两者都是查表，可互换",
+            "tokenizer 只做映射：文字切分成 token 并换成整数 id；embedding 拿 id 去查找表按行取向量",
+            "tokenizer 把文字变成向量，embedding 把向量变成 id",
+            "embedding 负责分词，tokenizer 负责查表"
+          ],
+          answer: 1,
+          explain: "原文 §2.1：tokenizer 只做映射、不理解语义、不参与计算；embedding 是 [词表大小, C] 的查找表，id=123 就取第 123 行。模型内部从查表那刻起只处理向量。",
+        },
+        {
+          q: "Q/K/V 三个向量的分工，哪个说法对？",
+          options: [
+            "Q 是“我在找什么”，K 是“我有什么（身份标签）”，V 是“我实际传递什么（内容）”",
+            "Q 存内容、K 存位置、V 存身份",
+            "三者数学上等价，只是名字不同",
+            "Q 和 K 用于 MLP，V 用于 Attention"
+          ],
+          answer: 0,
+          explain: "原文 §2.3：同一个输入经三套权重投影到三个空间——Q“找什么”、K“是什么”、V“传什么”；Attention 用 Q·K 打分、按分数加权 V。",
+        },
+        {
+          q: "原文 §5 复算例（B=1, T=3, C=32, H_q=4, H_kv=2, d=8）中，多头拆分后 q 的形状是？",
+          options: [
+            "[1, 4, 3, 8]",
+            "[1, 3, 4, 8]",
+            "[4, 1, 3, 8]",
+            "[1, 3, 32]"
+          ],
+          answer: 0,
+          explain: "拆分是维度重排：[B, T, C] → [B, H_q, T, d] = [1, 4, 3, 8]；k、v 为 [1, 2, 3, 8]（KV 头数 H_kv=2）。原文代码篇 §5 表可直接对照。",
+        },
+        {
+          q: "因果遮罩（causal mask）为什么把未来位置填 −∞，而不是 0？",
+          options: [
+            "−∞ 更节省显存",
+            "0 不行：softmax 是指数运算，0 分仍会拿到 e⁰=1 的概率份额；−∞ 取指数精确为 0",
+            "0 会溢出，−∞ 不会",
+            "没有区别，只是习惯"
+          ],
+          answer: 1,
+          explain: "06 节走读：masked_fill 在 softmax 之前进行；e^(−∞)=0 使未来位置概率精确清零、行内其余权重自动重归一化。填 0 会留下 1 的“指数份额”污染分布。",
+        },
+        {
+          q: "关于 logits，下列哪句正确？",
+          options: [
+            "logits 是概率，非负且总和为 1",
+            "logits 是未归一化原始分数：可为负、总和不为 1；经 softmax 才变概率",
+            "logits 只在训练时产生",
+            "logits 的长度等于隐藏维度 C"
+          ],
+          answer: 1,
+          explain: "原文 §2.5：logits 是 LM Head 输出的未归一化分数，长度为词表大小 V；softmax 后才表示“下一个 token 是各候选词的概率”。推理时只取最后一个位置。",
+        },
+        {
+          q: "温度 T<1 对采样分布的影响是？",
+          options: [
+            "分布变平坦，更随机",
+            "放大 logits 差异，分布更尖锐、更确定",
+            "不改变分布，只改变词表",
+            "等价于 Top-p 截断"
+          ],
+          answer: 1,
+          explain: "原文 §3.2.2：温度在 softmax 前对 logits 缩放；T<1 放大差异更尖锐，T>1 抹平差异更平坦，T→0 退化为贪心。",
+        },
+        {
+          q: "Top-k 与 Top-p 的关键区别是？",
+          options: [
+            "Top-p 固定候选数量，Top-k 按累计概率",
+            "Top-k 固定保留前 k 个候选；Top-p 动态保留累计概率达到 p 的最小集合——候选数量由分布形状决定",
+            "两者完全等价",
+            "Top-k 用于训练，Top-p 用于推理"
+          ],
+          answer: 1,
+          explain: "原文 §3.2.3：两者都截断长尾、重归一化后采样；k 是固定数量，p 是固定累计概率——分布尖锐时 Top-p 候选少、平坦时候选多。",
+        },
+        {
+          q: "Prefill 与 Decode 的瓶颈差异，正确的是？",
+          options: [
+            "两者都是计算密集",
+            "Prefill 计算密集（整段并行、矩阵乘法大），Decode 显存带宽密集（每步 1 token 却要频繁读权重与历史 KV）",
+            "Prefill 带宽密集，Decode 计算密集",
+            "两者都与瓶颈无关"
+          ],
+          answer: 1,
+          explain: "原文 §4.3：Prefill 输入整段提示词、可高度并行，像训练前向，瓶颈在 GPU 算力；Decode 每步计算量小但必须频繁访问显存读权重与历史 KV，瓶颈在数据搬运。",
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .handcalc, .tracker, .maskwalk, .genloop, .table-wrap, .multi-flow, .pipeline, .formula-card, .code-panel, .quiz-list, .takeaway, figure.course-fig");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .handcalc, .tracker, .maskwalk, .genloop, .code-panel");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

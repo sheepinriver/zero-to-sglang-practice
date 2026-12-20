@@ -1,0 +1,2093 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 14 章 多进程与张量并行 · 互动精讲</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .inline-link { color: var(--accent-deep); }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .logic-note {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .logic-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .logic-note p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--accent-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Takeaway / one-liner ---------- */
+    .takeaway {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+      font-size: .96rem;
+    }
+    .takeaway::before {
+      content: "本节带走一句话";
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .1em;
+    }
+    .takeaway strong { color: var(--accent-deep); }
+    .takeaway-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .takeaway-row span {
+      padding: 8px 13px; border: 1px solid #d4d7db; border-radius: 999px;
+      background: #fff; color: #5d6570; font-size: .84rem;
+    }
+    /* ---------- Shared blocks ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .qa-card p + p { margin-top: 8px; }
+    .component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .component-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .component-card .tag {
+      display: inline-block; margin-bottom: 9px; border-radius: 999px;
+      padding: 4px 10px; background: #e4e6e8; color: #55585d;
+      font-family: var(--mono); font-size: .72rem;
+    }
+    .component-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.2rem; }
+    .component-card p { margin: 0 0 9px; color: #5e6671; font-size: .9rem; }
+    .component-card p:last-child { margin-bottom: 0; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .mini-list { margin: 10px 0 0; padding-left: 18px; color: #5e6671; font-size: .88rem; }
+    .mini-list li + li { margin-top: 5px; }
+    .mini-list strong { color: var(--ink); }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px; padding: 16px;
+      border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px; padding: 11px 13px; border-radius: 12px;
+      background: #fff; border: 1px solid #d9dbde;
+      font-size: .82rem; line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .timeline { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .timeline li {
+      display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .timeline li:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(17,18,22,.06); }
+    .timeline .year { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; font-size: .85rem; }
+    .timeline p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .timeline p strong { color: var(--ink); }
+    /* ---------- Table / formula ---------- */
+    .table-wrap {
+      overflow-x: auto; max-width: 100%;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    table { width: 100%; min-width: 660px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px; text-align: left;
+      border-bottom: 1px solid #e1e3e6; font-size: .88rem;
+    }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px;
+      border-radius: 999px; background: #edeff1; color: var(--accent-deep);
+      font-size: .72rem; vertical-align: middle;
+    }
+    .formula-details {
+      margin-top: 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; padding: 0 16px;
+    }
+    .formula-details summary { cursor: pointer; padding: 13px 0; color: #444b56; font-weight: 600; font-size: .9rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details > :last-child { margin-bottom: 14px; }
+    .formula-mini {
+      margin: 10px 0; padding: 11px 13px; border-radius: 10px;
+      background: #f3f4f5; border: 1px solid #d9dbdf;
+      font-family: var(--mono); font-size: .78rem; color: #525a64;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .formula-inline {
+      font-family: var(--mono);
+      background: #f1f2f4; border: 1px solid #dde0e5;
+      border-radius: 6px; padding: 1px 5px;
+      font-size: .85em; color: #4d5561;
+    }
+    .formula-symbols {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px; margin: 10px 0 14px;
+      color: #646c78; font-size: .82rem;
+    }
+    .formula-symbols b { color: #404853; }
+    /* ---------- Controls / badges / sliders ---------- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .kpi { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .kpi .kpi-top { color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
+    .kpi .kpi-value { display: block; margin: 6px 0 4px; color: var(--ink); font-family: var(--mono); font-size: 1.16rem; font-weight: 700; }
+    .kpi .kpi-hint { display: block; color: #6e7580; font-size: .8rem; line-height: 1.55; }
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d8dce2; border-radius: 999px;
+      padding: 5px 10px; background: #fff;
+      color: #5e6671; font-size: .78rem;
+    }
+    .badge.accent { border-color: #c5d1df; background: #eef2f6; color: var(--accent-deep); }
+    .badge.ok { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .badge.warm { border-color: #d9d3c8; background: #f5f3ee; color: #6b6254; }
+    .btn {
+      border: 1px solid #d4d9e0; border-radius: 999px;
+      background: #fff; color: #3f4753;
+      padding: 9px 15px; cursor: pointer; font-size: .86rem;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .22);
+    }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .slider-row { margin: 16px 0 0; }
+    .slider-row label {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: #48505c; font-size: .86rem; margin-bottom: 7px;
+    }
+    .slider-row output { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .preset {
+      border: 1px solid #d6dae0; border-radius: 999px; background: #fafafa;
+      padding: 6px 10px; color: #59616d; font-size: .76rem; cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .preset:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .tab-btn {
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      color: #4e5664; padding: 9px 16px; cursor: pointer; font-size: .88rem;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .mode-panel { display: none; }
+    .mode-panel.active { display: block; animation: fadeUp .25s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .mode-text { color: #5c5f64; font-size: .86rem; }
+    .interact-guide {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px;
+    }
+    .interact-guide span {
+      border: 1px dashed #c3cad4; border-radius: 999px;
+      padding: 5px 12px; background: #fbfcfd;
+      color: #4d5a6c; font-size: .8rem;
+    }
+    .interact-guide b { color: var(--accent-deep); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid #ccd0d5; border-radius: 999px; background: #fff;
+      padding: 7px 14px; font-size: .86rem; cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    /* ---------- Figures ---------- */
+    figure.plate {
+      margin: 24px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    figure.plate img {
+      display: block; width: 100%; max-width: 860px; height: auto;
+      margin: 0 auto; border-radius: 12px; background: #f3f4f5;
+    }
+    figure.plate figcaption {
+      margin-top: 12px; color: var(--muted); font-size: .82rem; line-height: 1.65;
+    }
+    figure.plate figcaption b { color: #4c525b; }
+    figure.plate figcaption a { color: var(--accent-deep); }
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: var(--muted); font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-src { font-family: var(--mono); }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; transition: background .25s ease, color .25s ease; }
+    .code-panel .cl.hl { background: rgba(143, 168, 195, .24); box-shadow: inset 3px 0 0 #9fb8cf; color: #fff; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+    /* ---------- 01 · TP cost ---------- */
+    .tp-cost { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
+    .tp-cost .chip-row { margin: 12px 0 4px; }
+    .cost-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .cost-cell { padding: 12px; border: 1px solid #e0e3e8; border-radius: 12px; background: #fff; }
+    .cost-cell .v { display: block; font-family: var(--mono); font-weight: 700; font-size: .95rem; color: var(--ink); overflow-wrap: anywhere; }
+    .cost-cell .l { display: block; margin-top: 4px; color: #7c838e; font-size: .74rem; line-height: 1.5; }
+    .cost-verdict { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f3f6f9; border: 1px solid #d8e0e8; font-size: .84rem; color: #444e5a; }
+    .cost-verdict strong { color: var(--ink); }
+    /* ---------- 02 · division toggle ---------- */
+    .div-panels { margin-top: 14px; }
+    .div-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .div-card h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.12rem; }
+    .pain-list, .gain-list { margin: 0; padding-left: 1.15em; color: #5e6671; font-size: .9rem; }
+    .pain-list li + li, .gain-list li + li { margin-top: 8px; }
+    .pain-list strong { color: #7a4a42; }
+    .gain-list strong { color: var(--accent-deep); }
+    /* ---------- 03 · all-reduce / all-gather demo ---------- */
+    .ar-demo { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
+    .ar-lane { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0 6px; }
+    .ar-card {
+      padding: 12px 10px; text-align: center; border-radius: 14px;
+      border: 1px solid #cfd5dc; background: #fff;
+      transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
+    }
+    .ar-card .who { font-family: var(--mono); font-size: .68rem; color: #7b838e; letter-spacing: .06em; }
+    .ar-card .val { display: block; margin-top: 4px; font-family: var(--mono); font-size: 1.18rem; font-weight: 700; color: var(--accent-deep); }
+    .ar-card .got { display: block; margin-top: 6px; font-family: var(--mono); font-size: .7rem; color: #9aa1ab; line-height: 1.5; min-height: 1.5em; }
+    .ar-card.swap { border-color: #b9c7d6; background: #eef2f6; }
+    .ar-card.done { border-color: var(--accent); background: linear-gradient(135deg, #eef2f6, #e5ebf2); box-shadow: 0 8px 18px rgba(77, 99, 124, .14); }
+    .ar-card.done .val { color: var(--ink); }
+    .ar-merge {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 1px solid #e0e3e8;
+      font-family: var(--mono); font-size: .8rem; color: #525a64;
+      min-height: 2.4em; overflow-x: auto; white-space: nowrap;
+    }
+    .ar-status { color: var(--muted); font-size: .84rem; margin-top: 8px; }
+    /* ---------- 03/04 · rank chips ---------- */
+    .rank-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 2px; }
+    .rank-chips i {
+      font-style: normal; font-family: var(--mono); font-size: .66rem;
+      padding: 3px 7px; border-radius: 7px; color: #8a919c;
+      border: 1px solid #d9dde2; background: #fff;
+      transition: background .25s ease, color .25s ease, border-color .25s ease;
+    }
+    .rank-chips i.on {
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      border-color: transparent; color: #fff;
+    }
+    /* ---------- 03 · forward comm timeline ---------- */
+    .fwd { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f5f6f7; }
+    .fwd-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+    .fwd-steps li {
+      display: flex; align-items: baseline; gap: 10px;
+      padding: 9px 12px; border-radius: 11px; border: 1px solid #e0e3e8; background: #fff;
+      color: #5e6671; font-size: .86rem;
+      transition: border-color .25s ease, box-shadow .25s ease, color .25s ease;
+    }
+    .fwd-steps li .stepno { font-family: var(--mono); font-size: .72rem; color: #9aa1ab; flex: 0 0 auto; }
+    .fwd-steps li .tagc {
+      flex: 0 0 auto; font-family: var(--mono); font-size: .66rem;
+      padding: 1px 7px; border-radius: 999px; border: 1px solid #d5dbdf; color: #8a919c; background: #fafafa;
+    }
+    .fwd-steps li .tagc.hot { border-color: transparent; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; }
+    .fwd-steps li.current { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 99, 124, .1); color: var(--ink); }
+    .fwd-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .fwd-count { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); font-weight: 700; }
+    .fwd-note { color: var(--muted); font-size: .82rem; margin-top: 8px; }
+    /* ---------- 04 · TP split demo ---------- */
+    .tp-demo { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
+    .tp-ranks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .tp-rank { padding: 14px; border: 1px solid #d9dde2; border-radius: 14px; background: #fff; min-width: 0; }
+    .tp-rank h3 { margin: 0 0 6px; font-size: .9rem; font-family: var(--mono); color: var(--accent-deep); }
+    .tp-rank p { margin: 4px 0 0; color: #5e6671; font-size: .82rem; }
+    .tp-rank .shape { font-family: var(--mono); font-size: .72rem; color: #8a919c; }
+    .mx-wrap { overflow-x: auto; padding-bottom: 2px; }
+    .mini-mx { display: inline-grid; gap: 5px; margin: 4px 0; font-family: var(--mono); font-size: .78rem; }
+    .mini-mx .cell { min-width: 40px; padding: 5px 7px; text-align: center; border-radius: 8px; background: #fafafa; border: 1px solid #d9dde2; color: #2c333c; }
+    .mini-mx .cell.c0 { background: #eef2f6; border-color: #b9c7d6; }
+    .mini-mx .cell.c1 { background: #f6f1ea; border-color: #d9c9b2; }
+    .tp-merge {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: #fff; border: 1px dashed #b9c7d6;
+      font-size: .88rem; color: #47526a;
+    }
+    .tp-merge b { font-family: var(--mono); color: var(--accent-deep); }
+    .tp-merge.pulse { animation: mergePulse 1.1s ease both; }
+    @keyframes mergePulse { 0% { box-shadow: 0 0 0 0 rgba(77, 99, 124, .28); } 100% { box-shadow: 0 0 0 12px rgba(77, 99, 124, 0); } }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%; text-align: left;
+      border: 1px solid #d0d3d8; border-radius: 11px; background: #fff;
+      padding: 10px 12px; cursor: pointer; font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; color: #5e6671; font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0; border-radius: 999px; background: #fff;
+      padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answer-key ol { margin: 10px 0 0; padding-left: 1.2em; color: #525a64; font-size: .88rem; }
+    .answer-key li { margin: 8px 0; }
+    .answer-key ol ol { margin-top: 4px; font-size: .84rem; color: #67707b; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px; margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px; border-radius: 12px; background: #f5f6f7;
+      border: 1px solid #e0e2e4; font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: var(--muted); font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    /* ---------- Design layer ---------- */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; text-decoration: none; cursor: pointer; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
+    .hc-key {
+      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
+      text-transform: uppercase;
+    }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 22px; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
+    }
+    .hc-row-gpu .hc-block {
+      animation: hcPrefillPulse 4.2s ease-in-out infinite;
+    }
+    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 74px; line-height: 1.5; }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .68rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .qa-card, .component-card, .concept-card, .kpi, .cost-cell, .div-card, .ar-card,
+    .ar-demo, .fwd, .tp-demo, .tp-cost, .tp-rank, figure.plate, figure.course-fig, .code-panel {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (max-width: 860px) {
+      .qa-grid, .component-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .tp-ranks { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .cost-grid { grid-template-columns: 1fr; }
+      .ar-lane { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toc .wrap { padding: 9px 0; }
+      .formula-symbols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .timeline li { grid-template-columns: 62px minmax(0, 1fr); }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
+    }
+
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 14 章互动精讲（上游第 9 章）</div>
+        <h1>多进程与张量并行，<br><span>把一个模型摊到多张卡上跑</span></h1>
+        <p class="lead">
+          前面每一章都在单卡里打转：请求旅程、前向与生成、KV Cache、连续批处理、分页缓存、RadixAttention。
+          当模型大到一张卡装不下，或装得下但并发一上来就 OOM（Out Of Memory，显存耗尽）时，就要多卡协同。
+          本章回答两件事：<strong>进程怎么分工</strong>（Multi-process，多进程），<strong>权重怎么切开再合上</strong>（TP = Tensor Parallelism，张量并行）。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#why">为什么多卡</a>
+          <a class="hero-tag" href="#division">分工</a>
+          <a class="hero-tag" href="#comm">通信</a>
+          <a class="hero-tag" href="#split">切分</a>
+          <a class="hero-tag" href="#launch">启动到运行</a>
+          <a class="hero-tag" href="#map">对照 SGLang</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">minisgl · 多进程与 TP 视图</span>
+          </span>
+          <span class="hc-live"><i></i>启动中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">进程</span>
+            <div class="hc-blocks">
+              <span class="hc-block">API Server</span><span class="hc-block">Tokenizer</span>
+              <span class="hc-block">Scheduler × rank</span><span class="hc-block">Detokenizer</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">通道</span>
+            <div class="hc-blocks">
+              <span class="hc-block">ZMQ · 消息内容</span><span class="hc-block">Gloo · 条数同步</span><span class="hc-block">NCCL · GPU 张量</span>
+            </div>
+          </div>
+          <div class="hc-lane hc-row-gpu">
+            <span class="hc-key">每层前向</span>
+            <div class="hc-blocks">
+              <span class="hc-block">qkv_proj · 列并行</span><span class="hc-block">o_proj · All-Reduce</span><span class="hc-block">down_proj · All-Reduce</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">末端</span>
+            <div class="hc-blocks">
+              <span class="hc-block">LM Head · All-Gather 拼完整 logits</span>
+            </div>
+          </div>
+        </div>
+        <div class="hc-foot">
+          <span><strong>64GB</strong> 权重（原文推算）</span>
+          <span><strong>TP=8</strong> ≈ 8GB/卡（示意）</span>
+        </div>
+        <p class="hc-takeaway">本章的主线：Multi-process 负责进程组织与调度协调，TP 负责把同一层的权重与计算拆开并行执行，再靠集合通信把结果合上。</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">缘起</span>
+      <a href="#why"><span class="num">01</span>为什么多卡</a>
+      <span class="toc-group">分工</span>
+      <a href="#division"><span class="num">02</span>多进程与 TP 各管什么</a>
+      <span class="toc-group">通信</span>
+      <a href="#comm"><span class="num">03</span>控制面与数据面</a>
+      <span class="toc-group">切分</span>
+      <a href="#split"><span class="num">04</span>列切 · 行切 · 词表切</a>
+      <span class="toc-group">落地</span>
+      <a href="#launch"><span class="num">05</span>从启动到运行</a>
+      <a href="#map"><span class="num">06</span>对照 SGLang</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">07</span>概念树 · 自测 · 小抄</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC9%E7%AB%A0_%E5%A4%9A%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%BC%A0%E9%87%8F%E5%B9%B6%E8%A1%8C.md" target="_blank" rel="noreferrer">第 9 章原文</a>
+      与
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC9%E7%AB%A0_%E5%A4%9A%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%BC%A0%E9%87%8F%E5%B9%B6%E8%A1%8C_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码分析篇</a>
+      改编，关键数字（64GB 权重账、3.2TB、ack 数量）、源码片段与测试题全部保留，出处随文标注。约定：标“原文”的数字来自课程给定值；标“示意”的是为演示构造的数字，各演示（代价小账、All-Reduce 卡片、切分矩阵）的示意数字<strong>相互独立</strong>、不能互相换算。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条协作链）：</strong>
+      <br><strong>01</strong> 从显存账出发：什么时候单卡不够，多卡的代价是什么。
+      <br><strong>02</strong> 两条技术线分清：Multi-process 管进程组织与调度协调，TP 管把同一层的计算拆开。
+      <br><strong>03</strong> 通信：控制面（ZMQ / Gloo）保证各 rank 做同一件事，数据面（NCCL 的 All-Reduce / All-Gather）保证结果能正确合成。
+      <br><strong>04</strong> 切分：列并行、行并行、词表并行，以及注意力头与 KV Cache 的切法与限制。
+      <br><strong>05–06</strong> 从一条启动命令到收到请求：spawn、rank 分配、权重加载、消息广播；再映射到真实 SGLang 的对应模块。<strong>07</strong> 概念树、自测与术语小抄收尾。
+    </div>
+
+    <!-- ==================== 01 · why ==================== -->
+    <section class="lesson" id="why">
+      <div class="section-head">
+        <div class="section-index">01 · Why multiple GPUs</div>
+        <h2>单卡装得下权重，为什么还要多卡</h2>
+        <p class="lead-copy">
+          原文 §2.1 用 Qwen2.5-32B 算了一笔账：按约 3.2×10¹⁰ 个参数、BF16（16 位浮点数格式，每个参数 2 字节）计，
+          仅权重就需要 3.2×10¹⁰ × 2 ≈ 64GB（原文推算）。一张 A100 80GB 的显存（原文规格）装得下它——
+          但模型推理时还要保存 KV Cache、临时激活值、算子工作区与通信缓冲区，启用 CUDA Graph（把整段 GPU 执行录制成图、一次重放的加速技术，第 11 章）时还有捕获与运行缓冲区。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>“权重装得下”不等于“目标负载下能稳定运行”——模型可能在低并发、短上下文时正常工作，却在增加并发或上下文长度后 OOM。
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>KV Cache 为什么是主要变量</h3>
+          <p>
+            模型结构和缓存精度固定时，KV Cache（历史 token 的 K/V 缓存，第 4 章引入）的占用随缓存的 token 总数增长；
+            等长序列下，可理解为随<strong>序列长度 × batch size</strong> 的乘积增长（原文 §2.1）。
+            所以“装得下权重”只是拿到了入场券，能开多长上下文、扛多大并发，取决于剩下的显存。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>再大一个量级呢</h3>
+          <p>
+            若参数量增至 1.6×10¹²，仅 BF16 权重就约 3.2TB（原文 §2.1）——任何单卡都放不下。
+            此时只能把大部分权重和部分中间计算分摊到多张 GPU 上：每张卡压力变小，
+            在合适的模型、负载和互联条件下，还可能降低单次前向（forward，模型跑一遍输入得到输出的过程）的延迟，或给更大的 batch 留出空间。
+          </p>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">多卡的代价：通信</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        多卡部署并不意味着计算一定更快（原文 §2.1）。TP 会引入频繁的跨卡通信与同步，收益取决于计算量、batch size 和 GPU 通信带宽等因素。
+        点下面的按钮算一笔小账（示意口径，见右侧说明）：
+      </p>
+
+      <div class="tp-cost">
+        <div class="interact-guide">
+          <span><b>点什么</b> → 选 TP 数量</span>
+          <span><b>看什么</b> → 每卡权重、剩余显存、通信次数</span>
+          <span><b>得什么</b> → “切分换显存”与“通信换并行”的取舍</span>
+        </div>
+        <div class="chip-row" id="tpCostChips" role="group" aria-label="选择 TP 数量">
+          <button class="chip active" type="button" data-tp="1">TP=1（单卡）</button>
+          <button class="chip" type="button" data-tp="2">TP=2</button>
+          <button class="chip" type="button" data-tp="4">TP=4</button>
+          <button class="chip" type="button" data-tp="8">TP=8</button>
+        </div>
+        <div class="cost-grid">
+          <div class="cost-cell">
+            <span class="v" id="costWeight">64 GB</span>
+            <span class="l">每卡分到的 BF16 权重（由原文 64GB 推算：64 ÷ TP）</span>
+          </div>
+          <div class="cost-cell">
+            <span class="v" id="costLeft">约 16 GB</span>
+            <span class="l">80GB 卡扣掉权重后，留给 KV Cache / 激活 / 缓冲的空间（推算，未计入其他开销）</span>
+          </div>
+          <div class="cost-cell">
+            <span class="v" id="costComm">0 次</span>
+            <span class="l">一次前向里的跨卡集合通信次数（示意：按 4 层模型，每层 2 次 All-Reduce + 词表 1 次 All-Gather）</span>
+          </div>
+        </div>
+        <div class="cost-verdict" id="costVerdict"></div>
+        <p class="note" style="margin-top:12px">
+          <strong>注意口径：</strong>通信次数并不随 TP 增大而变少——不管切成几份，每个需要合成的位置都要一次集合通信；
+          变的是<strong>参与者数量与同步等待</strong>：8 张卡每层都要对齐，任何一张慢一点，其他 7 张都得等（这个“等待点”就是同步点，synchronization point）。
+          每次通信传的张量形状也不变（如完整输出 [B, S, D]，B 为条数、S 为序列长、D 为隐藏维度，示意），所以通信量主要看 batch 和模型尺寸。
+        </p>
+      </div>
+
+      <p class="takeaway">
+        多卡的第一动机是<strong>显存</strong>（装不下或装得下但负载撑不住），第二动机才是<strong>速度</strong>；
+        而代价是每层都要付出的跨卡通信与同步。
+      </p>
+    </section>
+
+    <!-- ==================== 02 · division ==================== -->
+    <section class="lesson" id="division">
+      <div class="section-head">
+        <div class="section-index">02 · Multi-process vs TP</div>
+        <h2>两条技术线：谁组织进程，谁切开计算</h2>
+        <p class="lead-copy">
+          进程（process）是操作系统里一份独立运行的程序实例，拥有自己独立的内存地址空间；子进程（child process）由父进程启动。
+          多进程（multi-process）是一种系统组织方式：多个拥有独立地址空间的进程通过消息传递等方式协作——
+          这种跨进程的消息传递就是 IPC（Inter-Process Communication，进程间通信）。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>Multi-process 负责进程组织、信息传输与调度协调，TP 负责把计算拆开并行执行——
+        对一个请求来说，它的<strong>每一个 token</strong> 都由整个 TP 组协同计算得到，而“所有 rank 始终处理相同的 batch”这一点由 Multi-process 保证（原文 §2.2）。
+      </div>
+
+      <div class="tp-cost">
+        <div class="interact-guide">
+          <span><b>点什么</b> → 切换单进程 / 多进程</span>
+          <span><b>看什么</b> → 两种组织方式的痛点与分工</span>
+          <span><b>得什么</b> → 为什么推理引擎要用多进程，各进程管什么</span>
+        </div>
+        <div class="chip-row" id="divChips" role="group" aria-label="切换单进程与多进程">
+          <button class="chip active" type="button" data-div="single">单进程一把抓</button>
+          <button class="chip" type="button" data-div="multi">多进程分工</button>
+        </div>
+        <div class="div-panels">
+          <div class="mode-panel active" id="divSingle">
+            <div class="div-card">
+              <h3>把所有活塞进一个 Python 进程，会撞上什么</h3>
+              <ul class="pain-list">
+                <li><strong>GIL 绊脚：</strong>Python 的 GIL（Global Interpreter Lock，全局解释器锁）同一时刻只允许一个线程执行 Python 字节码——CPU 侧的分词、调度、反分词互相抢锁，高并发下 CPU 先成为瓶颈（原文 §2.2 给出的动机）。</li>
+                <li><strong>故障与资源搅在一起：</strong>一个组件抛异常或内存失控，整个服务进程跟着遭殃；GPU 上下文、CPU 内存、文件句柄全在一个进程里，难以分别限额和回收。</li>
+                <li><strong>调度被阻塞：</strong>HTTP 解析、token 处理、调度决策、GPU 提交串在一条控制流里，任何一段慢都会拖住整轮调度循环。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="mode-panel" id="divMulti">
+            <div class="div-card">
+              <h3>mini-SGLang 的多进程分工（原文 §2.2）</h3>
+              <ul class="gain-list">
+                <li><strong>API Server / Tokenizer 进程：</strong>接收请求，把文本转成 token id（token 是词表里的编号）。</li>
+                <li><strong>Detokenizer 进程：</strong>把模型输出的 token 转回文本。</li>
+                <li><strong>Scheduler 进程：</strong>核心调度进程。<strong>每个 Scheduler 对应一个 rank（rank：并行组里的序号，从 0 开始，绑定一张 GPU），也是一个进程</strong>，负责请求排队、连续批处理（continuous batching，第 6 章）、KV Cache 分配与管理，并触发本地计算。</li>
+                <li><strong>Engine / TpModelWorker / ModelRunner：</strong>运行在 Scheduler 进程<strong>内部</strong>（不是独立进程），负责实际的模型前向计算、权重加载，以及跨 rank 的通信。</li>
+              </ul>
+              <p class="note" style="margin-top:12px">
+                进程视图的完整走法见<a class="inline-link" href="chapter-7-request-journey.html#processes">第 7 章 02 节 · 进程视图</a>；
+                这里新增的是“一个 rank = 一张 GPU = 一个 Scheduler 进程”这条对应关系。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logic-note">
+        <span class="logic-badge">TP 是什么</span>
+        <p>
+          TP（Tensor Parallelism，张量并行）是一种<strong>模型并行策略</strong>：把模型中<strong>同一层</strong>的权重/词表切分到多个 rank 上，
+          让这些 rank <strong>共同完成同一批输入的计算</strong>。以线性层为例：单卡算完整矩阵乘法 Y = XW；
+          多卡把权重矩阵按<strong>列（输出维度）或按行（输入维度）</strong>切分，每张 GPU 只持有一部分权重，
+          算出局部结果后，在需要的位置通过 All-Reduce、All-Gather 汇总完整结果（原文 §2.2）。
+        </p>
+      </div>
+      <p class="note">
+        在 mini-SGLang 中目前只支持 TP；SGLang 里除了 TP，还支持 DP（Data Parallelism，数据并行：各卡各持完整模型副本、各管各的请求）与
+        PP（Pipeline Parallelism，流水线并行：把模型按层切段、像流水线一样接力）等高级策略（原文 §2.2 注）。
+      </p>
+
+      <p class="takeaway">
+        rank 是“序号 + GPU + 进程”三合一的单位；多进程保证大家处理<strong>同一批请求</strong>，TP 保证同一层的计算被<strong>正确拆开、正确合上</strong>。
+      </p>
+    </section>
+
+    <!-- ==================== 03 · comm ==================== -->
+    <section class="lesson" id="comm">
+      <div class="section-head">
+        <div class="section-index">03 · Two planes</div>
+        <h2>通信：控制面对齐任务，数据面合并结果</h2>
+        <p class="lead-copy">
+          把模型分到多张 GPU 上要同时满足两个条件：各 rank 在同一步处理<strong>相同输入</strong>，且局部结果能<strong>还原原模型运算</strong>（原文 §3）。
+          前者靠调度与通信协调，后者靠切分规则和张量通信保证；若模型能放进单卡，则无需切分与跨 rank 通信，直接加载完整权重即可。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>控制面保证“大家在做同一件事”，数据面保证“大家算出的结果能正确合成”——两者缺一不可（原文 §3.1）。
+      </div>
+
+      <h3 class="section-subhead">控制面：让各 rank 在同一步执行对应的任务</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>ZMQ（ZeroMQ，消息队列库）管内容</h3>
+          <p>
+            在 API Server、分词与反分词 worker、rank 0 Scheduler 之间传递请求、token id、采样参数及生成结果（原文 §3.1）。
+            多 rank 时，rank 0 还通过 ZMQ 的发布/订阅（pub/sub）机制向其他 Scheduler 广播请求消息。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Gloo（CPU 集合通信后端）管条数</h3>
+          <p>
+            通过 <code>torch.distributed</code> 创建的 CPU 进程组，用于启动时的 barrier（栅栏同步：人人到齐才放行）、
+            PyNCCL 初始化时的 NCCL Unique ID 广播（broadcast：一人发送、人人接收），以及运行时每轮<strong>非阻塞接收消息的数量同步</strong>（原文 §3.1）。
+          </p>
+        </div>
+      </div>
+      <p class="note">
+        <strong>为什么只有 rank 0 对外：</strong>各 rank 处理速度可能不同，如果所有 rank 都直接与 Tokenizer/Detokenizer 通信，容易造成消息错乱。
+        因此只有 rank 0 负责对外通信，其他 rank 从 rank 0 接收信息（原文 §3.1）。
+      </p>
+
+      <h3 class="section-subhead">数据面：交换模型计算中的 GPU 张量</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        NCCL（NVIDIA Collective Communications Library，NVIDIA 的 GPU 集合通信库）负责 GPU 之间的张量交换；
+        mini-SGLang 的 PyNCCL 是对 NCCL 的封装，默认多卡路径启用（可用 <code>--disable-pynccl</code> 回退到 PyTorch 的 NCCL 后端，原文 §3.1）。
+        两种最常用的操作，先用手边的数字卡片找直觉（示意数字，与其他演示相互独立）：
+      </p>
+
+      <div class="ar-demo">
+        <div class="interact-guide">
+          <span><b>点什么</b> → 选 All-Reduce 或 All-Gather，点“开始”</span>
+          <span><b>看什么</b> → 4 张卡各自的数字怎么变成人人相同的结果</span>
+          <span><b>得什么</b> → 归约求和与拼接分片的区别</span>
+        </div>
+        <div class="chip-row" id="arModes" role="group" aria-label="选择通信操作">
+          <button class="chip active" type="button" data-ar="reduce">All-Reduce（按和归约）</button>
+          <button class="chip" type="button" data-ar="gather">All-Gather（拼接分片）</button>
+        </div>
+        <div class="ar-lane" id="arLane"></div>
+        <div class="ar-merge" id="arMerge">初始：每张卡只持有自己的局部结果（部分和的一部分，示意）。</div>
+        <div class="fwd-controls">
+          <button class="btn primary" type="button" id="arRun">第一步：交换 →</button>
+          <button class="btn" type="button" id="arReset">重来</button>
+          <span class="ar-status" id="arStatus">4 张卡各自持有局部结果：12 / 30 / 7 / 11（示意）。</span>
+        </div>
+      </div>
+
+      <div class="formula-mini">
+        All-Reduce（Row Parallel 线性层使用求和，原文）：Y = Y₀ + Y₁ + … + Y₇　——　All-Gather（如 LM Head 拼接 logits）：Y = cat(Y₀, Y₁, …, Y₇)
+      </div>
+
+      <figure class="course-fig">
+        <img src="images/9-1-TP%3D8%E7%9A%84%E6%95%B0%E6%8D%AE%E4%BA%A4%E6%8D%A2%E4%BE%8B%E5%AD%90.png" alt="图 1 TP=8 的数据交换例子：All-Reduce 与 All-Gather" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course-material/ch/part2/images/9-1-TP=8的数据交换例子.png</code> 有原图。要点：TP=8 时 All-Reduce 让各 rank 从 Y₀…Y₇ 得到 Y=Y₀+…+Y₇；All-Gather 让各 rank 得到 cat(Y₀,…,Y₇)。</div>
+        <figcaption>图 1 · TP=8 的数据交换例子：上图 All-Reduce（按行求和，人人得到总和），下图 All-Gather（收集分片，人人得到拼接结果）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/images/9-1-TP%3D8%E7%9A%84%E6%95%B0%E6%8D%AE%E4%BA%A4%E6%8D%A2%E4%BE%8B%E5%AD%90.png" target="_blank" rel="noreferrer">原文 §3.1 配图</a></figcaption>
+      </figure>
+
+      <p class="note">
+        如果在需要通信的位置（Row-Parallel 部分线性层之后、或最后词表概率输出时）缺少对应的跨 rank 集体通信，
+        后续计算拿到的就不是原模型应有的结果，最终输出会出现严重偏差（原文 §3.1）。
+      </p>
+
+      <h3 class="section-subhead" id="fwdwalk">一次前向里有几次通信</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        以一层 Transformer（本章口径：注意力 + MLP）加末端词表输出为例，把通信发生的位置标出来（结构按原文切分规则推演，TP=8）：
+      </p>
+      <div class="fwd">
+        <div class="interact-guide">
+          <span><b>点什么</b> → “下一步”逐段走</span>
+          <span><b>看什么</b> → 哪些步骤无通信、哪些步骤要同步</span>
+          <span><b>得什么</b> → 一次前向的通信次数与同步点位置</span>
+        </div>
+        <div class="rank-chips" id="fwdRanks" aria-hidden="true">
+          <i>R0</i><i>R1</i><i>R2</i><i>R3</i><i>R4</i><i>R5</i><i>R6</i><i>R7</i>
+        </div>
+        <ol class="fwd-steps" id="fwdSteps"></ol>
+        <div class="fwd-controls">
+          <button class="btn primary" type="button" id="fwdNext">下一步 →</button>
+          <button class="btn" type="button" id="fwdReset">重来</button>
+          <span class="fwd-count" id="fwdCount">已通信 0 次</span>
+        </div>
+        <p class="fwd-note" id="fwdNote">从第 0 步开始：输入已完整复制到各卡。</p>
+      </div>
+
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">distributed/impl.py（节选，代码篇 §2）</span><span class="code-tag">python</span></div>
+        <pre><code><span class="cl"><span class="kw">class</span> DistributedCommunicator:</span><span class="cl">    plugins: List[DistributedImpl] = [TorchDistributedImpl()]</span><span class="cl"></span><span class="cl">    <span class="kw">def</span> all_reduce(<span class="kw">self</span>, x: torch.Tensor) -> torch.Tensor:</span><span class="cl">        <span class="kw">return</span> <span class="kw">self</span>.plugins[-1].all_reduce(x)   <span class="cm"># 走最后一个 plugin</span></span><span class="cl"></span><span class="cl">    <span class="kw">def</span> all_gather(<span class="kw">self</span>, x: torch.Tensor) -> torch.Tensor:</span><span class="cl">        <span class="kw">return</span> <span class="kw">self</span>.plugins[-1].all_gather(x)</span></code></pre>
+      </div>
+      <p class="note">
+        <code>enable_pynccl_distributed</code> 会在 plugins 末尾追加 PyNCCL 实现，后续 all_reduce / all_gather 走最后一个 plugin；
+        模型层只依赖统一的 <code>DistributedCommunicator</code> 接口，不关心底层是 PyNCCL 还是 torch.distributed（代码篇 §3.2）。
+      </p>
+
+      <p class="takeaway">
+        ZMQ 传内容、Gloo 传条数、NCCL 传张量；All-Reduce 是“各卡持部分结果、交换后人人持有总和”，All-Gather 是“人人持有拼接后的完整结果”。
+      </p>
+    </section>
+
+    <!-- ==================== 04 · split ==================== -->
+    <section class="lesson" id="split">
+      <div class="section-head">
+        <div class="section-index">04 · Sharding</div>
+        <h2>切分：按列切、按行切、按词表切</h2>
+        <p class="lead-copy">
+          切分（sharding，把一份权重拆到多张卡）的核心目标：把模型权重与计算拆到多张 GPU 上，使大模型能放入显卡，同时通过并行计算提升吞吐（原文 §3.2）。
+          多 GPU 切分必须严格遵循<strong>数学等价性</strong>：局部计算合并之后，要与全局结果完全一致。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>该切的按维度均分，不该切的整份复制——RMSNorm 这类每个部分都要同步的小层在每个 rank 上完整保留；
+        大权重（投影矩阵、词表）沿输出维、输入维或词表维按 tp_size 均分（原文 §3.2）。
+      </div>
+
+      <h3 class="section-subhead">动手切一次：列切与行切（示意矩阵）</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        用一个能心算验证的例子（示意数字，与其他演示相互独立）：输入 X = [1, 2, 3, 4]（形状 [1, 4]），
+        权重 W 为 4×4 矩阵（元素 1…16，示意），完整输出 Y = X·W = [90, 100, 110, 120]。
+        按 TP=2 切开，看每张卡各算哪一段、中间要不要通信、最后怎么拼回 [90, 100, 110, 120]：
+      </p>
+
+      <div class="tp-demo">
+        <div class="interact-guide">
+          <span><b>点什么</b> → 切换“按列切 / 按行切”</span>
+          <span><b>看什么</b> → 每张卡持有的权重形状、输入怎么来、局部输出</span>
+          <span><b>得什么</b> → 两种切法各自的合并方式与通信要求</span>
+        </div>
+        <div class="chip-row" id="tpModes" role="group" aria-label="选择切分方式">
+          <button class="chip active" type="button" data-tp="col">按列切（Column Parallel，按输出维度）</button>
+          <button class="chip" type="button" data-tp="row">按行切（Row Parallel，按输入维度）</button>
+        </div>
+        <div class="tp-ranks" id="tpRanks"></div>
+        <div class="tp-merge" id="tpMerge"></div>
+        <p class="note" style="margin-top:10px">
+          形状规则（可用纸笔复算）：列切时 X[1,4] · W₀[4,2] = Y₀[1,2]，拼接后 = 完整 [1,4]，<strong>中途不需要求和</strong>；
+          行切时 X₀[1,2] · W₀[2,4] = 部分和 Y₀′[1,4]，两卡<strong>相加</strong>才等于完整结果——所以列切之后接行切最顺：列切的输出正好是行切需要的“切好的输入”，中间零通信。
+        </p>
+      </div>
+
+      <figure class="course-fig">
+        <img src="images/9-2-%E5%88%87%E5%88%86%E5%8A%A0%E8%BD%BD%E6%96%B9%E6%B3%95.png" alt="图 2 切分加载方法：Column / Row / Vocab Parallel 与注意力头切分" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course-material/ch/part2/images/9-2-切分加载方法.png</code> 有原图。要点：Column Parallel（qkv_proj、gate_up_proj）、Row Parallel（o_proj、down_proj，All-Reduce 求和）、Vocab Parallel（Embedding / LM Head，pad 后按词表切、All-Gather 拼接）、Q 头与 KV 头的切分与复制。</div>
+        <figcaption>图 2 · 切分加载方法：三种切分策略与注意力头/KV Cache 的处理。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/images/9-2-%E5%88%87%E5%88%86%E5%8A%A0%E8%BD%BD%E6%96%B9%E6%B3%95.png" target="_blank" rel="noreferrer">原文 §3.2 配图</a></figcaption>
+      </figure>
+
+      <div class="component-grid">
+        <div class="component-card">
+          <span class="tag">Column Parallel</span>
+          <h3>按输出维度切</h3>
+          <p>权重沿输出维度切分，输入完整复制到每个 rank，各 rank 算出部分输出（原文 §3.2）。
+          例如注意力的 <code>qkv_proj</code>、SwiGLU（一种门控激活结构的 MLP）的 <code>gate_up_proj</code>。</p>
+          <p>输出维度被 tp_size 整除即可均分；局部输出按 rank 序号<strong>拼接</strong>（All-Gather）后才是完整结果。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">Row Parallel</span>
+          <h3>按输入维度切</h3>
+          <p>权重沿输入维度切分，输入已经是上一层切好的局部结果，各 rank 算出局部贡献后通过 <strong>All-Reduce 求和</strong>得到完整输出（原文 §3.2）。
+          例如注意力的 <code>o_proj</code>、MLP 的 <code>down_proj</code>。</p>
+          <p>这一步的 All-Reduce 是每个 Transformer 层里<strong>必交的通信税</strong>。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">Vocab Parallel</span>
+          <h3>按词表维度切</h3>
+          <p>Embedding（词嵌入：把 token id 变成向量）和 LM Head（输出头：把隐藏向量变成整张词表的 logits，即每个 token 的未归一化得分）按词表维度切分。
+          词表大小先 pad（补齐）到能被 tp_size 整除，再均分给各 rank（原文 §3.2）。</p>
+          <p>最终 logits 通过 <strong>All-Gather</strong> 按词表顺序拼接，再截断掉 pad 出来的假词（代码篇 §3.3）。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">Heads &amp; KV Cache</span>
+          <h3>注意力头与 KV Cache</h3>
+          <p><strong>Query 头：</strong>几乎总按 head（注意力头）维度切分，要求 num_attention_heads % tp_size == 0，每个 rank 只持有部分 Q head（原文 §3.2）。</p>
+          <p><strong>Key/Value 头：</strong>若 num_kv_heads ≥ tp_size，按 head 切分，每个 rank 持有 num_kv_heads // tp_size 份 KV head；
+          若 num_kv_heads &lt; tp_size，无法继续切分单个 head，此时<strong>复制</strong> KV head，让多个 rank 共享同一份（原文 §3.2）。
+          KV head 数少于 Q 头数正是 GQA（Grouped-Query Attention，分组查询注意力，<a class="inline-link" href="chapter-9-kv-cache-optim.html">第 9 章</a>讲过）的模型结构；KV Cache 本身的显存管理见<a class="inline-link" href="chapter-12-paged-kv-cache.html">第 12 章</a>。</p>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">落到加载代码：先 shard，再 merge</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        并行层在构造时已通过 <code>get_tp_info()</code> 决定“本 rank 应装多大的参数”，<code>models/weight.py</code> 负责“从 checkpoint（训练保存的权重文件）取哪一片”。
+        每个 rank <strong>独立</strong>执行 <code>load_weight</code>，流式打开 safetensors（一种按张量存取的权重文件格式），边读边按切分原则先 shard、再按需 merge（代码篇 §3.3）：
+      </p>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">models/weight.py（节选，代码篇 §3.3）</span><span class="code-tag">python</span></div>
+        <pre><code><span class="cl">_SPLIT_DIM_0 = [<span class="str">".q_proj"</span>, <span class="str">".k_proj"</span>, <span class="str">".v_proj"</span>, <span class="str">".gate_proj"</span>, <span class="str">".up_proj"</span>]</span><span class="cl">_SPLIT_DIM_1 = [<span class="str">".o_proj"</span>, <span class="str">".down_proj"</span>]</span><span class="cl"></span><span class="cl"><span class="cm"># 按 TP 规则取出本 rank 对应的 shard（切分）</span></span><span class="cl"><span class="kw">def</span> _shard_tensor(key, value, r, n, num_kv_heads):</span><span class="cl">    <span class="kw">if</span> any(key.count(sub) <span class="kw">for</span> sub <span class="kw">in</span> _SPLIT_DIM_0):</span><span class="cl">        is_kv_proj = any(key.count(sub) <span class="kw">for</span> sub <span class="kw">in</span> (<span class="str">".k_proj"</span>, <span class="str">".v_proj"</span>))</span><span class="cl">        <span class="kw">if</span> is_kv_proj <span class="kw">and</span> num_kv_heads <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> num_kv_heads &lt; n:</span><span class="cl">            <span class="cm"># GQA：按 head 切分，而非简单均分</span></span><span class="cl">            ...</span><span class="cl">            <span class="kw">return</span> value[head_idx * head_dim : (head_idx + <span class="num">1</span>) * head_dim].clone()</span><span class="cl">        <span class="kw">return</span> value.chunk(n, dim=<span class="num">0</span>)[r].clone()   <span class="cm"># dim=0：输出维均分</span></span><span class="cl">    <span class="kw">elif</span> any(key.count(sub) <span class="kw">for</span> sub <span class="kw">in</span> _SPLIT_DIM_1):</span><span class="cl">        <span class="kw">return</span> value.chunk(n, dim=<span class="num">1</span>)[r].clone()   <span class="cm"># dim=1：输入维均分</span></span><span class="cl">    <span class="kw">elif</span> key.count(<span class="str">"lm_head"</span>) <span class="kw">or</span> key.count(<span class="str">"embed_tokens"</span>):</span><span class="cl">        <span class="cm"># vocab 维按 rank 切分（div_ceil）</span></span><span class="cl">        ...</span><span class="cl">    <span class="kw">else</span>:</span><span class="cl">        <span class="kw">return</span> value                                <span class="cm"># RMSNorm 等完整保留</span></span></code></pre>
+      </div>
+      <p class="note">
+        <strong>顺序是先 shard、再 merge</strong>：本 rank 已切好的 q/k/v 拼成 <code>qkv_proj</code>，gate/up 拼成 <code>gate_up_proj</code>。
+        若先全局拼接再均分，会破坏本地 Attention / SwiGLU 的配对。MoE（Mixture of Experts，混合专家模型）还需要把各 expert 已处理的同名权重按 index “打包”（stack）成单一 tensor 再 yield；Dense 模型直接 yield（代码篇 §3.3）。
+        流式加载的目标是把峰值 CPU 内存控制在一个完整 tensor + 小 merge buffer 中（代码篇 §3.3 注）。
+      </p>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">layers/embedding.py（节选，代码篇 §3.3）</span><span class="code-tag">python</span></div>
+        <pre><code><span class="cl"><span class="kw">def</span> forward(<span class="kw">self</span>, x):                        <span class="cm"># VocabParallelEmbedding</span></span><span class="cl">    y = indexing(weights=<span class="kw">self</span>.weight, indices=x,</span><span class="cl">                 vocab_range=<span class="kw">self</span>.vocab_range <span class="kw">if</span> <span class="kw">self</span>.tp_size &gt; <span class="num">1</span> <span class="kw">else</span> <span class="kw">None</span>)</span><span class="cl">    <span class="kw">return</span> <span class="kw">self</span>._comm.all_reduce(y) <span class="kw">if</span> <span class="kw">self</span>.tp_size &gt; <span class="num">1</span> <span class="kw">else</span> y</span><span class="cl"></span><span class="cl"><span class="kw">def</span> forward(<span class="kw">self</span>, x):                        <span class="cm"># ParallelLMHead</span></span><span class="cl">    ...  <span class="cm"># Prefill 阶段只取每个序列最后一个 token</span></span><span class="cl">    logits = F.linear(x, module.weight, <span class="kw">self</span>.bias)</span><span class="cl">    <span class="kw">if</span> <span class="kw">self</span>.tp_size == <span class="num">1</span>:</span><span class="cl">        <span class="kw">return</span> logits</span><span class="cl">    output = <span class="kw">self</span>._comm.all_gather(logits)    <span class="cm"># 拼回完整词表 logits</span></span><span class="cl">    ...  <span class="cm"># reshape 并截断到真实 num_embeddings（去掉 pad）</span></span><span class="cl">    <span class="kw">return</span> output[:, :<span class="kw">self</span>.num_embeddings]</span></code></pre>
+      </div>
+      <p class="note">
+        <code>VocabParallelEmbedding</code> 本地只索引自己那段词表，tp_size &gt; 1 时对输出做 <strong>all_reduce</strong>（每个 id 只命中一段，其余卡贡献 0，求和即还原）；
+        <code>ParallelLMHead</code> 本地算 logits 后 <strong>all_gather</strong> 拼回完整词表并截断（代码篇 §3.3）。
+        选择 tp_size 时要同时考虑：① 模型参数量与单卡显存容量；② 模型结构约束（如 num_heads）与计算方式，保证局部计算合并后与全局结果数学等价（原文 §3.2）。
+      </p>
+
+      <p class="takeaway">
+        列切 = 切输出维 + 输入复制，输出要拼接；行切 = 切输入维 + 输入本就是切片，输出要 All-Reduce 求和；
+        词表按 id 区间切、pad 到整除；KV head 切不动就整份复制。
+      </p>
+    </section>
+
+    <!-- ==================== 05 · launch ==================== -->
+    <section class="lesson" id="launch">
+      <div class="section-head">
+        <div class="section-index">05 · Launch to serving</div>
+        <h2>从一条命令到能收请求</h2>
+        <p class="lead-copy">
+          用户只执行一条启动命令，指定模型路径和可选的 TP 数量等参数（原文 §4）。例如用 3 张 RTX 5090 运行 Qwen3-32B（原文代码篇 §3.1）：
+          <code>python -m minisgl --model "Qwen/Qwen3-32B" --tp-size 3</code>；
+          不指定 <code>--tp-size</code> 时默认单卡运行。入口是 <code>launch_server</code>：主进程解析参数后进入 <code>run_api_server</code>，在其中拉起各类子进程、等待就绪，再提供服务。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>父进程用 spawn 为每个 rank 起一个 Scheduler 子进程并写入 DistributedInfo(i, world_size)；
+        等到 rank 0 Scheduler + 全部 Tokenizer + 1 个 Detokenizer 发回就绪确认，API Server 才开始监听端口。
+      </div>
+
+      <h3 class="section-subhead" id="launchwalk">代码走读：spawn、rank 分配与初始化顺序</h3>
+      <div class="interact-guide" style="margin-bottom:8px">
+        <span><b>点什么</b> → “下一步”逐段走读</span>
+        <span><b>看什么</b> → 高亮行对应的启动阶段</span>
+        <span><b>得什么</b> → 为什么必须先 set_tp_info 再建层、先 meta 建结构再灌权重</span>
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">server/launch.py + engine/engine.py（节选，代码篇 §3.1–3.2）</span><span class="code-tag">python</span></div>
+        <pre><code><span class="cl" data-l="a-1"><span class="kw">def</span> start_subprocess() -&gt; <span class="kw">None</span>:</span><span class="cl" data-l="a-2">    mp.set_start_method(<span class="str">"spawn"</span>, force=<span class="kw">True</span>)   <span class="cm"># 子进程创建方式：全新解释器</span></span><span class="cl" data-l="a-3">    world_size = server_args.tp_info.size</span><span class="cl" data-l="a-4">    ack_queue: mp.Queue[str] = mp.Queue()</span><span class="cl" data-l="a-5">    <span class="kw">for</span> i <span class="kw">in</span> range(world_size):</span><span class="cl" data-l="a-6">        new_args = replace(server_args,</span><span class="cl" data-l="a-7">            tp_info=DistributedInfo(i, world_size))  <span class="cm"># 每个 rank 写入自己的 (rank, size)</span></span><span class="cl" data-l="a-8">        mp.Process(target=_run_scheduler, args=(new_args, ack_queue),</span><span class="cl" data-l="a-9">            daemon=<span class="kw">False</span>, name=<span class="str">f"minisgl-TP{i}-scheduler"</span>).start()</span><span class="cl" data-l="a-10">    ...</span><span class="cl" data-l="a-11">    <span class="kw">for</span> _ <span class="kw">in</span> range(num_tokenizers + <span class="num">2</span>):   <span class="cm"># 各 Scheduler 中只有 rank 0 发就绪信号</span></span><span class="cl" data-l="a-12">        logger.info(ack_queue.get())</span><span class="cl" data-l="a-13">run_api_server(server_args, start_subprocess, run_shell=run_shell)</span><span class="cl" data-l="b-1"><span class="cm"># —— 每个 Scheduler 子进程内 ——</span></span><span class="cl" data-l="b-2"><span class="kw">self</span>.engine = Engine(config)</span><span class="cl" data-l="b-3">set_tp_info(rank=config.tp_info.rank, size=config.tp_info.size)  <span class="cm"># 必须最先设置</span></span><span class="cl" data-l="b-4"><span class="kw">self</span>.device = torch.device(<span class="str">f"cuda:{config.tp_info.rank}"</span>)</span><span class="cl" data-l="b-5">torch.cuda.set_device(<span class="kw">self</span>.device)</span><span class="cl" data-l="b-6"><span class="kw">self</span>.tp_cpu_group = <span class="kw">self</span>._init_communication(config)</span><span class="cl" data-l="b-7"><span class="kw">with</span> torch.device(<span class="str">"meta"</span>), torch_dtype(config.dtype):</span><span class="cl" data-l="b-8">    <span class="kw">self</span>.model = create_model(config.model_config)   <span class="cm"># 先在 meta device 上建结构</span></span><span class="cl" data-l="b-9"><span class="kw">self</span>.model.load_state_dict(<span class="kw">self</span>._load_weight_state_dict(config))  <span class="cm"># 再接入已切分权重</span></span><span class="cl" data-l="b-10">...  <span class="cm"># KV Cache / Attention Backend / CUDA Graph 初始化后进入 run_forever</span></span></code></pre>
+      </div>
+      <div class="fwd-controls" style="margin:12px 0 6px">
+        <button class="btn primary" type="button" id="cwPrev">← 上一步</button>
+        <button class="btn primary" type="button" id="cwNext">下一步 →</button>
+        <button class="btn" type="button" id="cwReset">重来</button>
+        <span class="badge accent" id="cwStepNo">Step 0 · 共 8 步</span>
+      </div>
+      <div class="logic-note" style="margin-top:6px">
+        <span class="logic-badge">走读</span>
+        <p id="cwNote">点“下一步”，看一条启动命令如何变成多个 rank 的 Scheduler 进程，再到可以收请求。</p>
+      </div>
+
+      <div class="qa-grid" style="margin-top:18px">
+        <div class="qa-card">
+          <h3>Step 1 · start_subprocess 拉起子进程</h3>
+          <p>
+            按配置启动 TP 个 Scheduler 进程（父进程为每个子进程写入各自的 DistributedInfo(rank, world_size)，进程名如 <code>minisgl-TP{i}-scheduler</code>）、
+            1 个 Detokenizer、num_tokenizer 个 Tokenizer 进程。默认 num_tokenizer=0 时，启动一个共享 Worker 同时处理 Tokenize 与 Detokenize（原文 §4 Step 1）。
+            主进程通过 ack_queue 等待就绪确认：rank 0 Scheduler + 全部 Tokenizer + 1 个 Detokenizer（原文 §4 Step 1）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Step 2 · 各 Scheduler 进程内初始化</h3>
+          <p>
+            创建 Scheduler，其内部再创建 Engine；Engine 完成：绑定本 rank 对应 GPU、初始化分布式通信、加载并按 TP 规则切分权重、
+            初始化 KV Cache / Attention Backend、CUDA Graph capture 等；Scheduler 继续初始化 Table/Cache/Prefill 等管理器与 ZMQ 收发。
+            各 rank 执行 <code>sync_all_ranks()</code> 对齐后，进入 <code>scheduler.run_forever()</code>（原文 §4 Step 2）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Step 3 · API Server 开始监听</h3>
+          <p>
+            子进程全部就绪后，主进程上的 API Server 开始监听指定端口，提供 OpenAI 等兼容接口，即可接收请求（原文 §4 Step 3）。
+            “进程已创建”与“HTTP 可接收请求”之间，隔着模型加载与通信初始化（代码篇 §3.1）。
+            请求进来之后的完整处理路径见<a class="inline-link" href="chapter-7-request-journey.html">第 7 章 · 一个请求的旅程</a>。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>通信初始化的三种配置</h3>
+          <p>
+            tp_size=1：仍初始化 Gloo 进程组（用于 <code>_sync_get_memory</code> 之类通信），但不创建 PyNCCL communicator；
+            tp_size&gt;1 默认路径：Gloo WORLD + 独立 PyNCCL communicator；<code>--disable-pynccl</code>：torch.distributed NCCL + 另建 Gloo group（代码篇 §3.2）。
+          </p>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">请求接收与广播：为什么各 rank 看到的是同一批请求</h3>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">scheduler/io.py（节选，代码篇 §3.4）</span><span class="code-tag">python</span></div>
+        <pre><code><span class="cl"><span class="cm"># rank0：从 Tokenizer 收消息，用 Gloo 广播条数，用 ZMQ Pub 把内容发给其他 rank</span></span><span class="cl"><span class="kw">def</span> _recv_msg_multi_rank0(<span class="kw">self</span>, blocking: bool = <span class="kw">False</span>):</span><span class="cl">    pending_raw_msgs: List[bytes] = []</span><span class="cl">    <span class="kw">while not</span> <span class="kw">self</span>._recv_from_tokenizer.empty():</span><span class="cl">        pending_raw_msgs.append(<span class="kw">self</span>._recv_from_tokenizer.get_raw())</span><span class="cl"></span><span class="cl">    src_tensor = torch.tensor(len(pending_raw_msgs))</span><span class="cl">    <span class="kw">self</span>.tp_cpu_group.broadcast(src_tensor, root=<span class="num">0</span>).wait()  <span class="cm"># 仅用 Gloo 广播消息条数</span></span><span class="cl">    <span class="kw">for</span> raw <span class="kw">in</span> pending_raw_msgs:</span><span class="cl">        <span class="kw">self</span>._send_into_ranks.put_raw(raw)              <span class="cm"># 逐条 ZMQ Pub 发出</span></span><span class="cl">        pending_msgs.append(<span class="kw">self</span>._recv_from_tokenizer.decode(raw))</span><span class="cl">    <span class="kw">return</span> pending_msgs</span><span class="cl"></span><span class="cl"><span class="kw">def</span> _recv_msg_multi_rank1(<span class="kw">self</span>, blocking: bool = <span class="kw">False</span>):</span><span class="cl">    dst_tensor = torch.tensor(-<span class="num">1</span>)</span><span class="cl">    <span class="kw">self</span>.tp_cpu_group.broadcast(dst_tensor, root=<span class="num">0</span>).wait()  <span class="cm"># 其他 rank 接收条数</span></span><span class="cl">    <span class="kw">for</span> _ <span class="kw">in</span> range(int(dst_tensor.item())):</span><span class="cl">        pending_msgs.append(<span class="kw">self</span>._recv_from_rank0.get())   <span class="cm"># 再从 ZMQ Sub 取相同消息</span></span><span class="cl">    <span class="kw">return</span> pending_msgs</span></code></pre>
+      </div>
+      <p class="note">
+        <strong>相同请求集合 + 相同请求顺序 + 相同 token/长度状态</strong>才构成可协同计算的 Batch，
+        这是 RadixAttention 前缀缓存正确协同计算的前提（代码篇 §3.4；前缀缓存见<a class="inline-link" href="chapter-13-radix-attention.html">第 13 章</a>）。
+        各 rank 根据相同消息独立更新本地 Prefill/Decode/Cache 状态并执行相同的调度逻辑，运行时并没有每轮广播完整的 Batch 对象。
+        Decode 请求按 uid 排序，保证多 rank 间 batch 顺序一致（代码篇 §2 表）。
+      </p>
+
+      <p class="takeaway">
+        spawn 起进程 → DistributedInfo(i, world_size) 分配 rank → 先 set_tp_info 再建层 → meta 建结构、灌切分权重 →
+        rank0 广播消息（Gloo 条数 + ZMQ 内容）→ 全部 ack 就绪才监听端口。
+      </p>
+    </section>
+
+    <!-- ==================== 06 · map ==================== -->
+    <section class="lesson" id="map">
+      <div class="section-head">
+        <div class="section-index">06 · mini-SGLang vs SGLang</div>
+        <h2>对照真实 SGLang：这条主线是相通的</h2>
+        <p class="lead-copy">
+          前面的流程说明了 mini-SGLang 怎样启动多个 Scheduler、协调同一批请求，再通过权重分片与集合通信完成一次前向。
+          真实 SGLang 的模块划分更细，但这些部分仍可大致对应（代码篇 §4 表，仅列部分模块）：
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="mini-SGLang 与 SGLang 模块对应表">
+          <thead><tr><th>功能</th><th>mini-SGLang（python/minisgl/）</th><th>SGLang（python/sglang/srt/）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>多进程启动</strong></td><td>server/launch.py</td><td>entrypoints/engine.py</td></tr>
+            <tr><td><strong>调度与模型执行</strong></td><td>scheduler/scheduler.py、engine/engine.py</td><td>managers/scheduler.py、managers/tp_worker.py、model_executor/model_runner</td></tr>
+            <tr><td><strong>请求接收与协调</strong></td><td>scheduler/io.py、scheduler/scheduler.py</td><td>managers/scheduler.py</td></tr>
+            <tr><td><strong>通信组与张量通信</strong></td><td>distributed/impl.py、kernel/pynccl.py</td><td>distributed/parallel_state.py</td></tr>
+            <tr><td><strong>Column/Row/QKV Parallel</strong></td><td>layers/linear.py、models/weight.py</td><td>layers/linear.py</td></tr>
+            <tr><td><strong>词表切分与加载</strong></td><td>layers/embedding.py、models/weight.py</td><td>layers/vocab_parallel_embedding.py</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        SGLang 文件更多、配置与通信路径更复杂，还涉及 DP/PP/EP（Expert Parallelism，专家并行：MoE 模型把不同专家分到不同卡）等；
+        但这条主线与 mini-SGLang 相通。可以先用 mini-SGLang 理解主线，再映射到 SGLang 的对应模块（代码篇 §4）。
+      </p>
+      <p class="takeaway">
+        先用 mini-SGLang 把“进程分工 + 权重切分 + 集合通信”这条主线走通，再去读 SGLang 里更复杂的并行与通信实现。
+      </p>
+    </section>
+
+    <!-- ==================== 07 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">07 · Check yourself</div>
+        <h2>6 道选择题热身，再对照原文测试题</h2>
+        <p class="lead-copy">
+          先做 6 道选择题，再试着用自己的话回答概念篇和代码篇的讨论题。每道讨论题下方都有参考答案。
+        </p>
+      </div>
+
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：谁属于谁</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起每个节点。<span class="ctag ct-incl">包含</span>=组成部分，<span class="ctag ct-isa">一族/一种</span>=分类关系，<span class="ctag ct-map">对应到</span>=实现落到哪个模块。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">多卡推理</span><span class="ctfull">Multi-GPU serving</span><span class="cdesc">单卡显存或负载不够时的组织方式</span></summary>
+            <div>
+              <details open><summary><span class="ctag ct-incl">包含</span><span class="cterma">Multi-process 多进程</span><span class="ctfull">multi-process 架构</span><span class="cdesc">进程组织、信息传输与调度协调；保证各 rank 处理相同 batch</span></summary>
+                <div>
+                  <div class="ctleaf"><span class="cterma">Scheduler 进程 × rank</span><span class="ctfull">rank = GPU = 进程</span><span class="cdesc">每个 rank 绑一张卡，各自跑完整调度循环</span></div>
+                  <div class="ctleaf"><span class="cterma">API Server / Tokenizer / Detokenizer</span><span class="ctfull">对外与文本转换</span><span class="cdesc">只有 rank0 与它们互通</span></div>
+                  <div class="ctleaf"><span class="cterma">Engine / TpModelWorker / ModelRunner</span><span class="ctfull">Scheduler 进程内部</span><span class="cdesc">前向计算、权重加载、跨 rank 通信</span></div>
+                  <details><summary><span class="ctag ct-map">对应到</span><span class="cterma">控制面通信</span><span class="ctfull">保证执行一致性</span><span class="cdesc">ZMQ 传内容、Gloo 传条数与 barrier</span></summary>
+                    <div>
+                      <div class="ctleaf"><span class="cterma">ZMQ pub/sub 广播</span><span class="ctfull">ZeroMQ</span><span class="cdesc">rank0 把请求消息发给其他 rank</span></div>
+                      <div class="ctleaf"><span class="cterma">Gloo broadcast 条数</span><span class="ctfull">torch.distributed CPU 组</span><span class="cdesc">每轮同步要收几条消息</span></div>
+                    </div>
+                  </details>
+                </div>
+              </details>
+              <details open><summary><span class="ctag ct-incl">包含</span><span class="cterma">TP 张量并行</span><span class="ctfull">Tensor Parallelism</span><span class="cdesc">同一层权重/词表切开，多 rank 共同算同一批输入</span></summary>
+                <div>
+                  <div class="ctleaf"><span class="ctag ct-isa">一种</span><span class="cterma">Column Parallel</span><span class="ctfull">按输出维切</span><span class="cdesc">qkv_proj、gate_up_proj；输出需拼接</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">一种</span><span class="cterma">Row Parallel</span><span class="ctfull">按输入维切</span><span class="cdesc">o_proj、down_proj；输出需 All-Reduce 求和</span></div>
+                  <div class="ctleaf"><span class="ctag ct-isa">一种</span><span class="cterma">Vocab Parallel</span><span class="ctfull">按词表维切</span><span class="cdesc">Embedding / LM Head；pad 到整除，logits All-Gather</span></div>
+                  <div class="ctleaf"><span class="cterma">注意力头与 KV Cache 切分</span><span class="ctfull">按 head 维</span><span class="cdesc">Q 头必切；KV 头够切就切，切不动就复制</span></div>
+                  <details><summary><span class="ctag ct-map">对应到</span><span class="cterma">数据面通信</span><span class="ctfull">保证结果正确性</span><span class="cdesc">NCCL / PyNCCL 执行集合通信</span></summary>
+                    <div>
+                      <div class="ctleaf"><span class="cterma">All-Reduce</span><span class="ctfull">Y = Y₀ + … + Yₚ₋₁</span><span class="cdesc">归约求和，人人持有总和</span></div>
+                      <div class="ctleaf"><span class="cterma">All-Gather</span><span class="ctfull">Y = cat(Y₀,…,Yₚ₋₁)</span><span class="cdesc">收集分片拼接，人人持有完整结果</span></div>
+                    </div>
+                  </details>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">包含</span><span class="cterma">权重加载</span><span class="ctfull">models/weight.py</span><span class="cdesc">每个 rank 独立流式加载，先 shard 再 merge</span></summary>
+                <div>
+                  <div class="ctleaf"><span class="cterma">shard</span><span class="ctfull">chunk(n, dim)</span><span class="cdesc">按切分规则取本 rank 那一片</span></div>
+                  <div class="ctleaf"><span class="cterma">merge / stack</span><span class="ctfull">q/k/v→qkv_proj</span><span class="cdesc">拼出运行时需要的 fused 权重；MoE 按专家维 stack</span></div>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <p class="ct-note"><strong>两条线不要混：</strong>Multi-process 回答“谁和谁协作、怎么传话”；TP 回答“同一层的计算怎么拆、结果怎么合”。
+        所有 rank 始终处理相同的 batch 由 Multi-process 保证，前者的消息一致性又是后者的 All-Reduce / All-Gather 能对上数的前提。</p>
+      </div>
+
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+
+      <h3 class="section-subhead" id="origQuiz">原文测试题 · 逐条参考答案（3 + 3 = 6 道，讨论式）</h3>
+      <details class="formula-details answer-key">
+        <summary>原文 §5.2 三道（概念篇）</summary>
+        <ol>
+          <li>
+            <strong>多进程与 TP 分别解决什么问题？</strong>
+            <ol>
+              <li><strong>Multi-process 解决“系统怎么组织”</strong>：绕过 Python GIL、隔离故障、分开管理资源；把 API Server、Tokenizer、Scheduler（每 rank 一个）、Detokenizer 分工到各自进程，靠消息传递协作，并保证所有 rank 处理相同的 batch。</li>
+              <li><strong>TP 解决“一层算不动/放不下”</strong>：把同一层的权重与词表切开，多个 rank 共同完成同一批输入的计算，让大模型放得下、算得动；切分后靠 All-Reduce / All-Gather 把局部结果合成完整结果。</li>
+              <li><strong>为什么必须配合</strong>：TP 要求各 rank 每一步输入一致，这一致性由多进程的调度与消息广播保证——两条线缺谁都不成立。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>为什么各 rank 不能独立接收任意数量的请求？以及怎么保证处理信息的一致性、正确性？</strong>
+            <ol>
+              <li><strong>不能各收各的</strong>：TP 组必须对同一批输入做计算，各 rank 的请求集合或顺序不同，切分后的局部结果在 All-Reduce / All-Gather 时就对不上数，输出直接错乱。</li>
+              <li><strong>一致性怎么保证（控制面）</strong>：只有 rank 0 与 Tokenizer/Detokenizer 通信；rank 0 用 Gloo 广播本轮消息条数，再用 ZMQ pub 按顺序广播消息内容；其他 rank 收到相同条数、按相同顺序取消息。</li>
+              <li><strong>正确性怎么保证（数据面）</strong>：各 rank 用相同消息独立更新本地状态、执行相同调度逻辑（decode 按 uid 排序），再做相同的切分计算与集合通信，合成正确结果。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>为什么 TP 大小翻倍，不代表显存占用减半、推理速度翻倍？（复制开销、KV 头数、通信成本三个角度）</strong>
+            <ol>
+              <li><strong>复制开销</strong>：并非所有权重都均分——RMSNorm 等需要同步的小层在每个 rank 上整份复制，这部分显存不随 TP 减半。</li>
+              <li><strong>KV 头数</strong>：num_kv_heads &lt; tp_size 时单个 KV head 切不动，只能整份复制给多个 rank 共享（GQA 模型常见），KV 侧收益打折。</li>
+              <li><strong>通信成本</strong>：TP 引入每层多次集合通信与同步点，通信量取决于 batch 与模型尺寸，等待取决于最慢的卡与互联带宽；收益取决于计算量、batch size 和 GPU 通信带宽（原文 §2.1）。</li>
+            </ol>
+          </li>
+        </ol>
+      </details>
+      <details class="formula-details answer-key">
+        <summary>代码篇 §5.2 三道（附提示）</summary>
+        <ol>
+          <li>
+            <strong>每个 rank 都会启动一个 Scheduler，作用是什么？（提示：只考虑多卡运行的情况）</strong>
+            <ol>
+              <li>每个 Scheduler 绑定一张 GPU（rank），是本卡调度与计算的“总指挥”：请求排队、连续批处理、KV Cache 分配、触发本卡前向，全由它驱动。</li>
+              <li>各 rank 的 Scheduler 收到相同的消息后各自独立执行相同调度逻辑——多卡协同不需要把调度结果传来传去，只要保证“同一批消息、同一套规则”。</li>
+              <li>rank 0 的 Scheduler 额外承担对外通信（与 Tokenizer/Detokenizer 交互、向其他 rank 广播）。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>权重是如何加载的？各 rank 又如何协调到同一批请求？（提示：分别考虑单卡与多卡）</strong>
+            <ol>
+              <li><strong>单卡</strong>：无切分，直接加载完整权重（无数据面，加载后即可服务）。</li>
+              <li><strong>多卡</strong>：每个 rank 独立流式打开 safetensors，按 Column / Row / Vocab 规则取本 rank 分片（先 shard 再 merge：q/k/v → qkv_proj、gate/up → gate_up_proj；MoE 再 stack），把已 shard/merge 的 tensor 灌入 meta device 上建好的结构。</li>
+              <li><strong>协调请求</strong>：请求只进 rank 0；Gloo 广播条数 + ZMQ pub 广播内容，其他 rank 相同顺序接收，各自独立更新 Prefill/Decode/Cache 状态并执行相同调度。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>为什么采用流式加载权重？merge/stack 后再 yield 又是为了什么？（提示：关注峰值 CPU 内存与运行时层的权重占用）</strong>
+            <ol>
+              <li><strong>流式加载</strong>：逐文件逐张量读取、读完即 shard，峰值 CPU 内存控制在一个完整 tensor + 小 merge buffer，避免整个 checkpoint 同时驻留内存。</li>
+              <li><strong>先 shard 再 merge</strong>：本 rank 切好的 q/k/v 拼成 qkv_proj、gate/up 拼成 gate_up_proj——运行时层要的是 fused 权重；若先全局拼接再均分会破坏本地 Attention / SwiGLU 的配对。</li>
+              <li><strong>MoE stack</strong>：把各 expert 同名权重按 index 打包成专家维的单一张量再 yield，运行时按专家索引取用；未凑齐不 yield，保证配对与完整性（结尾 assert 校验 buffer 已清空）。</li>
+            </ol>
+          </li>
+        </ol>
+      </details>
+
+      <div class="takeaway-row">
+        <span>rank = GPU = 进程 = Scheduler</span>
+        <span>ZMQ 传内容 · Gloo 传条数 · NCCL 传张量</span>
+        <span>列切拼接 · 行切求和 · 词表切 pad 后拼</span>
+        <span>每层 2 次 All-Reduce + 1 次 All-Gather</span>
+        <span>先 shard 再 merge，流式控内存</span>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>Multi-process 多进程</dt><dd>多个拥有独立地址空间的进程通过消息传递协作的系统组织方式，用于绕过 GIL 并隔离故障（原文 §2.2）。</dd></div>
+          <div class="glossary-item"><dt>TP = Tensor Parallelism</dt><dd>张量并行：把同一层权重/词表切分到多个 rank，共同完成同一批输入的计算的模型并行策略。</dd></div>
+          <div class="glossary-item"><dt>DP / PP / EP</dt><dd>Data Parallelism 数据并行（各卡完整副本各管各的请求）/ Pipeline Parallelism 流水线并行（按层切段接力）/ Expert Parallelism 专家并行（MoE 专家分布到各卡）。SGLang 支持的高级策略，mini-SGLang 仅 TP。</dd></div>
+          <div class="glossary-item"><dt>进程 / 子进程</dt><dd>拥有独立内存地址空间的运行中程序实例 / 由父进程启动的进程。mini-SGLang 用 spawn 方式创建全新解释器子进程。</dd></div>
+          <div class="glossary-item"><dt>IPC</dt><dd>Inter-Process Communication，进程间通信：进程之间交换数据与信号的统称（ZMQ、mp.Queue 都是 IPC 手段）。</dd></div>
+          <div class="glossary-item"><dt>rank / world size</dt><dd>并行组里的序号（0 起，一个 rank 绑一张 GPU，也是一个 Scheduler 进程）/ 并行组的进程总数（tp_size）。</dd></div>
+          <div class="glossary-item"><dt>GIL</dt><dd>Global Interpreter Lock 全局解释器锁：CPython 中同一时刻只允许一个线程执行 Python 字节码的锁，多进程的主要动机之一。</dd></div>
+          <div class="glossary-item"><dt>ZMQ</dt><dd>ZeroMQ：轻量消息队列库。mini-SGLang 用它在 API Server、分词/反分词 worker、rank0 之间传请求与结果，并用 pub/sub 向其他 rank 广播。</dd></div>
+          <div class="glossary-item"><dt>Gloo</dt><dd>CPU 集合通信后端（torch.distributed 可用 backend）。用于 barrier、NCCL Unique ID 广播、每轮消息条数同步。</dd></div>
+          <div class="glossary-item"><dt>NCCL / PyNCCL</dt><dd>NVIDIA Collective Communications Library，GPU 集合通信库 / mini-SGLang 对其的封装（默认多卡路径启用，可 --disable-pynccl 回退）。</dd></div>
+          <div class="glossary-item"><dt>All-Reduce</dt><dd>集合通信：把各 rank 的张量按规则归约（此处为求和），并让所有 rank 都得到归约结果——各卡持部分结果、交换后人人持有总和。</dd></div>
+          <div class="glossary-item"><dt>All-Gather</dt><dd>集合通信：收集各 rank 的张量分片，让所有 rank 都得到拼接后的完整结果（LM Head 拼 logits）。</dd></div>
+          <div class="glossary-item"><dt>Broadcast / barrier</dt><dd>广播（一人发送、人人接收，如 Gloo 广播条数）/ 栅栏同步（人人到齐才放行，用于启动对齐）。</dd></div>
+          <div class="glossary-item"><dt>列并行 / 行并行</dt><dd>Column Parallel 按输出维度切权重（输入完整复制，输出拼接）/ Row Parallel 按输入维度切（输入是切片，输出 All-Reduce 求和）。</dd></div>
+          <div class="glossary-item"><dt>Vocab Parallel</dt><dd>按词表维度切 Embedding 与 LM Head；词表先 pad 到能被 tp_size 整除，logits 用 All-Gather 拼接再截断。</dd></div>
+          <div class="glossary-item"><dt>通信量 / 同步点</dt><dd>一次集合通信传输的数据规模（如完整输出 [B,S,D] 张量）/ 各 rank 必须互相等待对齐的位置（如 All-Reduce 前后）。</dd></div>
+          <div class="glossary-item"><dt>GQA</dt><dd>Grouped-Query Attention 分组查询注意力：多个 Q 头共享一组 KV 头；num_kv_heads &lt; tp_size 时 KV head 复制的根源。详见第 9 章。</dd></div>
+          <div class="glossary-item"><dt>KV Cache</dt><dd>历史 token 的 K/V 缓存（第 4 章引入）；TP 下按 KV head 切分或复制，切不动时整份复制。显存管理见第 12 章。</dd></div>
+          <div class="glossary-item"><dt>前向 / MoE / SwiGLU</dt><dd>forward：模型跑一遍输入得到输出 / Mixture of Experts 混合专家：多个专家网络按路由加权组合 / 门控激活结构的 MLP（gate_up_proj + down_proj）。</dd></div>
+          <div class="glossary-item"><dt>LM Head / logits / softmax</dt><dd>输出头：隐藏向量 → 整张词表得分 / 得分本身（未归一化）/ softmax 把 logits 归一化成概率。</dd></div>
+          <div class="glossary-item"><dt>safetensors / checkpoint</dt><dd>按张量存取、支持流式读取的权重文件格式 / 训练保存的权重文件集合。</dd></div>
+          <div class="glossary-item"><dt>meta device</dt><dd>“占位”设备：先在 meta 上建出模型结构（不占显存），再 load_state_dict 灌入真实权重。</dd></div>
+          <div class="glossary-item"><dt>CUDA Graph</dt><dd>把整段 GPU 执行录成图、一次重放的加速技术；TP 下捕获与运行也要各 rank 配合。见第 11 章。</dd></div>
+          <div class="glossary-item"><dt>ack / uvicorn / OOM</dt><dd>子进程就绪确认信号 / 提供 HTTP 服务的 Python 服务器（跑 OpenAI 兼容接口）/ Out Of Memory 显存耗尽。</dd></div>
+        </dl>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 9 章（课件第 14 章）</span>
+      <span class="footer-links">
+        <a href="chapter-13-radix-attention.html">上一章：RadixAttention 与前缀缓存</a>
+        ·
+        <a href="chapter-15-speculative-decoding.html">下一章：投机解码</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC9%E7%AB%A0_%E5%A4%9A%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%BC%A0%E9%87%8F%E5%B9%B6%E8%A1%8C.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC9%E7%AB%A0_%E5%A4%9A%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%BC%A0%E9%87%8F%E5%B9%B6%E8%A1%8C_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码篇原文</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      /* ---------- 01 · TP cost (示意口径) ---------- */
+      const tpChips = $$("#tpCostChips .chip");
+      const TP_WEIGHT_GB = 64; /* 原文推算：3.2e10 × 2B ≈ 64GB */
+      const TP_CARD_GB = 80;   /* A100 80GB（原文规格） */
+      const TP_COMM = 9;       /* 示意：4 层 × 每层 2 次 All-Reduce + 1 次 All-Gather */
+      function renderTpCost() {
+        const active = tpChips.find((c) => c.classList.contains("active"));
+        const tp = Number(active ? active.dataset.tp : 1);
+        const perCard = TP_WEIGHT_GB / tp;
+        const left = TP_CARD_GB - perCard;
+        $("#costWeight").textContent = `${perCard % 1 ? perCard.toFixed(1) : perCard} GB`;
+        $("#costLeft").textContent = `约 ${left % 1 ? left.toFixed(1) : left} GB`;
+        $("#costComm").textContent = tp === 1 ? "0 次" : `${TP_COMM} 次（示意）`;
+        const verdict = $("#costVerdict");
+        if (tp === 1) {
+          verdict.innerHTML = `<strong>TP=1：</strong>零跨卡通信、零同步等待；但 64GB 权重吃掉 80GB 卡的大半，剩余空间约 16GB（推算，未计其他开销）——并发或上下文一长就可能 OOM。原文：Qwen2.5-32B 权重 3.2×10¹⁰ × 2B ≈ 64GB。`;
+        } else if (tp === 2) {
+          verdict.innerHTML = `<strong>TP=2：</strong>每卡 32GB（推算），剩余空间翻倍；代价是每层 2 次 All-Reduce + 末端 1 次 All-Gather（示意口径），每次都要两张卡对齐。`;
+        } else if (tp === 4) {
+          verdict.innerHTML = `<strong>TP=4：</strong>每卡 16GB（推算），KV 空间充裕；4 卡每层同步，任何一张慢一点，其他三张都得等——同步点的等待开始变得可观。`;
+        } else {
+          verdict.innerHTML = `<strong>TP=8：</strong>每卡约 8GB（推算），64GB 的模型在 8 张 80GB 卡上跑得很宽裕；但通信次数不变、参与者更多，收益取决于计算量、batch size 和 GPU 通信带宽（原文 §2.1）。`;
+        }
+      }
+      tpChips.forEach((chip) => chip.addEventListener("click", () => {
+        tpChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderTpCost();
+      }));
+      renderTpCost();
+
+      /* ---------- 02 · division toggle ---------- */
+      const divChips = $$("#divChips .chip");
+      const divPanels = { single: $("#divSingle"), multi: $("#divMulti") };
+      function renderDiv(mode) {
+        divChips.forEach((c) => c.classList.toggle("active", c.dataset.div === mode));
+        Object.entries(divPanels).forEach(([key, el]) => {
+          if (el) el.classList.toggle("active", key === mode);
+        });
+      }
+      divChips.forEach((chip) => chip.addEventListener("click", () => renderDiv(chip.dataset.div)));
+
+      /* ---------- 03 · All-Reduce / All-Gather cards (示意数字) ---------- */
+      const AR_PARTS = [12, 30, 7, 11];
+      const AR_TOTAL = AR_PARTS.reduce((a, b) => a + b, 0);
+      let arMode = "reduce";
+      let arPhase = 0;
+      let arTimers = [];
+      const arLane = $("#arLane");
+      const arMerge = $("#arMerge");
+      const arRun = $("#arRun");
+      const arStatus = $("#arStatus");
+      function arRender() {
+        const labels = ["R0", "R1", "R2", "R3"];
+        arLane.innerHTML = AR_PARTS.map((v, i) => {
+          let cls = "ar-card";
+          let val = String(v);
+          let got = "自己的一份";
+          if (arPhase === 1) {
+            cls += " swap";
+            got = arMode === "reduce" ? "已收到四份：12/30/7/11" : "已收到四份分片";
+          }
+          if (arPhase === 2) {
+            cls += " done";
+            if (arMode === "reduce") { val = String(AR_TOTAL); got = "总和 = 12+30+7+11"; }
+            else { got = "拼接完成"; }
+          }
+          return `<div class="${cls}"><span class="who">${labels[i]}</span><span class="val">${val}</span><span class="got">${got}</span></div>`;
+        }).join("");
+        if (arPhase === 0) {
+          arMerge.textContent = arMode === "reduce"
+            ? "初始：每张卡只持有自己的局部结果（部分和的一部分，示意）。"
+            : "初始：每张卡只持有自己的一段分片（示意）。";
+        } else if (arPhase === 1) {
+          arMerge.textContent = arMode === "reduce"
+            ? "第 1 步 · 交换：四份局部结果在卡间互相传递，人人收到全部四份。"
+            : "第 1 步 · 交换：四段分片在卡间互相传递，人人收到全部四段。";
+        } else {
+          arMerge.innerHTML = arMode === "reduce"
+            ? "第 2 步 · 相加：12 + 30 + 7 + 11 = <b>60</b> —— 四张卡人人持有总和（All-Reduce 完成）。"
+            : "第 2 步 · 拼接：cat(12, 30, 7, 11) = <b>[12, 30, 7, 11]</b> —— 四张卡人人持有完整结果（All-Gather 完成）。";
+          arMerge.classList.remove("pulse");
+          void arMerge.offsetWidth;
+          arMerge.classList.add("pulse");
+        }
+        arRun.textContent = arPhase >= 2 ? "已演完 ✓" : arPhase === 0 ? "第一步：交换 →" : "第二步：相加/拼接 →";
+        arRun.disabled = arPhase >= 2;
+      }
+      function arStop() { arTimers.forEach((t) => window.clearTimeout(t)); arTimers = []; }
+      if (arRun) {
+        arRun.addEventListener("click", () => {
+          if (arPhase >= 2) return;
+          arPhase += 1;
+          arRender();
+          arStatus.textContent = arPhase === 1
+            ? "交换中：每张卡把自己持有的结果发给其他卡。"
+            : arMode === "reduce" ? "完成：人人持有总和 60（示意）。" : "完成：人人持有完整拼接结果（示意）。";
+        });
+        $("#arReset").addEventListener("click", () => {
+          arStop(); arPhase = 0; arRender();
+          arStatus.textContent = `4 张卡各自持有局部结果：${AR_PARTS.join(" / ")}（示意）。`;
+        });
+        $$("#arModes .chip").forEach((chip) => chip.addEventListener("click", () => {
+          arStop(); arMode = chip.dataset.ar; arPhase = 0;
+          $$("#arModes .chip").forEach((c) => c.classList.toggle("active", c === chip));
+          arRender();
+          arStatus.textContent = `4 张卡各自持有局部结果：${AR_PARTS.join(" / ")}（示意）。`;
+        }));
+        arRender();
+      }
+
+      /* ---------- 03 · forward comm timeline (结构推演) ---------- */
+      const FWD_STEPS = [
+        { t: "输入就位：Embedding 后的输入已完整复制到每个 rank，各卡拿到相同的 X。", comm: 0 },
+        { t: "qkv_proj · 列并行：每卡只持自己那份 Q/K/V 投影权重，输入完整复制。", comm: 0 },
+        { t: "注意力计算：各卡在自持的 Q head / KV head 内算注意力，互不通信。", comm: 0 },
+        { t: "o_proj · 行并行：输入是上层切好的局部结果，各卡算出局部贡献。", comm: 0 },
+        { t: "All-Reduce ①（求和）：局部贡献相加，人人拿到完整注意力输出。", comm: 1 },
+        { t: "gate_up_proj · 列并行：SwiGLU 的门控与上投影各算一半。", comm: 0 },
+        { t: "down_proj · 行并行：各卡算出局部贡献。", comm: 0 },
+        { t: "All-Reduce ②（求和）：人人拿到完整 MLP 输出——一层走完。", comm: 1 },
+        { t: "LM Head · 词表并行：All-Gather ③ 把各卡的 logits 分片按词表顺序拼完整。", comm: 1 }
+      ];
+      let fwdIdx = 0;
+      function fwdRender() {
+        const list = $("#fwdSteps");
+        list.innerHTML = FWD_STEPS.map((s, i) => `
+          <li class="${i === fwdIdx ? "current" : ""}">
+            <span class="stepno">${String(i).padStart(2, "0")}</span>
+            <span class="tagc ${s.comm ? "hot" : ""}">${s.comm ? "通信 +1" : "无通信"}</span>
+            <span>${s.t}</span>
+          </li>`).join("");
+        const commSoFar = FWD_STEPS.slice(0, fwdIdx + 1).reduce((n, s) => n + s.comm, 0);
+        $("#fwdCount").textContent = `已通信 ${commSoFar} 次`;
+        const rankChips = $$("#fwdRanks i");
+        rankChips.forEach((c) => c.classList.toggle("on", !!FWD_STEPS[fwdIdx].comm));
+        const note = $("#fwdNote");
+        if (fwdIdx === 0) note.textContent = "从第 0 步开始：输入已完整复制到各卡。";
+        else if (fwdIdx === FWD_STEPS.length - 1) note.textContent = "一层 2 次 All-Reduce + 末端 1 次 All-Gather；按 4 层示意模型，一次前向共 9 次集合通信（示意推演）。";
+        else note.textContent = "通信只在“局部结果必须合成完整结果”的位置发生——其余步骤各卡各算各的。";
+        $("#fwdNext").disabled = fwdIdx >= FWD_STEPS.length - 1;
+        $("#fwdNext").textContent = fwdIdx >= FWD_STEPS.length - 1 ? "已走完 ✓" : "下一步 →";
+      }
+      if ($("#fwdNext")) {
+        $("#fwdNext").addEventListener("click", () => { fwdIdx = Math.min(fwdIdx + 1, FWD_STEPS.length - 1); fwdRender(); });
+        $("#fwdReset").addEventListener("click", () => { fwdIdx = 0; fwdRender(); });
+        fwdRender();
+      }
+
+      /* ---------- 04 · column / row split demo (示意数字) ---------- */
+      const TP_X = [1, 2, 3, 4];
+      const TP_W = [
+        [1, 2, 3, 4],
+        [5, 6, 7, 8],
+        [9, 10, 11, 12],
+        [13, 14, 15, 16]
+      ];
+      function multiply(x, weights) {
+        return weights[0].map((_, col) =>
+          x.reduce((sum, value, row) => sum + value * weights[row][col], 0));
+      }
+      const colSlices = [0, 2].map(start => TP_W.map(row => row.slice(start, start + 2)));
+      const rowSlices = [TP_W.slice(0, 2), TP_W.slice(2)];
+      const COL_PARTS = colSlices.map(weights => multiply(TP_X, weights));
+      const ROW_PARTS = rowSlices.map((weights, i) => multiply(TP_X.slice(i * 2, i * 2 + 2), weights));
+      let tpMode = "col";
+      function mxGrid(rows, cls) {
+        const cells = rows.flat().map(v => `<span class="cell ${cls}">${v}</span>`).join("");
+        return `<div class="mx-wrap"><span class="mini-mx" style="grid-template-columns:repeat(${rows[0].length},1fr)">${cells}</span></div>`;
+      }
+      function renderTpSplit() {
+        const ranks = $("#tpRanks");
+        const merge = $("#tpMerge");
+        if (tpMode === "col") {
+          ranks.innerHTML = `
+            <div class="tp-rank">
+              <h3>Rank 0（蓝）</h3>
+              <p><span class="shape">W₀ = W 的第 0–1 列，形状 [4, 2]</span></p>
+              ${mxGrid(colSlices[0], "c0")}
+              <p>输入：完整 X = [1, 2, 3, 4]（复制）。<br><span class="shape">X[1,4] · W₀[4,2] → Y₀[1,2]</span></p>
+              <p>局部输出 Y₀ = <b>${COL_PARTS[0].join(", ")}</b></p>
+            </div>
+            <div class="tp-rank">
+              <h3>Rank 1（橙）</h3>
+              <p><span class="shape">W₁ = W 的第 2–3 列，形状 [4, 2]</span></p>
+              ${mxGrid(colSlices[1], "c1")}
+              <p>输入：完整 X = [1, 2, 3, 4]（复制）。<br><span class="shape">X[1,4] · W₁[4,2] → Y₁[1,2]</span></p>
+              <p>局部输出 Y₁ = <b>${COL_PARTS[1].join(", ")}</b></p>
+            </div>`;
+          merge.innerHTML = `<strong>合并方式：拼接（cat）</strong> —— Y = cat(Y₀, Y₁) = <b>[${COL_PARTS.flat().join(", ")}]</b> = 完整结果。
+            两卡各算一半输出维度，<b>中途不需要求和</b>；若下游是行并行层，局部结果正好就是它要的“切好的输入”，无需额外通信（对应图 2 第 1 格）。示意数字。`;
+        } else {
+          ranks.innerHTML = `
+            <div class="tp-rank">
+              <h3>Rank 0（蓝）</h3>
+              <p><span class="shape">W₀ = W 的第 0–1 行，形状 [2, 4]；输入 X₀ = [1, 2]</span></p>
+              ${mxGrid(rowSlices[0], "c0")}
+              <p><span class="shape">X₀[1,2] · W₀[2,4] → Y₀′[1,4]</span></p>
+              <p>局部贡献 Y₀′ = <b>${ROW_PARTS[0].join(", ")}</b></p>
+            </div>
+            <div class="tp-rank">
+              <h3>Rank 1（橙）</h3>
+              <p><span class="shape">W₁ = W 的第 2–3 行，形状 [2, 4]；输入 X₁ = [3, 4]</span></p>
+              ${mxGrid(rowSlices[1], "c1")}
+              <p><span class="shape">X₁[1,2] · W₁[2,4] → Y₁′[1,4]</span></p>
+              <p>局部贡献 Y₁′ = <b>${ROW_PARTS[1].join(", ")}</b></p>
+            </div>`;
+          merge.innerHTML = `<strong>合并方式：All-Reduce 求和</strong> —— Y = Y₀′ + Y₁′ = <b>[${ROW_PARTS[0].map((v, i) => v + ROW_PARTS[1][i]).join(", ")}]</b> = 完整结果。
+            输入本就是上一层切好的局部结果，<b>每人算的是部分和</b>，必须求和才能还原（对应图 2 第 2 格，o_proj / down_proj 即此切法）。示意数字。`;
+        }
+        merge.classList.remove("pulse");
+        void merge.offsetWidth;
+        merge.classList.add("pulse");
+      }
+      $$("#tpModes .chip").forEach((chip) => chip.addEventListener("click", () => {
+        tpMode = chip.dataset.tp;
+        $$("#tpModes .chip").forEach((c) => c.classList.toggle("active", c === chip));
+        renderTpSplit();
+      }));
+      renderTpSplit();
+
+      /* ---------- 05 · launch code walkthrough ---------- */
+      const CW_STEPS = [
+        { lines: [], note: "点“下一步”，看一条启动命令如何变成多个 rank 的 Scheduler 进程，再到可以收请求。" },
+        { lines: ["a-1", "a-2", "a-3", "a-4"], note: "<strong>① 解析参数与进程方式</strong>：args.py 中 tp_info 初始为 DistributedInfo(rank=0, size=tp_size)（代码篇 §3.1）；spawn 决定子进程用全新解释器启动，避免 fork 带来的状态共享问题。" },
+        { lines: ["a-5", "a-6", "a-7", "a-8", "a-9"], note: "<strong>② 分配 rank 并拉起 Scheduler</strong>：父进程用 replace 为每个 rank i 写入 DistributedInfo(i, world_size)，spawn 启动名为 minisgl-TP{i}-scheduler 的子进程——一个 rank 一张 GPU 一个进程。" },
+        { lines: ["a-10", "a-11", "a-12", "a-13"], note: "<strong>③ 等就绪确认</strong>：共等 num_tokenizers + 2 条 ack（Scheduler 中只有 rank 0 发送，分词和反分词进程也会发送）；默认 num_tokenizer=0 → 等 2 条（rank0 scheduler + detokenizer）。返回后 run_api_server 才继续。" },
+        { lines: ["b-1", "b-2", "b-3"], note: "<strong>④ 子进程内先建 Engine、最先 set_tp_info</strong>：后面的各层要靠 get_tp_info() 计算本地权重形状——顺序反了形状就全错。" },
+        { lines: ["b-4", "b-5"], note: "<strong>⑤ 绑定 GPU</strong>：设备编号是可见设备中的编号，直接 cuda:{rank}，并切换 CUDA stream。" },
+        { lines: ["b-6"], note: "<strong>⑥ 初始化通信</strong>：默认路径建 Gloo WORLD（CPU 控制）+ 独立 PyNCCL communicator（GPU 张量）；tp_size=1 只建 Gloo，--disable-pynccl 则用 torch.distributed NCCL + 另建 Gloo group（代码篇 §3.2 表）。" },
+        { lines: ["b-7", "b-8", "b-9"], note: "<strong>⑦ 先 meta 建结构，再灌已切分权重</strong>：各层按 tp 规则建好本地形状，load_state_dict 把 weight.py shard/merge 出的 tensor 填进去。" },
+        { lines: ["b-10"], note: "<strong>⑧ 进入可服务状态</strong>：KV Cache / Attention Backend / CUDA Graph 初始化、sync_all_ranks() 对齐后 run_forever；API Server 开始监听端口（原文 §4 Step 3）。" }
+      ];
+      let cwIdx = 0;
+      function cwRender() {
+        $$(".code-panel .cl").forEach((el) => el.classList.remove("hl"));
+        (CW_STEPS[cwIdx].lines || []).forEach((key) => {
+          $$(`.code-panel .cl[data-l="${key}"]`).forEach((el) => el.classList.add("hl"));
+        });
+        $("#cwStepNo").textContent = `Step ${cwIdx} · 共 ${CW_STEPS.length - 1} 步`;
+        $("#cwNote").innerHTML = CW_STEPS[cwIdx].note;
+        $("#cwPrev").disabled = cwIdx <= 0;
+        $("#cwNext").disabled = cwIdx >= CW_STEPS.length - 1;
+        $("#cwNext").textContent = cwIdx >= CW_STEPS.length - 1 ? "已走完 ✓" : "下一步 →";
+      }
+      $("#cwNext").addEventListener("click", () => { cwIdx = Math.min(cwIdx + 1, CW_STEPS.length - 1); cwRender(); });
+      $("#cwPrev").addEventListener("click", () => { cwIdx = Math.max(cwIdx - 1, 0); cwRender(); });
+      $("#cwReset").addEventListener("click", () => { cwIdx = 0; cwRender(); });
+      cwRender();
+
+      /* ---------- 07 · quiz ---------- */
+      const quizData = [
+        {
+          q: "Multi-process 与 TP 在推理引擎里的分工是？",
+          options: [
+            "Multi-process 负责把权重切开，TP 负责启动子进程",
+            "Multi-process 负责进程组织、信息传输与调度协调（保证各 rank 处理相同 batch），TP 负责把同一层的权重与计算切开并行执行",
+            "两者是同一件事的两种叫法",
+            "Multi-process 只在单卡有用，多卡必须换成 TP"
+          ],
+          answer: 1,
+          explain: "见 02 节：Multi-process 是系统组织方式（绕 GIL、隔离故障、分工调度），TP 是模型并行策略（同一层切分计算）；“所有 rank 处理相同 batch”由前者保证。"
+        },
+        {
+          q: "关于 rank，下面哪个说法正确？",
+          options: [
+            "rank 是 GPU 型号代号",
+            "一个 rank 对应一张 GPU，也是一个 Scheduler 进程；world size 是并行组里 rank 的总数（tp_size）",
+            "rank 只在推理时存在，加载权重时不需要",
+            "所有 rank 共享同一个进程地址空间"
+          ],
+          answer: 1,
+          explain: "见 02 节：原文明确“一个 rank 对应一张 GPU，也是一个进程”；world_size=tp_size，每个子进程被写入 DistributedInfo(rank=i, size)。"
+        },
+        {
+          q: "Row-Parallel 线性层（如 o_proj）之后，为什么必须做 All-Reduce？",
+          options: [
+            "为了把各 rank 的输出按顺序拼接起来",
+            "因为各 rank 持有部分和，只有相加才能还原完整输出，且人人都要拿到这个总和",
+            "为了同步学习率",
+            "其实可以省略，只是速度更快"
+          ],
+          answer: 1,
+          explain: "见 03/04 节：行并行把输入维切开，每卡算的是 Y 的部分贡献（部分和），All-Reduce 求和后人人持有完整结果；缺了它后续计算拿到的是残缺张量，输出严重偏差。"
+        },
+        {
+          q: "All-Reduce 与 All-Gather 的区别是？",
+          options: [
+            "All-Reduce 拼接分片，All-Gather 求和",
+            "All-Reduce 按规则归约（此处求和）且人人得到归约结果；All-Gather 收集各 rank 的分片拼接，人人得到完整结果",
+            "两者完全等价，只是名字不同",
+            "All-Gather 只在 rank 0 上执行"
+          ],
+          answer: 1,
+          explain: "见 03 节与图 1：Y = Y₀+…+Y₇（All-Reduce，如 Row Parallel 后）对比 Y = cat(Y₀,…,Y₇)（All-Gather，如 LM Head 拼完整词表 logits）。"
+        },
+        {
+          q: "TP=8 时，num_kv_heads = 4 的 GQA 模型，KV head 怎么处理？",
+          options: [
+            "每个 KV head 切成 8 份",
+            "KV head 无法再切，整份复制：多个 rank 共享同一份 KV head",
+            "KV head 随机分配给 8 个 rank",
+            "KV Cache 不参与 TP，完整放在 rank 0"
+          ],
+          answer: 1,
+          explain: "见 04 节：num_kv_heads < tp_size 时单个 KV head 切不动（head 是最小并行单位），只能复制 KV head 让多个 rank 共享同一份——这也是 TP 收益打折的原因之一。"
+        },
+        {
+          q: "多 rank 运行时，请求消息如何到达非 rank 0 的 Scheduler？",
+          options: [
+            "每个 rank 直接监听 HTTP 端口各自收请求",
+            "Tokenizer 随机挑一个 rank 发送",
+            "只有 rank 0 与 Tokenizer/Detokenizer 通信：Gloo 广播本轮消息条数，ZMQ pub 按序广播内容，其他 rank 收相同条数、按相同顺序取消息",
+            "所有 rank 轮流当 rank 0"
+          ],
+          answer: 2,
+          explain: "见 05 节 io.py：各 rank 速度不同，若都直接对接 Tokenizer/Detokenizer 会消息错乱；rank0 独家对外，Gloo 传条数、ZMQ 传内容，保证相同请求集合与顺序。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+
+      const quizListEl = $("#quizList");
+      if (quizListEl) {
+        quizListEl.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .kpi, .tp-cost, .cost-cell, .div-card, .ar-demo, .fwd, .tp-demo, .multi-flow, .table-wrap, .timeline, .code-panel, .quiz-list, .takeaway-row, figure.plate, figure.course-fig, .concept-map");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .tp-cost, .div-card, .ar-demo, .fwd, .tp-demo, .tp-rank, .code-panel, figure.course-fig");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

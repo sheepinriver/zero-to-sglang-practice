@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 12 章 Paged KVCache 与显存管理 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .frag-demo .control-label, .prealloc-demo .control-label { white-space: normal; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    /* ---------- Tables / calc ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.25rem, 2.6vw, 1.8rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    .formula-details { margin: 18px 0 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .formula-details summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-mini { margin: 10px 0; padding: 11px 13px; border-radius: 10px; background: #fff; border: 1px solid #d9dbdf; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .formula-details .formula-mini, .formula-details .formula-mini-long { white-space: normal; line-height: 1.65; }
+    .formula-mini-long { margin: 10px 0; padding: 11px 13px; border-radius: 10px; background: #fff; border: 1px solid #d9dbdf; font-family: var(--mono); font-size: .78rem; color: #525a64; }
+    /* ---------- qa / concept cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Stepper (hand-calculator style) ---------- */
+    .handcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .hcbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
+    .hcbar .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .hcbar .pd-status { color: var(--muted); font-size: .84rem; }
+    .hcstep { display: none; padding: 18px; margin-top: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .hcstep.open { display: block; animation: stepIn .4s cubic-bezier(.2,.8,.2,1) both; }
+    .hcstep.done { opacity: .96; }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hcstep h3 { font-family: var(--serif); font-size: 1.22rem; margin-bottom: 4px; }
+    .hcstep .saw { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: #f2f5f8; border-radius: 0 10px 10px 0; color: #465262; font-size: .88rem; }
+    .hcstep .saw strong { color: var(--accent-deep); }
+    .hcstep p { color: #5e6671; font-size: .92rem; margin: 8px 0; }
+    .mx-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    /* ---------- KPI calculator ---------- */
+    .memcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type= "range" ] { width: 100%; accent-color: var(--accent); }
+    .calc-out { display: grid; gap: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .verdict { margin-top: 4px; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .verdict strong { color: var(--accent-deep); }
+    /* ---------- Fragmentation demo (ch12 重做版) ---------- */
+    .frag-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .frag-rows { display: grid; gap: 14px; margin: 14px 0; }
+    .frag-rowline { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .frag-rowline .rl { color: #5c6672; font-size: .8rem; text-align: right; white-space: nowrap; }
+    .frag-grid { display: grid; grid-template-columns: repeat(16, minmax(20px, 1fr)); gap: 5px; margin: 4px 0; }
+    .frag-grid.cols10 { grid-template-columns: repeat(10, minmax(26px, 1fr)); }
+    .frag-cell { position: relative; aspect-ratio: 1; border-radius: 7px; background: #e9ebef; border: 1px solid #dbe0e6; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .6rem; color: transparent; transition: background .3s ease, border-color .3s ease, transform .3s ease; }
+    .frag-cell span.fill { position: absolute; inset: 0 auto 0 0; background: #5b7794; }
+    .frag-cell.used { background: #5b7794; border-color: #4a627c; color: #fff; }
+    .frag-cell.used-partial { background: linear-gradient(90deg, #5b7794 var(--pw, 50%), #f0e3e2 var(--pw, 50%)); border-color: #4a627c; color: #b06e6e; }
+    .frag-cell.waste { background: repeating-linear-gradient(135deg, #f3dede, #f3dede 5px, #f8ebea 5px, #f8ebea 10px); border-color: #e3c6c6; color: #b06e6e; }
+    .frag-cell.oc { background: #4d5560; border-color: #3d444d; color: #cdd2d8; }
+    .frag-cell.hole { background: repeating-linear-gradient(135deg, #e2efe6, #e2efe6 5px, #eef6f0 5px, #eef6f0 10px); border-color: #bcd8c6; color: #44705a; }
+    .frag-cell.hole.fail { animation: holeFail 1s ease-in-out infinite; }
+    @keyframes holeFail {
+      0%, 100% { box-shadow: inset 0 0 0 1px #bcd8c6; }
+      50% { box-shadow: inset 0 0 0 3px #c98a84; }
+    }
+    .frag-cell.ghost { background: #fff; border: 1px dashed #b7c1cd; color: #8b96a5; opacity: .45; animation: ghostBlink 1.6s ease-in-out infinite; }
+    @keyframes ghostBlink {
+      50% { opacity: 1; }
+    }
+    .frag-caption { min-height: 3em; margin: 6px 0 0; color: #4d5866; font-size: .92rem; }
+    .frag-caption strong { color: var(--accent-deep); }
+    .frag-kpi { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 10px; color: #5e6671; font-size: .84rem; font-family: var(--mono); }
+    /* ---------- Paged mapping demo ---------- */
+    .pg-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .pg-layout { display: grid; grid-template-columns: minmax(280px, 1fr) 40px minmax(320px, 1.15fr); gap: 10px; align-items: start; }
+    .pg-panel { padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pg-panel h3 { margin: 0 0 10px; font-size: .95rem; }
+    .pg-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #8a919c; font-size: .78rem; padding-top: 40px; }
+    .pgl-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding: 8px 10px; border: 1px solid #dde1e6; border-radius: 12px; margin-bottom: 8px; cursor: pointer; background: #fbfbfc; transition: border-color .25s ease, background .25s ease, box-shadow .25s ease; }
+    .pgl-row:hover { border-color: #b9c7d6; }
+    .pgl-row.sel { border-color: var(--accent); background: #f2f6fa; box-shadow: 0 0 0 1px rgba(75, 97, 120, .35); }
+    .pgl-row.newly { animation: chipPop .4s ease both; }
+    .pgl-name { font-family: var(--mono); font-size: .74rem; color: var(--accent-deep); font-weight: 700; line-height: 1.35; }
+    .pgl-name small { display: block; color: #8a919c; font-weight: 400; font-size: .66rem; }
+    .pgl-map { font-family: var(--mono); font-size: .76rem; color: #4d5866; white-space: nowrap; }
+    .pgl-slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-top: 5px; grid-column: 1 / -1; }
+    .pgl-slot { aspect-ratio: 1.35; border-radius: 4px; background: #eef0f3; border: 1px solid #e0e3e8; transition: background .25s ease, border-color .25s ease; }
+    .pgl-slot.f { background: #7f9ab6; border-color: #6b88a8; }
+    .pgl-slot.fresh { animation: cellFresh .5s cubic-bezier(.2,.8,.2,1) both; }
+    .pg-pool { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+    .pg-cell { aspect-ratio: 1; border-radius: 8px; border: 1px solid #dde1e6; background: #f4f5f7; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--mono); font-size: .66rem; color: #9aa1ab; line-height: 1.3; transition: background .3s ease, border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+    .pg-cell small { font-size: .56rem; color: inherit; opacity: .75; }
+    .pg-cell.b0 { background: #dfe7ef; border-color: #b9c7d6; color: #33475d; }
+    .pg-cell.b1 { background: #e7e0f0; border-color: #c5b8d8; color: #4f4468; }
+    .pg-cell.b2 { background: #f0dfe7; border-color: #d8b7c6; color: #6b3f52; }
+    .pg-cell.b3 { background: #dfeee2; border-color: #b8d4c0; color: #3d5c46; }
+    .pg-cell.b4 { background: #f0e8d8; border-color: #d8c8a8; color: #6b5a34; }
+    .pg-cell.other { background: #ece9e2; border-color: #d5d0c4; color: #85826f; }
+    .pg-cell.sel { box-shadow: 0 0 0 2px var(--accent), 0 4px 10px rgba(51, 71, 93, .25); transform: translateY(-2px); }
+    .pg-cell.fresh { animation: cellFresh .55s cubic-bezier(.2,.8,.2,1) both; }
+    .pg-cell.hot { box-shadow: 0 0 0 2px #b06e6e, 0 4px 10px rgba(176, 110, 110, .3); }
+    @keyframes cellFresh {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes chipPop {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .pg-status { margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: #f4f6f8; border: 1px solid #dfe2e6; color: #4d5866; font-size: .86rem; min-height: 2.6em; }
+    .pg-status strong { color: var(--accent-deep); }
+    .pg-chain { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--navy); color: #d7dde6; font-family: var(--mono); font-size: .8rem; line-height: 1.8; overflow-x: auto; }
+    .pg-chain b { color: #c5d5e3; }
+    .pg-chain .arr { color: #7f9ab6; }
+    .pg-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; color: #6c7480; font-size: .76rem; }
+    .pg-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+    .pg-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; font-family: var(--mono); font-size: .78rem; color: #525a64; }
+    .pg-stats b { color: var(--accent-deep); }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin-top: 20px; border: 1px solid #262c34; border-radius: 18px; background: var(--navy); overflow: hidden; }
+    .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: rgba(255, 255, 255, .04); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    .cp-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cp-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .cp-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+    .cp-dots i:first-child { background: rgba(255, 255, 255, .46); }
+    .cp-file { font-family: var(--mono); font-size: .74rem; color: #aeb6c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cp-lang { flex: 0 0 auto; font-family: var(--mono); font-size: .62rem; letter-spacing: .08em; color: #7d8695; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 2px 9px; text-transform: uppercase; }
+    .cp-body { overflow-x: auto; }
+    .cp-code { margin: 0; padding: 13px 0; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dde6; }
+    .cp-line { display: flex; white-space: pre; padding-right: 18px; transition: background .25s ease, box-shadow .25s ease; }
+    .cp-line .ln { flex: 0 0 46px; text-align: right; padding-right: 15px; color: #525b68; user-select: none; }
+    .cp-line.hl { background: rgba(127, 154, 182, .16); box-shadow: inset 2px 0 0 #9fb8cf; }
+    .cp-line .c-k { color: #9fb8cf; }
+    .cp-line .c-c { color: #75808f; }
+    .cp-line .c-s { color: #c9d8b8; }
+    .cp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, .08); }
+    .cp-foot .cp-label { color: rgba(255, 255, 255, .45); font-size: .74rem; }
+    .cp-chip { border: 1px solid rgba(255, 255, 255, .2); background: transparent; color: #c3cad4; border-radius: 999px; padding: 5px 13px; font-size: .78rem; cursor: pointer; font-family: var(--mono); transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .cp-chip:hover { border-color: #9fb8cf; color: #fff; }
+    .cp-chip.active { background: rgba(159, 184, 207, .24); border-color: #9fb8cf; color: #fff; }
+    .cp-note { padding: 0 16px 14px; color: rgba(255, 255, 255, .42); font-size: .72rem; line-height: 1.6; }
+    /* ---------- Attention stats ---------- */
+    .pat-stats { display: grid; gap: 7px; margin: 10px 0; }
+    .pat-line { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 11px; border-radius: 10px; background: #f6f7f9; border: 1px solid #e4e6ea; font-family: var(--mono); font-size: .78rem; color: #525a64; }
+    .pat-line .pl { color: #7a828d; font-size: .74rem; }
+    .pat-line b { color: var(--accent-deep); font-weight: 600; }
+    .pat-line.hot { background: #eef3f8; border-color: #cdd9e5; }
+    .pat-line .neg { color: #98a0aa; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers details[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+      .pg-layout { grid-template-columns: 1fr; }
+      .pg-mid { flex-direction: row; padding: 4px 0; }
+      .calc-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-row { grid-template-columns: 1fr; }
+      .frag-grid { grid-template-columns: repeat(8, minmax(22px, 1fr)); }
+      .frag-grid.cols10 { grid-template-columns: repeat(10, minmax(20px, 1fr)); }
+      .frag-rowline { grid-template-columns: 1fr; }
+      .frag-rowline .rl { text-align: left; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .annotation-grid { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      .frag-grid { grid-template-columns: repeat(8, minmax(16px, 1fr)); }
+      .frag-grid.cols10 { grid-template-columns: repeat(5, minmax(24px, 1fr)); }
+      .pg-pool { grid-template-columns: repeat(8, 1fr); gap: 4px; }
+      .pat-line { grid-template-columns: 1fr; gap: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; text-decoration: none; cursor: pointer; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--mono); font-size: .72rem; color: #eef2f6; }
+    .hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .qa-card, .pg-panel { min-width: 0; }
+    @media (max-width: 420px) { .pg-pool { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 12 章互动精讲</div>
+        <h1>KV 显存不够用，<br><span>学操作系统“分页”</span></h1>
+        <p class="lead">
+          第 4 章算完账就留了一句话：“每个请求占一块连续显存”撑不住。第 11 章的调度器还在这个前提下估算“还能塞几个请求”。
+          这一章把这块地<strong>彻底重分</strong>：借操作系统管理内存的老办法——分页（paging，按固定小块分配）——
+          把 KV 显存切成等大的块，用一张<strong>块表</strong>把“逻辑上连续的序列”翻译到“物理上散落的格子”，
+          再用 <strong>PagedAttention</strong>（在“不连续”的 KV 块上做注意力的算法）把这些散块上的注意力原原本本算对。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#prealloc">预分配的账</a>
+          <a class="hero-tag" href="#frag">碎片双视角</a>
+          <a class="hero-tag" href="#paging">分页映射</a>
+          <a class="hero-tag" href="#pagedattn">注意力步进</a>
+          <a class="hero-tag" href="#code">代码走读</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">块表 · 请求 A · 50 token</span>
+          </span>
+          <span class="hc-live"><i></i>追加中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">块表</span>
+            <div class="hc-blocks">
+              <span class="hc-block">0→12</span><span class="hc-block">1→7</span><span class="hc-block">2→42</span><span class="hc-block">3→3</span>
+              <span class="hc-lane-tag">逻辑块号 → 物理块号，顺序在表里，不在显存里</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">显存</span>
+            <div class="hc-blocks">
+              <span class="hc-block">…12…</span><span class="hc-block">…7…</span><span class="hc-block">…42…</span><span class="hc-block">…3…</span>
+              <span class="hc-lane-tag">物理块散落各处，块内 16 个槽位按 token 顺序填</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">利用率</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>预分配 ~10% → 分页 ~98%</b>
+          </div>
+          <p class="hc-lane-note">
+            50 个 token 只装满 3 块 + 末块 2 格：浪费被压到“最多一块”；而预分配 2048 槽时浪费约九成。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>块大小 16</strong> 常见默认，可配 32/64</span>
+          <span><strong>两份块表</strong> CPU 调度用，GPU 查表用</span>
+        </div>
+        <p class="hc-takeaway">
+          本页演示数字（块数、块号、token 数）取自课程原文示例；注意力分数与 Value 向量为教学示意。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">困境</span>
+      <a href="#bridge"><span class="num">01</span>承上启下</a>
+      <a href="#prealloc"><span class="num">02</span>预分配的账</a>
+      <a href="#frag"><span class="num">03</span>两种碎片</a>
+      <span class="toc-group">解法</span>
+      <a href="#conflict"><span class="num">04</span>核心矛盾</a>
+      <a href="#paging"><span class="num">05</span>分页与块表</a>
+      <span class="toc-group">算法</span>
+      <a href="#pagedattn"><span class="num">06</span>PagedAttention</a>
+      <a href="#equiv"><span class="num">07</span>等价性与优化</a>
+      <span class="toc-group">落地</span>
+      <a href="#code"><span class="num">08</span>代码走读</a>
+      <span class="toc-group">检验</span>
+      <a href="#tree"><span class="num">09</span>概念树</a>
+      <a href="#quiz"><span class="num">10</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC7%E7%AB%A0_PagedKVCache%E4%B8%8E%E6%98%BE%E5%AD%98%E7%AE%A1%E7%90%86.md" target="_blank" rel="noreferrer">第 7 章原文「Paged KV Cache 与显存管理」</a>（课件序列第 12 章）改编，核心概念、公式、图 1–5、测试题全部来自原文，出处随文标注。三条约定：① <strong>数字属性</strong>——标“原文”的是课程给定值；标“示意”的是本页为演示构造的数据（注意力分数、Value 向量、外部碎片的“已分配段”尺寸等），各套示意相互独立、互不通用。② <strong>单位核对</strong>——原文图 3 标注总空闲 3.60 GiB，但其列出的五段之和复算为 512+256+1024+768+1024 = 3,584 MiB = <strong>3.50 GiB</strong>，本页以复算值 3.50 GiB 为准并在图注标示意。③ <strong>代码</strong>——原文本章没有配套代码文件，08 节的块表伪码是本页按原文 §3 机制整理的教学示意，不是 SGLang 源码。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 4 章与第 11 章：连续 KV 显存为什么撑不住、调度器为何受它拖累。
+      <br><strong>02</strong> 把“按最大长度预分配”的账算清：预留多少、实际用多少、浪费多少（图 1 + 浪费计算器）。
+      <br><strong>03</strong> 两种碎片分开看：内部碎片是“分到手却没用满”，外部碎片是“有空却拼不成整块”（图 2/3 + 双视角演示）。
+      <br><strong>04</strong> 动态扩展难题与核心矛盾：显存要按需、计算要连续——分页如何把两件事解耦（图 4）。
+      <br><strong>05</strong> 三个抽象：块、槽位、块表；逻辑块号 + 块内偏移 → 物理块号 + Slot 的完整翻译链（图 5 + 映射交互）。
+      <br><strong>06</strong> PagedAttention 步进：查表 → 按块读 K/V → 在线 Softmax 分块合并（分步动画 + 数字跟着算）。
+      <br><strong>07</strong> 为什么数学上严格等价；工程上靠什么把间接寻址的开销压住。
+      <br><strong>08</strong> 块表伪码走读：分配、映射写入、释放三组操作。
+      <br><strong>09</strong> 概念树；<strong>10</strong> 自测（原文三题 + 参考答案）与术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From ch4 &amp; ch11</div>
+        <h2>一笔悬了两章的账：连续显存，到底撑不撑得住？</h2>
+        <p class="lead-copy">
+          第 4 章（Part I）手算 KV Cache 时提过一句：naive 做法是<strong>给每个请求一整块连续显存</strong>，而“多请求下连续管理有四宗罪，分页（paging）是解法之一”；
+          第 11 章的调度器判断“这个请求还能不能进批”，估的也正是 KV 显存还剩多少。两章都把锅甩给了“现在”，本章把锅接住：
+          先证明连续方案在真实负载下浪费有多严重（02–03 节），再借<strong>操作系统虚拟内存</strong>的思路把它彻底重做（04–05 节），最后保证注意力计算在这套新布局上依然算得对（06–07 节）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>KV Cache 是推理显存的大头，它怎么摆放直接决定吞吐和并发；
+        分页机制把“<strong>显存按需高效分配（非连续）</strong>”和“<strong>Attention 计算需要完整 K/V 序列（逻辑连续）</strong>”这对矛盾拆开——这是本章全部内容的纲。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>第 4 章留的伏笔是什么？</h3>
+          <p>
+            第 4 章 07 节用演示网格说明过 naive 连续管理的四宗罪：碎片与预留浪费、前缀重复存储、调度回收复杂、碍着连续批处理。
+            但当时只指了方向——<strong>“用更细粒度的块来管”</strong>。块到底多大、逻辑序列怎么落到散装的块上、注意力怎么在散块上算，本章逐一补齐。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>上一章的调度器为什么关心它？</h3>
+          <p>
+            第 11 章的连续批处理（Continuous Batching）里，调度器每一步都要决定“新请求能否准入、谁要被抢占”，依据是 KV 显存的剩余容量。
+            在连续预留的方案下，容量必须按<strong>最大序列长度</strong>来扣——明明只用了 200 token，账面上却占着 2048 token，
+            调度器会<strong>过分保守</strong>地拒绝新请求。分页把账算实了，同样的显存能同时服务多得多的请求（02 节给数字）。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li><strong>连续分配的显存困境</strong>：从传统的连续 KV Cache 分配讲起，分析内部碎片、外部碎片以及动态扩展难题，引出分页机制要解决的核心矛盾——<strong>显存按需高效分配（非连续）</strong>与 <strong>Attention 计算需要完整 K/V 序列（逻辑连续）</strong>之间的冲突。</li>
+        <li><strong>分页抽象与 PagedAttention 算法</strong>：讲解分页的核心抽象——物理块（Block）、槽位（Slot）与块表（Block Table），阐述逻辑块到物理块的映射机制；并深入 PagedAttention 如何在非连续显存上<strong>按块</strong>读取 K/V，实现与普通 Attention 数学等价的计算。</li>
+      </ol>
+      <div class="takeaway"><strong>本节带走一句话：</strong>前两章分别从“算得多”和“排得满”两个方向撞上了同一堵墙——KV 显存的摆放方式；这一章用操作系统级的解法拆墙。</div>
+    </section>
+    <!-- ==================== 02 · prealloc ==================== -->
+    <section class="lesson" id="prealloc">
+      <div class="section-head">
+        <div class="section-index">02 · The pre-allocation ledger</div>
+        <h2>按最大长度预分配：先占坑，再干活</h2>
+        <p class="lead-copy">
+          自回归解码（Decode）每一步的 Attention 都要读<strong>全部历史 token 的 K/V</strong>——所以推理系统把它们缓存起来，这就是 KV Cache（第 4 章的主角）。
+          KV Cache 大小随序列长度、层数、头数<strong>线性增长</strong>，高并发长序列场景下就是吞吐瓶颈（原文 §2.1）。
+          传统引擎的做法：GPU 高效计算需要张量在显存里保持<strong>连续布局</strong>，于是请求一到达，就按它的<strong>最大可能序列长度</strong>（如 2048 token）× 每 token KV 大小，一次性预分配（pre-allocation，先把最大可能需要的空间占下）一整块连续显存——形状类似 <code>[batch, layers, max_seq_len, num_heads, head_dim]</code>。
+        </p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/7-1-%E8%BF%9E%E7%BB%ADKVCache%E9%A2%84%E5%88%86%E9%85%8D.png" alt="图1 连续 KV Cache 的预分配布局：四个请求各占一条 2048 词元的长条" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/7-1-连续KVCache预分配.png</code> 有原图。图意：四个请求（A/B/C/D）各自独占一条“最大序列长度 = 2048 词元”的连续空间；实际生成分别只有 240、150、400、0 词元，其余 1808/1898/1648/2048 词元<strong>预分配但闲置</strong>。</div>
+        <figcaption>图 1 · 连续 KV Cache 的预分配布局。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC7%E7%AB%A0_PagedKVCache%E4%B8%8E%E6%98%BE%E5%AD%98%E7%AE%A1%E7%90%86.md" target="_blank" rel="noreferrer">课程原文 §2.1</a>（图 1）。</figcaption>
+      </figure>
+      <div class="memcalc prealloc-demo">
+        <h3 class="section-subhead" style="margin-top:0">交互 · 浪费计算器（数字为图 1 的原文值与按公式推算的结果，示意）</h3>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="chip-row" id="paReqChips" role="group" aria-label="选择请求">
+              <button class="chip active" type="button" data-req="A">请求 A · 实际 240</button>
+              <button class="chip" type="button" data-req="B">请求 B · 实际 150</button>
+              <button class="chip" type="button" data-req="C">请求 C · 实际 400</button>
+              <button class="chip" type="button" data-req="D">请求 D · 实际 0</button>
+            </div>
+            <div class="slider-row">
+              <label for="genSlider">实际生成 token 数 <output id="genOut">240</output></label>
+              <input type="range" id="genSlider" min="0" max="2048" step="1" value="240">
+            </div>
+            <p class="hint" style="margin:0">拖动滑块模拟“这个请求最终生成了多长”；上限 2048 是它的预分配额度（图 1 设定）。</p>
+          </div>
+          <div class="calc-out">
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">预分配槽位</div><div class="k-value" id="piAlloc">2048</div><div class="k-sub">按最大长度一次性占下</div></div>
+              <div class="kpi"><div class="k-label">实际使用</div><div class="k-value" id="piUsed">240</div><div class="k-sub">生成过程中真正写入的槽位</div></div>
+              <div class="kpi"><div class="k-label">闲置槽位</div><div class="k-value" id="piIdle">1808</div><div class="k-sub">请求活着，别人就不能碰</div></div>
+              <div class="kpi"><div class="k-label">闲置率</div><div class="k-value" id="piRatio">88.3%</div><div class="k-sub">闲置 ÷ 预分配</div></div>
+            </div>
+            <div class="stackbar" aria-hidden="true">
+              <div class="sb-track">
+                <div class="sb-seg sb-k" id="paSegUsed"><span id="paSegUsedLabel">240</span></div>
+                <div class="sb-seg sb-free" id="paSegIdle"><span id="paSegIdleLabel">1808 闲置</span></div>
+              </div>
+            </div>
+            <div class="verdict" id="paVerdict"></div>
+          </div>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文要点</span>
+        <p>原文 §2.2 给出的实测背景：多轮对话、代码生成等生产负载里，请求的实际生成长度通常<strong>远小于</strong>最大值——若每个请求预分配 2048 token 的空间而实际只生成约 200 token，就约 <strong>90% 的预分配显存处于闲置</strong>（2048 − 200 = 1848，1848 ÷ 2048 = 90.2%，本页复算一致）。闲置的槽位在请求的<strong>整个生命周期</strong>内别人都用不了。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>预分配买的是“绝不动迁”的安心，付的账是——请求活多久，闲置的显存就被锁多久，而且这笔浪费在分配的那一刻就注定了。</div>
+    </section>
+    <!-- ==================== 03 · fragmentation ==================== -->
+    <section class="lesson" id="frag">
+      <div class="section-head">
+        <div class="section-index">03 · Two kinds of fragmentation</div>
+        <h2>两种碎片：一种堵在块里，一种散在块外</h2>
+        <p class="lead-copy">
+          预分配机制产生两类性质完全不同的浪费，外加一个动态扩展难题（04 节）。现有系统只把<strong>一小部分</strong>显存真正用于存 token，其余全浪费（原文 §2.2）。
+          先把两种碎片定义清楚（记忆口诀：<strong>内部碎片堵在自己家里，外部碎片散在公共地界</strong>）：
+        </p>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>内部碎片（internal fragmentation）</h3>
+          <p>分到手的空间<strong>没用满</strong>：浪费堵在这次分配<strong>自己块内</strong>。连续预分配按最大长度给，实际只生成零头——浪费与“这次分了多少”绑定，哪怕总量再紧张也腾不出来。图 2 是它的样子。</p>
+        </div>
+        <div class="concept-card">
+          <h3>外部碎片（external fragmentation）</h3>
+          <p>空闲空间<strong>总量够、拼不齐</strong>：浪费散落在分配<strong>之外</strong>的空隙里。长短不一的请求交替到达和离开，显存被切成大小不等的空闲空洞；因为<strong>连续性约束</strong>，这些洞加起来再大也凑不出一块完整的连续区。图 3 是它的样子。</p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/7-2-KVCache%E5%86%85%E9%83%A8%E7%A2%8E%E7%89%87.png" alt="图2 连续 KV Cache 的内部碎片：四个请求各预分配 2048、实际只生成 200" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/7-2-KVCache内部碎片.png</code> 有原图。图意：系统无法预知最终长度，按最大可能长度 2048 词元预分配；四个请求实际各生成 200 词元，各自留下 1848 词元的内部碎片。</div>
+        <figcaption>图 2 · 连续 KV Cache 的内部碎片。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC7%E7%AB%A0_PagedKVCache%E4%B8%8E%E6%98%BE%E5%AD%98%E7%AE%A1%E7%90%86.md" target="_blank" rel="noreferrer">课程原文 §2.2</a>（图 2）。</figcaption>
+      </figure>
+      <figure class="course-fig">
+        <img src="images/7-3-KVCache%E5%A4%96%E9%83%A8%E7%A2%8E%E7%89%87.png" alt="图3 显存外部碎片：总空闲 3.50 GiB 分成五段，最大连续仅 1.00 GiB" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/7-3-KVCache外部碎片.png</code> 有原图。图意：五个孤立空闲片段（512/256/1024/768/1024 MiB）夹在已分配区之间；空闲总量 3,584 MiB ≈ 3.50 GiB，最大连续仅 1.00 GiB。</div>
+        <figcaption>图 3 · 连续 KV Cache 的外部碎片。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC7%E7%AB%A0_PagedKVCache%E4%B8%8E%E6%98%BE%E5%AD%98%E7%AE%A1%E7%90%86.md" target="_blank" rel="noreferrer">课程原文 §2.2</a>（图 3；段值为原文，总量按列表复算标示意）。</figcaption>
+      </figure>
+      <div class="frag-demo">
+        <h3 class="section-subhead" style="margin-top:0">交互 · 两种碎片，一钮切换（格子为示意：两种视角各自一套标度，互不通用）</h3>
+        <div class="controls">
+          <span class="control-label">视角：</span>
+          <div class="chip-row" id="fragViews" role="group" aria-label="切换碎片视角">
+            <button class="chip active" type="button" data-view="internal" id="fragViewInternal">内部碎片 · 图 2 的世界</button>
+            <button class="chip" type="button" data-view="external" id="fragViewExternal">外部碎片 · 图 3 的世界</button>
+          </div>
+          <span class="hcbar" style="margin:0" id="fragNav">
+            <button class="btn" type="button" id="fragPrev" disabled>← 上一步</button>
+            <button class="btn primary" type="button" id="fragNext">下一步 →</button>
+            <button class="btn" type="button" id="fragReset">重置</button>
+            <span class="stepno" id="fragStepNo">第 1 / 3 幕</span>
+          </span>
+        </div>
+        <div id="fragInternalWrap">
+          <div class="frag-rows" id="fragRows"></div>
+        </div>
+        <div id="fragExternalWrap" hidden>
+          <div class="frag-grid cols10" id="fragGrid2"></div>
+        </div>
+        <p class="frag-caption" id="fragCaption"></p>
+        <div class="frag-kpi" id="fragKpi"></div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文案例</span>
+        <p><strong>外部碎片有多疼：</strong>原文 §2.2 的例子——系统总空闲 3.60 GiB（按图 3 所列五段复算为 3,584 MiB = 3.50 GiB，示意），却分成五个孤立片段（512 / 256 / 1024 / 768 / 1024 MiB）。第十一个请求要 1.50 GiB（= 1,536 MiB）<strong>连续</strong>空间：空闲总量超过需求两倍，但最大连续片段只有 1,024 MiB——分配失败。“有空间但用不了”，在连续分配方案里非常普遍；长序列请求很容易因此直接触发 OOM（Out Of Memory，显存耗尽）。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>内部碎片是“给你的用不完”，病根在<strong>预分配的颗粒度</strong>；外部碎片是“剩下的拼不齐”，病根在<strong>必须连续</strong>——两种病要在后面的两副药里分别对症。</div>
+    </section>
+    <!-- ==================== 04 · conflict ==================== -->
+    <section class="lesson" id="conflict">
+      <div class="section-head">
+        <div class="section-index">04 · The core conflict</div>
+        <h2>动态扩展难题，与那个必须拆开的矛盾</h2>
+        <p class="lead-copy">
+          自回归生成有个本质特征：<strong>序列长度每一步都在涨，且最终长度不可预知</strong>。这给连续分配出了第三道难题（原文 §2.2）：
+          开始就预留足够空间 → 大量闲置（02 节的账）；先分小一点 → 序列一长就得<strong>周期性地重新分配 + 整块拷贝</strong>到更大的连续区域——
+          拷贝有性能开销，还可能因为找不到更大的连续空间而直接失败（这正是外部碎片反过来咬你一口）。
+          更根本的是，并行采样、Beam Search 这类<strong>一个请求吐多条候选序列</strong>的解码，本来要共享大部分前缀 KV；
+          连续方案里每条序列各占一块独立连续空间，共享只能靠<strong>整段重复拷贝</strong>——物理上根本没法高效共享。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>分页要解决的核心矛盾（原文 §2.3）：</strong>
+        <strong>显存的高效利用（要求按需分配、非连续存储——数据可以散落在显存的不同位置）</strong> 与 <strong>Attention 计算需要完整的 K/V 序列（要求逻辑上连续可访问——按位置顺序就能读到全部历史 K/V）</strong>之间的矛盾。
+        两边各有道理：从显存管理看，最优策略是<strong>按需分配</strong>——要多少 token 就领多少，序列增长时再追加，这必然造成物理存储<strong>非连续</strong>；
+        从 Attention 计算看，第 <span class="math">i</span> 个 token 的 K/V 必须能按位置<strong>顺序访问</strong>，这要求 K/V 数据<strong>逻辑上连续</strong>。
+        传统方案靠<strong>强制物理连续</strong>来保逻辑连续，代价就是 02–04 节的全部浪费。
+      </div>
+      <h3 class="section-subhead">分页的解法：把“逻辑连续”和“物理连续”解耦（原文三步）</h3>
+      <div class="pipeline">
+        <div class="pipeline-step"><span class="step-no">1</span><div><h3>切块</h3><p>把 KV Cache 划分成固定大小的 <strong>Block（物理块）</strong>：显存里等大的小格，每块装固定数量 token 的 K/V。这一步同时治两种碎片——内部碎片被压进“最后一块”，外部碎片直接消失。</p></div></div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step"><span class="step-no">2</span><div><h3>立表</h3><p>每个请求一张 <strong>Block Table（块表）</strong>：记录“第 <span class="math">i</span> 个逻辑块 → 哪个物理块”。序列在<strong>逻辑</strong>上连续，在<strong>物理</strong>上离散——连续性从“显存布局”搬进了“一张表”。</p></div></div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step"><span class="step-no">3</span><div><h3>按块读</h3><p>Attention 计算时通过块表<strong>按块读取</strong> K/V，在逻辑上还原出连续的序列视图。这就是 PagedAttention 干的事（06 节步进）。</p></div></div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/7-4-%E5%88%86%E9%A1%B5KVCache%E6%98%A0%E5%B0%84.png" alt="图4 分页机制：逻辑块经块表映射到散落的物理块" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/7-4-分页KVCache映射.png</code> 有原图。图意：逻辑视图（逻辑块 0/1/2 顺序排列）→ 块表（逻辑块 0→物理块 12，1→7，2→42）→ 物理视图（物理块 12/7/42 散落在显存各处，互不相邻）。</div>
+        <figcaption>图 4 · 分页 KV Cache 的逻辑块到物理块映射。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC7%E7%AB%A0_PagedKVCache%E4%B8%8E%E6%98%BE%E5%AD%98%E7%AE%A1%E7%90%86.md" target="_blank" rel="noreferrer">课程原文 §2.3</a>（图 4）。</figcaption>
+      </figure>
+      <div class="logic-note">
+        <span class="logic-badge">类比</span>
+        <p>这套设计<strong>借鉴操作系统虚拟内存的经典思想</strong>：操作系统通过<strong>页表（page table）</strong>把程序的连续<strong>逻辑地址（logical address，程序看到的编号）</strong>映射到非连续的<strong>物理内存页（physical page，数据实际所在的内存格）</strong>；推理系统通过块表把请求的连续逻辑 KV 序列映射到非连续的物理显存块。你已经在第 4 章见过“block/page 分页”这个词——现在它有了完整的机制。</p>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">三笔收益</span>
+        <p>解耦之后（原文 §2.3 / §3.2）：① <strong>内部碎片被限制在最后一个块内</strong>——浪费最多不超过一个 Block 的大小；② <strong>外部碎片被彻底消除</strong>——所有 Block 大小相同、完全等价、可互换，任何空闲块都能给任何请求用；③ <strong>动态扩展变得自然</strong>——序列增长只需领新块、往表里添一行，已有的 K/V 一个字节都不用搬。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>别再逼显存“长得连续”，把连续性收编成一张表——表能查，散块就能当连续序列用；这一收编，三种浪费同时松绑。</div>
+    </section>
+    <!-- ==================== 05 · paging abstractions ==================== -->
+    <section class="lesson" id="paging">
+      <div class="section-head">
+        <div class="section-index">05 · Block, slot, block table</div>
+        <h2>三个抽象，一条翻译链：从 token 到显存地址</h2>
+        <p class="lead-copy">
+          分页落地靠三个概念（原文 §3.1）。现代引擎把每个序列的 KV Cache 划成固定大小的 <strong>KV Block（逻辑块）</strong>，常见默认 <strong>16 个 token</strong>，也可配 32 或 64；
+          一个 2048 token 的序列要 2048 ÷ 16 = 128 个逻辑块——但这些块在物理显存里<strong>无需相邻</strong>。
+        </p>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>Block（物理块）：显存分配的最小单元</h3>
+          <p>引擎初始化时按可用 GPU 显存确定物理块总量，把显存池（memory pool，预切好、统一管理的显存仓库）划成固定数量的等大物理块。所有块大小相同、完全等价——<strong>任何空闲块都能给任何请求</strong>，这正是外部碎片消失的原因。</p>
+        </div>
+        <div class="qa-card">
+          <h3>Slot（槽位）：块内的微观存储单位</h3>
+          <p>物理块内部再按 token 划分：一个 Slot 对应<strong>单个 token</strong> 在某块内的存储位置。块大小 16 = 每块 16 个槽位；一个 token 的 K/V 占一层、每层一份槽（本页演示以“一层、一份 K/V”计）。</p>
+        </div>
+        <div class="qa-card">
+          <h3>Block Table（块表）：逻辑与物理之间的桥</h3>
+          <p>每个请求一张<strong>映射数组</strong>：第 <span class="math">i</span> 项记录“逻辑块 <span class="math">i</span> → 物理块号”。<strong>CPU 和 GPU 各一份</strong>：CPU 端给调度器做分配决策，GPU 端供 Attention 内核计算时实时查表（06 节）。</p>
+        </div>
+        <div class="qa-card">
+          <h3>层级关系：一条链背下来</h3>
+          <div class="calc-line">Token →（逻辑块号, 块内偏移）→ Block Table →（物理块号, Slot）→ 实际显存地址</div>
+          <p style="margin-top:8px">逻辑块号 = token 绝对位置 ÷ 块大小（整除）；块表把逻辑块号<strong>翻译</strong>成物理块号；Slot = 绝对位置 mod 块大小，确定块内精确偏移。三者协同：逻辑连续、物理离散。</p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/7-5-%E9%80%BB%E8%BE%91%E5%9D%97%E5%88%B0%E7%89%A9%E7%90%86%E5%9D%97%E6%98%A0%E5%B0%84.png" alt="图5 逻辑块到物理块映射：左侧四个逻辑块，右侧 64 块的物理显存池" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/7-5-逻辑块到物理块映射.png</code> 有原图。图意：50 token 序列按块大小 16 分成 4 个逻辑块（0–15 / 16–31 / 32–47 / 48–49 部分填充），经块表映射到物理块 12 / 7 / 42 / 3；右侧物理池 0–63 中它们各自散落。</div>
+        <figcaption>图 5 · 分页 KV Cache 的逻辑块到物理块映射。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC7%E7%AB%A0_PagedKVCache%E4%B8%8E%E6%98%BE%E5%AD%98%E7%AE%A1%E7%90%86.md" target="_blank" rel="noreferrer">课程原文 §3.2</a>（图 5）。</figcaption>
+      </figure>
+      <h3 class="section-subhead">映射三步走（原文 §3.2，例子沿用原文）</h3>
+      <div class="multi-flow">
+        <div class="flow-step"><strong>① 逻辑块划分</strong>50 个 token、块大小 16 → 4 个逻辑块：块 0 装 token 0–15、块 1 装 16–31、块 2 装 32–47、块 3 装 48–49（<strong>末块部分填充</strong>）。逻辑上相邻，不要求物理相邻。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>② 物理块分配</strong>需要装某逻辑块时，管理器从<strong>空闲物理块池</strong>取一块，把物理块号写进块表对应位置。逻辑块 0→物理块 12、1→7、2→42、3→3——完全不相邻（图 5 同款数字）。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>③ 地址翻译</strong>Attention 要访问某 token 的 KV 时：绝对位置 ÷ 16 得逻辑块号，查块表得物理块号，绝对位置 mod 16 得块内 Slot——三步落到显存地址。</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>④ 跨块连续访问</strong>查询要读的 K/V 跨多个逻辑块时，内核<strong>按块迭代</strong>：每块先查表拿物理块号，再读块内全部有效 Slot。任意长度序列都能读，不受物理连续性限制。</div>
+      </div>
+      <div class="pg-demo">
+        <h3 class="section-subhead" style="margin-top:0">交互 · 点块看映射 + 地址翻译 + 追加生长（示意：物理块号取图 5 同款，其余块状态为演示构造）</h3>
+        <div class="pg-layout">
+          <div class="pg-panel">
+            <h3>逻辑 KV 序列 · 请求 A 的块表</h3>
+            <div id="pgLogical"></div>
+            <p class="hint" style="margin:6px 0 0">点任一逻辑块行：右侧高亮它实际住的物理块。</p>
+          </div>
+          <div class="pg-mid"><span>块表</span><span>查表 →</span></div>
+          <div class="pg-panel">
+            <h3>物理显存块池 · 64 块</h3>
+            <div class="pg-pool" id="pgPool"></div>
+            <div class="pg-legend">
+              <span><i style="background:#dfe7ef;border:1px solid #b9c7d6"></i>逻辑块 0</span>
+              <span><i style="background:#e7e0f0;border:1px solid #c5b8d8"></i>逻辑块 1</span>
+              <span><i style="background:#f0dfe7;border:1px solid #d8b7c6"></i>逻辑块 2</span>
+              <span><i style="background:#dfeee2;border:1px solid #b8d4c0"></i>逻辑块 3</span>
+              <span><i style="background:#f0e8d8;border:1px solid #d8c8a8"></i>追加/其他请求</span>
+              <span><i style="background:#f4f5f7;border:1px solid #dde1e6"></i>空闲</span>
+            </div>
+          </div>
+        </div>
+        <div class="controls" style="margin-top:16px">
+          <span class="control-label">地址翻译：选一个 token 位置</span>
+          <input type="range" id="addrSlider" min="0" max="49" step="1" value="47" style="max-width:280px" aria-label="token 绝对位置">
+          <output id="addrOut" style="font-family:var(--mono)">p = 47</output>
+          <button class="btn primary" type="button" id="pgAppend">追加 1 个 token →</button>
+          <button class="btn" type="button" id="pgResetMap">重置</button>
+        </div>
+        <div class="pg-chain" id="pgChain"></div>
+        <div class="pg-stats" id="pgStats"></div>
+        <p class="pg-status" id="pgStatus">点左侧逻辑块，或拖动滑块做一次完整的地址翻译。</p>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">算一笔</span>
+        <p>同一个 50 token 的请求：<strong>连续预分配</strong>要占 2048 槽、浪费 1998 槽（97.6%，1998 ⁄ 2048）；<strong>分页</strong>占 4 块 = 64 槽，末块只用了 2/16——浪费最多 14 槽，占已领空间的 21.9%，且随着序列长上去被摊得更薄（已领 ≥ 4 块后，碎末占比 ≤ 15⁄64 ≈ 23.4%）。原文 §3.2 总结的三优势：外部碎片消除、内部碎片受限（≤ 1 块）、动态扩展免拷贝。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>块是“格子”，块表是“翻译官”，槽位是“格子里第几个座位”——token 报上绝对位置，翻译官三步就把你领到正确的显存地址。</div>
+    </section>
+    <!-- ==================== 06 · PagedAttention ==================== -->
+    <section class="lesson" id="pagedattn">
+      <div class="section-head">
+        <div class="section-index">06 · PagedAttention, step by step</div>
+        <h2>PagedAttention：在不连续的 KV 上，把注意力算对</h2>
+        <p class="lead-copy">
+          只有抽象还不够：Attention 计算要访问<strong>序列里所有历史 token 的 K/V</strong>，而这些向量现在<strong>散落在物理显存的不同角落</strong>（原文 §4 开篇）。
+          <strong>PagedAttention</strong>（在“不连续”的 KV 块上做注意力的算法）的思路：<strong>把 Attention 按 KV Block 粒度拆解，逐块读取 K/V 并累积结果</strong>——
+          计算不再依赖 K/V 的物理连续性，而是靠块表<strong>索引（index，按编号查找）</strong>定位每个逻辑块的住址，把离散块<strong>收集（gather，按索引把散落数据收拢到计算处）</strong>进计算单元。
+        </p>
+      </div>
+      <h3 class="section-subhead">块粒度的读取流程（原文 §4.1 四步）</h3>
+      <div class="pipeline">
+        <div class="pipeline-step"><span class="step-no">1</span><div><h3>算清要读几块</h3><p>对 query <span class="math">i</span>，设其可见 KV 长度 <span class="math">L<sub>i</sub></span>（因果解码中 <span class="math">L<sub>i</sub> = i + 1</span>）。逻辑块数 = <span class="math">⌈L<sub>i</sub>/b⌉</span>，<span class="math">b</span> 为块大小（默认 16，可 32/64）。</p></div></div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step"><span class="step-no">2</span><div><h3>逐块迭代、查表读取</h3><p>遍历每个逻辑块 <span class="math">j</span>：通过 <code>block_table</code> <strong>查表</strong>拿到物理块号，读取该物理块内所有<strong>有效</strong> Slot 的 K/V——离散的物理块被收集进计算单元。</p></div></div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step"><span class="step-no">3</span><div><h3>块内注意力 + 因果掩码</h3><p>块内第 <span class="math">t</span> 个 token 的全局位置 <span class="math">p = jb + t</span>；只处理 <span class="math">p &lt; L<sub>i</sub></span> 的有效 Slot，算 <span class="math">q<sub>i</sub></span> 与块内 Key 的点积，被掩码位置分数记 <span class="math">−∞</span>（权重为 0）。</p></div></div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step"><span class="step-no">4</span><div><h3>在线 Softmax 跨块累积</h3><p>Softmax 的指数和与加权输出<strong>不能在不同基准下直接相加</strong>；PagedAttention 用<strong>在线 Softmax（Online Softmax，读一块就更新一次统计量的流式算法）</strong>维护三个运行统计量，逐块正确合并（07 节证明它不改变数学结果）。</p></div></div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">块内打分与因果掩码（原文 §4.1）</div>
+        <div class="formula">s<sub>i,j,t</sub> = <span class="f-mut">q<sub>i</sub><sup>⊤</sup>k<sub>j,t</sub> ⁄ √d</span>，&nbsp;&nbsp; s̃<sub>i,j,t</sub> = s<sub>i,j,t</sub>（p ≤ i）&nbsp;否则 −∞</div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>p = jb + t</b>块内第 t 个 token 的全局位置；块大小 b、逻辑块号 j。</div>
+          <div class="annotation"><b>s̃ = −∞</b>因果掩码：未来 token（p &gt; i）不许看；指数权重恒为 0。</div>
+          <div class="annotation"><b>有效 Slot</b>最后一块只处理 p &lt; L<sub>i</sub> 的槽位——分页的碎末在这里被跳过。</div>
+          <div class="annotation"><b>o<sub>i</sub></b>输出 = 全体有效 token 的 Value 加权和：o<sub>i</sub> = Σ exp(s̃)·v ⁄ Σ exp(s̃)。</div>
+        </div>
+      </div>
+      <div class="handcalc" id="paSteps">
+        <h3 class="section-subhead" style="margin-top:0">交互 · 分块算一遍注意力（示意）</h3>
+        <p style="margin:0 0 4px;color:#5e6671;font-size:.92rem">
+          设定（示意）：请求 A 共 50 个 token（物理块 12 / 7 / 42，对应逻辑块 0/1/2；块大小 16），
+          取 <strong>query 位置 i = 40</strong>：可见 KV = 41 个 token（p = 0–40），共 <strong>⌈41/16⌉ = 3 个逻辑块</strong>；
+          逻辑块 2 里 p = 41–47 的 7 个位置被因果掩码。每个 token 的注意力分数与 4 维 Value 向量由固定公式生成（纯示意），点“下一步”跟着内核走一遍。
+        </p>
+        <div class="hcbar">
+          <button class="btn" type="button" id="paPrev" disabled>← 上一步</button>
+          <button class="btn primary" type="button" id="paNext">下一步 →</button>
+          <button class="btn" type="button" id="paReset">重置</button>
+          <span class="stepno" id="paStepNo">Step 0 · 共 4 步</span>
+          <span class="pd-status" id="paStatus">初始状态：m = −∞，ℓ = 0，O = 0</span>
+        </div>
+        <div class="hcstep open" data-step="0">
+          <h3>第 0 步 · 出发前：三个运行统计量清零</h3>
+          <p>在线 Softmax 给每个 query 维护三个<strong>运行统计量</strong>（原文 §4.2）：<span class="math">m<sub>i</sub></span>——截至当前块<strong>已见分数</strong>的最大值（“到目前为止”的运行最大值）；<span class="math">ℓ<sub>i</sub></span>——以当前 <span class="math">m<sub>i</sub></span> 为基准的指数和 <span class="math">Σ e<sup>s−m<sub>i</sub></sup></span>；<span class="math">O<sub>i</sub></span>——以同一基准的<strong>未归一化</strong>加权输出 <span class="math">Σ e<sup>s−m<sub>i</sub></sup>v</span>。初始都是 <span class="math">−∞ / 0 / 0</span>。</p>
+          <div class="pat-stats">
+            <div class="pat-line"><span class="pl">m（运行最大值）</span><span class="neg">−∞</span></div>
+            <div class="pat-line"><span class="pl">ℓ（指数和）</span>0</div>
+            <div class="pat-line"><span class="pl">O（未归一化输出）</span>0</div>
+          </div>
+          <p class="saw"><strong>关键纪律：</strong>ℓ 和 O <strong>必须始终共享同一个基准 m</strong>——它们是一对绑定量，谁单独换基准，后面的归一化就出错（07 节证明）。</p>
+        </div>
+        <div class="hcstep" data-step="1">
+          <h3>第 1 步 · 逻辑块 0 → 物理块 12</h3>
+          <p>查块表：逻辑块 0 → <strong>物理块 12</strong>。读取 p = 0–15 共 16 个有效 token 的 K/V（物理块 12 恰好装满，无碎末）。块内先用自己的局部最大值 <span class="math">m<sub>i,0</sub></span> 算<strong>局部统计量</strong>，再与旧累积量合并——合并公式见 07 节。</p>
+          <div class="pat-stats" id="paStats0"></div>
+          <p class="saw"><strong>看到了什么：</strong>首个块没有旧账可换算（旧 ℓ=0），新统计量直接入账；运行最大值从 −∞ 跳到本块最大分。</p>
+        </div>
+        <div class="hcstep" data-step="2">
+          <h3>第 2 步 · 逻辑块 1 → 物理块 7</h3>
+          <p>查块表：逻辑块 1 → <strong>物理块 7</strong>——注意物理上和块 12 <strong>不相邻</strong>，内核不关心这件事，表说了算。读 p = 16–31 共 16 个有效 token，算局部统计量，按新基准合并。</p>
+          <div class="pat-stats" id="paStats1"></div>
+          <p class="saw"><strong>看到了什么：</strong>本块局部最大值低于现有运行最大值 → 新基准不变（m′ = m），旧账校正因子为 1（原封不动），新账按新基准折算后累加。</p>
+        </div>
+        <div class="hcstep" data-step="3">
+          <h3>第 3 步 · 逻辑块 2 → 物理块 42（7 个位置被掩码）</h3>
+          <p>查块表：逻辑块 2 → <strong>物理块 42</strong>。块内 16 个槽位里，p = 32–40 的 <strong>9 个有效</strong>，p = 41–47 的 <strong>7 个被因果掩码</strong>（s̃ = −∞，指数权重为 0，不参与统计）。局部统计量只对有效 token 计算。</p>
+          <div class="pat-stats" id="paStats2"></div>
+          <p class="saw"><strong>看到了什么：</strong>部分填充 + 因果掩码在这步同时出现——分页的碎末槽位被“跳过”，被掩码的位置贡献恰为零；三个统计量仍然共享同一个基准。</p>
+        </div>
+        <div class="hcstep" data-step="4">
+          <h3>第 4 步 · 收官：一次除法完成归一化</h3>
+          <p>所有块处理完毕，输出 <span class="math">o<sub>i</sub> = O<sub>i</sub> ⁄ ℓ<sub>i</sub></span>。分子分母都带公共因子 <span class="math">e<sup>−m<sub>i</sub></sup></span>，相除自动约掉——这就是在线 Softmax “基准消失”的时刻（07 节逐字证明）。</p>
+          <div class="pat-stats" id="paStats3"></div>
+          <p class="saw"><strong>看到了什么：</strong>把可见 41 个 token 的分数用标准 Softmax 一次性算完，对比两行输出，保留四位小数时<strong>每一项都相同</strong>。末位的微小差异来自浮点舍入。非连续的物理块 12/7/42，算出了和连续内存一样的注意力。</p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>PagedAttention 的循环体就一句——“查表 → 按块读 K/V → 块内打分（掩码挡未来）→ 在线 Softmax 入账”；物理块散不散无所谓，表在手、账不乱。</div>
+    </section>
+    <!-- ==================== 07 · equivalence ==================== -->
+    <section class="lesson" id="equiv">
+      <div class="section-head">
+        <div class="section-index">07 · Why it is exactly equivalent</div>
+        <h2>数学等价性：改的只是寻址，不是数学</h2>
+        <p class="lead-copy">
+          PagedAttention 的核心主张（原文 §4.2）：<strong>在非连续物理块上分块计算 Attention，与在连续内存上一次算完的标准 Attention，数学上完全等价</strong>。
+          等价性成立有一个前提：<strong>给定每个有效 token 的分数和 Value 后，输出就是 Value 的加权和；分块读取只改变计算顺序，不改变 K/V 的数值</strong>。
+          具体说，分数 <span class="math">s<sub>i,r</sub> = q<sub>i</sub><sup>⊤</sup>k<sub>r</sub> ⁄ √d</span> 只依赖 <span class="math">q<sub>i</sub></span> 和 <span class="math">k<sub>r</sub></span>，可逐 token 独立计算；输出 <span class="math">o<sub>i</sub> = Σ<sub>r</sub> α<sub>i,r</sub>v<sub>r</sub></span> 是各 Value 的加权和，权重由 Softmax 归一化得到。所以 K/V <strong>可以按任意粒度分组处理</strong>——在线 Softmax 只负责在分块读取时正确完成合并，不改归一化结果。
+        </p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">在线 Softmax 的合并公式（原文 §4.2）</div>
+        <div class="formula">m<sub>i</sub>′ = max(m<sub>i</sub>, m<sub>i,j</sub>)；&nbsp;&nbsp; ℓ<sub>i</sub>′ = ℓ<sub>i</sub>·e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup> + ℓ<sub>i,j</sub>·e<sup>m<sub>i,j</sub>−m<sub>i</sub>′</sup>；&nbsp;&nbsp; O<sub>i</sub>′ = O<sub>i</sub>·e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup> + O<sub>i,j</sub>·e<sup>m<sub>i,j</sub>−m<sub>i</sub>′</sup></div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>m<sub>i,j</sub></b>新块的局部最大值（只对块内有效 token 取；全掩码的块贡献为 0，直接跳过）。</div>
+          <div class="annotation"><b>核心代数事实</b>e<sup>s−m<sub>i</sub></sup>·e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup> = e<sup>s−m<sub>i</sub>′</sup>：旧项统一乘一个因子，就从旧基准换到新基准。</div>
+          <div class="annotation"><b>同一个动作</b>两条公式不是两个操作，而是同一件事：把两堆不同基准的量各自换算到新基准 m<sub>i</sub>′，再相加。</div>
+          <div class="annotation"><b>同步缩放</b>ℓ 与 O 必须乘<strong>同一个</strong>因子 e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup>（≤ 1，总是缩小旧项）——丢了谁，基准就裂开了。</div>
+        </div>
+      </div>
+      <details class="formula-details">
+        <summary>展开：为什么“基准消失”——o<sub>i</sub> = O<sub>i</sub>/ℓ<sub>i</sub> 就等于标准 Softmax？（原文 §4.2 完整论证）</summary>
+        <div class="ans-body" style="padding:12px 0 16px;color:#565e6a;font-size:.9rem">
+          <p>整个流式过程中，<span class="math">ℓ<sub>i</sub></span> 与 <span class="math">O<sub>i</sub></span> 始终以<strong>同一个运行最大值</strong> <span class="math">m<sub>i</sub></span> 为基准同步缩放。收尾做除法时：</p>
+          <div class="formula-mini-long">o<sub>i</sub> = O<sub>i</sub>/ℓ<sub>i</sub> = Σ<sub>j,t</sub> e<sup>s̃<sub>i,j,t</sub>−m<sub>i</sub></sup>·v<sub>j,t</sub> ⁄ Σ<sub>j,t</sub> e<sup>s̃<sub>i,j,t</sub>−m<sub>i</sub></sup>（求和只对有效 token）</div>
+          <p>因为 <span class="math">e<sup>s̃<sub>i,j,t</sub>−m<sub>i</sub></sup> = e<sup>s̃<sub>i,j,t</sub></sup>·e<sup>−m<sub>i</sub></sup></span>，分子分母都含公共因子 <span class="math">e<sup>−m<sub>i</sub></sup></span>，约掉后：</p>
+          <div class="formula-mini-long">o<sub>i</sub> = Σ<sub>j,t</sub> e<sup>s̃<sub>i,j,t</sub></sup>·v<sub>j,t</sub> ⁄ Σ<sub>j,t</sub> e<sup>s̃<sub>i,j,t</sub></sup></div>
+          <p>这正是标准 Softmax 加权和的定义。<strong>在线 Softmax 没有改变 Softmax 的数学对象，只是选了一个动态更新的基准来实现它</strong>；所有中间量始终同步使用这个基准，最终基准在归一化时自动消失。该单遍精确归一化计算可追溯至 Milakov 与 Gimelshein《Online Normalizer Calculation for Softmax》（<a class="inline-link" href="https://arxiv.org/abs/1805.02867" target="_blank" rel="noreferrer">arXiv:1805.02867</a>）；FlashAttention 在此基础上把分块在线 Softmax 用于注意力，算的是与标准注意力<strong>数学上完全相同</strong>的结果，不是稀疏或低秩近似。</p>
+          <p>数值上：新最大值跳变（m<sub>i</sub>′ &gt; m<sub>i</sub>）时，旧累积量按因子 e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup>（&lt; 1）缩小——这不是信息丢失，而是旧项被换到更大的基准尺度上；若旧 ℓ<sub>i</sub> = 0，乘后仍为 0。浮点舍入顺序不同可能带来微小偏差，但在可接受精度内，<strong>不是算法近似</strong>。</p>
+        </div>
+      </details>
+      <h3 class="section-subhead">三重保险：块内对、块间对、分界无害（原文 §4.2）</h3>
+      <ol class="def-list">
+        <li><strong>块内计算</strong>是标准 Attention（在局部范围内），数学上正确；</li>
+        <li><strong>块间合并</strong>用在线 Softmax 的精确递推公式，等价于全局 Softmax；</li>
+        <li><strong>块与块的分界</strong>不改变任何 token 的 <span class="math">q/k/v</span> 值，也不改变它们之间的相对位置关系。</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:38%">标准 Attention</th><th>PagedAttention</th></tr></thead>
+          <tbody>
+            <tr><td>在连续 K/V 矩阵上计算</td><td>通过 Block Table 查表，按块 <strong>gather</strong> K/V（索引收拢散块，不改数值）</td></tr>
+            <tr><td>一次 Softmax 归一化</td><td>在线 Softmax 分块递推归一化（m / ℓ / O 同步缩放）</td></tr>
+            <tr><td>一次矩阵乘法</td><td>逐块矩阵乘法 + 运行式累积</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>一句话定性（原文）：</strong>PagedAttention <strong>仅改变了 K/V 的内存寻址方式，未改变算子内部的数学运算逻辑</strong>。它的魔法不在于发明新的数学，而在于<strong>让标准的数学运算可以在非连续的内存布局上正确执行</strong>。数学正确性由在线 Softmax 的等价性保证，工程可行性则靠下面三条把开销压住。</p>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>合并访问（memory coalescing，内存合并）</h3>
+          <p>精心设计线程到数据的映射，让相邻线程读相邻显存地址：线程组把全局内存的 K/V 装进共享内存时，thread 0 与 thread 1 读相邻位置，最大化带宽利用率。</p>
+        </div>
+        <div class="concept-card">
+          <h3>共享内存暂存（shared memory）</h3>
+          <p>从全局内存读来的 K/V 块先落<strong>共享内存</strong>（片上高速存储，延迟远低于全局内存），再在其上做密集计算——有效掩盖非连续全局访存的延迟。</p>
+        </div>
+        <div class="concept-card">
+          <h3>块大小调优（b）</h3>
+          <p>较小的块 → 块表更长、查找开销大；较大的块 → 内部碎片多。常见实现用 <strong>16</strong>，并按负载评估 32 或 64。</p>
+        </div>
+        <div class="concept-card">
+          <h3>收益 vs 开销</h3>
+          <p>尽管引入了块表间接寻址与非连续读取的开销，但通过上述优化被有效控制——<strong>内存管理带来的收益远大于内核开销</strong>（原文 §4.1）。</p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>等价性的全部秘密就一句——ℓ 与 O 永远共享同一个运行最大值 m，同步缩放，最后一除、基准自动消失；剩下的都是让“查表读散块”跑得不慢的工程功夫。</div>
+    </section>
+    <!-- ==================== 08 · code walkthrough ==================== -->
+    <section class="lesson" id="code">
+      <div class="section-head">
+        <div class="section-index">08 · Block table, in code</div>
+        <h2>代码走读：块表三组操作，撑起全章机制</h2>
+        <p class="lead-copy">
+          原文本章没有配套代码文件；下面这段伪码是本页按原文 §3 的机制整理的<strong>教学示意</strong>（非 SGLang 源码），
+          把 05 节的翻译链写成三组操作：<strong>分配</strong>（从显存池取块）、<strong>映射写入</strong>（查表 + 落槽位）、<strong>释放</strong>（整表归还）。
+          点下面的分组按钮，看每组操作点亮哪几行：
+        </p>
+      </div>
+      <div class="code-panel">
+        <div class="cp-head">
+          <span class="cp-left"><span class="cp-dots"><i></i><i></i><i></i></span><span class="cp-file">paged_kv_pool.py · 块表驱动的 KV 显存管理（示意伪码）</span></span>
+          <span class="cp-lang">pseudo</span>
+        </div>
+        <div class="cp-body">
+          <div class="cp-code" id="cpCode">
+            <div class="cp-line" data-ln="1"><span class="ln">1</span><span><span class="c-k">class</span> PagedKVPool:                              <span class="c-c"># 显存池：初始化时把显存预切成等大物理块</span></span></div>
+            <div class="cp-line" data-ln="2"><span class="ln">2</span><span>    <span class="c-k">def</span> __init__(self, num_blocks, block_size=16):</span></div>
+            <div class="cp-line" data-ln="3"><span class="ln">3</span><span>        self.free = list(range(num_blocks))     <span class="c-c"># 空闲块栈：任何块都能给任何请求</span></span></div>
+            <div class="cp-line" data-ln="4"><span class="ln">4</span><span>        self.block_size = block_size</span></div>
+            <div class="cp-line" data-ln="5"><span class="ln">5</span><span></span></div>
+            <div class="cp-line" data-ln="6"><span class="ln">6</span><span>    <span class="c-c"># —— 追加 token：只在“跨块边界”才需要新块 ——</span></span></div>
+            <div class="cp-line" data-ln="7"><span class="ln">7</span><span>    <span class="c-k">def</span> append_token(self, req, kv):</span></div>
+            <div class="cp-line" data-ln="8"><span class="ln">8</span><span>        pos = req.len                           <span class="c-c"># 该 token 在序列里的绝对位置</span></span></div>
+            <div class="cp-line" data-ln="9"><span class="ln">9</span><span>        <span class="c-k">if</span> pos % self.block_size == 0:          <span class="c-c"># pos = 0, 16, 32… → 当前块已满</span></span></div>
+            <div class="cp-line" data-ln="10"><span class="ln">10</span><span>            req.block_table.append(self.alloc_block())</span></div>
+            <div class="cp-line" data-ln="11"><span class="ln">11</span><span>        block = req.block_table[pos // self.block_size]  <span class="c-c"># 查表：逻辑块号 → 物理块号</span></span></div>
+            <div class="cp-line" data-ln="12"><span class="ln">12</span><span>        slot  = pos % self.block_size           <span class="c-c"># 块内偏移 → 物理块内的槽位</span></span></div>
+            <div class="cp-line" data-ln="13"><span class="ln">13</span><span>        write_kv(block, slot, kv)               <span class="c-c"># K/V 写进物理块的对应槽位</span></span></div>
+            <div class="cp-line" data-ln="14"><span class="ln">14</span><span>        req.len += 1</span></div>
+            <div class="cp-line" data-ln="15"><span class="ln">15</span><span></span></div>
+            <div class="cp-line" data-ln="16"><span class="ln">16</span><span>    <span class="c-k">def</span> alloc_block(self):                      <span class="c-c"># 分配：从池里取一块，O(1)</span></span></div>
+            <div class="cp-line" data-ln="17"><span class="ln">17</span><span>        <span class="c-k">return</span> self.free.pop()</span></div>
+            <div class="cp-line" data-ln="18"><span class="ln">18</span><span></span></div>
+            <div class="cp-line" data-ln="19"><span class="ln">19</span><span>    <span class="c-c"># —— 释放：整张块表归还显存池 ——</span></span></div>
+            <div class="cp-line" data-ln="20"><span class="ln">20</span><span>    <span class="c-k">def</span> release(self, req):</span></div>
+            <div class="cp-line" data-ln="21"><span class="ln">21</span><span>        <span class="c-k">for</span> pb <span class="c-k">in</span> req.block_table:              <span class="c-c"># 逐块归还；被共享的块走引用计数</span></span></div>
+            <div class="cp-line" data-ln="22"><span class="ln">22</span><span>            self.free.append(pb)</span></div>
+            <div class="cp-line" data-ln="23"><span class="ln">23</span><span>        req.block_table.clear()                 <span class="c-c"># 表清空，序列的“连续视图”随之消失</span></span></div>
+          </div>
+        </div>
+        <div class="cp-foot">
+          <span class="cp-label">高亮：</span>
+          <button class="cp-chip" type="button" data-lines="6,9,10,16,17">① 分配 · 跨界才取新块</button>
+          <button class="cp-chip" type="button" data-lines="8,11,12,13,14">② 映射写入 · 查表落槽位</button>
+          <button class="cp-chip" type="button" data-lines="20,21,22,23">③ 释放 · 整表归还</button>
+          <button class="cp-chip" type="button" data-lines="3,21">细节 · 显存池与引用计数</button>
+        </div>
+        <p class="cp-note">三组操作对应原文 §3 的三个抽象：free 栈 = 物理块池（块是等价的最小分配单元）；block_table = 块表（逻辑 → 物理）；pos % block_size = Slot（块内偏移）。真实引擎（如 vLLM/SGLang）还会在此基础上叠加前缀共享、抢占换出、多层存储等逻辑——块表始终是地基。</p>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">读码三问</span>
+        <p>① 为什么第 9 行用 <code>pos % block_size == 0</code> 判断？——只有恰好越过块边界（pos 是块大小的整数倍）才需要新块，块内其余槽位直接往后填，<strong>动态扩展免拷贝</strong>就藏在这行里。② 第 11 行整除、第 12 行取余，合起来正是 05 节那条翻译链。③ 释放时为什么逐块归还？——块的等价性让归还即复用，<strong>外部碎片无处藏身</strong>。</p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>整章机制浓缩成三行——跨界领新块（<code>pos % b == 0</code>）、查表落槽位（<code>table[pos // b]</code> + <code>pos % b</code>）、整表归还池；先想清机制，再读真实引擎代码就不会迷路。</div>
+    </section>
+    <!-- ==================== 09 · concept tree ==================== -->
+    <section class="lesson" id="tree">
+      <div class="section-head">
+        <div class="section-index">09 · Concept tree</div>
+        <h2>概念树：这一章装进了哪些词</h2>
+        <p class="lead-copy">自上而下过一遍全章概念；每个节点都能在对应小节找到它的展开。</p>
+      </div>
+      <div class="concept-map">
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">Paged KV Cache</span><span class="ctfull">分页 KV 缓存</span><span class="cdesc">把 KV 显存切成等大块、用块表管理的一整套机制——本章主角</span></summary>
+            <div class="ckids">
+              <details><summary><span class="ctag ct-isa">旧方案</span><span class="cterma">连续预分配</span><span class="ctfull">每请求一整块</span><span class="cdesc">按最大长度占坑；02–03 节的两种浪费 + 04 节扩展难题都由它起</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-incl">浪费一</span><span class="cterma">内部碎片</span><span class="ctfull">块内没填满</span><span class="cdesc">预分配 2048、实际 200 → 闲置 90.2%（图 2）</span></div>
+                  <div class="ctleaf"><span class="ctag ct-incl">浪费二</span><span class="cterma">外部碎片</span><span class="ctfull">空隙拼不出整块</span><span class="cdesc">空闲 3.50 GiB 分五段、1.50 GiB 请求失败（图 3）</span></div>
+                  <div class="ctleaf"><span class="ctag ct-incl">浪费三</span><span class="cterma">动态扩展难</span><span class="ctfull">重新分配 + 整块拷贝</span><span class="cdesc">序列不可预知地长；多分支解码还共享不了前缀</span></div>
+                </div>
+              </details>
+              <details open><summary><span class="ctag ct-incl">三个抽象</span><span class="cterma">分页抽象</span><span class="ctfull">Block / Slot / Block Table</span><span class="cdesc">05 节：一条翻译链串起逻辑与物理</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">Block（物理块）</span><span class="ctfull">分配最小单元</span><span class="cdesc">默认 16 token，等价可互换；显存池按块切分</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">Slot（槽位）</span><span class="ctfull">块内一个 token 的座位</span><span class="cdesc">偏移 = 位置 mod 块大小</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">映射到</span><span class="cterma">Block Table（块表）</span><span class="ctfull">逻辑块号 → 物理块号</span><span class="cdesc">CPU 一份（调度）+ GPU 一份（内核查表）；08 节伪码</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-isa">是一种</span><span class="cterma">PagedAttention</span><span class="ctfull">在非连续 KV 上做注意力</span><span class="cdesc">06–07 节：按块读取 + 在线 Softmax，数学严格等价</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-incl">读取方式</span><span class="cterma">按块迭代 + gather</span><span class="ctfull">查表收拢散块</span><span class="cdesc">块内 p = jb + t，掩码位置权重为 0</span></div>
+                  <div class="ctleaf"><span class="ctag ct-incl">合并机制</span><span class="cterma">在线 Softmax</span><span class="ctfull">m / ℓ / O 同步缩放</span><span class="cdesc">同一基准、最后一除基准消失（arXiv:1805.02867）</span></div>
+                  <div class="ctleaf"><span class="ctag ct-incl">工程优化</span><span class="cterma">合并访问 / 共享内存 / 块大小</span><span class="ctfull">把间接寻址开销压住</span><span class="cdesc">收益 &gt; 开销（原文 §4.1）</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-isa">上下游</span><span class="cterma">它接谁、又通向谁</span><span class="ctfull">课程脉络</span><span class="cdesc"></span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="cterma">上一章（第 11 章）</span><span class="ctfull">调度器估容量</span><span class="cdesc">连续预留让“还能进几个请求”被严重低估；分页把账算实</span></div>
+                  <div class="ctleaf"><span class="cterma">下一章（第 13 章）</span><span class="ctfull">RadixAttention 前缀共享</span><span class="cdesc">块级存储天然支持“公共前缀只存一份”——分页是它的地基</span></div>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，一句话说清它和父亲的关系（例如“Slot 是物理块内一个 token 的座位，块表负责把逻辑块号翻译成物理块号”）；答不出就回对应小节。</p>
+      </div>
+    </section>
+    <!-- ==================== 10 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">10 · Self-test</div>
+        <h2>自测：热身五题 + 原文三题参考答案</h2>
+        <p class="lead-copy">先点热身选择题（本页构造，标示意），再合上页面做原文 §5 的三道大题，最后展开参考答案对照。</p>
+      </div>
+      <h3 class="section-subhead">热身 · 五道选择题（本页构造，与原文三题相互独立）</h3>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 5</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原文 §5.2 三道测试题 · 参考答案（用本章碎片/映射语言组织）</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · 合上文章，画出分页机制的完整数据流：从 Token 序列出发，经过逻辑块划分、Block Table 映射，到物理块中的 Slot 存储</summary>
+          <div class="ans-body">
+            <p><strong>画法（一层、一份 K/V 计）：</strong></p>
+            <div class="calc-line">Token 序列（50 个）→ 逻辑块划分（b=16：块0=p0–15 · 块1=p16–31 · 块2=p32–47 · 块3=p48–49 部分填充）</div>
+            <div class="calc-line">每个 token：绝对位置 p →（逻辑块号 = p ÷ 16 整除, 块内偏移 = p mod 16）→ 查该请求的 Block Table[逻辑块号] → 物理块号</div>
+            <div class="calc-line">→ 物理块号 + 块内偏移 = 物理块内第（p mod 16）个 Slot = 实际显存地址（示例：p=47 → 逻辑块2·偏移15 → 物理块42 的 slot 15）</div>
+            <ul>
+              <li><strong>逻辑视图</strong>：序列连续，第 <span class="math">i</span> 个逻辑块顺序排；</li>
+              <li><strong>块表</strong>：<code>[12, 7, 42, 3]</code>（图 5 同款数字），CPU 与 GPU 各一份；</li>
+              <li><strong>物理视图</strong>：物理块 12 / 7 / 42 / 3 散落在显存池各处，互不相邻；</li>
+              <li><strong>末块</strong>只填 2/16 个 Slot——分页残余的内部碎片全在这里，≤ 1 块。</li>
+            </ul>
+            <p>要点是三处对应：逻辑块号 ↔ 块表下标、物理块号 ↔ 池中块、Slot ↔ 块内偏移；连续性在“表”里而不在“显存布局”里。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · Block、Slot 与 Block Table 各自扮演什么角色？层级关系是什么？如果块表中某个逻辑块对应的物理块号被错误修改，会导致什么后果？</summary>
+          <div class="ans-body">
+            <ol>
+              <li><strong>Block（物理块）</strong>：显存<strong>分配与管理</strong>的最小单元——大小固定（默认 16 token）、完全等价，显存池按它切分、按它领用归还；治外部碎片靠它的等价性，治内部碎片靠“浪费 ≤ 一块”。</li>
+              <li><strong>Slot（槽位）</strong>：物理块内的<strong>微观存储单位</strong>——一个 token 在某块内的座位，编号 = 绝对位置 mod 块大小；末块空槽就是分页残余的内部碎片。</li>
+              <li><strong>Block Table（块表）</strong>：每个请求一张<strong>逻辑块号 → 物理块号</strong>的映射数组，逻辑连续与物理离散之间的<strong>唯一桥梁</strong>；CPU 一份（调度器分配决策）、GPU 一份（Attention 内核实时查表）。</li>
+              <li><strong>层级关系</strong>：Token →（逻辑块号, 块内偏移）→ Block Table →（物理块号, Slot）→ 实际显存地址。块是“仓库单位”，Slot 是“仓库里的货架位”，块表是“入库单/翻译官”。</li>
+              <li><strong>错改一个物理块号会怎样</strong>：地址翻译<strong>仍然成功、不报任何错</strong>——但这个逻辑块的 K/V 会被读到一个错误的地方：可能是未初始化数据，也可能是<strong>别的请求</strong>正在用的块。后果是注意力分数/输出整体错误，且<strong>静默</strong>（类似操作系统页表项被改坏的故障模式）；若该块还被写入，还会踩脏别人的数据。所以块表是<strong>正确性的地基</strong>：它一错，效率问题的账还没算，正确性先塌了。</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · PagedAttention 在非连续物理块上执行 Attention，为什么结果与连续内存上的标准 Attention 数学等价？请从在线 Softmax 的运行统计量更新公式出发说明</summary>
+          <div class="ans-body">
+            <p><strong>第一步，等价的前提：</strong>分数 <span class="math">s<sub>i,r</sub> = q<sub>i</sub><sup>⊤</sup>k<sub>r</sub> ⁄ √d</span> 只依赖 <span class="math">q<sub>i</sub></span> 与 <span class="math">k<sub>r</sub></span>，可<strong>逐 token 独立计算</strong>；输出 <span class="math">o<sub>i</sub></span> 是全体有效 token Value 的<strong>加权和</strong>。分块读取<strong>只改变计算顺序，不改变任何 K/V 的数值</strong>——这是等价性的地基。</p>
+            <p><strong>第二步，在线 Softmax 的运行统计量：</strong>按逻辑块 <span class="math">j</span> 遍历，维护 <span class="math">m<sub>i</sub></span>（已见分数的运行最大值）、<span class="math">ℓ<sub>i</sub> = Σ e<sup>s−m<sub>i</sub></sup></span>（以当前 m<sub>i</sub> 为基准的指数和）、<span class="math">O<sub>i</sub> = Σ e<sup>s−m<sub>i</sub></sup>v</span>（同基准的未归一化加权输出）。读新块算出局部统计量 <span class="math">m<sub>i,j</sub>, ℓ<sub>i,j</sub>, O<sub>i,j</sub></span> 后合并：</p>
+            <div class="formula-mini-long">m<sub>i</sub>′ = max(m<sub>i</sub>, m<sub>i,j</sub>)；ℓ<sub>i</sub>′ = ℓ<sub>i</sub>·e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup> + ℓ<sub>i,j</sub>·e<sup>m<sub>i,j</sub>−m<sub>i</sub>′</sup>；O<sub>i</sub>′ 同理乘同一组因子</div>
+            <p><strong>第三步，为什么不引入数学偏差：</strong>① 核心代数事实 <span class="math">e<sup>s−m<sub>i</sub></sup>·e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup> = e<sup>s−m<sub>i</sub>′</sup></span>——旧累积量统一乘因子 e<sup>m<sub>i</sub>−m<sub>i</sub>′</sup>（≤ 1）就从旧基准换到新基准，新块同理；② <span class="math">ℓ</span> 与 <span class="math">O</span> 始终<strong>共享同一个基准 m<sub>i</sub></strong> 并同步缩放，谁也没换过基准；③ 收尾 <span class="math">o<sub>i</sub> = O<sub>i</sub>/ℓ<sub>i</sub></span> 时，分子分母同含公共因子 <span class="math">e<sup>−m<sub>i</sub></sup></span>，<strong>基准自动约掉</strong>，剩下恰好是标准 Softmax 加权和 <span class="math">Σ e<sup>s̃</sup>v ⁄ Σ e<sup>s̃</sup></span>（掩码位置 s̃ = −∞、权重为 0，碎末槽位不参与）。因此块内计算正确、块间合并精确、分界不触碰任何 <span class="math">q/k/v</span>——非连续物理块上算出的结果与连续内存一次算完<strong>完全等价</strong>；浮点舍入顺序不同可能带来微小偏差，属可接受精度，不是算法近似。</p>
+          </div>
+        </details>
+      </div>
+      <div class="note">
+        <strong>本章小结（原文 §5.1，两条）：</strong>① <strong>显存困境与分页动机</strong>——传统引擎按最大序列长度预分配连续显存：实际长度远小于最大值造成内部碎片，请求交替进出留下大小不等的空洞形成外部碎片，动态增长难以按需扩展，三类浪费共同把利用率压到 20%–40%；分页把<strong>逻辑连续与物理连续解耦</strong>。② <strong>分页抽象与 PagedAttention</strong>——Block（默认 16 token）是最小分配单元、Slot 是块内微观单位、Block Table 维护逻辑到物理的映射（CPU 调度 / GPU 查表各一份）；PagedAttention 按块迭代读取 K/V、用在线 Softmax 逐块累积合并，<strong>只改寻址、不改数学</strong>，结果与连续内存严格等价。下一章：RadixAttention 如何在这套块式地基上把公共前缀只存一份。
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>分页（paging）</dt><dd>借操作系统的比喻：显存不再整块连着分，而是切成固定大小的小块，用多少领多少、释放即归还。本章把 KV 显存彻底改成这种管法。</dd></div>
+          <div class="glossary-item"><dt>block / page（块）</dt><dd>固定大小的显存小格：显存分配与管理的最小单元，默认 16 个 token，可配 32/64；等大、可互换，任何空闲块都能给任何请求。</dd></div>
+          <div class="glossary-item"><dt>Slot（槽位）</dt><dd>物理块内部的微观存储单位：单个 token 在某块内的存储位置，编号 = 绝对位置 mod 块大小。</dd></div>
+          <div class="glossary-item"><dt>block table（块表）</dt><dd>每个请求一张“逻辑块号 → 物理块号”的映射数组，相当于操作系统的页表；CPU 端供调度器决策，GPU 端供 Attention 内核实时查表。</dd></div>
+          <div class="glossary-item"><dt>逻辑地址 / 物理地址</dt><dd>logical / physical address：程序（请求）看到的连续编号 vs 数据实际所在的显存位置；块表负责两者之间的翻译。</dd></div>
+          <div class="glossary-item"><dt>页表（page table）</dt><dd>操作系统的“虚拟页号 → 物理页号”对照表——块表的灵感来源；把程序的连续逻辑地址映射到非连续的物理内存页。</dd></div>
+          <div class="glossary-item"><dt>预分配（pre-allocation）</dt><dd>先把最大可能需要的空间一次性占下。连续方案按最大序列长度预分配，是两种碎片的共同根源。</dd></div>
+          <div class="glossary-item"><dt>内部碎片（internal fragmentation）</dt><dd>分到的空间没用满、浪费堵在“自己块内”；分页后只剩末块部分填充，浪费 ≤ 一块。</dd></div>
+          <div class="glossary-item"><dt>外部碎片（external fragmentation）</dt><dd>空闲总量够、但被切成大小不等的空洞拼不成连续整块；分页的等大可互换块让它彻底消失。</dd></div>
+          <div class="glossary-item"><dt>连续 / 非连续内存</dt><dd>contiguous / non-contiguous memory：数据地址一段连到底 vs 散落在不同位置。GPU 高效计算偏爱连续布局，分页靠块表 + 按块读取容纳非连续。</dd></div>
+          <div class="glossary-item"><dt>显存池（memory pool）</dt><dd>初始化时按可用显存预切好、统一管理的物理块仓库；分配 = 从池取块，释放 = 归还入池。</dd></div>
+          <div class="glossary-item"><dt>索引（index）</dt><dd>按编号查找：块表就是以逻辑块号为下标的索引数组。</dd></div>
+          <div class="glossary-item"><dt>gather</dt><dd>按索引把散落在不同地址的数据收集到计算处；PagedAttention 按块表 gather K/V，只改读取方式、不改数值。</dd></div>
+          <div class="glossary-item"><dt>PagedAttention</dt><dd>在“不连续”的 KV 块上做注意力的算法：按块迭代读取 K/V、块内标准 Attention、块间在线 Softmax 合并，数学上与连续内存严格等价。</dd></div>
+          <div class="glossary-item"><dt>在线 Softmax（Online Softmax）</dt><dd>读一块更新一次统计量的流式 softmax：维护 m（运行最大值）、ℓ（指数和）、O（未归一化输出），ℓ/O 始终同基准同步缩放，最后一除基准消失。可追溯至 arXiv:1805.02867。</dd></div>
+          <div class="glossary-item"><dt>因果掩码（causal mask）</dt><dd>位置 p &gt; i 的未来 token 不许被当前位置看：分数记 −∞，Softmax 权重恒为 0；末块的碎末槽位因此不参与计算。</dd></div>
+          <div class="glossary-item"><dt>内存合并（memory coalescing）</dt><dd>设计线程到数据的映射让相邻线程读相邻显存地址，最大化带宽利用率；缓解非连续访存的第一板斧。</dd></div>
+          <div class="glossary-item"><dt>共享内存（shared memory）</dt><dd>GPU 片上高速存储：全局内存读来的 K/V 块先暂存于此再做密集计算，延迟远低于全局内存，掩盖非连续访存开销。</dd></div>
+          <div class="glossary-item"><dt>KV Cache</dt><dd>Attention 中历史 token 每层的 Key/Value 缓存：Decode 每步读全量历史 + 追加当前 K/V；它怎么摆放正是本章的主题。</dd></div>
+          <div class="glossary-item"><dt>OOM</dt><dd>Out Of Memory，显存耗尽。连续方案下长序列请求找不到连续大块显存时直接触发。</dd></div>
+          <div class="glossary-item"><dt>引用计数</dt><dd>块被多少个使用者借阅的计数；请求结束或共享前缀失效时减一，归零才真正归还显存池（第 13 章前缀共享的安全阀）。</dd></div>
+          <div class="glossary-item"><dt>MiB / GiB</dt><dd>二进制口径 1 MiB = 2²⁰ B、1 GiB = 2³⁰ B。原文图 3 标注“3.60 GiB”与所列五段之和（3,584 MiB = 3.50 GiB）略有出入，本页以复算值为准。</dd></div>
+        </dl>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 7 章（课件第 12 章）</span>
+      <span class="footer-links">
+        <a href="chapter-11-continuous-batching.html">上一章：连续批处理与调度</a>
+        ·
+        <a href="chapter-13-radix-attention.html">下一章：RadixAttention 与前缀缓存</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC7%E7%AB%A0_PagedKVCache%E4%B8%8E%E6%98%BE%E5%AD%98%E7%AE%A1%E7%90%86.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noreferrer">PagedAttention 论文</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const fmt = (n) => n.toLocaleString("en-US");
+      /* ---------- Generic step machine (steppers) ---------- */
+      function makeStepper(options) {
+        const steps = $$(options.stepSel, options.root);
+        const prev = $(options.prevId);
+        const next = $(options.nextId);
+        const reset = $(options.resetId);
+        const no = $(options.noId);
+        let opened = options.initial ?? 0;
+        function render() {
+          steps.forEach((el, i) => {
+            el.classList.toggle("open", i <= opened);
+            el.classList.toggle("done", i < opened);
+          });
+          if (no) no.textContent = `Step ${opened} · 共 ${steps.length - 1} 步`;
+          if (prev) prev.disabled = opened <= 0;
+          if (next) {
+            next.disabled = opened >= steps.length - 1;
+            next.textContent = opened >= steps.length - 1 ? "已完成 ✓" : "下一步 →";
+          }
+          if (options.onRender) options.onRender(opened);
+        }
+        function open(i) {
+          if (i < 0 || i >= steps.length || i === opened) return;
+          opened = i;
+          render();
+          if (options.onOpen) options.onOpen(i);
+        }
+        if (next) next.addEventListener("click", () => open(Math.min(opened + 1, steps.length - 1)));
+        if (prev) prev.addEventListener("click", () => open(Math.max(opened - 1, 0)));
+        if (reset) reset.addEventListener("click", () => {
+          opened = 0;
+          render();
+          if (options.onReset) options.onReset();
+        });
+        render();
+        return { open };
+      }
+      /* ---------- 02 · Pre-allocation waste calculator ----------
+         数字：图 1 的四个请求（原文值）；滑块续算经 python3 复核（示意）。 */
+      const PREALLOC = { A: 240, B: 150, C: 400, D: 0 };
+      const MAXLEN = 2048;
+      const genSlider = $("#genSlider");
+      const reqChips = $$("#paReqChips .chip");
+      let paReq = "A";
+      function updatePrealloc() {
+        if (!genSlider) return;
+        const used = Number(genSlider.value);
+        const idle = MAXLEN - used;
+        const ratio = idle / MAXLEN;
+        $("#genOut").textContent = String(used);
+        $("#piAlloc").textContent = fmt(MAXLEN);
+        $("#piUsed").textContent = fmt(used);
+        $("#piIdle").textContent = fmt(idle);
+        $("#piRatio").textContent = `${(ratio * 100).toFixed(1)}%`;
+        $("#paSegUsed").style.flexGrow = String(used / MAXLEN);
+        $("#paSegIdle").style.flexGrow = String(idle / MAXLEN);
+        $("#paSegUsedLabel").textContent = used > 120 ? `实际 ${fmt(used)}` : "";
+        $("#paSegIdleLabel").textContent = idle > 120 ? `预分配但闲置 ${fmt(idle)}` : "";
+        const fits = Math.floor(idle / 200);
+        let verdict = `<strong>请求 ${paReq}</strong>：按最大长度 2048 预分配，实际生成 ${fmt(used)} 个 token，` +
+          `闲置 ${fmt(idle)} 槽（<strong>${(ratio * 100).toFixed(1)}%</strong>）。`;
+        if (idle >= 200) {
+          verdict += ` 这段闲置空间本可容纳 <strong>${fmt(fits)}</strong> 个 200-token 的短请求——但在连续预分配下它们被锁到请求结束。`;
+        } else {
+          verdict += ` 几乎用满额度：这是预分配方案里最理想的情形，可它恰恰是生产负载里最少出现的（原文 §2.2：实际长度通常远小于最大值）。`;
+        }
+        if (used === 200) {
+          verdict += ` 对照原文口径：1848 ÷ 2048 = 90.2%，即“约 90% 的预分配显存处于闲置”。`;
+        }
+        $("#paVerdict").innerHTML = verdict;
+      }
+      reqChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          paReq = chip.dataset.req;
+          reqChips.forEach((c) => c.classList.toggle("active", c === chip));
+          genSlider.value = String(PREALLOC[paReq]);
+          updatePrealloc();
+        });
+      });
+      if (genSlider) genSlider.addEventListener("input", () => {
+        reqChips.forEach((c) => c.classList.remove("active"));
+        updatePrealloc();
+      });
+      updatePrealloc();
+      /* ---------- 03 · Fragmentation demo: two views, one switch ----------
+         内部碎片视图：4 请求 × 16 格，每格 = 128 token 槽位（示意），200 token = 1 整格 + 1 部分格(72/128)。
+         外部碎片视图：60 格，每格 = 128 MiB（示意）；洞 512/256/1024/768/1024 MiB 来自原文图 3，
+         “已分配”六段尺寸为本页构造以凑齐布局（复算：洞合计 3,584 MiB = 3.50 GiB）。 */
+      const FRAG_INTERNAL = [
+        { cells: "waste-all", cap: "<strong>幕 1 · 图 2 的世界</strong>：四个请求各预分配 2048 槽（每格示意 128 token 槽位），实际各生成 200 个 token——1 整格 + 半格多一点被填上，其余 <strong>14+ 格全部是内部碎片</strong>，堵在各自块内。", kpi: "每请求：用 200 / 预 2048 · 闲置 1848（90.2%）｜四请求合计闲置 7,392 / 8,192 槽" },
+        { cells: "ghost", cap: "<strong>幕 2 · 就算提前知道长度也一样</strong>：把浪费格点亮成“锁定”状态——原文强调：即便系统提前知道实际只生成 200，这 1848 槽在请求整个生命周期内<strong>仍然被锁</strong>，别的请求一块都借不走。问题不在“预测不准”，而在“一次性占坑”。", kpi: "锁定时长 = 请求生命周期 · 闲置 ≠ 可用" },
+        { cells: "waste-all", cap: "<strong>幕 3 · 算笔总账</strong>：四请求合计 7,392 槽闲置 ≈ <strong>36 个</strong> 200-token 请求的完整空间被白白锁住（7,392 ÷ 200 ≈ 36.96，示意）。原文：现有系统仅将一部分显存用于实际 token 状态，其余完全浪费；利用率仅 20%–40%。", kpi: "7,392 闲置槽 ≈ 36 个 200-token 请求的空间（示意）" },
+      ];
+      const FRAG_EXT_SEGS = [
+        { t: "oc", n: 8 }, { t: "hole", mib: 512 }, { t: "oc", n: 6 }, { t: "hole", mib: 256 },
+        { t: "oc", n: 4 }, { t: "hole", mib: 1024 }, { t: "oc", n: 8 }, { t: "hole", mib: 768 },
+        { t: "oc", n: 3 }, { t: "hole", mib: 1024 }, { t: "oc", n: 3 },
+      ];
+      const FRAG_EXTERNAL = [
+        { fail: false, flat: false, cap: "<strong>幕 1 · 图 3 的世界</strong>：一段 7.5 GiB 显存（每格示意 128 MiB），绿色斜纹是空洞：512 / 256 / 1024 / 768 / 1024 MiB 五段（原文值），合计 3,584 MiB = <strong>3.50 GiB</strong> 空闲；深灰是已分配区（尺寸为本页示意构造）。", kpi: "总空闲 3,584 MiB = 3.50 GiB（上游图标注 3.60 GiB，按列表复算为准）· 最大连续空洞 1,024 MiB" },
+        { fail: true, flat: false, cap: "<strong>幕 2 · 第 11 个请求来了：要 1.50 GiB 连续空间</strong>（= 1,536 MiB = 12 格）。逐洞检查：512 ✗、256 ✗、1024 ✗、768 ✗、1024 ✗——<strong>空闲总量是需求的两倍，最大连续空洞却只有 1,024 MiB</strong>。分配失败，长序列请求直接 OOM（显存耗尽）。这就是外部碎片：“有空间但用不了”。", kpi: "需求 1,536 MiB 连续 ＞ 最大洞 1,024 MiB → 失败" },
+        { fail: false, flat: true, cap: "<strong>幕 3 · 换成 05 节的分页视角</strong>：同样这 <strong>28 格空闲</strong>，若按等大物理块管理，每格都是独立可分配的块（28 格 × 128 MiB = 3,584 MiB）：1.50 GiB 的请求只需领 12 个<strong>不必相邻</strong>的块。外部碎片被彻底消除——这正是块表要买断的东西。", kpi: "28 格空闲 = 28 个等价块 · 领 12 块即可，无需连续" },
+      ];
+      let fragView = "internal";
+      let fragIdx = 0;
+      const fragRows = $("#fragRows");
+      const fragGrid2 = $("#fragGrid2");
+      const fragCaption = $("#fragCaption");
+      const fragKpi = $("#fragKpi");
+      function renderInternal(scene) {
+        let html = "";
+        ["A", "B", "C", "D"].forEach((name) => {
+          let cells = "";
+          for (let c = 0; c < 16; c++) {
+            if (c === 0) cells += `<span class="frag-cell used" style="color:#fff">128</span>`;
+            else if (c === 1) cells += `<span class="frag-cell used-partial" style="--pw:56.25%;color:#b06e6e">72</span>`;
+            else cells += `<span class="frag-cell waste${scene.cells === "ghost" ? " ghost" : ""}">${scene.cells === "ghost" ? "锁" : "碎"}</span>`;
+          }
+          html += `<div class="frag-rowline"><span class="rl">请求 ${name} · 实际 200 / 预 2048</span><div class="frag-grid">${cells}</div></div>`;
+        });
+        fragRows.innerHTML = html;
+      }
+      function renderExternal(scene) {
+        let cells = "";
+        FRAG_EXT_SEGS.forEach((seg, si) => {
+          for (let k = 0; k < seg.n; k++) {
+            if (seg.t === "oc") {
+              cells += `<span class="frag-cell oc">${k === 0 ? "已分配" : ""}</span>`;
+            } else {
+              const label = k === 0 ? `${seg.mib}` : "";
+              const fail = scene.fail && seg.mib < 1536 ? " fail" : "";
+              cells += `<span class="frag-cell hole${fail}">${label}</span>`;
+            }
+          }
+        });
+        if (scene.flat) {
+          cells = "";
+          for (let c = 0; c < 60; c++) {
+            const isFree = FRAG_FLAT_FREE.has(c);
+            cells += `<span class="frag-cell ${isFree ? "hole" : "oc"}">${isFree ? "块" : ""}</span>`;
+          }
+        }
+        fragGrid2.innerHTML = cells;
+      }
+      const FRAG_FLAT_FREE = (() => {
+        const s = new Set();
+        let idx = 0;
+        FRAG_EXT_SEGS.forEach((seg) => {
+          for (let k = 0; k < seg.n; k++, idx++) if (seg.t === "hole") s.add(idx);
+        });
+        return s;
+      })();
+      function renderFrag() {
+        if (fragView === "internal") {
+          $("#fragInternalWrap").hidden = false;
+          $("#fragExternalWrap").hidden = true;
+          const sc = FRAG_INTERNAL[fragIdx];
+          renderInternal(sc);
+          fragCaption.innerHTML = sc.cap;
+          fragKpi.textContent = sc.kpi;
+        } else {
+          $("#fragInternalWrap").hidden = true;
+          $("#fragExternalWrap").hidden = false;
+          const sc = FRAG_EXTERNAL[fragIdx];
+          renderExternal(sc);
+          fragCaption.innerHTML = sc.cap;
+          fragKpi.textContent = sc.kpi;
+        }
+        $("#fragStepNo").textContent = `第 ${fragIdx + 1} / 3 幕`;
+        $("#fragNext").disabled = fragIdx >= 2;
+        $("#fragPrev").disabled = fragIdx <= 0;
+      }
+      $("#fragNext").addEventListener("click", () => { fragIdx = Math.min(fragIdx + 1, 2); renderFrag(); });
+      $("#fragPrev").addEventListener("click", () => { fragIdx = Math.max(fragIdx - 1, 0); renderFrag(); });
+      $("#fragReset").addEventListener("click", () => { fragIdx = 0; renderFrag(); });
+      $$("#fragViews .chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          fragView = chip.dataset.view;
+          fragIdx = 0;
+          $$("#fragViews .chip").forEach((c) => c.classList.toggle("active", c === chip));
+          renderFrag();
+        });
+      });
+      renderFrag();
+      /* ---------- 05 · Paged mapping demo ----------
+         数据：逻辑块 0/1/2/3 → 物理块 12/7/42/3，50 token（图 5 同款，原文）。
+         附加演示状态（新领块号、其他请求占用的块）为本页构造示意。 */
+      const BLOCK_SIZE = 16;
+      const POOL_SIZE = 64;
+      const OTHER_REQ_BLOCKS = new Set([33, 51]); // 示意：池里还有别的请求在住
+      const NEW_BLOCK_PICKS = [17, 25, 6, 30];    // 示意：追加时依次领取的空闲块
+      let pgTokens = 50;
+      let pgTable = [12, 7, 42, 3];
+      let pgFreeCursor = 0;
+      let pgSelected = -1;   // 选中的逻辑块下标
+      const pgLogical = $("#pgLogical");
+      const pgPool = $("#pgPool");
+      const pgChain = $("#pgChain");
+      const pgStatus = $("#pgStatus");
+      const pgStats = $("#pgStats");
+      const addrSlider = $("#addrSlider");
+      const blockClass = (li) => `b${Math.min(li, 4)}`;
+      function pgBlockCount() { return pgTable.length; }
+      function pgSlotFilled(li, si) {
+        const start = li * BLOCK_SIZE;
+        return start + si < pgTokens;
+      }
+      function renderPool() {
+        let html = "";
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const li = pgTable.indexOf(i);
+          let cls = "pg-cell";
+          let inner = `${i}`;
+          if (li >= 0) {
+            cls += ` ${blockClass(li)}`;
+            inner = `${i}<small>L${li}</small>`;
+            if (li === pgSelected) cls += " sel";
+          } else if (OTHER_REQ_BLOCKS.has(i)) {
+            cls += " other";
+            inner = `${i}<small>他</small>`;
+          }
+          html += `<span class="${cls}" data-pb="${i}">${inner}</span>`;
+        }
+        pgPool.innerHTML = html;
+      }
+      function renderLogical() {
+        let html = "";
+        for (let li = 0; li < pgBlockCount(); li++) {
+          const start = li * BLOCK_SIZE;
+          const end = Math.min(start + BLOCK_SIZE, pgTokens);
+          let slots = "";
+          for (let si = 0; si < BLOCK_SIZE; si++) {
+            slots += `<span class="pgl-slot${pgSlotFilled(li, si) ? " f" : ""}"></span>`;
+          }
+          const partial = end - start < BLOCK_SIZE ? "（部分填充）" : "";
+          html += `
+            <div class="pgl-row${li === pgSelected ? " sel" : ""}" data-li="${li}" role="button" tabindex="0"
+                 aria-label="逻辑块 ${li} 映射到物理块 ${pgTable[li]}">
+              <span class="pgl-name">逻辑块 ${li}<small>token ${start}–${end - 1}${partial}</small></span>
+              <span class="pgl-map">→ 物理块 ${pgTable[li]}</span>
+              <span></span>
+              <span class="pgl-slots">${slots}</span>
+            </div>`;
+        }
+        pgLogical.innerHTML = html;
+      }
+      function renderPgStats() {
+        const waste = pgBlockCount() * BLOCK_SIZE - pgTokens;
+        pgStats.innerHTML =
+          `<span>序列长度 <b>${pgTokens}</b> token</span>` +
+          `<span>逻辑块 <b>${pgBlockCount()}</b> 个</span>` +
+          `<span>已领物理块 <b>${pgBlockCount()}</b> / ${POOL_SIZE}</span>` +
+          `<span>累计内部碎片 <b>${waste}</b> 槽（≤ ${BLOCK_SIZE}）</span>`;
+      }
+      function renderChain() {
+        const p = Number(addrSlider.value);
+        const li = Math.floor(p / BLOCK_SIZE);
+        const off = p % BLOCK_SIZE;
+        const pb = pgTable[li];
+        pgChain.innerHTML =
+          `<b>token 位置 p = ${p}</b> <span class="arr">→</span> 逻辑块号 = p ÷ 16 整除 = <b>${li}</b>（块内偏移 = p mod 16 = <b>${off}</b>）` +
+          ` <span class="arr">→</span> 块表[${li}] = <b>物理块 ${pb}</b> <span class="arr">→</span> 物理块 ${pb} 内第 <b>${off}</b> 个 Slot <span class="arr">→</span> 实际显存地址`;
+        pgSelected = li;
+        addrSlider.max = String(Math.max(pgTokens - 1, 0));
+        $("#addrOut").textContent = `p = ${p}`;
+      }
+      function renderPg() {
+        renderLogical();
+        renderPool();
+        renderPgStats();
+        renderChain();
+        pgStatus.innerHTML = pgSelected >= 0
+          ? `高亮：<strong>逻辑块 ${pgSelected}</strong> 实际住在<strong>物理块 ${pgTable[pgSelected]}</strong>——和相邻逻辑块的物理位置毫无关系，顺序完全由块表保证。`
+          : "点左侧逻辑块，或拖动滑块做一次完整的地址翻译。";
+      }
+      pgLogical.addEventListener("click", (e) => {
+        const row = e.target.closest(".pgl-row");
+        if (!row) return;
+        pgSelected = Number(row.dataset.li);
+        renderPg();
+      });
+      pgLogical.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const row = e.target.closest(".pgl-row");
+        if (!row) return;
+        e.preventDefault();
+        pgSelected = Number(row.dataset.li);
+        renderPg();
+      });
+      addrSlider.addEventListener("input", renderPg);
+      $("#pgAppend").addEventListener("click", () => {
+        if (pgTokens >= 80) {
+          pgStatus.innerHTML = "演示到 80 token（5 个逻辑块）为止——再往后只是重复这套动作。点「重置」回到 50。";
+          return;
+        }
+        const p = pgTokens;
+        if (p % BLOCK_SIZE === 0) {
+          if (pgFreeCursor >= NEW_BLOCK_PICKS.length) return;
+          const nb = NEW_BLOCK_PICKS[pgFreeCursor++];
+          pgTable.push(nb);
+          pgSelected = pgTable.length - 1;
+          pgStatus.innerHTML = `<strong>跨块边界！</strong>token ${p} 的逻辑块号是 ${p / BLOCK_SIZE}——块表还没有这一行，于是从显存池领新物理块 <strong>${nb}</strong>、往块表追加一行映射（左侧新行 + 右侧新块闪现）。已有 K/V 一个字节都没动：动态扩展免拷贝。`;
+        } else {
+          pgStatus.innerHTML = `token ${p} 落进逻辑块 ${Math.floor(p / BLOCK_SIZE)} 的第 ${p % BLOCK_SIZE} 个 Slot——块未满，<strong>不分配新块</strong>，直接往后填（对应 08 节第 9 行的判断）。`;
+        }
+        pgTokens += 1;
+        renderPg();
+        const freshRow = $(`.pgl-row[data-li="${pgTable.length - 1}"]`);
+        if (freshRow && p % BLOCK_SIZE === 0) freshRow.classList.add("newly");
+        const freshCell = $(`.pg-cell[data-pb="${pgTable[pgTable.length - 1]}"]`);
+        if (freshCell && p % BLOCK_SIZE === 0) freshCell.classList.add("fresh");
+      });
+      $("#pgResetMap").addEventListener("click", () => {
+        pgTokens = 50;
+        pgTable = [12, 7, 42, 3];
+        pgFreeCursor = 0;
+        pgSelected = -1;
+        addrSlider.value = "47";
+        renderPg();
+      });
+      renderPg();
+      /* ---------- 06 · PagedAttention stepper ----------
+         分数数组与 Value 公式为教学示意（LCG 生成 + python3 复核：在线分块 == 标准 Softmax，最大偏差 ~1e-17）。
+         query 位置 i=40，可见 41 token，3 个逻辑块（块 2 含 7 个被掩码位置）。 */
+      const PA_SCORES = [-1.15, -0.5, 1.31, 0.21, 0.42, 0.06, -0.71, -1.24, 0.89, 0.65, -0.15, -0.82, 1.14, -0.1, 0.44, -0.52, 0.6, -0.89, 1.22, -0.82, -1.16, -1.26, -1.34, 0.8, 0.48, -0.14, 1.22, -0.1, 0.66, -0.03, 0.68, -0.54, 0.29, 1.06, 0.11, -0.72, 0.8, 0.21, -1.24, 0.51, 0.55, -1.1, 0.64, 0.53, 1.0, -0.75, -0.19, 0.99];
+      const PA_QPOS = 40;
+      const PA_L = PA_QPOS + 1;              // 可见 41
+      const PA_PHYS = [12, 7, 42];           // 逻辑块 0/1/2 → 物理块（图 5 同款）
+      const paVs = (t) => [
+        ((t * 37) % 11) / 11 - 0.5,
+        ((t * 23) % 13) / 13 - 0.5,
+        ((t * 61) % 7) / 7 - 0.5,
+        ((t * 47) % 9) / 9 - 0.5,
+      ];
+      function paBlockInfo(j) {
+        const from = j * BLOCK_SIZE;
+        const to = Math.min(from + BLOCK_SIZE, PA_L);
+        const ts = [];
+        for (let t = from; t < to; t++) ts.push(t);
+        const mLoc = Math.max(...ts.map((t) => PA_SCORES[t]));
+        let lLoc = 0;
+        const oLoc = [0, 0, 0, 0];
+        ts.forEach((t) => {
+          const w = Math.exp(PA_SCORES[t] - mLoc);
+          lLoc += w;
+          const v = paVs(t);
+          for (let k = 0; k < 4; k++) oLoc[k] += w * v[k];
+        });
+        return { ts, mLoc, lLoc, oLoc, from, to };
+      }
+      const paBlocks = [0, 1, 2].map(paBlockInfo);
+      function paMergeAll() {
+        let m = -Infinity, l = 0;
+        const O = [0, 0, 0, 0];
+        const log = [];
+        paBlocks.forEach((b) => {
+          const mNew = Math.max(m, b.mLoc);
+          const fOld = m === -Infinity ? 0 : Math.exp(m - mNew);
+          const fNew = Math.exp(b.mLoc - mNew);
+          l = l * fOld + b.lLoc * fNew;
+          for (let k = 0; k < 4; k++) O[k] = O[k] * fOld + b.oLoc[k] * fNew;
+          m = mNew;
+          log.push({ mNew, fOld, fNew, l, O: [...O] });
+        });
+        return log;
+      }
+      const paLog = paMergeAll();
+      const vec = (v, d = 3) => `[${v.map((x) => x.toFixed(d)).join(", ")}]`;
+      function pl(label, value, hot) {
+        return `<div class="pat-line${hot ? " hot" : ""}"><span class="pl">${label}</span><span>${value}</span></div>`;
+      }
+      function fillPaStats() {
+        const idx = [1, 2, 3];
+        idx.forEach((step, j) => {
+          const b = paBlocks[j];
+          const mg = paLog[j];
+          const masked = BLOCK_SIZE - b.ts.length;
+          const target = $(`#paStats${j}`);
+          if (!target) return;
+          target.innerHTML =
+            pl("查表 block_table[" + j + "]", `逻辑块 ${j} → <b>物理块 ${PA_PHYS[j]}</b>`, true) +
+            pl("块内槽位", `有效 <b>${b.ts.length}</b>（p = ${b.from}–${b.to - 1}）${masked > 0 ? ` · 掩码 ${masked}（p = ${b.to}–${j * BLOCK_SIZE + BLOCK_SIZE - 1}，s̃ = −∞）` : " · 掩码 0"}`) +
+            pl("局部统计 m<sub>i,j</sub>", `<b>${b.mLoc.toFixed(2)}</b>（块内最大分）`) +
+            pl("局部统计 ℓ<sub>i,j</sub>", b.lLoc.toFixed(4)) +
+            pl("局部统计 O<sub>i,j</sub>", vec(b.oLoc)) +
+            pl("合并：新基准 m′", `max(m, m<sub>i,j</sub>) = <b>${mg.mNew.toFixed(2)}</b>`) +
+            pl("合并：校正因子", `旧账 ×e<sup>m−m′</sup> = ${mg.fOld.toFixed(4)} · 新块 ×e<sup>m<sub>i,j</sub>−m′</sup> = ${mg.fNew.toFixed(4)}`) +
+            pl("合并后 ℓ", `<b>${mg.l.toFixed(4)}</b>`, true) +
+            pl("合并后 O", `<b>${vec(mg.O)}</b>`, true);
+        });
+        const last = paLog[2];
+        const out = last.O.map((x) => x / last.l);
+        // 直接对所有可见位置归一化，与上面的逐块合并独立计算。
+        const visible = PA_SCORES.slice(0, PA_L);
+        const peak = Math.max(...visible);
+        const weights = visible.map(score => Math.exp(score - peak));
+        const sum = weights.reduce((a, b) => a + b, 0);
+        const direct = out.map((_, k) =>
+          weights.reduce((acc, w, t) => acc + w * paVs(t)[k], 0) / sum);
+        const error = Math.max(...direct.map((v, k) => Math.abs(v - out[k])));
+        $("#paStats3").innerHTML =
+          pl("最终输出 o<sub>i</sub> = O / ℓ", `<b>${vec(out, 4)}</b>`, true) +
+          pl("对照：标准 Softmax 一次算完", vec(direct, 4)) +
+          pl("最大绝对误差", error.toExponential(2));
+      }
+      fillPaStats();
+      makeStepper({
+        root: $("#paSteps"),
+        stepSel: ".hcstep",
+        prevId: "#paPrev", nextId: "#paNext", resetId: "#paReset", noId: "#paStepNo",
+        onRender: (opened) => {
+          const status = $("#paStatus");
+          if (!status) return;
+          if (opened === 0) status.textContent = "初始状态：m = −∞，ℓ = 0，O = 0";
+          else if (opened >= 1 && opened <= 3) {
+            const mg = paLog[opened - 1];
+            status.textContent = `已处理 ${opened} / 3 个逻辑块 · m = ${mg.mNew.toFixed(2)} · ℓ = ${mg.l.toFixed(4)}`;
+          } else status.textContent = "归一化完成 · o = O / ℓ";
+        },
+      });
+      /* ---------- 08 · Code panel highlight chips ---------- */
+      $$(".cp-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const active = chip.classList.contains("active");
+          $$(".cp-chip").forEach((c) => c.classList.remove("active"));
+          $$("#cpCode .cp-line").forEach((line) => line.classList.remove("hl"));
+          if (active) return;
+          chip.classList.add("active");
+          chip.dataset.lines.split(",").map(Number).forEach((n) => {
+            const line = $(`#cpCode .cp-line[data-ln="${n}"]`);
+            if (line) line.classList.add("hl");
+          });
+        });
+      });
+      /* ---------- 10 · Quiz（热身选择题，本页构造） ---------- */
+      const quizData = [
+        {
+          q: "内部碎片和外部碎片，哪种说法是对的？",
+          options: [
+            "内部碎片 = 空闲总量够但拼不成连续整块；外部碎片 = 分到的空间没用满",
+            "内部碎片 = 分到的空间没用满（堵在自己块内）；外部碎片 = 空闲总量够但被切成空洞拼不成整块",
+            "两者都由 GPU 硬件故障引起",
+            "两者在分页之后反而更严重"
+          ],
+          answer: 1,
+          explain: "口诀：内部堵在自己家里（预分配 2048 只用 200，闲置 1848 槽）；外部散在公共地界（3.50 GiB 空闲分五段、1.50 GiB 请求失败）。分页分别对症：末块部分填充把内部碎片压到 ≤ 1 块；等大可互换块让外部碎片消失。"
+        },
+        {
+          q: "沿用图 3 场景：空闲 3.50 GiB 分成五段（512/256/1024/768/1024 MiB），一个请求要 1.50 GiB。它失败的根本原因是？",
+          options: [
+            "空闲总量不够 1.50 GiB",
+            "显存带宽不足",
+            "连续性约束：最大连续空洞仅 1,024 MiB，装不下 1,536 MiB 的连续需求——典型的外部碎片",
+            "块大小 16 设得太小"
+          ],
+          answer: 2,
+          explain: "空闲总量 3,584 MiB 是需求的两倍多，但必须“连续”分配——最大洞只有 1,024 MiB。分页后这个请求只需领 12 个不必相邻的等大块。"
+        },
+        {
+          q: "块大小 b = 16，一个 50 token 的序列要几个逻辑块？分页后的内部碎片是多少？",
+          options: [
+            "3 个块；内部碎片 0",
+            "4 个块；末块 2/16 个 Slot 有效，内部碎片最多 14 槽（对照连续预分配的 1,998 槽）",
+            "50 个块；无内部碎片",
+            "4 个块；内部碎片 1,998 槽"
+          ],
+          answer: 1,
+          explain: "⌈50/16⌉ = 4 块：块 0–2 各装 16 个，末块只装 2 个（token 48–49）。分页把浪费从“整个预分配区”压到“最多一块”——这是 04 节三笔收益里的第一笔。"
+        },
+        {
+          q: "在线 Softmax 合并新块时，ℓ 和 O 为什么必须乘同一个校正因子？",
+          options: [
+            "为了节省一次乘法",
+            "让 GPU 各线程同步",
+            "因为它们都以运行最大值 m 为基准：基准更新到 m′ 后，两者必须一起换算到新基准，否则后续归一化 o = O/ℓ 的分子分母不配，结果就错了",
+            "纯属实现习惯，乘不乘结果一样"
+          ],
+          answer: 2,
+          explain: "ℓ 与 O 是一对绑定量，永远共享同一个基准 m。合并公式 ℓ′ = ℓ·e^{m−m′} + ℓ_{i,j}·e^{m_{i,j}−m′}（O 同理）的本质是“把两堆不同基准的量换算到新基准再相加”；只乘一边，基准就裂了。"
+        },
+        {
+          q: "PagedAttention 与标准 Attention 的关系，哪句最准确？",
+          options: [
+            "它是一种稀疏注意力，只算部分 token 所以更快",
+            "它是低秩近似，精度略降换显存",
+            "它只改变了 K/V 的内存寻址方式（查表按块 gather），数学运算逻辑与标准 Attention 完全一致，结果严格等价",
+            "它把 Attention 换成了线性注意力"
+          ],
+          answer: 2,
+          explain: "原文定性：魔法不在新数学，而在“让标准的数学在非连续布局上正确执行”。块内是标准 Attention，块间靠在线 Softmax 精确递推，分界不触碰任何 q/k/v。"
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizListEl = $("#quizList");
+      if (quizListEl) {
+        quizListEl.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .handcalc, .frag-demo, .pg-demo, .prealloc-demo, .code-panel, .table-wrap, .multi-flow, .pipeline, .formula-card, .quiz-list, .takeaway, .logic-note, .note, figure.course-fig");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .handcalc, .frag-demo, .pg-demo, .prealloc-demo, .code-panel, .formula-card");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

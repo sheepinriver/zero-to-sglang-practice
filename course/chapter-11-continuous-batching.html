@@ -1,0 +1,2142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 11 章 Continuous Batching 与调度 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    .matrix-panel { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .matrix-title { margin-bottom: 12px; color: #5b5f64; font-size: .86rem; }
+    .mini-mx { display: inline-grid; gap: 6px; margin: 4px 0; font-family: var(--mono); font-size: .8rem; }
+    .mini-mx .cell { min-width: 56px; padding: 7px 9px; text-align: center; border-radius: 9px; background: #fff; border: 1px solid #d9dde2; color: #2c333c; }
+    .mini-mx .cell.neg { color: #98a0aa; background: #eef0f2; }
+    .mini-mx .cell.hi { background: #dfe7ef; border-color: #b9c7d6; font-weight: 700; }
+    .mini-mx .rowlab { display: flex; align-items: center; justify-content: flex-end; color: #68707a; font-size: .72rem; padding-right: 2px; font-family: var(--sans); white-space: nowrap; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    .matrix-wrap { overflow-x: auto; padding-bottom: 2px; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-src { font-family: var(--mono); }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; transition: background .25s ease, color .25s ease; }
+    .code-panel .cl.hl { background: rgba(143, 168, 195, .24); box-shadow: inset 3px 0 0 #9fb8cf; color: #fff; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.2rem, 2.4vw, 1.7rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    .formula-details { margin: 18px 0 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .formula-details summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-mini { margin: 10px 0; padding: 11px 13px; border-radius: 10px; background: #fff; border: 1px solid #d9dbdf; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: normal; line-height: 1.65; }
+    /* ---------- Cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Timeline / schedule board ---------- */
+    .tl-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .tl-mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .tl-board { overflow-x: auto; padding: 4px 0 6px; }
+    .tl-grid { display: grid; gap: 5px; min-width: 720px; grid-template-columns: 120px repeat(var(--tl-n), minmax(46px, 1fr)); }
+    .tl-h { text-align: center; font-family: var(--mono); font-size: .72rem; color: #7a828d; padding: 4px 2px; border-radius: 8px; background: #eff0f2; }
+    .tl-h.cur { background: linear-gradient(135deg, #181b20, #485567); color: #fff; }
+    .tl-corner { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: #8a919c; font-size: .72rem; }
+    .tl-lab { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: #5b6572; font-size: .74rem; font-weight: 700; text-align: right; white-space: nowrap; }
+    .tl-lab small { display: block; font-weight: 400; color: #9aa1ab; font-size: .64rem; }
+    .tl-cell { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; border-radius: 9px; border: 1px solid #e0e3e7; background: #fff; font-family: var(--mono); font-size: .7rem; color: #6b7480; padding: 2px 3px; }
+    .tl-cell.batchcell { background: #f6f7f8; font-weight: 600; }
+    .tl-cell.cur { box-shadow: 0 0 0 2px rgba(75, 97, 120, .5); border-color: rgba(75, 97, 120, .55); }
+    .tl-cell.gap { background: #f4f5f7; border-style: dashed; color: #c0c5cc; }
+    .tl-cell.wait { background: #fff; border: 1px dashed #b9c2cd; color: #7c8894; }
+    .tl-cell.done { background: #eef0f2; color: #9aa1ab; }
+    .tl-cell .req { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; padding: 2px 5px; border-radius: 6px; color: #fff; font-weight: 700; }
+    .tl-cell .chipq { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; padding: 2px 6px; border-radius: 6px; border: 1px solid #c3cad2; background: #f4f6f8; color: #5b6572; font-weight: 700; }
+    .reqc-ra { background: #5b7794; }
+    .reqc-rb { background: #748c74; }
+    .reqc-rc { background: #8f8368; }
+    .reqc-rd { background: #7c7188; }
+    .reqc-re { background: #6d5f7c; }
+    .reqt-ra { color: #44586e; }
+    .reqt-rb { color: #4e6350; }
+    .reqt-rc { color: #655a42; }
+    .reqt-rd { color: #5a5166; }
+    .reqt-re { color: #544a5f; }
+    .tl-pause { background: repeating-linear-gradient(135deg, #f2f4f6, #f2f4f6 4px, #e9edf1 4px, #e9edf1 8px); }
+    .tl-note { min-height: 3.2em; margin: 10px 0 0; padding: 11px 13px; border-left: 3px solid var(--accent); background: #fff; border-radius: 0 11px 11px 0; color: #465262; font-size: .88rem; }
+    .tl-note strong { color: var(--accent-deep); }
+    .tl-kpi { margin-top: 10px; color: #5a6470; font-size: .82rem; }
+    .tl-kpi b { font-family: var(--mono); color: var(--accent-deep); }
+    .tl-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; color: #6c7480; font-size: .76rem; }
+    .tl-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    /* ---------- State machine ---------- */
+    .sm-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .sm-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .sm-lane { padding: 13px; border-radius: 14px; border: 1px solid var(--line); background: #fff; min-height: 116px; }
+    .sm-lane h4 { margin: 0 0 8px; font-size: .84rem; color: #4c525b; display: flex; align-items: center; gap: 7px; }
+    .sm-lane h4 i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .sm-lane.lane-wait h4 i { background: #b7802e; }
+    .sm-lane.lane-run h4 i { background: #5b7794; }
+    .sm-lane.lane-fin h4 i { background: #6a756d; }
+    .sm-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+    .sm-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 8px; font-family: var(--mono); font-size: .76rem; font-weight: 700; color: #fff; animation: chipPop .35s ease both; }
+    .sm-chip.waiting { background: #a8813f; }
+    .sm-chip.running { background: #5b7794; }
+    .sm-chip.finished { background: #9aa39b; }
+    .sm-empty { color: #a3a9b2; font-size: .78rem; }
+    .sm-why { margin-top: 12px; padding: 11px 13px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; color: #465262; font-size: .86rem; min-height: 3.4em; }
+    .sm-why strong { color: var(--accent-deep); }
+    /* ---------- Admission calculator ---------- */
+    .memcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type= "range" ] { width: 100%; margin-inline: 0; accent-color: var(--accent); }
+    .calc-out { display: grid; gap: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .verdict { margin-top: 4px; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .verdict strong { color: var(--accent-deep); }
+    .verdict.bad { background: #f8f1ef; border-color: #e0c4bf; color: #6b4a44; }
+    .verdict.good { background: #eff4f0; border-color: #c2d2c8; color: #40584a; }
+    /* ---------- Chunk demo ---------- */
+    .chunk-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .chunk-rows { display: grid; gap: 12px; margin-top: 14px; }
+    .chunk-lane { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .chunk-lane .cl-lab { color: #5c6672; font-size: .82rem; text-align: right; }
+    .chunk-lane .cl-track { display: flex; height: 34px; border-radius: 10px; border: 1px solid #dfe2e6; background: #fff; overflow: hidden; }
+    .cl-seg { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .68rem; color: #fff; white-space: nowrap; overflow: hidden; min-width: 0; transition: width .4s ease; }
+    .cl-seg.waitseg { background: repeating-linear-gradient(135deg, #f0f2f4, #f0f2f4 5px, #e7ebee 5px, #e7ebee 10px); color: #9aa1ab; }
+    .cl-seg.c1 { background: #5b7794; }
+    .cl-seg.c2 { background: #748c74; }
+    .cl-seg.c3 { background: #8f8368; }
+    .cl-seg.c4 { background: #7c7188; }
+    .cl-seg.c5 { background: #6d5f7c; }
+    .cl-seg.c6 { background: #4f6a80; }
+    .cl-seg.c7 { background: #5c7560; }
+    .cl-seg.c8 { background: #77694e; }
+    .pblk { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 5px 10px; font-size: .76rem; font-family: var(--mono); }
+    .pblk.doneblk { background: #cfdbe8; border: 1px solid #aebfd2; color: #33475d; }
+    .pblk.madeblk { background: #eef2f0; border: 1px solid #c4d2c8; color: #4f675d; }
+    .pblk.undone { background: #fff; border: 1px dashed #b9c2cd; color: #8b96a5; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive (final form, mirrors part I chapters) ---------- */
+    .qkv-grid { grid-template-columns: 1fr; }
+    .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+    .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+    .calc-layout { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .sm-lanes { grid-template-columns: 1fr; }
+      .chunk-lane { grid-template-columns: 96px minmax(0, 1fr); }
+      .tl-grid { grid-template-columns: 92px repeat(var(--tl-n), minmax(40px, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { text-decoration: none; cursor: pointer; transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .annotation, .ans-body code { overflow-wrap: anywhere; }
+    @media (max-width: 600px) { .annotation-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part II · 第 11 章互动精讲</div>
+        <h1>Continuous Batching，<br><span>每轮都重新分座</span></h1>
+        <p class="lead">
+          第 10 章让推理程序成了 HTTP 服务：A 还没答完，B、C 已经排队进来了。<strong>服务能接客了，但一批人一起算时谁进谁出、每一轮谁上 GPU——这就是调度</strong>。
+          本章先看固定批（把一批人锁死一起进出）为什么注定互相拖累，再看连续批处理（Continuous Batching，每轮动态决定谁参与计算）如何拆掉这堵墙，
+          并把调度器的等待队列、请求槽位、KV 容量检查、分块 prefill 逐个做成可以动手推的交互。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#fixed">固定批的等待</a>
+          <a class="hero-tag" href="#pack">batch 怎么打包</a>
+          <a class="hero-tag" href="#cb">时间线推演</a>
+          <a class="hero-tag" href="#sched">调度器状态机</a>
+          <a class="hero-tag" href="#admission">接入计算器</a>
+          <a class="hero-tag" href="#chunk">分块 prefill</a>
+          <a class="hero-tag" href="#codewalk">代码走读</a>
+          <a class="hero-tag" href="#quiz">自测题</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">调度器 · 第 2 轮（A/B/C 例子）</span>
+          </span>
+          <span class="hc-live"><i></i>调度中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">等待队列</span>
+            <div class="hc-blocks">
+              <span class="hc-block">C</span>
+              <span class="hc-lane-tag">C 已到达，还没轮到它</span>
+            </div>
+          </div>
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">本轮 batch</span>
+            <div class="hc-blocks">
+              <span class="hc-block">Prefill[C]</span>
+              <span class="hc-lane-tag">A 结束让出槽位 → C 补位</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">decode 集合</span>
+            <div class="hc-blocks">
+              <span class="hc-block">B</span>
+              <span class="hc-lane-tag">B 本轮暂停，下一轮继续</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">槽位</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>2 / 2 占满</b>
+          </div>
+          <p class="hc-lane-note">
+            每轮只执行 prefill 或 decode 中的一种；能组出 prefill batch 时优先执行 prefill。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>结束一条</strong> 让出槽位</span>
+          <span><strong>补进一条</strong> 重新检查资源</span>
+        </div>
+        <p class="hc-takeaway">
+          场景设定取自原文 §3.2（两个请求槽位、C 在第 0 轮后到达、A/B/C 生成 2/5/2 个 token），是讲解示意，不是服务日志。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">排队</span>
+      <a href="#bridge"><span class="num">01</span>这章解决什么</a>
+      <a href="#fixed"><span class="num">02</span>固定批的等待</a>
+      <a href="#pack"><span class="num">03</span>batch 怎么打包</a>
+      <span class="toc-group">机制</span>
+      <a href="#cb"><span class="num">04</span>连续批处理·时间线</a>
+      <a href="#sched"><span class="num">05</span>调度器与状态机</a>
+      <span class="toc-group">资源</span>
+      <a href="#admission"><span class="num">06</span>接入前的检查</a>
+      <a href="#chunk"><span class="num">07</span>分块 prefill</a>
+      <span class="toc-group">策略</span>
+      <a href="#policy"><span class="num">08</span>先算谁·吞吐与延迟</a>
+      <a href="#recycle"><span class="num">09</span>结束与补位</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">10</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part II
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">第 6 章原文（概念篇）</a>与
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码篇</a>
+      改编，概念、示例数字、测试题全部保留，出处随文标注；代码与行为固定对应 mini-sglang 提交
+      <a class="inline-link" href="https://github.com/sgl-project/mini-sglang/tree/9a91cfafe754aa85daee49998176275667eb58f2" target="_blank" rel="noreferrer">9a91cfa</a>。三条约定：
+      ① <strong>数字属性</strong>——标“原文”的是课程给定值；标“示意”的是本页为演示构造的数据，且各处示意相互独立、互不通用。② <strong>轮次口径</strong>——表格里的“轮次”是调度顺序编号，不代表等长的时间片，也不是任何性能测量；各轮前向的实际耗时可以不同。③ <strong>假设口径</strong>——正文推演全部基于原文给定的小系统假设（槽位数、prefill 预算、KV 容量、到达时刻），改动任一假设结论就可能不同。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 10 章：服务能接客了，但“一批人一起算”引出的三连问——谁进、谁出、每轮谁上。
+      <br><strong>02–03</strong> 先看反例：固定批为什么被长请求拖住（图 6-1 交互化）；再拆开一个 batch 的输入组织与注意力掩码（图 6-2）。
+      <br><strong>04</strong> 连续批处理登场：A/B/C 六轮调度表 + 五条请求十条调度的时间线动画（核心交互，图 6-3 / 6-8）。
+      <br><strong>05</strong> 调度器的状态账本：等待队列 / decode 运行集合 / 本轮 batch；状态机推演（图 6-4 / 6-5）+ 主循环代码走读。
+      <br><strong>06</strong> 新请求接入前的三道检查：槽位、prefill 预算、KV 容量估计（图 6-6）+ 交互计算器。
+      <br><strong>07</strong> 长 prompt 怎么吃：分块 prefill（图 6-7）+ 切块动画与取舍。
+      <br><strong>08</strong> 策略与指标：prefill 优先 vs decode 优先、batch 大小、吞吐 / TTFT / ITL、GPU-Util 85% 的真实含义。
+      <br><strong>09</strong> 结束判定与资源回收：EOS、上限、取消，“结束一条、补进一条”的完整闭环。
+      <br><strong>10</strong> 概念树 + 自测：交互选择题、原文 §8 九题与代码篇五题全录（含参考答案）、术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapter 10</div>
+        <h2>服务能接客了，然后呢：谁进谁出，每轮谁上</h2>
+        <p class="lead-copy">
+          第 10 章 <a class="inline-link" href="chapter-10-http-service.html">HTTP 服务与并发</a>解决了“同时接待”：A 的回答还没生成完，服务也能接收 B、C 的请求。
+          但接收只是排队——<strong>请求如何才能一起计算提高效率？如何动态安排哪些请求一起运行？新请求加入、已结束的请求怎样让出资源？</strong>
+          回答这三问的组件就是<strong>调度器（Scheduler，推理服务里专门“排班”的模块：记录每条请求的进度，决定每一轮让哪些请求一起交给模型计算）</strong>，
+          而它排班的方式，就是本章的主角<strong>连续批处理（Continuous Batching，连续批处理：不把一批成员锁死，而是每到模型执行的轮次之间就重新决定谁上、谁下）</strong>。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>HTTP 并发解决“接客”，调度器解决“排班”——它每轮重新决定 batch 成员，让结束的请求立刻让座、新请求随时补位；
+        固定批做不到这一点，正是本章要拆掉的第一个问题。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>三连问对应本章三件事</h3>
+          <p>
+            ① <strong>谁进</strong>：新请求要过槽位、prefill 预算、KV 容量三道检查（06 节）；② <strong>谁出</strong>：EOS、输出上限、用户取消触发结束与资源回收（09 节）；
+            ③ <strong>每轮谁上</strong>：prefill 优先还是 decode 优先（08 节）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么值得单独开一章？</h3>
+          <p>
+            原文开篇的判断：生成任务的 prompt 长度各不相同，实际输出长度事先未知（<code>max_tokens</code> 只是上限，请求可能提前吐出结束标记）。
+            <strong>任务长度的不一致，让“打包一组任务恰好同时结束”变成不可能</strong>——调度策略因此成为吞吐与延迟的主战场。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li>解释固定批处理为什么容易被长请求拖住，以及连续批处理改变了什么。</li>
+        <li>区分等待队列、正在生成的请求集合和本轮 batch。</li>
+        <li>区分请求槽位、prefill token 预算与 KV 容量，说明新请求为什么可能继续等待。</li>
+        <li>解释 prefill 优先、分块 prefill 和资源回收对请求延迟的影响。</li>
+        <li>区分整体 token 吞吐量与单用户生成速度，并解释 GPU 利用率相近时吞吐仍可能不同。</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>反例</strong>固定批：短请求陪跑、新请求干等（02 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>打包</strong>一个 batch 的输入组织与掩码（03 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>机制</strong>每轮重新分座：时间线推演（04–05 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>资源</strong>槽位 / 预算 / KV 三道检查（06–07 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>策略</strong>先算谁 + 吞吐/延迟/利用率（08 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>闭环</strong>结束判定与补位回收（09 节）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>第 10 章把请求接进了门，这一章回答的是门后的排班问题——每轮谁上 GPU、谁让座、谁补位，全由调度器在轮与轮之间决定。</div>
+    </section>
+    <!-- ==================== 02 · fixed batch ==================== -->
+    <section class="lesson" id="fixed">
+      <div class="section-head">
+        <div class="section-index">02 · Static batching</div>
+        <h2>固定批的等待：A 结束了，C 却只能干看</h2>
+        <p class="lead-copy">
+          要让多个请求共同参与一次模型计算，先把它们组织成 <strong>batch（批次，批处理 batching：把多条请求的输入拼在一起，同一次模型前向一起处理）</strong>。
+          好处直接：同一次执行处理更多 token，增加权重读取的复用，把部分固定开销分摊给更多请求——尤其小 batch 的 decode（每条请求每步只处理一个新位置）合批后硬件利用率通常更高。
+          注意 batch 中的请求仍<strong>各自独立</strong>：各有各的输入、KV Cache、采样参数和结束条件，合批绝不等于把几个人的对话拼成一段上下文。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>固定批处理（static batching，固定批：先收齐一组请求、锁死成员，等整组全部结束才解散、才轮到下一组）的问题不在“批”，在“固定”——
+        任务长度不一致，注定有人提前完事，而剩下的轮次里 GPU 只能带着少数幸存者空转。
+      </div>
+      <h3 class="section-subhead">原文 §2.2 的场景：三条请求撞在一起</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        A、B 已完成 prefill（Prompt 阶段的整段并行计算，概念见第 2 章），接下来分别还需要 <strong>1 次</strong>和 <strong>4 次</strong> decode（逐 token 生成的阶段）。
+        C 此时到达，且资源足以在 A 结束后接入它。固定成员的规则下会发生什么？原文给出的表格如下（表格为原文推演，非实测）：
+      </p>
+      <div class="table-wrap">
+        <table aria-label="固定批处理下三条请求的轮次表（原文）">
+          <thead><tr><th>Decode 轮次</th><th>A</th><th>B</th><th>C</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>生成后结束</td><td>继续生成</td><td>等待</td></tr>
+            <tr><td>2</td><td>已结束</td><td>继续生成</td><td>等待</td></tr>
+            <tr><td>3</td><td>已结束</td><td>继续生成</td><td>等待</td></tr>
+            <tr><td>4</td><td>已结束</td><td>生成后结束</td><td>等待</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tl-demo" id="fbDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:12px">
+          <button class="btn" type="button" id="fbPrev">← 上一轮</button>
+          <button class="btn primary" type="button" id="fbNext">下一轮 →</button>
+          <button class="btn" type="button" id="fbReset">重新开始</button>
+          <span class="stepno" id="fbStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">第 1 / 4 轮</span>
+        </div>
+        <div class="tl-mode-row">
+          <span class="control-label">批的规则：</span>
+          <button class="chip active" type="button" id="fbStatic">固定批（成员锁死）</button>
+          <button class="chip" type="button" id="fbCont">连续批处理（每轮重选）</button>
+          <span class="hint">同一批请求、同一资源假设，只换规则——切一下看差别</span>
+        </div>
+        <div class="tl-board" role="img" aria-label="固定批与连续批处理对比时间线"></div>
+        <p class="tl-note" id="fbNote"></p>
+        <p class="tl-kpi" id="fbKpi"></p>
+        <div class="tl-legend">
+          <span><i class="reqc-ra"></i>批内执行（蓝 A · 绿 B · 黄 C）</span>
+          <span><i style="background:#fff; border:1px dashed #b9c2cd"></i>等待中</span>
+          <span><i style="background:#eef0f2"></i>已结束</span>
+          <span>数字为原文 §2.2 / §3.2 的推演设定，轮次非等长时间片（示意）。</span>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-1-%E5%9B%BA%E5%AE%9A%E6%89%B9%E5%A4%84%E7%90%86%E4%B8%AD%E7%9A%84%E7%AD%89%E5%BE%85.png" alt="图 1 固定批处理：A 结束后，C 仍要等整组结束" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-1-固定批处理中的等待.png</code> 有原图。要点即上方交互：A 第 1 轮结束，C 要陪等到第 4 轮。</div>
+        <figcaption>图 1 · 固定批处理：A 结束后，C 仍要等整组结束。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §2.2</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>A 明明不用算了，浪费在哪？</h3>
+          <p>
+            A 第 1 轮后不再需要计算，实现可以屏蔽它的后续计算、或把它从执行张量里移除——这些实现都做得到。
+            但<strong>只要不允许 C 接入</strong>，剩余 3 轮就只能由 B 独自运行：GPU 未必完全空闲，却失去了让更多请求一起参与计算的机会，
+            C 的 prefill 与首 token 延迟也白白增加了 3 轮。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么生成任务格外容易撞上？</h3>
+          <p>
+            prompt 长度各不相同，实际输出长度事先未知——<code>max_tokens</code> 只是输出上限，请求可能提前采样到 EOS（End Of Sequence，结束符）。
+            想在开始前把所有请求排成“恰好一起结束”的组，等于要求事先知道每个人的答案长度：做不到。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>固定批的局限不在批大小，而在成员固定——长度不一的任务没法“恰好一起结束”，短请求结束后的每一轮都是浪费的合批机会。</div>
+    </section>
+    <!-- ==================== 03 · pack ==================== -->
+    <section class="lesson" id="pack">
+      <div class="section-head">
+        <div class="section-index">03 · One batch, packed</div>
+        <h2>一个 batch 怎么打包：不补齐、不拼句，按请求边界看</h2>
+        <p class="lead-copy">
+          合批的前提是把多条请求装进同一次前向。原文 §2.3 用 A、B、C 三条输入演示：假设它们没有可复用的历史 KV，
+          输入分别为 <code>[123, 456, 789]</code>、<code>[321, 654]</code> 和 <code>[987]</code>（token id 序列，原文设定）。
+          mini-sglang 直接<strong>打包有效 token，不必先把短输入补齐</strong>（padding，填充到等长再算）：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>合批要同时组织输入和请求边界——三段输入首尾相接进模型，Attention 却靠边界与掩码保证“A 的 Query 只能看 A 的历史”，
+        谁也不偷看谁的上下文。
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">输入打包（原文 §2.3 示意）</span><span class="code-tag">text</span></div>
+        <pre><code><span class="cl">input_ids = [123, 456, 789, 321, 654, 987]  <span class="cm"># [6]，三条请求首尾相接</span></span><span class="cl">Embedding 后的形状：[6, d_model]             <span class="cm"># 6 个有效 token 一起进各层</span></span></code></pre>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>这 6 个 token 在各层发生了什么？</h3>
+          <p>
+            一起参与各层线性计算；按头组织后 Q 为 <code>[6, H_q, D]</code>，新 K、V 各为 <code>[6, H_kv, D]</code>（H_q、H_kv 分别是 Query 与 KV 头数，D 是每头维度，记号与第 1 章一致）。
+            应用位置编码后的 K、V 写入这一层的<strong>公共缓存池</strong>，逻辑上分别为 A、B、C 留下长度 3、2、1 的缓存。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Attention 怎么保证不串门？</h3>
+          <p>
+            后端通过<strong>请求边界、缓存索引和因果约束</strong>，让每条请求的 Query 只访问自己的合法上下文。
+            打包后的逻辑可见范围相当于<strong>块对角形式的下三角 mask</strong>（块内因果可见、跨请求全屏蔽），实际实现不必构造完整的 <code>[6, 6]</code> 矩阵。
+          </p>
+        </div>
+      </div>
+      <div class="mx-grid" style="display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start">
+        <div class="matrix-panel">
+          <div class="matrix-title">Prefill 批处理的逻辑注意力掩码（行=谁在看，列=被看；A 占 3 行、B 占 2 行、C 占 1 行）</div>
+          <div class="matrix-wrap"><div class="mini-mx">
+            <span class="rowlab">A·q₁</span><span class="cell hi">1</span><span class="cell">1</span><span class="cell">1</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span>
+            <span class="rowlab">A·q₂</span><span class="cell">1</span><span class="cell hi">1</span><span class="cell">1</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span>
+            <span class="rowlab">A·q₃</span><span class="cell">1</span><span class="cell">1</span><span class="cell hi">1</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span>
+            <span class="rowlab">B·q₁</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell hi">1</span><span class="cell">1</span><span class="cell neg">✕</span>
+            <span class="rowlab">B·q₂</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell">1</span><span class="cell hi">1</span><span class="cell neg">✕</span>
+            <span class="rowlab">C·q₁</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell neg">✕</span><span class="cell hi">1</span>
+          </div></div>
+          <p style="margin:8px 0 0; color:#8a919c; font-size:.78rem">1 = 块内因果可见，✕ = 跨请求屏蔽；“1/✕”是可见性示意，不代表注意力权重数值。</p>
+        </div>
+        <div class="qa-card" style="max-width:340px">
+          <h3>decode 时又怎么打包？</h3>
+          <p>
+            每条请求只提供 1 个新 token，三条请求打包后形状 <code>[3, d_model]</code>。Attention 用当前 Q 读各自历史 KV：
+            即使上下文长度不同，也能靠缓存索引和长度完成批量计算，输出仍可合成 <code>[3, H_q, D]</code> → 合并头维 → <code>[3, d_model]</code> 继续后面的计算。
+            KV 随请求保留，不随本轮 batch 的排列改变归属。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-2-Prefill%E6%89%B9%E5%A4%84%E7%90%86%E4%B8%8E%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%8E%A9%E7%A0%81.png" alt="图 2 Prefill 的输入打包与逻辑注意力掩码" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-2-Prefill批处理与注意力掩码.png</code> 有原图。要点：有效 token 打包 + 块对角下三角可见范围。</div>
+        <figcaption>图 2 · Prefill 的输入打包与逻辑注意力掩码。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §2.3</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>batch 是“拼输入 + 划边界”两件事——token 首尾相接不补零，Attention 靠块对角掩码把每条请求关在自己的上下文里。</div>
+    </section>
+    <!-- ==================== 04 · continuous batching ==================== -->
+    <section class="lesson" id="cb">
+      <div class="section-head">
+        <div class="section-index">04 · Continuous batching</div>
+        <h2>连续批处理：把“重新分座”放到每轮之间</h2>
+        <p class="lead-copy">
+          连续批处理把调整 batch 的时机放在<strong>模型执行的轮次之间（一轮 iteration：一次前向计算。一轮结束后，调度器保留还需继续生成的请求、移除已结束的请求，并在资源允许时接入新请求）</strong>。
+          新请求不必等原来那一整组全部结束。两个边界要说清：它<strong>不表示</strong>能在正在执行的 GPU 算子中途塞请求，也<strong>不表示</strong>每轮一定有新请求加入——
+          “连续”描述的只是 batch 成员随到达与完成不断变化。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>轮次之间是唯一能安全改人的时机——正在执行的算子与张量形状不能中途换，但一轮一落地，成员就可以重排；
+        单条请求的自回归依赖（先产生当前 token 才能算下一个）丝毫不受影响，变的只是“下次和谁一起算”。
+      </div>
+      <h3 class="section-subhead">原文 §3.2：A、B、C 的六轮完整调度</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        沿用代码篇的例子：系统只有 <strong>2 个请求槽位</strong>，KV 容量充足，没有前缀缓存命中，每个 prompt 都能在一轮 prefill 中处理完。
+        A、B、C 分别生成 <strong>2、5、2</strong> 个 token（均不提前遇到结束标记）；C 在第 0 轮结束后到达。
+        调度规则：<strong>每轮只执行 prefill 或 decode 中的一种，能组出 prefill batch 时优先执行 prefill</strong>。
+        输出数量包含 prefill 完成时采样的第一个 token（表格为原文推演，非实测）：
+      </p>
+      <div class="table-wrap">
+        <table aria-label="A/B/C 六轮调度表（原文）">
+          <thead><tr><th>轮次</th><th>本轮执行</th><th>累计输出 token 数（A / B / C）</th><th>为什么这样安排</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Prefill：A、B</td><td>1 / 1 / 0</td><td>A、B 占用两个槽位，完成 prompt 处理</td></tr>
+            <tr><td>1</td><td>Decode：A、B</td><td>2 / 2 / 0</td><td>C 已到达，但没有空槽位；本轮后 A 结束</td></tr>
+            <tr><td>2</td><td>Prefill：C</td><td>2 / 2 / 1</td><td>C 使用 A 归还的槽位；B 本轮不执行</td></tr>
+            <tr><td>3</td><td>Decode：B、C</td><td>2 / 3 / 2</td><td>C 本轮结束，B 继续保留</td></tr>
+            <tr><td>4</td><td>Decode：B</td><td>2 / 4 / 2</td><td>只有 B 还需要生成</td></tr>
+            <tr><td>5</td><td>Decode：B</td><td>2 / 5 / 2</td><td>B 结束</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-3-%E8%BF%9E%E7%BB%AD%E6%89%B9%E5%A4%84%E7%90%86%E8%B0%83%E5%BA%A6%E6%97%B6%E9%97%B4%E7%BA%BF.png" alt="图 3 连续批处理：C 接入 A 让出的槽位" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-3-连续批处理调度时间线.png</code> 有原图。要点：第 2 轮 C 用 A 归还的槽位 prefill，不等 B。</div>
+        <figcaption>图 3 · 连续批处理：C 接入 A 让出的槽位。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §3.2</a>。</figcaption>
+      </figure>
+      <div class="logic-note">
+        <span class="logic-badge">检查一下</span>
+        <p>
+          原文留了两问：<strong>C 为什么不能在第 1 轮接入？</strong>——第 1 轮时 A、B 仍占着仅有的两个槽位，C 没地方登记状态；
+          <strong>第 2 轮 B 没执行，是否代表它已经退出系统？</strong>——不是。本轮只执行 C 的 prefill，B 只是没参与计算，它仍在 decode 运行集合里被记录着，第 3 轮继续。
+          这个例子里 C 在 B 结束前就开始了计算（连续批处理带来的变化），而 B 暂停了一轮——让新请求更早开始，也可能影响已经开始生成的请求，08 节回到这个取舍。
+        </p>
+      </div>
+      <h3 class="section-subhead">核心交互：五条请求的十条调度（原文 §5.4）</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        把镜头拉远。重新设定 A～E 五条请求：系统最多同时接纳 <strong>2 条</strong>（两个槽位），每轮 <strong>Prefill token 预算为 6</strong>，
+        KV 容量充足，没有前缀缓存命中，仍用 prefill 优先规则。五条请求的到达位置与执行量如下
+        （到达轴 t0～t10 是示意刻度，“+0.4”表示请求在该轮执行中途到达；生成长度是预先设定的，调度器并不知道最终会生成多少 token）：
+      </p>
+      <div class="table-wrap">
+        <table aria-label="五条请求设定（原文）">
+          <thead><tr><th>请求</th><th>到达位置</th><th>输入 token 数</th><th>生成 token 数</th><th>所需前向轮数</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>t0</td><td>3</td><td>4</td><td>1 次 Prefill + 3 次 Decode</td></tr>
+            <tr><td>B</td><td>t0 + 0.4</td><td>2</td><td>2</td><td>1 次 Prefill + 1 次 Decode</td></tr>
+            <tr><td>C</td><td>t1 + 0.4</td><td>3</td><td>3</td><td>1 次 Prefill + 2 次 Decode</td></tr>
+            <tr><td>D</td><td>t3 + 0.4</td><td>4</td><td>2</td><td>1 次 Prefill + 1 次 Decode</td></tr>
+            <tr><td>E</td><td>t5 + 0.4</td><td>2</td><td>4</td><td>1 次 Prefill + 3 次 Decode</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tl-demo" id="tlDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:12px">
+          <button class="btn" type="button" id="tlPrev">← 上一轮</button>
+          <button class="btn primary" type="button" id="tlNext">下一轮 · 看谁进谁出 →</button>
+          <button class="btn" type="button" id="tlPlay">▶ 自动播放</button>
+          <button class="btn" type="button" id="tlReset">重新开始</button>
+          <span class="stepno" id="tlStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">第 1 / 10 轮</span>
+        </div>
+        <div class="tl-board" role="img" aria-label="五条请求的连续批处理调度时间线"></div>
+        <p class="tl-note" id="tlNote"></p>
+        <p class="tl-kpi" id="tlKpi"></p>
+        <div class="tl-legend">
+          <span><i class="reqc-ra"></i>本轮 batch 成员（prefill 与 decode 同色）</span>
+          <span><i style="background:repeating-linear-gradient(135deg,#f2f4f6,#f2f4f6 4px,#e9edf1 4px,#e9edf1 8px); border:1px solid #dfe2e6"></i>在运行池但本轮没被选中（暂停）</span>
+          <span><i style="background:#fff; border:1px dashed #b9c2cd"></i>在等待队列排队</span>
+          <span><i style="background:#eef0f2"></i>已结束</span>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-8-%E4%BA%94%E6%9D%A1%E8%AF%B7%E6%B1%82%E7%9A%84%E8%BF%9E%E7%BB%AD%E6%89%B9%E5%A4%84%E7%90%86%E8%B0%83%E5%BA%A6.png" alt="图 8 五条请求在同一调度管线中的连续批处理" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-8-五条请求的连续批处理调度.png</code> 有原图。要点：Prefill[A]、Prefill[B]、Decode[A,B]、Prefill[C]、两轮 Decode[A,C]、Prefill[D,E]、Decode[D,E]、两轮 Decode[E]。</div>
+        <figcaption>图 8 · 五条请求在同一调度管线中的连续批处理（P=Prefill，D₁/D₂/D₃=该请求的第几次 Decode；等宽格子不代表各次前向耗时相同）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §5.4</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>时间轴上的五个关键变化（原文 §5.4）</h3>
+          <p>
+            <strong>① t0–t2</strong>：A 先 Prefill，B 中途到达不能插进已提交的 batch，t1 轮空槽优先执行 Prefill[B]。<strong>② t2–t3</strong>：C 已到但槽位满，prefill 组不出批，选择器转向 Decode[A,B]，B 得到第 2 个 token 后结束归还槽位。
+            <strong>③ t3–t6</strong>：空槽位给 Prefill[C]，之后两轮 Decode[A,C]；D、E 先后到达但槽位满，继续排队；t6 时 A、C 同轮完成，两槽同时空出。<strong>④ t6–t8</strong>：D、E 输入合计 4+2=6 恰好用满预算，组成 Prefill[D,E]——调度器并没有主动等 E 来凑批；随后 Decode[D,E]，D 随即结束。
+            <strong>⑤ t8–t10</strong>：只剩 E，batch 未满也继续推进 Decode[E]。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>这个例子说明了什么？</h3>
+          <p>
+            运行集合随接纳和结束变化；同一条请求也可能因本轮选择 prefill 而暂停 decode（A 在 t1、B 在 t2 都停过）。
+            “结束一条、补进一条”（补位，backfill：让新请求填上刚空出来的位置）在时间轴上发生了三次——
+            这正是连续批处理与固定批的分水岭。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>连续批处理 = 以“轮”为刻度动态重排 batch——每轮先看能不能组 prefill，组不出就推 decode；成员变化完全由到达与结束驱动，与固定批“一批一锁”形成对照。</div>
+    </section>
+    <!-- ==================== 05 · scheduler ==================== -->
+    <section class="lesson" id="sched">
+      <div class="section-head">
+        <div class="section-index">05 · The scheduler</div>
+        <h2>调度器：两本账 + 一个选择器</h2>
+        <p class="lead-copy">
+          上一节 A 结束、C 接入、B 继续——这些安排都由调度器完成。它要把不同状态的请求<strong>分别记账</strong>，再从中选出本轮交给模型的 batch。
+          原文 §4.1 给出的三本账如下：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>等待队列（waiting，还没轮到处理 prompt 的请求）、decode 运行集合（running，prompt 处理完、还要继续生成的请求）、
+        本轮 batch（这一轮真正交给模型计算的请求 + 执行 prefill 还是 decode）——前两个是<strong>请求池</strong>（存放同一阶段请求的容器，两个池共用同一套组批与执行流程），第三个只是一次选择的结果。
+      </div>
+      <div class="table-wrap">
+        <table aria-label="调度器记账三本账（原文 §4.1）">
+          <thead><tr><th>状态</th><th>记录什么</th><th>在 A/B/C 示例中的表现</th><th>mini-sglang 中的位置</th></tr></thead>
+          <tbody>
+            <tr><td>等待队列 <span class="small-tag">waiting</span></td><td>等待处理 prompt 的请求</td><td>C 刚到达时先进入这里</td><td><code>PrefillManager.pending_list</code></td></tr>
+            <tr><td>decode 运行集合 <span class="small-tag">running</span></td><td>已处理完 prompt、还需继续生成的请求</td><td>第 2 轮 B 没执行，仍留在这里</td><td><code>DecodeManager.running_reqs</code></td></tr>
+            <tr><td>本轮 batch</td><td>本轮交给模型计算的请求 + 执行 prefill 还是 decode</td><td>第 2 轮是 C 的 prefill，第 3 轮是 B、C 的 decode</td><td>选好后用一个 <code>Batch</code> 交给模型</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>选 decode 不“取走”，选 prefill 才“取出”</h3>
+          <p>
+            选出 decode batch 只是<strong>读取</strong>运行集合，不把成员取走：未结束的请求继续保留，下次选 decode 时仍会参与（第 2 轮 B 没被算，第 3 轮照常回来）。
+            prefill 则不同：请求被接入、状态改写，从等待队列<strong>取出</strong>进入运行集合。
+            当前实现按 <code>uid</code> 确定 decode batch 的排列——这只是顺序约定，不意味着先算完 uid 小的请求再算其他。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>两个请求池，一条管线</h3>
+          <p>
+            等待池与运行池<strong>共用同一个选择器</strong>：优先尝试 prefill（等待池），组不出可执行 batch 就转 decode（运行池），
+            随后共用组批、前向和状态更新管线。图 4 里第 2 轮开始时 B 留在运行池、C 在等待池，本轮选择 C 的 prefill——不代表 B 从运行池退出。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-4-Prefill%E4%B8%8EDecode%E8%AF%B7%E6%B1%82%E6%B1%A0%E8%B0%83%E5%BA%A6.png" alt="图 4 两个请求池共用一条调度与执行管线" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-4-Prefill与Decode请求池调度.png</code> 有原图。要点：等待池 + 运行池 → 同一选择器 → prefill 优先。</div>
+        <figcaption>图 4 · 两个请求池共用一条调度与执行管线。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §4.1</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">一轮调度怎么衔接（原文 §4.2 的简化循环）</h3>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">概念伪代码 · 省略 CPU/GPU 重叠执行等细节（原文 §4.2）</span><span class="code-tag">python</span></div>
+        <pre><code><span class="cl" data-l="wl-1">while True:</span><span class="cl" data-l="wl-2">    receive_requests()                    <span class="cm"># ① 收消息（有空活就不阻塞等待）</span></span><span class="cl" data-l="wl-3">    batch = select_prefill_if_possible()  <span class="cm"># ② 优先组 prefill batch</span></span><span class="cl" data-l="wl-4">    if batch is None:</span><span class="cl" data-l="wl-5">        batch = select_running_decode_requests()  <span class="cm"># ③ 否则推 decode</span></span><span class="cl" data-l="wl-6">    if batch is None:</span><span class="cl" data-l="wl-7">        continue                  <span class="cm"># ④ 全都组不出 → 本轮空转等消息</span></span><span class="cl" data-l="wl-8">    outputs = forward(batch)              <span class="cm"># ⑤ 执行模型</span></span><span class="cl" data-l="wl-9">    update_requests_and_reply(batch, outputs)  <span class="cm"># ⑥ 更新状态、回复、回收</span></span></code></pre>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么一次循环只推进一个 batch？</h3>
+          <p>
+            一次循环推进一个 batch 的前向，<strong>不等到整条回答生成完才再次选择</strong>——正是“每轮重新分座”的实现载体。
+            系统空闲时等待消息；已有工作时只收集已到达的消息，不主动等 batch 凑满。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>用第 1 轮把四步串起来</h3>
+          <p>
+            ① <strong>接收消息</strong>：C 到达，进等待队列。② <strong>选择 batch</strong>：A、B 占着两个槽位，C 进不来 → 本轮执行 A、B 的 decode。
+            ③ <strong>执行模型</strong>：Engine 算这个 batch，A、B 各得一个 token。④ <strong>处理结果</strong>：A 拿到第 2 个 token 达到上限，移出运行集合并归还资源；B 继续保留。
+            下一轮再查等待队列：有空槽位了，安排 C 的 prefill。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-5-%E8%B0%83%E5%BA%A6%E5%BE%AA%E7%8E%AF%E4%B8%8E%E8%AF%B7%E6%B1%82%E7%8A%B6%E6%80%81%E6%B5%81%E8%BD%AC.png" alt="图 5 调度器的一轮循环与请求状态流转" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-5-调度循环与请求状态流转.png</code> 有原图。要点：接收 → 组批 → 前向 → 状态更新/回收的循环，Waiting→Running→Finished 流转。</div>
+        <figcaption>图 5 · 调度器的一轮循环与请求状态流转。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §4.2</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead" id="statemachine">交互：请求状态机（Waiting → Running → Finished）</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        把图 5 的状态流转做成一台按钮驱动的<strong>状态机（state machine：用“状态 + 触发事件”描述一个对象一生行为的模型——这里请求的一生就是三条队列间的迁移）</strong>。
+        每点一次“下一步”，就发生一个调度事件；触发条件写在下方。场景为示意设定（两条请求槽位，KV 充足）：
+      </p>
+      <div class="sm-demo" id="smDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:6px">
+          <button class="btn" type="button" id="smPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="smNext">下一步事件 →</button>
+          <button class="btn" type="button" id="smReset">重播</button>
+          <span class="stepno" id="smStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">事件 0 / 9</span>
+        </div>
+        <div class="sm-lanes">
+          <div class="sm-lane lane-wait">
+            <h4><i></i>等待队列 · waiting</h4>
+            <div class="sm-chips" id="smWait"><span class="sm-empty">（空）</span></div>
+          </div>
+          <div class="sm-lane lane-run">
+            <h4><i></i>decode 运行集合 · running</h4>
+            <div class="sm-chips" id="smRun"><span class="sm-empty">（空）</span></div>
+          </div>
+          <div class="sm-lane lane-fin">
+            <h4><i></i>已结束 · finished</h4>
+            <div class="sm-chips" id="smFin"><span class="sm-empty">（空）</span></div>
+          </div>
+        </div>
+        <p class="sm-why" id="smWhy">点“下一步事件”，逐个看请求在三条队列之间的迁移与触发条件。</p>
+      </div>
+      <h3 class="section-subhead" id="codewalk">代码走读：每轮“先算谁”的分支（代码篇 §3）</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        把伪代码换成 mini-sglang 真实源码（提交 9a91cfa，节选、有简化标注，依赖原文件类与环境，不能当独立调度器运行）。
+        点“下一步”看一轮里每个决策命中哪一行：
+      </p>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">scheduler/scheduler.py · Scheduler.normal_loop</span><span class="code-tag">源码节选</span></div>
+        <pre><code><span class="cl" data-l="n-1">blocking = not (self.prefill_manager.runnable or self.decode_manager.runnable)</span><span class="cl" data-l="n-2">for msg in self.receive_msg(blocking=blocking):</span><span class="cl" data-l="n-3">    self._process_one_msg(msg)          <span class="cm"># 收消息：进等待队列（长度检查在此）</span></span><span class="cl" data-l="n-4"></span><span class="cl" data-l="n-5">forward_input = self._schedule_next_batch()   <span class="cm"># ← “先算谁”决策入口</span></span><span class="cl" data-l="n-6">ongoing_data = None</span><span class="cl" data-l="n-7">if forward_input is not None:</span><span class="cl" data-l="n-8">    ongoing_data = (forward_input, self._forward(forward_input))  <span class="cm"># 执行前向</span></span><span class="cl" data-l="n-9"></span><span class="cl" data-l="n-10">self._process_last_data(ongoing_data)         <span class="cm"># 结果处理：结束判定 + 回收</span></span></code></pre>
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">scheduler/scheduler.py · Scheduler._schedule_next_batch</span><span class="code-tag">源码节选</span></div>
+        <pre><code><span class="cl" data-l="s-1">batch = (</span><span class="cl" data-l="s-2">    self.prefill_manager.schedule_next_batch(self.prefill_budget)</span><span class="cl" data-l="s-3">    or self.decode_manager.schedule_next_batch()</span><span class="cl" data-l="s-4">)</span><span class="cl" data-l="s-5">return self._prepare_batch(batch) if batch else None</span></code></pre>
+      </div>
+      <div class="tl-demo" id="cwDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:12px">
+          <button class="btn" type="button" id="cwPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="cwNext">下一步 →</button>
+          <button class="btn" type="button" id="cwReset">重新开始</button>
+          <span class="stepno" id="cwStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">Step 0 · 共 6 步</span>
+        </div>
+        <p class="tl-note" id="cwNote" style="border-left-color:var(--accent)"></p>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>这个 or 是策略，不是巧合</h3>
+          <p>
+            <code>prefill_manager... or decode_manager...</code> 就是“prefill 优先”：能组出 prefill batch 就先执行，否则推进 decode。
+            关键推论：<strong>等待队列非空 ≠ 一定能组出 prefill batch</strong>——槽位、预算、KV 任一不足，本轮照样转去 decode（06 节讲检查）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>不要求每轮新旧混批</h3>
+          <p>
+            这个版本会在<strong>不同轮次</strong>分别选择 prefill 或 decode，活动请求集合仍然持续变化——这正是 §3.2 表格里“第 2 轮只有 C”的来源。
+            连续批处理的“连续”在于成员可变，不在于每轮必须混合新旧。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>调度器 = 等待队列 + decode 运行集合两本账，加上每轮一次“prefill 优先、不行再 decode”的选择；选 decode 不取走成员，结束与取消才触发状态迁移和回收。</div>
+    </section>
+    <!-- ==================== 06 · admission ==================== -->
+    <section class="lesson" id="admission">
+      <div class="section-head">
+        <div class="section-index">06 · Admission checks</div>
+        <h2>新请求加入 batch 前，要过三道检查</h2>
+        <p class="lead-copy">
+          前面的例子都假设资源充足，A 一结束 C 就能加入。如果等待队列里还有十条、二十条请求呢？——<strong>不能全放进来</strong>。
+          每条请求都要保存状态、占 KV Cache、花时间算 prompt，所以调度器在接入前要执行<strong>准入控制（admission control：新请求进入运行集合前的资源资格检查，不过关就继续排队）</strong>，
+          决定本轮接入多少请求、处理多少输入。三道检查互相独立、缺一不可（原文 §5.1–5.3 与图 6）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>请求槽位限制“能记几本账”，prefill token 预算限制“本轮能算多少输入”，KV 容量估计限制“接进来之后还够不够长”——
+        三本账任何一本不平，新请求就继续在等待队列里等。
+      </div>
+      <div class="pipeline" aria-label="接入前三道检查">
+        <div class="pipeline-step">
+          <span class="step-no">①</span>
+          <div>
+            <h3>请求槽位（请求数量上限）</h3>
+            <p>
+              mini-sglang 用请求表保存每条活动请求的 token 与 KV 位置映射：<strong>一条请求占一行，空闲的一行就是一个请求槽位</strong>。
+              表行有限，同时容纳的请求数就有上限。注意它限制的是<strong>请求数量</strong>：A 的 prompt 是 100 token 还是 10000 token，都只占一个槽位（原文 §5.1）。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">②</span>
+          <div>
+            <h3>KV 容量估计（KV 容量预算：按 token 位置数为新请求留出的显存额度）</h3>
+            <p>
+              即使有空槽位也要查 KV：10000-token prompt 需要的 KV 远多于 100-token 的。而且还要算“开始回答之后的增长”——
+              prefill 为输入建缓存，decode 继续为新 token 追加 KV。<strong>如果接入时把剩余容量全用来存 prompt，后面就可能没空间继续生成</strong>；
+              别的运行中请求（如 B）后续生成所需的空间也要预留进去（原文 §5.2）。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">③</span>
+          <div>
+            <h3>prefill token 预算（本轮计算量上限）</h3>
+            <p>
+              通过槽位与 KV 检查后，还要决定 C 的 prompt 本轮算多少。<strong>prefill token 预算限制一个 prefill batch 最多处理多少个尚未缓存的输入 token</strong>，
+              由 batch 内请求共同使用：预算 1024，前一条用了 800，留给后一条的就只有 224（原文 §5.3）。
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">原文 §5.2 · 首次接入的 KV 容量估计（mini-sglang 口径）</div>
+        <div class="formula">
+          需求 = <span class="f-mut">extend_len（尚未缓存的输入）</span> + <span class="f-mut">output_len（最大输出长度）</span> + <span class="f-mut">reserved_size（其他请求的预留估计）</span>
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>extend_len</b>尚未缓存的输入长度 = input_len − cached_len（cached_len 来自前缀匹配；本章假设无前缀命中，即整段 prompt）。</div>
+          <div class="annotation"><b>output_len</b>最大输出长度：即使请求可能提前结束也全额预留，为后续生成留容量。</div>
+          <div class="annotation"><b>reserved_size</b>其他运行中请求的预留估计，初始来自 decode_manager.inflight_tokens，还要为本轮已接入请求累加。</div>
+          <div class="annotation"><b>available_size</b>缓存管理器报告的可用容量（按 token 位置计）。需求 ≤ 可用才准入；不足则继续等待。</div>
+        </div>
+      </div>
+      <p style="color:#5e6671; font-size:.94rem">
+        原文给出的例子：C 尚未缓存输入 768 token、最多生成 256 token、其他请求预留估计 1024，合计 <strong>768 + 256 + 1024 = 2048</strong>（原文数字）；
+        若缓存管理器报告可用容量只能再容纳 <strong>1800</strong> 个 token 位置，C 就要继续等。按 token 位置计容量，是因为每个位置都要存各层的 K/V——
+        具体占多少字节取决于模型与缓存精度，换算公式见 Part I 第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#ledger">显存账本</a>
+        （KV<sub>bytes</sub> = B×T×L×2×n<sub>kv</sub>×d<sub>h</sub>×s）。
+      </p>
+      <div class="memcalc" id="admCalc">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:14px">
+          <strong>交互计算器 · 这条请求能接入吗？</strong>
+          <span class="hint">拖动滑杆复算原文示例，或构造你自己的场景（公式按原文 §5.2；数字为示意，独立于其他节的示意）</span>
+          <button class="chip active" type="button" id="admPreset">原文示例</button>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row">
+              <label><span>尚未缓存的输入 extend_len（token）</span><output id="admExtOut">768</output></label>
+              <input type="range" id="admExt" min="0" max="4096" step="16" value="768">
+            </div>
+            <div class="slider-row">
+              <label><span>最大输出长度 output_len（token）</span><output id="admOutOut">256</output></label>
+              <input type="range" id="admOut" min="0" max="2048" step="16" value="256">
+            </div>
+            <div class="slider-row">
+              <label><span>其他请求的预留估计 reserved_size（token）</span><output id="admResOut">1024</output></label>
+              <input type="range" id="admRes" min="0" max="8192" step="64" value="1024">
+            </div>
+            <div class="slider-row">
+              <label><span>可用 KV 容量 available_size（token 位置）</span><output id="admAvailOut">1800</output></label>
+              <input type="range" id="admAvail" min="128" max="12288" step="64" value="1800">
+            </div>
+            <div class="slider-row">
+              <label for="admSlots">空闲请求槽位</label>
+              <select class="mini" id="admSlots" style="width:100%">
+                <option value="0">0 个（请求表已满）</option>
+                <option value="1">1 个</option>
+                <option value="2" selected>2 个</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-out">
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">新请求自身需求</div><div class="k-value" id="admSelf">—</div><div class="k-sub">extend_len + output_len</div></div>
+              <div class="kpi"><div class="k-label">全局需求（含预留）</div><div class="k-value" id="admTotal">—</div><div class="k-sub">+ reserved_size</div></div>
+            </div>
+            <div class="verdict" id="admVerdict">—</div>
+          </div>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-6-%E6%8E%A5%E5%85%A5%E6%A3%80%E6%9F%A5%E4%B8%8EKV%E5%AE%B9%E9%87%8F%E4%BC%B0%E8%AE%A1.png" alt="图 6 接入前的三项检查与 KV 容量估计" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-6-接入检查与KV容量估计.png</code> 有原图。要点：槽位 / KV 估计 / prefill 预算三道门槛。</div>
+        <figcaption>图 6 · 接入前的三项检查与 KV 容量估计。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §5.1–5.2</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么把最大输出长度也算进去？</h3>
+          <p>
+            这个估计保守：请求可能提前结束，预留可能白留。但它<strong>限制了当前能接入的请求数，换来“接进来之后不会中途撑爆”</strong>。
+            实际 KV 页仍按计算需要分配——分页与可回收缓存的核算留到第 7、8 章（<a class="inline-link" href="chapter-12-paged-kv-cache.html">下一章</a>）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>缓存满时还能做什么？</h3>
+          <p>
+            启用前缀缓存时，空闲页不足可以触发对<strong>未被运行请求使用</strong>的缓存的按需淘汰；仍不够时新请求继续等待。
+            正在生成的请求所需的 KV 受到保护。本版 mini-sglang 不做更激进的抢占（preemption，抢占：把已在运行的请求暂停、腾出资源给新请求，其 KV 需重算或换出保存）——
+            这是许多生产级调度器才有的选项。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>准入 = 槽位 × KV 估计 × prefill 预算三道独立的门；KV 估计按“未缓存输入 + 最大输出 + 他人预留”全额算账，宁可让请求排队，也不让运行中的请求中途没地方长。</div>
+    </section>
+    <!-- ==================== 07 · chunked prefill ==================== -->
+    <section class="lesson" id="chunk">
+      <div class="section-head">
+        <div class="section-index">07 · Chunked prefill</div>
+        <h2>长 prompt 怎么吃：分块 prefill</h2>
+        <p class="lead-copy">
+          假设 C 通过了三道检查，但它提交了一篇很长的文章——一次算完会让这一轮 prefill 执行很久，其他请求全被堵在门外。
+          解法是 <strong>分块 prefill（chunked prefill，分块 prefill：把长 prompt 切成若干块，分多轮逐块处理，块与块之间调度器有机会重新决策）</strong>。
+          设 C 有 2500 个尚未缓存的输入 token，每轮预算 1024 且无其他请求分走，则三轮分别处理 <strong>1024、1024、452</strong> 个 token（原文数字）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>预算把“一次长占用”切成“多轮短占用”，每一块结束都是一个重新调度的时机；
+        但块间插不插别人的任务取决于调度策略——本版 mini-sglang 把未完成的 prefill 放回队首并继续优先 prefill，切得碎不等于别人自动受益。
+      </div>
+      <div class="chunk-demo" id="chDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:6px">
+          <strong>切块动画</strong>
+          <span class="hint">拖动滑杆看 prompt 被切成几块（公式按原文 min(token_budget, remain_len)，数字为示意）</span>
+        </div>
+        <div class="controls">
+          <div class="slider-row" style="min-width:0; flex:1 1 220px">
+            <label><span>未缓存输入长度（token）</span><output id="chLenOut">2500</output></label>
+            <input type="range" id="chLen" min="200" max="8000" step="100" value="2500">
+          </div>
+          <div class="slider-row" style="min-width:0; flex:1 1 220px">
+            <label><span>每轮 prefill 预算（token）</span><output id="chBudgetOut">1024</output></label>
+            <input type="range" id="chBudget" min="128" max="4096" step="128" value="1024">
+          </div>
+        </div>
+        <div class="chunk-rows">
+          <div class="chunk-lane">
+            <span class="cl-lab">不分块：一次吃完整段 prompt（占 GPU 的时间与长度成正比，示意）</span>
+            <div class="cl-track"><div class="cl-seg c1" id="chWhole" style="width:100%">整段 2500 token 一口气算完</div></div>
+          </div>
+          <div class="chunk-lane">
+            <span class="cl-lab">分块：每轮 ≤ 预算，块间出现调度点</span>
+            <div class="cl-track" id="chTrack"></div>
+          </div>
+        </div>
+        <div class="req-rows" id="chBlocks" style="display:grid; gap:8px; margin-top:12px"></div>
+        <p class="tl-note" id="chNote"></p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/6-7-%E5%88%86%E5%9D%97Prefill.png" alt="图 7 分块 prefill：同一个 prompt 分三轮完成" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/images/6-7-分块Prefill.png</code> 有原图。要点：2500 token 按 1024 预算切三轮。</div>
+        <figcaption>图 7 · 分块 prefill：同一个 prompt 分三轮完成。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">原文 §5.3</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>分块削的是什么“尖峰”？</h3>
+          <p>
+            不分块时，一个长 prefill 独占 GPU 很久，等待队列里的请求在这整段时间<strong>零机会</strong>——调度上表现为一次 TTFT 尖峰。
+            分块后每次前向最多吃一个预算（如 1024），轮与轮之间调度器可以重新决策：
+            短请求的 prefill 或运行中请求的 decode 都有了理论上可以插进来的缝——<strong>“有机会插”是削峰的来源，“真的插了”取决于策略</strong>。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>块与块之间到底插什么？（原文 §6.2）</h3>
+          <p>
+            两种顺序：<code>C1 → C2 → C3 → B 的 decode</code>——C 尽早完成 prefill，B 等完三块才继续；
+            <code>C1 → B decode → C2 → B decode → C3</code>——B 中途继续输出，C 的首 token 更晚。本版 mini-sglang 采用第一种（prefill 放回队首、继续优先 prefill）。
+            只把预算调小、把 prompt 切得更碎，并不会自动让 B 获得执行机会。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>分块 prefill = min(预算, 剩余长度) 逐轮吃掉长 prompt；中间块不产出 token，它买到的是“每块结束后重新调度”的机会，而机会如何分配仍是策略问题。</div>
+    </section>
+    <!-- ==================== 08 · policy ==================== -->
+    <section class="lesson" id="policy">
+      <div class="section-head">
+        <div class="section-index">08 · Who goes first</div>
+        <h2>先算新请求，还是继续生成：策略、指标与利用率</h2>
+        <p class="lead-copy">
+          C 已通过资源检查、B 也还没结束：下一轮 GPU 该处理 C 的 prefill，还是继续 B 的 decode？两种选择都能推进请求，
+          但<strong>等待的人不同</strong>。这是调度策略的核心取舍（原文 §6）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>prefill 优先偏向新请求的 TTFT（首 token 延迟：从提交请求到看到第一个输出 token 的等待时间），
+        decode 优先偏向老请求的 ITL（token 间延迟：相邻两个输出 token 之间的间隔）——GPU 时间给了谁，另一个人就要多等一轮。
+      </div>
+      <h3 class="section-subhead">回到 §3.2 的第 2 轮：两种选择对照（原文表格）</h3>
+      <div class="table-wrap">
+        <table aria-label="prefill 优先与 decode 优先的对照（原文）">
+          <thead><tr><th>下一轮的选择</th><th>C 的体验</th><th>B 的体验</th></tr></thead>
+          <tbody>
+            <tr><td>先做 C 的 prefill</td><td>开始处理 prompt，更早得到第一个回答 token</td><td>等这次 prefill 完成，才能继续生成</td></tr>
+            <tr><td>先做 B 的 decode</td><td>继续排队等待 prefill</td><td>更早得到下一个 token</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>本版 mini-sglang 选了哪边？代价是什么？</h3>
+          <p>
+            <strong>prefill 优先</strong>：能组出 prefill batch 就先执行，否则执行 decode——所以第 2 轮先算 C，B 第 3 轮继续。
+            代价：如果不断有可接入的新请求，这条规则可能让 B <strong>连续等待多轮</strong>；反过来一直优先 decode，又可能让新请求迟迟等不到第一次 prefill。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>batch 大小也参与取舍</h3>
+          <p>
+            一次让更多请求参与计算，通常提高权重读取复用、增加输出 token 吞吐量（每秒生成的 token 总数，单位 token/s）；
+            但更大的 batch 也可能让一次执行变久，每条请求等下一个 token 的时间变长。对分块而言同理：
+            <strong>块大</strong>一次 prefill 占 GPU 更久；<strong>块小</strong>同一个 prompt 要更多轮次，调度与执行开销也变多。
+          </p>
+        </div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">原文 §6.4 · 批处理为什么提高 GPU 上的执行效率（以一个线性层为例，忽略 bias 与多卡分片）</div>
+        <div class="formula">
+          单条 decode：<span class="f-mut">[1, d_in] × W [d_in, d_out] → [1, d_out]</span><br>
+          B 条 decode：<span class="f-mut">[B, d_in] × W [d_in, d_out] → [B, d_out]</span>
+        </div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>同一份 W</b>两种情况读同一份权重：单条 decode 为一行输出读大量权重，可能主要受显存读取速度限制（第 3 章 GEMV 的结论）。</div>
+          <div class="annotation"><b>合批 → GEMM</b>形状从“矩阵×向量”变成“矩阵×矩阵”，CUDA 内核可用片上存储复用权重块，提高算术强度（每搬 1 字节做的运算数）。</div>
+          <div class="annotation"><b>分摊固定开销</b>B 次独立前向并成一次批量前向，分摊部分提交与启动开销；一次前向仍包含多个内核，不是给每个用户开一条执行流。</div>
+          <div class="annotation"><b>未必更快</b>各请求历史 KV 仍需分别访问，长上下文、大 batch 也增加计算与缓存读取开销——收益最终看单位时间完成的有效工作量。</div>
+        </div>
+      </div>
+      <h3 class="section-subhead">为什么 GPU 利用率相近，吞吐仍然不同？（原文 §6.5）</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        用 <code>nvidia-smi</code> 或监控面板看 GPU 忙不忙时，最常见的读数是 <strong>GPU-Util / <code>utilization.gpu</code></strong>。
+        原文用两组读数都在 85% 左右、但吞吐明显不同的配置提问——85% 是解释指标含义的<strong>示意读数</strong>，不是实测结果。
+      </p>
+      <div class="table-wrap">
+        <table aria-label="utilization.gpu 的定义与局限（原文 §6.5）">
+          <thead><tr><th>维度</th><th>它说的是</th><th>它不说的是</th></tr></thead>
+          <tbody>
+            <tr><td>统计口径（NVIDIA 定义）</td><td>采样窗口内，GPU 上<strong>至少有一个 CUDA kernel 正在执行</strong>的时间占比。窗口 1 秒、850 ms 有 kernel 执行 → 读数约 85%；多 kernel 重叠不重复累加。</td><td>活跃期间用了多少 SM、Tensor Core 完成了多少有效计算、显存带宽发挥了多少。</td></tr>
+            <tr><td>小 batch decode</td><td>kernel 可以连续运行，活跃时间一样能到 85%。</td><td>每次只推进少量请求，算术强度低（第 3 章：Decode 是“矩阵×向量”，吃带宽）。</td></tr>
+            <tr><td>大 batch decode</td><td>活跃时间可以与小 batch 相近。</td><td>一次推进更多请求，靠权重复用与更大并行工作量提高单位时间有效产出——token 吞吐更高。</td></tr>
+            <tr><td>读数解读</td><td>有助于发现“没有 kernel 执行”的时间段。</td><td>85% ≠ 达到 85% 峰值算力，也不能推出“只剩 15% 提升空间”。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>评估调度的最小指标集（原文结论）：</strong>
+        同时看三件事——<strong>① 每秒总共生成多少 token</strong>（吞吐）、<strong>② 新请求等多久看到第一个 token</strong>（TTFT）、<strong>③ 已开始的回答会停顿多久</strong>（ITL）。
+        单用户平均生成速度可用 TPOT 的倒数表示（TPOT：每输出一个 token 的平均时间），记作 token/s/user，它<strong>不等于</strong>把系统吞吐除以在线用户数。
+        例：改动后吞吐上升但 B 的回答经常停顿——吞吐提高、ITL 变差，只报告吞吐就看不出问题。进一步分析硬件瓶颈再看 kernel 时间线、SM 活跃、内存带宽与计算吞吐；
+        只改 batch 大小的实验也不能直接当作固定批与连续批的策略对照，仍需明确两组实际采用的调度方式。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>策略上没有免费的先后——prefill 优先买 TTFT、decode 优先买 ITL；指标上别被 GPU-Util 骗了，它只说“有没有 kernel 在跑”，不说“跑得值不值”。</div>
+    </section>
+    <!-- ==================== 09 · recycle ==================== -->
+    <section class="lesson" id="recycle">
+      <div class="section-head">
+        <div class="section-index">09 · Finish &amp; backfill</div>
+        <h2>请求结束之后：先发现、再移除、再归还，然后才轮到补位</h2>
+        <p class="lead-copy">
+          前面一直说“A 结束，C 就能用它的槽位”——但<strong>只把最后一个 token 发给用户是不够的</strong>：调度器要先发现 A 已结束、把 A 移出运行集合、归还资源，C 才有地方登记（原文 §7）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>结束判定有三个入口（达到输出上限、采样到 EOS、用户取消），回收有两步（移出集合 + 归还资源），
+        缓存有第三种归宿（可复用前缀继续留在缓存池）——“结束一条、补进一条”要踩完这三步才算闭环。
+      </div>
+      <div class="multi-flow" aria-label="结束与回收流程">
+        <div class="flow-step"><strong>① 怎么知道结束</strong>达到 max_tokens / 采样到 EOS（设 ignore_eos 时忽略）/ 用户取消</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>② 移出集合</strong>从 decode 运行集合（或等待队列）移除该请求</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>③ 归还资源</strong>请求表行归还；缓存管理器 cache_req 处理 KV</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>④ KV 的归宿</strong>可回收空间交还缓存池；有复用价值的前缀可继续保留，供后来的请求命中</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>⑤ 轮到补位</strong>下一轮重新检查等待队列：槽位 + 预算 + KV 都过关，新请求才接入</div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="A 结束时的状态变化（原文 §7.2）">
+          <thead><tr><th>状态</th><th>A 结束前</th><th>处理结束结果后</th></tr></thead>
+          <tbody>
+            <tr><td>decode 运行集合</td><td>A、B</td><td>B</td></tr>
+            <tr><td>空闲请求槽位</td><td>0</td><td>1</td></tr>
+            <tr><td>等待队列</td><td>C</td><td>C（仍在等，直到资源检查全过）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>三种结束入口分别怎么触发？</h3>
+          <p>
+            <strong>长度上限</strong>：输出数达到 <code>max_tokens</code>（§3.2 里 A 的上限是 2，拿到第 2 个 token 即停）。
+            <strong>EOS</strong>：例如上限 100、第 20 个 token 采样到 EOS 也结束；设置了 <code>ignore_eos</code> 则忽略该标记。
+            <strong>取消</strong>：调度器收到取消消息，把请求从等待队列或运行集合移除——还没开始、没分配资源的只需移出队列；已开始 prefill/decode 的还要归还资源。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么 A 退出了，它的 KV 还在？</h3>
+          <p>
+            结束≠立即删除全部物理 KV：<code>cache_req(req, finished=True)</code> 先处理缓存——可回收空间交还缓存池，有复用价值的前缀继续保留在缓存中，供后来请求前缀命中。
+            所以“归还槽位”和“KV 归零”是两件事。空间的分配与回收细节，第 7、8 章（<a class="inline-link" href="chapter-12-paged-kv-cache.html">分页</a>、RadixAttention）展开。
+          </p>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文提醒</span>
+        <p>
+          别把“有槽位了”当成“一定能接入”：C 取得空闲槽位还要过 KV 容量检查，不足就继续等——不能仅凭 A 结束来判断它一定能加入。
+          下一章（Paged KV Cache）会进一步讨论这里的 KV 空间如何分配和回收。
+        </p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>补位的完整链路是“判定结束 → 移出集合 → 归还槽位与缓存 → 等待队列重新过三道检查”——缺任何一环，空出的资源都接不上新请求。</div>
+    </section>
+    <!-- ==================== 10 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">10 · Check yourself</div>
+        <h2>6 道选择题，检查你是不是真的懂了</h2>
+        <p class="lead-copy">
+          先自己选，再看反馈。后面附<strong>原文 §8 测试题九道全录</strong>与<strong>代码篇 §6.2 五道全录</strong>（含结构化参考答案）、本章概念树与术语小抄。
+        </p>
+      </div>
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：调度世界的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">落到</span>=概念落到实物/代码。调度这一件事：状态记在两本账、接入过三道门、策略管先后、结束管回收。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">调度器</span><span class="ctfull">Scheduler</span><span class="cdesc">记录每条请求的进度，决定每轮让谁上 GPU</span></summary>
+            <details><summary><span class="ctag ct-incl">记账</span><span class="cterma">三个状态容器</span><span class="ctfull">waiting / running / 本轮 batch</span><span class="cdesc">两个是请求池，一个只是一次选择结果</span></summary>
+              <div class="ctleaf"><span class="ctag ct-isa">落在代码</span><span class="cterma">pending_list / running_reqs / Batch</span><span class="ctfull">PrefillManager · DecodeManager · core</span><span class="cdesc">mini-sglang 9a91cfa 中的对应物</span></div>
+              <details><summary><span class="ctag ct-isa">流转规则</span><span class="cterma">请求状态机</span><span class="ctfull">Waiting → Running → Finished</span><span class="cdesc">触发条件：到达 → 准入+prefill → 结束/取消</span></summary>
+                <div class="ctleaf"><span class="cterma">准入控制</span><span class="ctfull">admission</span><span class="cdesc">槽位 × prefill 预算 × KV 容量估计，不过关就留在 waiting</span></div>
+                <div class="ctleaf"><span class="cterma">结束判定</span><span class="ctfull">max_tokens · EOS · 取消</span><span class="cdesc">ignore_eos 可忽略结束符；取消未开始的只需移出队列</span></div>
+              </details>
+            </details>
+            <details><summary><span class="ctag ct-isa">批处理方式</span><span class="cterma">batch 的两种组法</span><span class="ctfull">static vs continuous</span><span class="cdesc">固定批锁成员等全组结束；连续批每轮重选</span></summary>
+              <div class="ctleaf"><span class="cterma">固定批 static batching</span><span class="ctfull">成员锁死</span><span class="cdesc">长度不一 → 短请求陪跑、新请求干等（02 节交互）</span></div>
+              <div class="ctleaf"><span class="cterma">连续批处理 continuous batching</span><span class="ctfull">轮次之间重排</span><span class="cdesc">不进算子中途、不保证每轮有新人；成员随到达/结束变化</span></div>
+              <div class="ctleaf"><span class="cterma">补位 backfill</span><span class="ctfull">结束一条 → 补进一条</span><span class="cdesc">§5.4 时间轴上发生三次；前提是回收先闭环</span></div>
+            </details>
+            <details><summary><span class="ctag ct-incl">每轮决策</span><span class="cterma">阶段选择 + 量入为出</span><span class="ctfull">prefill 优先 or decode</span><span class="cdesc">能组出 prefill batch 先执行；否则推 decode</span></summary>
+              <div class="ctleaf"><span class="cterma">prefill token 预算</span><span class="ctfull">min(budget, remain)</span><span class="cdesc">batch 内共享；超额 → 分块 prefill（chunked prefill）</span></div>
+              <div class="ctleaf"><span class="cterma">分块 prefill</span><span class="ctfull">块间=调度点</span><span class="cdesc">中间块不出 token；本版放回队首继续优先 prefill</span></div>
+              <div class="ctleaf"><span class="cterma">延迟代价</span><span class="ctfull">TTFT ↔ ITL</span><span class="cdesc">GPU 给新请求，老请求 ITL 变差；反之 TTFT 变差</span></div>
+            </details>
+            <details><summary><span class="ctag ct-isa">观察角度</span><span class="cterma">三套指标</span><span class="ctfull">吞吐 · TTFT/ITL · GPU-Util</span><span class="cdesc">各说各话，合起来才评价一次调度改动</span></summary>
+              <div class="ctleaf"><span class="cterma">GPU-Util 85%</span><span class="ctfull">utilization.gpu</span><span class="cdesc">只统计有 kernel 在跑的时间占比，≠ 算力利用率</span></div>
+            </details>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，用一句话说清它与父节点的关系（例如“prefill token 预算是接入检查之一，超预算才触发分块 prefill”）；答不出就回对应小节。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原文 §8 测试题 · 九道全录（参考答案）</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · A、B 在固定 batch 中运行，A 提前结束而 C 正在等待。为什么即使移除了 A 的执行开销，仍然可能浪费合批机会？</summary>
+          <div class="ans-body">
+            <p><strong>浪费的主体不是算力，而是“机会”。</strong>移除 A 的执行开销只做到“GPU 不替 A 白算”，但固定批的成员规则不允许 C 接入：
+            剩余轮次里能参与计算的请求集合已经锁死，只剩 B（或少数幸存者）。</p>
+            <ul>
+              <li><strong>合批效率损失</strong>：参与计算的 token 数变少，权重读取的复用变差、固定开销摊到的请求变少——GPU 未必空闲，但单位时间有效产出下降。</li>
+              <li><strong>延迟损失</strong>：C 本可以在 A 结束的下一轮就 prefill 拿到首 token，现在必须陪等到整组结束，TTFT 平白增加。</li>
+              <li><strong>根因</strong>：生成任务的输出长度事先未知，固定批“打包一组恰好一起结束”的前提不成立（原文 §2.2 结论）。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 连续批处理为什么选择在模型执行轮次之间调整成员？它是否消除了单条请求的自回归依赖？</summary>
+          <div class="ans-body">
+            <p><strong>为什么在轮次之间</strong>：一次前向执行期间，batch 的输入张量、请求边界、缓存映射都已确定并交给 GPU，
+            中途插拔请求既无接口也不安全。轮与轮之间是唯一干净的时机：上一轮输出已处理完，下一轮输入还没提交——成员在这里增删，代价最小。</p>
+            <p><strong>不消除自回归依赖</strong>：普通 decode 仍需先产生当前 token，才能用它计算下一个 token；
+            连续批处理改变的只是“下一次执行时和谁一起算”，每条请求内部的先后依赖原封不动。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 在 §3.2 条件下，如果 A 只生成 1 个 token，C 最早可以在哪一轮开始 prefill？如果 C 需要两轮 prefill，B 的执行会怎样变化？</summary>
+          <div class="ans-body">
+            <p><strong>前半：A 生成 1 个 token → C 最早第 1 轮开始 prefill。</strong>
+            A 的唯一输出在 prefill 时就采样出来了（输出数含 prefill 完成时的首个 token），所以 A 第 0 轮结束、当场归还槽位；
+            C 在第 0 轮后到达，第 1 轮即可使用空槽位执行 prefill（不用像原设定那样等到第 2 轮）。</p>
+            <p><strong>后半：C 需要两轮 prefill → B 的 decode 连续推迟两轮。</strong>
+            由于每轮只执行 prefill 或 decode 中的一种、且未完成的 prefill 放回队首继续优先：
+            第 1 轮执行 C 的 chunk 1，第 2 轮执行 C 的 chunk 2，B 连续两轮没得算，到第 3 轮才和 C 一起 decode。
+            对比原设定（C 一轮 prefill）：B 只在第 2 轮暂停一次。B 的 ITL 因此被拉长——prefill 优先策略下，长 prompt 的代价转嫁给了运行中的请求。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 4 题 · 某轮 GPU 只执行 C 的 prefill，但 B 仍在 decode 运行集合里。这两件事是否矛盾？为什么？</summary>
+          <div class="ans-body">
+            <p><strong>不矛盾。</strong>“本轮 batch”记录的是这一轮真正交给模型计算的请求（第 2 轮只有 C）；
+            “decode 运行集合”记录的是 prompt 已处理完、还需要继续生成的请求（B 的回答还没生成完）。</p>
+            <p>B 只是<strong>本轮没被选中</strong>：选择器优先组出了 C 的 prefill，B 留在运行池里等下一轮——选择 decode batch 是“读取”运行集合而非“取走”成员，
+            没被选中的请求状态与 KV 都原样保留（第 3 轮 B、C 一起 decode 即为例证）。两本账描述的不是同一维度。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 5 题 · 新请求还需处理 600 个输入 token，最多输出 200 个 token，其他请求的预留估计为 500，可用 KV 容量为 1200。即使还有槽位，它能否通过本章描述的容量估计检查？</summary>
+          <div class="ans-body">
+            <p><strong>不能。</strong>按原文公式：</p>
+            <div class="formula-mini">需求 = extend_len + output_len + reserved_size = 600 + 200 + 500 = 1300 &gt; available_size = 1200</div>
+            <p>全局需求超出可用容量 100 个 token 位置，容量检查不通过——即使请求槽位充足，请求也要继续等待。
+            注意预留的是<strong>最大输出长度</strong>而非预期输出，这是有意保守：接进来之后不能中途没地方长。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 6 题 · 为什么分块 prefill 的中间块不能提交回答 token？为什么分块本身不能保证旧请求及时获得 decode 机会？</summary>
+          <div class="ans-body">
+            <p><strong>中间块不出 token 的原因</strong>：中间块只是 prompt 的一部分，此时输入序列还不完整——
+            首个回答 token 必须在<strong>完整 prompt 处理完成</strong>时才能采样（LM Head 看到的是最后一个位置的隐藏状态，半个 prompt 的“最后一个位置”没有意义）。
+            实现上，剩余长度不为 0 的请求不满足 <code>can_decode</code>，不会进入 decode 集合；代码篇里 <code>ChunkedReq</code> 只携带剩余 prompt 继续排队。</p>
+            <p><strong>分块不保证旧请求受益的原因</strong>：分块只是把长 prefill 切短，<strong>块间插入什么由调度策略决定</strong>。
+            本版 mini-sglang 把未完成的 prefill 放回队首并继续优先 prefill，于是执行顺序是 C1 → C2 → C3 → 才轮到 decode；
+            B 依然要等完三块。要让 B 中途继续输出，需要显式的块间插入 decode 的策略（可能换来 C 的首 token 更晚）。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 7 题 · 一项调度改动提高了输出 token 吞吐量，但用户反馈回答更容易停顿。你会同时检查哪些指标和阶段选择行为？</summary>
+          <div class="ans-body">
+            <p><strong>指标</strong>：① 输出 token 吞吐量（token/s，确认提升真实存在）；② TTFT（新请求首 token 等待有没有恶化）；③ ITL / TPOT（回答停顿的直接度量， token/s/user 看单用户体验）；④ 若有 GPU 监控，配合 kernel 时间线与带宽/SM 数据看瓶颈是否转移。</p>
+            <p><strong>阶段选择行为</strong>：⑤ prefill 优先是否让运行中请求的 decode <strong>连续多轮</strong>不执行（不断有新请求接入时最明显）；
+            ⑥ 分块 prefill 后，块与块之间有没有插入 decode（本版默认没有）；⑦ batch 大小是否变大导致单次前向变久；⑧ 新接入请求数是否挤占 KV 预留、间接抬高 decode 的缓存读取开销。
+            结论口径：吞吐、TTFT、ITL 三者一起看，只报吞吐会掩盖“B 的回答经常停顿”这类体验劣化。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 8 题 · 一条请求提前生成 EOS 后，需要更新哪些状态？为什么仍可能在缓存池中找到它计算过的 KV？</summary>
+          <div class="ans-body">
+            <p><strong>状态更新</strong>：① 从 decode 运行集合移除（若还在等待队列则直接移出）；② 归还请求表行（释放请求槽位）；
+            ③ 调用 <code>cache_req(req, finished=True)</code> 处理缓存。注意 EOS 的判定要等<strong>采样结果回传</strong>后进行——
+            <code>can_decode</code> 只看剩余长度余量，不看是否已生成 EOS。</p>
+            <p><strong>为什么 KV 还在</strong>：结束不等于立即删除全部物理 KV。<code>cache_req</code> 把可回收空间交还缓存池，
+            而<strong>有复用价值的前缀</strong>继续保留在缓存池中，供后来请求前缀命中——这是第 8 章 RadixAttention 的地基。
+            所以在缓存池里找到它算过的 KV 是设计使然，不是泄漏。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 9 题 · 为什么两个配置的 GPU 利用率都接近 85%，输出 token 吞吐量仍可能不同？你还会观察哪些指标？</summary>
+          <div class="ans-body">
+            <p><strong>为什么不同</strong>：<code>utilization.gpu</code> 的统计口径是“采样窗口内至少有一个 CUDA kernel 在执行的时间占比”。
+            小 batch decode 也能让 kernel 连续运行（活跃时间相近），但每次只推进少量请求、算术强度低；
+            大 batch 一次推进更多请求，通过权重复用与更大并行工作量提高<strong>单位时间有效产出</strong>。
+            两个 85% 底下藏着的有效工作量完全不同——85% 不能理解为达到 85% 峰值算力，也不能推出“只剩 15% 提升空间”。</p>
+            <p><strong>还会观察</strong>：整体吞吐（token/s）、单用户生成速度（token/s/user 或 TPOT 的倒数）、TTFT、ITL；
+            进一步分析硬件瓶颈时看 kernel 时间线、各 SM 活跃情况、内存带宽与计算吞吐。
+            注意：只改 batch 大小的实验不能直接当作固定批与连续批的策略对照，需明确两组实际采用的调度方式。</p>
+          </div>
+        </details>
+      </div>
+      <h3 class="section-subhead">代码篇 §6.2 测试题 · 五道全录（参考答案）</h3>
+      <div class="answers">
+        <details>
+          <summary>代码篇第 1 题 · 为什么等待队列非空时，仍可能执行 decode？</summary>
+          <div class="ans-body">
+            <p><code>batch = prefill_manager.schedule_next_batch(...) or decode_manager.schedule_next_batch()</code> 中的 <code>or</code> 是策略：
+            prefill 组批失败（槽位不足、token 预算不够、KV 容量估计不足）时返回 None，落到 decode 分支。
+            另外接入按到达顺序尝试、<strong>队首失败即停止本轮尝试</strong>（不绕过队首找更小的请求）——所以等待队列非空完全不代表能组出 prefill batch。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇第 2 题 · 请求槽位充足但 KV 容量不足时，请求能否进入？应查看哪段代码？</summary>
+          <div class="ans-body">
+            <p><strong>不能进入</strong>，继续留在 <code>pending_list</code>。三道约束分别对应：<code>table_manager.available_size</code>（槽位）、
+            <code>token_budget</code>（本轮 prefill 预算）、<code>estimated_len + reserved_size &gt; cache_manager.available_size</code>（KV 估计）。
+            查看位置：<code>scheduler/prefill.py</code> 的 <code>PrefillAdder._try_allocate_one</code>——
+            <code>extend_len = req.input_len - cached_len; estimated_len = extend_len + req.output_len</code>，
+            若 <code>estimated_len + reserved_size &gt; available_size</code> 直接返回 None。（缓存句柄加锁后源码会再次检查容量。）</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇第 3 题 · 为什么 chunked prefill 的中间片段不能提交生成 token？（对应正文第 6 题）</summary>
+          <div class="ans-body">
+            <p>中间片段只覆盖了 prompt 的一部分：序列不完整，最后一个位置的隐藏状态没有“预测下一个 token”的意义；
+            实现上剩余长度不为 0 的请求不满足 <code>can_decode</code>，不会进入 decode 集合，也不写回复消息——
+            只有最后一个片段处理完才采样出第一个输出 token。参考正文第 6 题的完整答案。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇第 4 题 · 在 §5.2 的假设下，若 A 只生成 1 个 token，C 最早在哪一轮开始？（对应正文第 3 题前半）</summary>
+          <div class="ans-body">
+            <p><strong>第 1 轮。</strong>A 的 1 个输出在第 0 轮 prefill 时即采样完成，A 当轮结束、释放槽位；
+            C 第 1 轮即可 prefill（第 2 轮起 B、C 一起 decode）。完整推演与“C 需两轮 prefill”的变化见正文第 3 题参考答案。</p>
+          </div>
+        </details>
+        <details>
+          <summary>代码篇第 5 题 · 正常结束和取消分别从哪里进入资源回收？为什么释放请求槽位不等于删除全部 KV？</summary>
+          <div class="ans-body">
+            <p><strong>正常结束</strong>：<code>_process_last_data</code> 判定 <code>finished</code>（长度余量耗尽或采样到 EOS 且未设 ignore_eos）→
+            <code>decode_manager.remove_req(req)</code> → <code>_free_req_resources(req)</code>。
+            <strong>取消</strong>：<code>_process_one_msg</code> 的 <code>AbortBackendMsg</code> 分支——先从等待队列或运行集合移除，有已分配资源时再走同一个回收入口（未分配资源的排队请求只需移出队列）。</p>
+            <p><strong>槽位 ≠ 全部 KV</strong>：<code>_free_req_resources</code> 归还请求表行后调用 <code>cache_manager.cache_req(req, finished=True)</code>，
+            可复用前缀继续留在缓存池等后来请求命中——释放的是“账本上的一行”，不是“缓存里的每一页”（第 7、8 章展开生命周期）。</p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>batch / 批处理</dt><dd>batch（批次）：把多条请求的输入组织在一起，同一次模型前向共同处理；批处理 batching 是这一做法的统称。请求仍各自独立，不拼接上下文。</dd></div>
+          <div class="glossary-item"><dt>固定批 static batching</dt><dd>静态批处理：先收齐一组请求、锁定成员，等整组全部结束才解散接下一组。被长请求拖住是它的固有缺陷。</dd></div>
+          <div class="glossary-item"><dt>连续批处理 continuous batching</dt><dd>在模型执行的轮次之间动态调整 batch 成员：结束的移出、资源允许时接入新请求。“连续”指成员可变，不是算子中途可插，也不保证每轮有新请求。</dd></div>
+          <div class="glossary-item"><dt>调度器 scheduler</dt><dd>推理服务中的“排班”模块：记录每条请求的进度，决定每轮让哪些请求一起交给模型计算。mini-sglang 中由 PrefillManager + DecodeManager 组成。</dd></div>
+          <div class="glossary-item"><dt>轮次 iteration</dt><dd>一次模型前向计算。batch 成员只在轮次之间调整；表格中的轮次编号是调度顺序，不代表等长时间片。</dd></div>
+          <div class="glossary-item"><dt>等待队列 waiting</dt><dd>已到达、尚未处理 prompt 的请求队列（pending_list）。队首接入失败即停止本轮尝试，不绕过。</dd></div>
+          <div class="glossary-item"><dt>decode 运行集合 running</dt><dd>prompt 处理完、还需继续生成的请求集合（running_reqs）。选 decode 只“读取”不“取走”；本轮没被选中的请求继续保留。</dd></div>
+          <div class="glossary-item"><dt>finished</dt><dd>已结束状态：因达到 max_tokens、采样到 EOS 或用户取消而退出，随之归还槽位并处理缓存。</dd></div>
+          <div class="glossary-item"><dt>请求池</dt><dd>存放不同阶段请求的容器（等待池 + 运行池），共用同一组批与执行管线。</dd></div>
+          <div class="glossary-item"><dt>状态机 state machine</dt><dd>用“状态 + 触发事件”描述对象行为的模型；请求的一生即 Waiting →（准入+prefill）→ Running →（结束/取消）→ Finished 的迁移。</dd></div>
+          <div class="glossary-item"><dt>准入控制 admission</dt><dd>新请求进运行集合前的资格检查：请求槽位、prefill token 预算、KV 容量估计三道，任一不过即继续排队。</dd></div>
+          <div class="glossary-item"><dt>请求槽位</dt><dd>请求表中的一行空闲位置，一条活动请求占一行；限制的是同时容纳的请求数，与 prompt 长短无关。</dd></div>
+          <div class="glossary-item"><dt>KV 容量预算</dt><dd>按 token 位置数为新请求与运行中请求预留的 KV 额度：估计 = 未缓存输入 + 最大输出 + 其他请求预留估计，须 ≤ 可用容量。</dd></div>
+          <div class="glossary-item"><dt>prefill token 预算</dt><dd>一个 prefill batch 最多处理的未缓存输入 token 数，batch 内请求共享；决定本轮计算量上限。</dd></div>
+          <div class="glossary-item"><dt>分块 prefill chunked prefill</dt><dd>长 prompt 按 min(预算, 剩余) 切成多轮逐块处理；中间块不产出 token，块间是重新调度的时机。</dd></div>
+          <div class="glossary-item"><dt>补位 backfill</dt><dd>请求结束让出资源后，新请求填补空位接入的过程；前提是结束判定与资源回收先完成。</dd></div>
+          <div class="glossary-item"><dt>抢占 preemption</dt><dd>资源不足时暂停运行中的请求、腾出资源（其 KV 需重算或换出）的更激进策略；本版 mini-sglang 未实现，生产引擎常见。</dd></div>
+          <div class="glossary-item"><dt>TTFT</dt><dd>Time To First Token，首 token 延迟：从提交请求到看到第一个输出 token 的等待时间。prefill 优先主要优化它。</dd></div>
+          <div class="glossary-item"><dt>ITL / TPOT</dt><dd>ITL：Inter-Token Latency，相邻两个输出 token 的间隔；TPOT：Time Per Output Token，每 token 平均时间，其倒数即单用户平均生成速度（token/s/user）。</dd></div>
+          <div class="glossary-item"><dt>输出 token 吞吐量</dt><dd>整个服务每秒生成的 token 总数（token/s）。整体吞吐提高不等于每位用户生成速度提高，两者要分开看。</dd></div>
+          <div class="glossary-item"><dt>GPU-Util（utilization.gpu）</dt><dd>nvidia-smi 读数：采样窗口内至少有一个 CUDA kernel 在执行的时间占比。不反映 SM 占用、算力发挥与带宽利用，≠ 有效计算效率。</dd></div>
+          <div class="glossary-item"><dt>EOS / ignore_eos</dt><dd>End Of Sequence，结束符：采样到即正常收尾；设置 ignore_eos 后忽略它（常用于基准测试强行跑满 max_tokens）。</dd></div>
+          <div class="glossary-item"><dt>padding / 有效打包</dt><dd>padding 把短序列补齐到等长再算；mini-sglang 直接打包有效 token 并用请求边界与掩码区分请求，免掉补齐浪费。</dd></div>
+          <div class="glossary-item"><dt>块对角下三角掩码</dt><dd>多请求打包后 Attention 的逻辑可见范围：块内（同请求）因果下三角可见，跨请求位置全部屏蔽。</dd></div>
+          <div class="glossary-item"><dt>算术强度 AI</dt><dd>Arithmetic Intensity：每搬运 1 字节数据能执行的浮点运算数。合批把“矩阵×向量”变成“矩阵×矩阵”，提高权重复用与算术强度（第 3 章口径）。</dd></div>
+          <div class="glossary-item"><dt>ChunkedReq / can_decode</dt><dd>ChunkedReq：携带剩余 prompt 的分块请求对象；can_decode：请求还有长度余量、可进入 decode 的判定（EOS 需等采样回传后再判）。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>本章小结（原文 §8.1）：</strong>
+        固定批处理容易让短请求结束后留下的容量无法及时服务新请求；连续批处理把调整成员的时机放到轮次之间，让未结束的请求继续推进、新请求在资源允许时接入。
+        调度器维护等待队列、decode 运行集合和本轮 batch，并分别检查请求槽位、prefill 预算与 KV 容量；新请求完成 prefill 后才能进入普通 decode，结束与取消触发状态更新和资源回收。
+        本版本 mini-sglang 采用 prefill 优先、支持分块 prefill，但不保证块间插入 decode。整体吞吐、单用户生成速度和 GPU 忙碌时间是不同的观察角度，两者的收益需要结合用户延迟一起评估——
+        下一章进入 <a class="inline-link" href="chapter-12-paged-kv-cache.html">Paged KV Cache 与显存管理</a>，看被调度器反复借还的 KV 空间如何细粒度分配。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part II 第 6 章（第 11 章互动精讲）</span>
+      <span class="footer-links">
+        <a href="chapter-10-http-service.html">上一章：HTTP 服务与并发</a>
+        ·
+        <a href="chapter-12-paged-kv-cache.html">下一章：Paged KV Cache 与显存管理</a>
+        ·
+        <a href="index.html#part2">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC6%E7%AB%A0_ContinuousBatching%E4%B8%8E%E8%B0%83%E5%BA%A6_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">代码走读原文</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      /* ---------- Shared: schedule board renderer ---------- */
+      function buildBoard(mount, ds, upto) {
+        const n = ds.rounds.length;
+        let html = `<div class="tl-grid" style="--tl-n:${n}">`;
+        html += `<span class="tl-corner">轮次 →</span>`;
+        ds.rounds.forEach((r, t) => { html += `<span class="tl-h${t <= upto ? (t === upto ? " cur" : "") : ""}">${ds.labels[t]}</span>`; });
+        html += `<span class="tl-lab">本轮 batch<small>${ds.batchLab || "GPU 执行"}</small></span>`;
+        ds.rounds.forEach((r, t) => {
+          let cls = "tl-cell batchcell";
+          if (t === upto) cls += " cur";
+          const body = t <= upto ? (r.who.length ? `${r.kind}[${r.who.join(",")}]` : "—") : "";
+          html += `<span class="${cls}">${body}</span>`;
+        });
+        html += `<span class="tl-lab">等待队列<small>轮初快照</small></span>`;
+        ds.rounds.forEach((r, t) => {
+          let cls = "tl-cell";
+          if (t === upto) cls += " cur";
+          const w = ds.waiting[t];
+          const body = t <= upto ? (w ? w.split(",").map((x) => `<span class="chipq">${x}</span>`).join("") : "—") : "";
+          html += `<span class="${cls}">${body}</span>`;
+        });
+        ds.reqs.forEach((rq) => {
+          html += `<span class="tl-lab">${rq.id}<small>${rq.sub}</small></span>`;
+          ds.rounds.forEach((r, t) => {
+            let cls = "tl-cell";
+            let body = "";
+            if (t > upto) { cls += " gap"; body = ""; }
+            else if (rq.done && rq.done <= t) { cls += " done"; body = "✓"; }
+            else if (r.who.includes(rq.id)) { cls += ` reqc-${rq.color}`; body = `<span class="req reqc-${rq.color}">${rq.id}</span>`; }
+            else if (r.who.length === 0) { cls += " gap"; body = "空转"; }
+            else if (t < rq.start) { cls += " gap"; body = "未到"; }
+            else if (ds.waiting[t] && ds.waiting[t].split(",").includes(rq.id)) { cls += " wait"; body = `<span class="chipq reqt-${rq.color}">${rq.id}</span>`; }
+            else { cls += " tl-pause"; body = `<span class="chipq reqt-${rq.color}">${rq.id}·停</span>`; }
+            if (t === upto) cls += " cur";
+            html += `<span class="${cls}">${body}</span>`;
+          });
+        });
+        html += `</div>`;
+        mount.innerHTML = html;
+      }
+      function cumulative(ds, upto) {
+        const out = {};
+        ds.reqs.forEach((rq) => { out[rq.id] = 0; });
+        for (let t = 0; t <= upto && t < ds.rounds.length; t++) {
+          const r = ds.rounds[t];
+          r.who.forEach((id) => { out[id] += 1; });
+        }
+        return out;
+      }
+      function makeBoard(opts) {
+        const mount = $(opts.mount);
+        const note = $(opts.note);
+        const kpi = $(opts.kpi);
+        const stepno = $(opts.stepno);
+        const prev = $(opts.prev);
+        const next = $(opts.next);
+        const reset = $(opts.reset);
+        const playBtn = opts.play ? $(opts.play) : null;
+        let ds = opts.dataset();
+        let idx = opts.initial ?? 0;
+        let timer = 0;
+        function stopPlay() {
+          if (timer) { window.clearInterval(timer); timer = 0; }
+          if (playBtn) playBtn.textContent = "▶ 自动播放";
+        }
+        function render() {
+          buildBoard(mount, ds, idx);
+          const r = ds.rounds[Math.min(idx, ds.rounds.length - 1)];
+          if (note) note.innerHTML = idx === -1 ? ds.intro : `<strong>${ds.labels[Math.max(idx, 0)]} · ${r.kind === "P" ? "Prefill" : "Decode"}${r.who.length ? "[" + r.who.join(",") + "]" : ""}</strong>　${r.note}`;
+          if (kpi) {
+            const out = cumulative(ds, Math.max(idx, 0));
+            const str = ds.reqs.map((rq) => `${rq.id}:${out[rq.id]}`).join(" · ");
+            const doneList = ds.reqs.filter((rq) => rq.done != null && rq.done - 1 <= idx).map((rq) => rq.id);
+            kpi.innerHTML = `累计输出 token（含 prefill 首个）：<b>${str}</b>${doneList.length ? `　已结束：<b>${doneList.join("、")}</b>` : ""}`;
+          }
+          if (stepno) stepno.textContent = `第 ${Math.max(idx, 0) + 1} / ${ds.rounds.length} 轮`;
+          if (prev) prev.disabled = idx <= 0;
+          if (next) {
+            next.disabled = idx >= ds.rounds.length - 1;
+            next.textContent = idx >= ds.rounds.length - 1 ? "已演完 ✓" : opts.nextLabel || "下一轮 →";
+          }
+        }
+        function go(i) {
+          idx = Math.max(0, Math.min(i, ds.rounds.length - 1));
+          render();
+        }
+        if (next) next.addEventListener("click", () => { stopPlay(); go(idx + 1); });
+        if (prev) prev.addEventListener("click", () => { stopPlay(); go(idx - 1); });
+        if (reset) reset.addEventListener("click", () => { stopPlay(); ds = opts.dataset(); idx = opts.initial ?? 0; render(); });
+        if (playBtn) playBtn.addEventListener("click", () => {
+          if (timer) { stopPlay(); return; }
+          if (idx >= ds.rounds.length - 1) { idx = opts.initial ?? 0; render(); }
+          playBtn.textContent = "⏸ 暂停";
+          timer = window.setInterval(() => {
+            if (idx >= ds.rounds.length - 1) { stopPlay(); return; }
+            idx += 1;
+            render();
+          }, 1100);
+        });
+        function swap(getter) {
+          stopPlay();
+          ds = getter();
+          idx = opts.initial ?? 0;
+          render();
+        }
+        render();
+        return { swap, go, render, stopPlay };
+      }
+      /* ---------- 02 · Fixed batch vs continuous (A/B/C) ---------- */
+      const FB_STATIC = () => ({
+        labels: ["第1轮", "第2轮", "第3轮", "第4轮"],
+        batchLab: "固定成员",
+        reqs: [
+          { id: "A", color: "ra", sub: "还需 1 轮", start: 0, done: 2 },
+          { id: "B", color: "rb", sub: "还需 4 轮", start: 0, done: 5 },
+          { id: "C", color: "rc", sub: "批外等待", start: 0, done: null },
+        ],
+        rounds: [
+          { kind: "D", who: ["A", "B"], note: "第 1 轮：A 生成第 2 个输出后结束；B 继续；C 想进也进不了——成员已锁死。" },
+          { kind: "D", who: ["B"], note: "第 2 轮：批内只剩 B 在算。A 的槽位空出来了，但规则不允许 C 接入——合批机会第一次被浪费。" },
+          { kind: "D", who: ["B"], note: "第 3 轮：同样的浪费再来一次。GPU 上只有一条请求在工作，权重复用和并行度都在下降。" },
+          { kind: "D", who: ["B"], note: "第 4 轮：B 结束，整组解散，C <strong>现在</strong>才轮到 prefill——它白等了 3 轮（原文 §2.2 表格的交互化推演）。" },
+        ],
+        waiting: ["C", "C", "C", "C"],
+        intro: "点“下一轮”看固定批怎么被长请求拖住：A 结束后 C 仍要陪等到第 4 轮。"
+      });
+      const FB_CONT = () => ({
+        labels: ["轮次0", "轮次1", "轮次2", "轮次3", "轮次4", "轮次5"],
+        batchLab: "每轮重选",
+        reqs: [
+          { id: "A", color: "ra", sub: "输出 2", start: 0, done: 2 },
+          { id: "B", color: "rb", sub: "输出 5", start: 0, done: 6 },
+          { id: "C", color: "rc", sub: "输出 2", start: 1, done: 4 },
+        ],
+        rounds: [
+          { kind: "P", who: ["A", "B"], note: "轮次 0：Prefill[A,B]，各采出第 1 个输出 token；本轮结束后 C 到达。" },
+          { kind: "D", who: ["A", "B"], note: "轮次 1：槽位满，C 进不来 → Decode[A,B]；A 拿到第 2 个 token 即结束，归还槽位。" },
+          { kind: "P", who: ["C"], note: "轮次 2：C 用 A 让出的槽位 prefill——不等 B！B 本轮暂停，但仍在 decode 运行集合里。" },
+          { kind: "D", who: ["B", "C"], note: "轮次 3：Decode[B,C]，C 拿到第 2 个 token 即结束。" },
+          { kind: "D", who: ["B"], note: "轮次 4：只剩 B，batch 未满也继续推进。" },
+          { kind: "D", who: ["B"], note: "轮次 5：B 得到第 5 个 token，结束。C 比固定批场景早接入 2 轮（原文 §3.2 表格推演）。" },
+        ],
+        waiting: ["—", "C", "C", "—", "—", "—"],
+        intro: "切到连续批处理：同样的三条请求，C 在轮次 2 就接入，比固定批早了整整 2 轮。"
+      });
+      const fbBoard = makeBoard({
+        mount: "#fbDemo .tl-board", note: "#fbNote", kpi: "#fbKpi", stepno: "#fbStepNo",
+        prev: "#fbPrev", next: "#fbNext", reset: "#fbReset", nextLabel: "下一轮 →",
+        dataset: FB_STATIC, initial: 0,
+      });
+      $("#fbStatic").addEventListener("click", () => {
+        $("#fbStatic").classList.add("active"); $("#fbCont").classList.remove("active");
+        fbBoard.swap(FB_STATIC);
+      });
+      $("#fbCont").addEventListener("click", () => {
+        $("#fbCont").classList.add("active"); $("#fbStatic").classList.remove("active");
+        fbBoard.swap(FB_CONT);
+      });
+      /* ---------- 04 · Five-request timeline (§5.4) ---------- */
+      const TL_DS = () => ({
+        labels: ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"],
+        batchLab: "GPU 执行",
+        reqs: [
+          { id: "A", color: "ra", sub: "入3·出4", start: 0, done: 6 },
+          { id: "B", color: "rb", sub: "入2·出2", start: 1, done: 3 },
+          { id: "C", color: "rc", sub: "入3·出3", start: 2, done: 6 },
+          { id: "D", color: "rd", sub: "入4·出2", start: 4, done: 8 },
+          { id: "E", color: "re", sub: "入2·出4", start: 6, done: 10 },
+        ],
+        rounds: [
+          { kind: "P", who: ["A"], note: "t0 只有 A 到达，立即执行 Prefill[A]（A 采出第 1 个输出）。B 在本轮中途到达，<strong>不能插进已提交的 batch</strong>。" },
+          { kind: "P", who: ["B"], note: "t1 有空槽位，选择器优先执行 Prefill[B]；A 保留在运行池中等待——它本轮“停”但不退出。" },
+          { kind: "D", who: ["A", "B"], note: "t2：C 已到达但两个槽位仍被 A、B 占用，prefill 组不出批 → 转向 Decode[A,B]。B 得到第 2 个输出后结束，归还槽位。" },
+          { kind: "P", who: ["C"], note: "t3：空出的槽位用于 Prefill[C]（C 采出第 1 个输出）——这就是“结束一条、补进一条”。D 在本轮中途到达。" },
+          { kind: "D", who: ["A", "C"], note: "t4：Decode[A,C] 各推进一步。D、E 虽已陆续到达，但两个槽位仍满，继续在等待队列排队。" },
+          { kind: "D", who: ["A", "C"], note: "t5：再一轮 Decode[A,C] 后，A、C 分别完成生成（A 第 4 个、C 第 3 个输出），<strong>两个槽位同时空出</strong>；E 在本轮中途到达。" },
+          { kind: "P", who: ["D", "E"], note: "t6：D、E 输入合计 4+2=6，<strong>恰好用满预算 6</strong>，组成 Prefill[D,E]。注意：调度器并没有主动等 E 来凑批——t0 的 B、t3 的 C 都是“到一步进一步”。" },
+          { kind: "D", who: ["D", "E"], note: "t7：Decode[D,E]，D 得到第 2 个输出后结束；E 继续。" },
+          { kind: "D", who: ["E"], note: "t8：运行池中只剩 E，batch 未满也继续推进 Decode[E]。" },
+          { kind: "D", who: ["E"], note: "t9：E 得到第 4 个输出，结束。10 轮调度演完：每轮 GPU 都有活干，这就是连续批处理（原文 §5.4 图 8 的交互化推演）。" },
+        ],
+        waiting: ["—", "B", "C", "C", "D", "D", "D,E", "—", "—", "—"],
+        intro: "点“下一轮”逐轮看谁进批、谁出批、谁在等：五条请求、两个槽位、每轮 prefill 预算 6。"
+      });
+      makeBoard({
+        mount: "#tlDemo .tl-board", note: "#tlNote", kpi: "#tlKpi", stepno: "#tlStepNo",
+        prev: "#tlPrev", next: "#tlNext", reset: "#tlReset", play: "#tlPlay", nextLabel: "下一轮 · 看谁进谁出 →",
+        dataset: TL_DS, initial: 0,
+      });
+      /* ---------- 05 · State machine ---------- */
+      const SM_EVENTS = [
+        { label: "请求 P1 到达", add: { waiting: ["P1"] }, why: "<strong>触发：收到 HTTP 消息。</strong>_process_one_msg 先做模型长度检查（必要时缩短 max_tokens），然后把它放进等待队列——还不直接上 GPU。" },
+        { label: "P1 通过准入，本轮执行 prefill", add: { running: ["P1"] }, why: "<strong>触发：有空闲槽位 + prefill 预算够 + KV 容量估计足够</strong>（未缓存输入 + 最大输出 + 他人预留 ≤ 可用）。准入后本轮执行 P1 的 prefill，采出第 1 个输出 token，进入 decode 运行集合。" },
+        { label: "请求 P2 到达", add: { waiting: ["P2"] }, why: "<strong>触发：收到 HTTP 消息。</strong>同 P1：先排队。即使槽位此刻空闲，也要先过准入检查。" },
+        { label: "P1 采样到 EOS（上限 100，第 8 个 token 时）", remove: { running: ["P1"] }, add: { finished: ["P1"] }, why: "<strong>触发：采样结果回传后判定 EOS。</strong>从运行集合移除 → 归还请求表行 → cache_req 处理 KV：可回收空间交还缓存池，可复用前缀可继续保留。" },
+        { label: "P2 通过准入，进入 decode 运行集合", add: { running: ["P2"] }, why: "<strong>触发：P1 释放的槽位 + 容量检查通过。</strong>本轮执行 P2 的 prefill；此后每轮 decode 都会重新“读取”运行集合组批。" },
+        { label: "请求 P3 到达（槽位满）", add: { waiting: ["P3"] }, why: "<strong>准入失败的示例。</strong>等待队列非空 ≠ 能接入：本轮 prefill 组不出批，选择器转去执行 decode；P3 继续在等待队列等。" },
+        { label: "P2 达到 max_tokens = 12", remove: { running: ["P2"] }, add: { finished: ["P2"] }, why: "<strong>触发：长度上限。</strong>can_decode 的长度余量耗尽（EOS 也可能提前触发）。移出 → 归还槽位 → 缓存处理。" },
+        { label: "P3 通过准入，进入运行集合", add: { running: ["P3"] }, why: "<strong>触发：两个槽位都空了。</strong>本轮执行 P3 的 prefill，之后与剩余请求一起 decode。" },
+        { label: "用户取消 P3", remove: { running: ["P3"] }, add: { finished: ["P3"] }, why: "<strong>触发：AbortBackendMsg 取消消息。</strong>已开始的请求从运行集合移除并归还资源；若 P3 还没开始计算、没分配资源，则只需移出等待队列即可。" },
+        { label: "复盤：一轮里的所有事件", add: {}, why: "<strong>串起来看</strong>：到达 → 入 waiting；准入+prefill → 入 running；EOS / 上限 / 取消 → 入 finished 并归还资源。补位 backfill 发生在第 5、8 步——空出的资源重新过三道检查后接上新请求（示意场景，KV 池与缓存淘汰细节见第 12 章）。" },
+      ];
+      const smState = { waiting: [], running: [], finished: [] };
+      let smIdx = 0;
+      function smRenderLanes() {
+        const lanes = [
+          ["#smWait", smState.waiting, "waiting"],
+          ["#smRun", smState.running, "running"],
+          ["#smFin", smState.finished, "finished"],
+        ];
+        lanes.forEach(([sel, list, cls]) => {
+          const el = $(sel);
+          el.innerHTML = list.length
+            ? list.map((x) => `<span class="sm-chip ${cls}">${x}</span>`).join("")
+            : `<span class="sm-empty">（空）</span>`;
+        });
+      }
+      function smRender() {
+        smState.waiting = []; smState.running = []; smState.finished = [];
+        for (let i = 0; i < smIdx; i++) {
+          const ev = SM_EVENTS[i];
+          if (ev.remove) {
+            for (const [lane, ids] of Object.entries(ev.remove)) {
+              smState[lane] = smState[lane].filter((x) => !ids.includes(x));
+            }
+          }
+          if (ev.add) {
+            for (const [lane, ids] of Object.entries(ev.add)) {
+              smState[lane] = smState[lane].concat(ids.filter((x) => !smState[lane].includes(x)));
+            }
+          }
+        }
+        smRenderLanes();
+        $("#smStepNo").textContent = smIdx >= SM_EVENTS.length - 1 ? `步骤 ${smIdx} / ${SM_EVENTS.length - 1} · 已演完` : `事件 ${smIdx} / ${SM_EVENTS.length - 1}`;
+        $("#smWhy").innerHTML = smIdx === 0
+          ? "点“下一步事件”，逐个看请求在三条队列之间的迁移与触发条件（两条请求槽位、KV 充足的示意场景）。"
+          : `<strong>事件 ${smIdx} · ${SM_EVENTS[smIdx - 1].label}</strong>　${SM_EVENTS[smIdx - 1].why}`;
+        $("#smPrev").disabled = smIdx <= 0;
+        $("#smNext").disabled = smIdx >= SM_EVENTS.length - 1;
+        $("#smNext").textContent = smIdx >= SM_EVENTS.length - 1 ? "已演完 ✓" : "下一步事件 →";
+      }
+      $("#smNext").addEventListener("click", () => { smIdx = Math.min(smIdx + 1, SM_EVENTS.length - 1); smRender(); });
+      $("#smPrev").addEventListener("click", () => { smIdx = Math.max(smIdx - 1, 0); smRender(); });
+      $("#smReset").addEventListener("click", () => { smIdx = 0; smRender(); });
+      smRender();
+      /* ---------- 05 · Code walkthrough ---------- */
+      const CW_STEPS = [
+        { lines: ["n-1", "n-2", "n-3"], note: "<strong>① 接收消息</strong>：blocking 由“prefill 或 decode 是否可跑”决定——有活干就不阻塞本轮，只顺手收集已到达的消息（进等待队列）；完全没活才等待新消息。避免“攒一批”的固定批思维。" },
+        { lines: ["n-5"], note: "<strong>② 决策入口</strong>：_schedule_next_batch 每轮只调用一次——它的返回值就是本轮交给 GPU 的 batch（None 表示这轮空转）。" },
+        { lines: ["s-1", "s-2", "s-3", "s-4"], note: "<strong>③ 先算谁</strong>：注意中间那个 <code>or</code>——先问 prefill_manager 能不能组出 prefill batch（等待队列 + 槽位/预算/KV 三道检查），组不出再问 decode_manager。这就是“prefill 优先”在源码里的样子。" },
+        { lines: ["s-5", "n-6"], note: "<strong>④ 都组不出</strong>：返回 None → forward_input 为 None → ongoing_data 保持 None。本轮不执行前向，回到循环开头等消息（对应伪代码里的 continue）。" },
+        { lines: ["n-7", "n-8"], note: "<strong>⑤ 执行模型</strong>：_forward 把 batch 交给 Engine；输入和输出被捆在 ongoing_data 里，结果处理才知道每个 token 属于哪条请求。" },
+        { lines: ["n-10"], note: "<strong>⑥ 结果处理</strong>：_process_last_data 按 batch.reqs 顺序写回 token；can_decode（长度余量）与 EOS（采样回传后判定）决定 finished；结束时 remove_req + _free_req_resources 归还槽位并处理缓存——decode 运行集合的成员增减就发生在这一步。至此一轮闭环，回到 ①。" },
+      ];
+      let cwIdx = 0;
+      function cwRender() {
+        $$(".code-panel .cl").forEach((el) => el.classList.remove("hl"));
+        CW_STEPS[cwIdx].lines.forEach((key) => {
+          $$(`.code-panel .cl[data-l="${key}"]`).forEach((el) => el.classList.add("hl"));
+        });
+        $("#cwStepNo").textContent = `Step ${cwIdx} · 共 ${CW_STEPS.length - 1} 步`;
+        $("#cwNote").innerHTML = cwIdx === 0
+          ? "点“下一步”，看高亮行如何在一轮调度里接力：收消息 → 决策 → 执行 → 回收。"
+          : CW_STEPS[cwIdx].note;
+        $("#cwPrev").disabled = cwIdx <= 0;
+        $("#cwNext").disabled = cwIdx >= CW_STEPS.length - 1;
+        $("#cwNext").textContent = cwIdx >= CW_STEPS.length - 1 ? "已走完 ✓" : "下一步 →";
+      }
+      $("#cwNext").addEventListener("click", () => { cwIdx = Math.min(cwIdx + 1, CW_STEPS.length - 1); cwRender(); });
+      $("#cwPrev").addEventListener("click", () => { cwIdx = Math.max(cwIdx - 1, 0); cwRender(); });
+      $("#cwReset").addEventListener("click", () => { cwIdx = 0; cwRender(); });
+      cwRender();
+      /* ---------- 06 · Admission calculator ---------- */
+      const admExt = $("#admExt"), admOut = $("#admOut"), admRes = $("#admRes"), admAvail = $("#admAvail"), admSlots = $("#admSlots");
+      function fmtTok(n) { return n.toLocaleString("en-US"); }
+      function updateAdm() {
+        const ext = Number(admExt.value);
+        const out = Number(admOut.value);
+        const res = Number(admRes.value);
+        const avail = Number(admAvail.value);
+        const slots = Number(admSlots.value);
+        $("#admExtOut").textContent = fmtTok(ext);
+        $("#admOutOut").textContent = fmtTok(out);
+        $("#admResOut").textContent = fmtTok(res);
+        $("#admAvailOut").textContent = fmtTok(avail);
+        const self = ext + out;
+        const total = self + res;
+        $("#admSelf").textContent = `${fmtTok(self)} token`;
+        $("#admTotal").textContent = `${fmtTok(total)} token`;
+        const v = $("#admVerdict");
+        const parts = [];
+        let ok = true;
+        if (slots === 0) { ok = false; parts.push("❌ 槽位检查不过：请求表已满，没有行可登记——先等别人结束。"); }
+        else { parts.push(`✅ 槽位检查通过：空闲 ${slots} 行（prompt 长短不影响，一条请求一行）。`); }
+        if (total > avail) {
+          ok = false;
+          parts.push(`❌ KV 容量估计不过：${fmtTok(ext)} + ${fmtTok(out)} + ${fmtTok(res)} = <strong>${fmtTok(total)}</strong> &gt; 可用 ${fmtTok(avail)}，缺口 ${fmtTok(total - avail)} token 位置 → 继续等待。`);
+        } else {
+          parts.push(`✅ KV 容量估计通过：${fmtTok(ext)} + ${fmtTok(out)} + ${fmtTok(res)} = <strong>${fmtTok(total)}</strong> ≤ 可用 ${fmtTok(avail)}（余量 ${fmtTok(avail - total)}）。`);
+        }
+        parts.push(ok ? "<strong>结论：槽位与 KV 两道检查都过，本轮可准入执行 prefill（第三道 prefill 预算检查见 07 节）。</strong>" : "<strong>结论：留在等待队列，本轮 prefill 组不出 → 调度器转去执行 decode。</strong>");
+        v.className = "verdict " + (ok ? "good" : "bad");
+        v.innerHTML = parts.join("<br>");
+      }
+      [admExt, admOut, admRes, admAvail].forEach((el) => el.addEventListener("input", () => {
+        $("#admPreset").classList.remove("active"); updateAdm();
+      }));
+      admSlots.addEventListener("change", () => { $("#admPreset").classList.remove("active"); updateAdm(); });
+      $("#admPreset").addEventListener("click", () => {
+        admExt.value = "768"; admOut.value = "256"; admRes.value = "1024"; admAvail.value = "1800"; admSlots.value = "2";
+        $("#admPreset").classList.add("active"); updateAdm();
+      });
+      updateAdm();
+      /* ---------- 07 · Chunked prefill ---------- */
+      const chLen = $("#chLen"), chBudget = $("#chBudget");
+      function updateChunk() {
+        const len = Number(chLen.value);
+        const budget = Number(chBudget.value);
+        $("#chLenOut").textContent = fmtTok(len);
+        $("#chBudgetOut").textContent = fmtTok(budget);
+        const chunks = [];
+        let remain = len;
+        while (remain > 0) { const take = Math.min(budget, remain); chunks.push(take); remain -= take; }
+        const whole = $("#chWhole");
+        whole.textContent = `整段 ${fmtTok(len)} token 一口气算完`;
+        const track = $("#chTrack");
+        track.innerHTML = chunks.map((c, i) => {
+          const cls = `cl-seg c${(i % 8) + 1}`;
+          return `<div class="${cls}" style="flex:${c} 1 0">${c === budget ? `块${i + 1}·${fmtTok(c)}` : `末块${i + 1}·${fmtTok(c)}`}</div>`;
+        }).join("");
+        const blocks = $("#chBlocks");
+        blocks.innerHTML = chunks.map((c, i) => {
+          const last = i === chunks.length - 1;
+          return `<div class="req-row"><span class="rl" style="width:120px; color:#5c6672; font-size:.82rem; text-align:right">轮次 ${i + 1}</span>
+            <span class="pblk ${last ? "doneblk" : "undone"}">${last ? "✓ 采出第 1 个输出 token" : "中间块：只建 KV，不产出 token"}</span>
+            <span class="pblk madeblk">处理 ${fmtTok(c)} token</span>
+            <span class="pblk undone">块后 = 重新调度点${last ? "" : "（可改选别人，本版默认放回队首继续 prefill）"}</span></div>`;
+        }).join("");
+        $("#chNote").innerHTML =
+          `<strong>切了 ${chunks.length} 块</strong>（每块 ≤ 预算 ${fmtTok(budget)}，末块 ${fmtTok(chunks[chunks.length - 1])}，原文口径 min(token_budget, remain_len)）。` +
+          (chunks.length > 1
+            ? ` 对比上条：一次性吃完时等待队列在整段时间<strong>零机会</strong>；分块后每块结束都是一个调度点，理论上短请求的 prefill 或别人的 decode 可以插缝——是否真插取决于策略（本版把未完成 prefill 放回队首、继续优先 prefill）。`
+            : ` 当前预算足够一轮吃完，不需要分块——把预算调小即可看到切分效果。`);
+      }
+      [chLen, chBudget].forEach((el) => el.addEventListener("input", updateChunk));
+      updateChunk();
+      /* ---------- 10 · Quiz ---------- */
+      const quizData = [
+        {
+          q: "连续批处理调整 batch 成员的时机是什么？",
+          options: [
+            "GPU 正在执行的算子中途，实时插入新请求",
+            "模型执行的轮次之间：一轮结束后保留未完成的、移除已结束的、资源允许时接入新的",
+            "每轮都必须混入一个新请求，否则不算“连续”",
+            "等整组请求全部结束后再统一换人"
+          ],
+          answer: 1,
+          explain: "轮次之间是唯一安全的换人时机——正在执行的算子与张量形状不能中途变。它也不要求每轮必有新请求、更不消除单条请求的自回归依赖（§3.1）。"
+        },
+        {
+          q: "t2 那轮，C 已经到达却没接入（图 8 / §5.4）。原因最可能是？",
+          options: [
+            "C 的 uid 排序太靠后，按顺序还没轮到",
+            "prefill 组不出批：槽位被 A、B 占满；等待队列非空不代表能组出 prefill batch",
+            "C 的 prompt 太长，永久被拒",
+            "调度器在等 E 到达凑批"
+          ],
+          answer: 1,
+          explain: "两个请求槽位被 A、B 占着，C 没地方登记状态；等待队列非空 ≠ 能组出 prefill batch，所以该轮转去执行 Decode[A,B]。调度器从不“等 E 凑批”（t6 的 D、E 恰好同轮是到达时机的结果）。"
+        },
+        {
+          q: "KV 容量估计（准入第三道检查之一）的公式是？",
+          options: [
+            "extend_len + output_len + reserved_size ≤ available_size",
+            "input_len × 层数 ≤ 显存总大小",
+            "output_len − cached_len ≤ available_size",
+            "batch 内所有请求的实际输出之和 ≤ 可用容量"
+          ],
+          answer: 0,
+          explain: "尚未缓存输入（extend_len = input_len − cached_len）+ 最大输出（output_len）+ 其他请求预留（reserved_size）≤ 可用容量（§5.2 / 代码篇 _try_allocate_one）。按 token 位置计，字节换算见第 4 章显存公式。"
+        },
+        {
+          q: "分块 prefill 的中间块为什么不能提交回答 token？",
+          options: [
+            "算力不够，故意省着用",
+            "中间块只覆盖 prompt 的一部分，序列不完整；首个输出 token 必须在完整 prompt 处理完成后采样，且剩余长度 > 0 的请求不满足 can_decode",
+            "等所有块算完一起输出更省显存",
+            "中间块产出的 token 会被丢弃，所以干脆不产出"
+          ],
+          answer: 1,
+          explain: "LM Head 只看最后一个位置的隐藏状态，半个 prompt 的“最后位置”没有意义；实现上剩余长度不为 0 就不进入 decode 集合（代码篇 ChunkedReq 只带剩余 prompt 排队）。"
+        },
+        {
+          q: "本版 mini-sglang 是 prefill 优先。它最直接的代价是？",
+          options: [
+            "新请求的 TTFT 变差",
+            "不断有新请求可接入时，运行中请求的 decode 可能连续多轮不执行，ITL 变差",
+            "KV 容量估计变得不准",
+            "GPU-Util 读数下降"
+          ],
+          answer: 1,
+          explain: "GPU 时间给了新请求的 prefill，老请求的下一轮 decode 就被推迟；§3.2 里 B 第 2 轮暂停、§5.4 里 A 在 t1 停、B 在 t2 停，都是这个代价的体现。反过来 decode 优先则伤 TTFT。"
+        },
+        {
+          q: "两个配置的 GPU-Util 都约 85%，吞吐却差很多。正确的解读是？",
+          options: [
+            "85% 说明算力用了 85%，吞吐差说明另一个配置 GPU 有故障",
+            "utilization.gpu 只统计“至少有一个 kernel 在执行”的时间占比；小 batch 也能让 kernel 连续跑，但一次只推进少量请求，有效产出低",
+            "85% 是显存占用率，和吞吐无关",
+            "说明采样窗口没选好，重新测一次就会一致"
+          ],
+          answer: 1,
+          explain: "该读数不反映 SM 占用、Tensor Core 有效计算或带宽发挥；85% ≠ 85% 峰值算力。评估调度要看吞吐、token/s/user、TTFT、ITL，再下钻 kernel 时间线与带宽（§6.5）。"
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      $("#quizList").addEventListener("click", (event) => {
+        const option = event.target.closest(".option");
+        if (!option) return;
+        const qi = Number(option.dataset.quiz);
+        const oi = Number(option.dataset.option);
+        if (quizRevealed[qi]) return;
+        quizAnswers[qi] = oi;
+        quizRevealed[qi] = true;
+        renderQuiz();
+      });
+      $("#quizReset").addEventListener("click", () => {
+        quizAnswers = quizData.map(() => null);
+        quizRevealed = quizData.map(() => false);
+        renderQuiz();
+      });
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .tl-demo, .sm-demo, .chunk-demo, .memcalc, .table-wrap, .multi-flow, .pipeline, .formula-card, .code-panel, .quiz-list, .takeaway, figure.course-fig, .concept-map");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .tl-demo, .sm-demo, .chunk-demo, .memcalc, .formula-card, .code-panel");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>
