@@ -32,3 +32,5 @@ huggingface/
 # 运行日志与进程状态
 *.log
 *.pid
+tmp-upstream/
+.dsh-created-plugins/

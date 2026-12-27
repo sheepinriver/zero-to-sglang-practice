@@ -50,8 +50,11 @@
 
 ### Part IV · 参与开源
 
-- [ ] Profiling 与 trace 分析
-- [ ] SGLang PR 流程
+[互动课件目录](course/index.html#part4) · 第 21–23 章课件、互动演示与原章习题参考答案已完成
+
+- [ ] 用 Cookbook 部署 SGLang → [第 21 章互动精讲](course/chapter-21-cookbook-deploy.html)
+- [ ] Profiling 与 trace 分析 → [第 22 章互动精讲](course/chapter-22-profiling-trace.html)
+- [ ] SGLang PR 流程 → [第 23 章互动精讲](course/chapter-23-pr-workflow.html)
 
 ## 自选深入（课程之外）
 

@@ -1,260 +1,1764 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="第 17 章 量化与低精度推理 互动精讲">
-<title>第 17 章 量化与低精度推理 · 互动精讲</title>
-<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#f5f6f7;color:#1c2229;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#365775;text-underline-offset:3px}a:hover{color:#173b5c}header{padding:64px 0 48px;background:linear-gradient(135deg,#edf1f4,#fafbfc);border-bottom:1px solid #dce2e8}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.crumb{font-size:.88rem;color:#687888}.crumb a{text-decoration:none}.eyebrow{margin-top:34px;color:#55708c;font:600 .8rem ui-monospace,monospace;letter-spacing:.11em}.hero h1{margin:8px 0;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.04em}.english{color:#718196;font-size:.87rem;letter-spacing:.12em}.lead{max-width:800px;color:#4c5967;font-size:1.14rem}.tags,.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tags span{padding:5px 11px;border:1px solid #d3dce4;border-radius:99px;background:#fff;color:#526477;font-size:.85rem}.toc{position:sticky;top:0;z-index:4;background:#f7f8f9ed;border-bottom:1px solid #dce2e8;backdrop-filter:blur(12px)}.toc .wrap{display:flex;gap:6px;overflow:auto;padding:9px 0;scrollbar-width:thin}.toc a{white-space:nowrap;padding:6px 11px;text-decoration:none;color:#596877;border-radius:8px;font-size:.9rem}.toc a:hover{background:#e4e9ee}main{padding:24px 0 60px}.card{margin:18px 0;padding:clamp(22px,4vw,42px);background:white;border:1px solid #e0e5e9;border-radius:20px;box-shadow:0 14px 38px #1b29350a;scroll-margin-top:70px}.card h2{margin:0 0 14px;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3}.card h3{margin:22px 0 8px;font-size:1.12rem}.card p{margin:10px 0}.grid{display:grid;gap:14px;margin:18px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:17px;border:1px solid #e4e8ec;border-radius:14px;background:#fafbfc}.grid article h3{margin:0 0 5px}.grid article p{margin:0;color:#56616d}.formula{margin:18px auto;padding:16px;text-align:center;border-radius:12px;background:#f0f3f5;color:#20364a;font:1.25rem ui-monospace,monospace}.formula.inline{display:inline;margin:0;padding:2px 6px;font-size:.95em}.callout{margin:16px 0;padding:14px 18px;border-left:4px solid #66809b;background:#f1f4f6;border-radius:0 10px 10px 0}figure{margin:22px 0;text-align:center}figure img{display:block;max-width:min(100%,900px);max-height:600px;object-fit:contain;margin:auto;border:1px solid #e7eaed;border-radius:10px}figcaption{margin:7px auto 0;max-width:900px;color:#697580;font-size:.9rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px 12px;border-bottom:1px solid #e6e9ec;text-align:left;vertical-align:top}th{background:#f5f7f8;color:#394a5a}.demo{margin:24px 0;padding:20px;border:1px solid #ced8e1;border-radius:16px;background:#f6f8fa}.demo h3{margin:0 0 10px}.demo label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0;color:#394b5d}.demo input,.demo select{padding:7px 9px;border:1px solid #bbc8d3;border-radius:8px;background:white;color:#18232d}.demo input{width:110px}.demo button{padding:8px 14px;border:0;border-radius:8px;background:#385b7b;color:#fff;cursor:pointer}.demo button:hover{background:#284764}.demo p{padding:10px 12px;background:#fff;border-radius:9px}.muted{color:#677481;font-size:.92rem}.chips code{padding:5px 8px;border:1px solid #dbe1e6;border-radius:7px;background:#f5f7f8;font: .8rem ui-monospace,monospace}.tree{padding:16px 18px;background:#f8f9fa;border:1px solid #e2e7eb;border-radius:14px}.tree ul{padding-left:24px;margin:6px}.tree li{padding:3px}.tree strong{color:#304c67}.questions>details,.source-list>details{margin:10px 0;border:1px solid #e0e5e9;border-radius:12px;background:#fff;overflow:hidden}.questions summary,.source-list summary{cursor:pointer;padding:13px 15px;font-weight:600}.questions details p{margin:0;padding:0 16px 16px;color:#43505d}.sources{font-size:.92rem}.sources li{margin:6px 0}.page-nav{display:flex;justify-content:space-between;gap:12px;margin:24px 0}.page-nav a{flex:1;padding:14px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-decoration:none}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:#74808c}footer{padding:30px 0 52px;color:#71808d;font-size:.88rem}.objectives{padding-left:21px}.objectives li{margin:5px 0}@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}.card{padding:22px 18px}.page-nav{flex-direction:column}.page-nav a:last-child{text-align:left}table{font-size:.86rem}th,td{padding:8px}.lead{font-size:1.03rem}}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 17 章 量化与低精度推理 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    td .zero-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #f1e8e4; color: #7c5348; font-size: .72rem; vertical-align: middle; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-src { font-family: var(--mono); }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; transition: background .25s ease, color .25s ease; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.2rem, 2.4vw, 1.7rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    /* ---------- Cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .body-copy { color: #5e6671; font-size: .94rem; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Generic demo shell ---------- */
+    .demo-card { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px; }
+    .demo-bar .control-label, .demo-bar strong { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+    .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .slider-row { min-width: 0; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type="range"] { width: 100%; margin-inline: 0; accent-color: var(--accent); }
+    /* ---------- 02 · number line ---------- */
+    .nl-track { position: relative; height: 30px; border: 1px solid #d9dde2; border-radius: 10px; background: #fff; margin: 8px 0 2px; }
+    .nl-track.t8 { background-image: repeating-linear-gradient(90deg, #b9c2cd 0 1px, transparent 1px 12.5%); }
+    .nl-track.t256 { background-image: repeating-linear-gradient(90deg, rgba(75, 97, 120, .4) 0 1px, transparent 1px .390625%); }
+    .nl-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #17181c; border-radius: 2px; transform: translateX(-1px); transition: left .12s ease; }
+    .nl-dot { position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(75, 97, 120, .3); transition: left .12s ease; }
+    .nl-out { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
+    .nl-chip { padding: 7px 11px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-wrap: anywhere; }
+    .nl-chip b { color: var(--accent-deep); }
+    .nl-chip.bad b { color: #8a5245; }
+    /* ---------- 03 · format family cards ---------- */
+    .fmt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .fmt-card { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .fmt-card:hover { border-color: #abadb0; }
+    .fmt-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(75, 97, 120, .22); background: #f5f7f9; }
+    .fmt-card h3 { margin: 0 0 3px; font-size: .94rem; }
+    .fmt-card .fmt-sub { color: #8a919c; font-size: .72rem; font-family: var(--mono); }
+    .bitbar { display: flex; gap: 2px; margin: 6px 0 2px; }
+    .bitbar i { height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--mono); font-size: .62rem; font-style: normal; min-width: 20px; }
+    .bit-s { background: #8d99a8; }
+    .bit-e { background: #5b7794; }
+    .bit-m { background: #748c74; }
+    .bit-i { background: #8f8368; }
+    .fmt-detail { margin-top: 14px; padding: 16px 18px; border: 1px solid #d9dde2; border-radius: 16px; background: #fff; }
+    .fmt-detail .bitbar i { height: 30px; font-size: .72rem; }
+    .fmt-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .fmt-kpis > * { min-width: 0; }
+    .fmt-use { margin: 10px 0 0; color: #5e6671; font-size: .88rem; }
+    .fmt-legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; color: #6c7480; font-size: .74rem; }
+    .fmt-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: -1px; }
+    /* ---------- 04 · size calculator ---------- */
+    .memcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .calc-out { display: grid; gap: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .verdict { margin-top: 4px; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .verdict strong { color: var(--accent-deep); }
+    .verdict.bad { background: #f8f1ef; border-color: #e0c4bf; color: #6b4a44; }
+    .verdict.good { background: #eff4f0; border-color: #c2d2c8; color: #40584a; }
+    /* ---------- 06 · duo ---------- */
+    .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .duo-grid > * { min-width: 0; }
+    .duo-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .duo-card.focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(75, 97, 120, .2); background: #fff; }
+    .duo-card h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.12rem; }
+    .duo-row { margin: 8px 0 0; font-size: .87rem; color: #5e6671; }
+    .duo-row b { color: var(--accent-deep); }
+    /* ---------- 07 · outlier bars ---------- */
+    .obar-wrap { display: grid; gap: 7px; margin-top: 14px; }
+    .obar-row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 128px; gap: 10px; align-items: center; }
+    .obar-row > * { min-width: 0; }
+    .obar-lab { text-align: right; color: #5c6672; font-size: .78rem; font-family: var(--mono); }
+    .obar-track { position: relative; height: 20px; border-radius: 8px; background: #eef0f2; border: 1px solid #dfe2e6; overflow: hidden; }
+    .obar-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #5b7794; border-radius: 0 6px 6px 0; transition: width .35s ease; }
+    .obar-fill.hot { background: #9c5b52; }
+    .obar-fill.warm { background: #8f8368; }
+    .obar-val { font-family: var(--mono); font-size: .74rem; color: #525a64; overflow-wrap: anywhere; min-width: 0; }
+    /* ---------- 08 · checklist ---------- */
+    .checklist { list-style: none; display: grid; gap: 10px; margin: 16px 0 0; padding: 0; }
+    .checklist li { display: flex; gap: 12px; align-items: flex-start; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; font-size: .9rem; color: #474e57; transition: border-color .2s ease, background .2s ease; }
+    .checklist li::before { content: ""; flex: 0 0 auto; width: 18px; height: 18px; margin-top: 3px; border: 1.5px solid #b9c2cd; border-radius: 6px; background: #fff; transition: background .2s ease, border-color .2s ease; }
+    .checklist li.on { background: #f4f7f5; border-color: #a9b9ae; }
+    .checklist li.on::before { content: "✓"; color: #fff; display: flex; align-items: center; justify-content: center; font-size: .72rem; background: #5f746a; border-color: #5f746a; }
+    .checklist li b { color: var(--accent-deep); }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers details[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; min-width: 0; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+    .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+    .calc-layout { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .duo-grid { grid-template-columns: 1fr; }
+      .fmt-kpis { grid-template-columns: 1fr; }
+      .obar-row { grid-template-columns: 92px minmax(0, 1fr); }
+      .obar-row .obar-val { grid-column: 2; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { text-decoration: none; cursor: pointer; transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 4px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-rulercol { display: grid; gap: 3px; min-width: 0; }
+    .hc-ruler { position: relative; height: 22px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+    .hc-ruler.r8 { background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .3) 0 1px, transparent 1px 12.5%); }
+    .hc-ruler.r256 { background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px .390625%); }
+    .hc-dot { position: absolute; top: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); background: #c9d8e8; box-shadow: 0 0 10px rgba(201, 216, 232, .55); animation: livePulse 2.8s ease-out infinite; }
+    .hc-ruler-tag { color: rgba(255, 255, 255, .45); font-size: .64rem; font-family: var(--mono); }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 4px 0 0; line-height: 1.5; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible, li:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .annotation, .ans-body code, .fmt-use, .duo-row, .checklist li { overflow-wrap: anywhere; }
+    @media (max-width: 600px) { .annotation-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body data-chapter="17">
-<header>
-<div class="wrap">
-<div class="crumb">
-<a href="index.html">课程目录</a>　/　<a href="index.html#part3">Part III</a>　/　第 17 章</div>
-<div class="eyebrow">PART III · 第 17 章</div>
-<h1>量化与低精度推理</h1>
-<div class="english">QUANTIZATION &amp; LOW PRECISION</div>
-<p class="lead">量化用较少比特存权重、激活或 KV Cache，减少显存和数据搬运；缩放、反量化与数值误差决定最终收益。</p>
-<div class="tags">
-<span>W4A16 / W8A8</span>
-<span>权重与 KV 分开看</span>
-<span>性能和精度一起评测</span>
-</div>
-</div>
-</header>
-<nav class="toc">
-<div class="wrap">
-<a href="#basics">量化表示</a>
-<a href="#benefits">性能收益</a>
-<a href="#quality">精度评测</a>
-<a href="#deploy">识别加载</a>
-<a href="#quiz">原文习题</a>
-</div>
-</nav>
-<main class="wrap">
-<section class="card">
-<h2>本章学习目标</h2>
-<p>理解量化表示和误差；区分权重、激活与 KV；解释存储、带宽和容量收益；按配置确认量化并评估精度。</p>
-<p class="muted">对应 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">Datawhale 上游原章材料 ↗</a>。正文按本地互动课件顺序组织，章末保留原章全部测试题及参考答案。</p>
-</section>
-<section class="card" id="basics">
-<h2>位宽、缩放与格式</h2>
-<p>一个数可以用不同精度编码。低位宽减少每个参数占用的字节，但可表示数值更少、间隔更粗。常见近似写作 <span class="formula inline">x ≈ q × s</span>：q 是量化值，s 是一个张量、通道或分组共享的缩放系数。缩放信息本身也需要存储，分组越细通常越能适应局部数值范围，也会带来更多 scale 元数据。</p>
-<figure>
-<img src="images/17-1-各格式的位分配.png" alt="不同权重、激活和 KV 表示的位宽对照" loading="lazy">
-<figcaption>模型名中的 INT4、FP8 或 FP4 描述精度格式，不足以单独说明全部张量都采用该格式。</figcaption>
-</figure>
-<figure>
-<img src="images/17-2-比特越少刻度越粗.png" alt="低位数表示使数值刻度变粗并引入舍入误差" loading="lazy">
-<figcaption>数值落到最近可表示刻度时产生量化误差。</figcaption>
-</figure>
-<div class="grid three">
-<article>
-<h3>W4A16</h3>
-<p>权重 4 bit，激活 16 bit。权重读取更少，通常要在片上反量化后计算。</p>
-</article>
-<article>
-<h3>W8A8-FP8</h3>
-<p>权重与激活均走 FP8 路径，可在支持的硬件上使用低精度矩阵单元。</p>
-</article>
-<article>
-<h3>KV Cache 精度</h3>
-<p>这是单独的设置，降低历史 K/V 的存储占用；它不等于权重也被量化。</p>
-</article>
-</div>
-</section>
-<section class="card" id="benefits">
-<h2>权重体积、Decode 与 KV 容量</h2>
-<p>理想情况下，8B 参数乘每参数 4 bit 约为 4 GB（十进制）。实际 checkpoint 还包含未量化张量、scale、分组元数据和文件结构，因此通常更大。Qwen3-8B 示例：BF16 约 16.38 GB、FP8 约 9.44 GB、AWQ INT4 约 6.10 GB、NVFP4 约 6.40 GB。</p>
-<figure>
-<img src="images/17-3-8B模型的真实体积.png" alt="Qwen3-8B 不同量化版本包括保留精度张量和量化附加信息后的文件大小" loading="lazy">
-<figcaption>文件大小高于只按参数数目和位宽计算的理想下限。</figcaption>
-</figure>
-<p>Qwen 官方在 H20 上测得 Qwen3-8B 的总 token 速度如下（SGLang 0.4.6.post1、batch 1、生成 2,048 token）：</p>
-<table>
-<thead>
-<tr>
-<th>输入长度</th>
-<th>BF16 token/s</th>
-<th>FP8 token/s</th>
-<th>AWQ INT4 token/s</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>81.73</td>
-<td>150.25（1.84×）</td>
-<td>144.11（1.76×）</td>
-</tr>
-<tr>
-<td>6,144</td>
-<td>296.25</td>
-<td>516.64（1.74×）</td>
-<td>477.89（1.61×）</td>
-</tr>
-<tr>
-<td>30,720</td>
-<td>832.67</td>
-<td>1,242.24（1.49×）</td>
-<td>1,075.91（1.29×）</td>
-</tr>
-<tr>
-<td>约 129,000</td>
-<td>1,173.32</td>
-<td>1,393.21（1.19×）</td>
-<td>1,198.06（1.02×）</td>
-</tr>
-</tbody>
-</table>
-<p>输入增长后加速比缩小，因为 Prefill 与长序列 Attention 占比上升。该表是特定硬件、版本和测试配置下的例子。</p>
-<p>小 batch Decode 每轮读取模型权重，权重字节减少可缓解显存带宽瓶颈。W4A16 读取较少，但反量化有开销；FP8 若能使用对应矩阵硬件，也可能加速矩阵计算。长输入 Prefill 常含更多计算，W4A16 只改变权重表示，矩阵运算未必加速明显。</p>
-<figure>
-<img src="images/17-4-W4A16与W8A8的计算路径.png" alt="W4A16 读低比特后反量化，W8A8-FP8 走低精度矩阵乘" loading="lazy">
-<figcaption>路径和硬件共同决定量化后的端到端速度。</figcaption>
-</figure>
-<p>省下的权重显存可留给 KV Cache，支持更大并发；单独量化 KV 又能降低每 token 的缓存字节。容量收益不自动等于吞吐增长，仍要有请求填满更大的 batch，而且其他阶段不能成为瓶颈。</p>
-<p>例如 Qwen3-32B 有 64 层、每层 8 个 KV head、head dimension 128。BF16 每个 token 的 K/V 约占 2 × 64 × 8 × 128 × 2 = 262,144 字节，即 256 KiB；输入 1,024、输出 512 token 的请求最多约占 384 MiB。实际可用 token 数还要扣除权重、运行时缓冲和其他显存。</p>
-<figure>
-<img src="images/17-5-同一张卡上的KVCache容量.png" alt="不同权重与 KV 精度下同一张卡可容纳的 KV token 量比较" loading="lazy">
-<figcaption>图中数字属于指定模型和硬件的教学估算，真实容量以启动日志和实测为准。</figcaption>
-</figure>
-<div class="demo" id="demo">
-<h3>量化体积估算</h3>
-<label>参数量（十亿） <input id="params" type="number" min="0.1" step="0.1" value="8">
-</label>
-<label>权重位宽 <select id="bits">
-<option value="16">16 bit</option>
-<option value="8">8 bit</option>
-<option value="4">4 bit</option>
-<option value="2">2 bit</option>
-</select>
-</label>
-<p id="demo-output" aria-live="polite">理想裸权重约 16.00 GB。未计入保留张量、scale、对齐和文件开销。</p>
-</div>
-</section>
-<section class="card" id="quality">
-<h2>误差来源与评测方法</h2>
-<p>如果一组权重中有少量离群值，按整组最大值定刻度会让其余数值挤在少数可表示点附近。分组量化、动态刻度或混合精度可以缓解特定误差，但会改变存储、计算和实现成本。</p>
-<figure>
-<img src="images/17-6-离群值把刻度撑粗.png" alt="离群值扩大共享量化刻度范围并降低普通值的分辨率" loading="lazy">
-<figcaption>局部缩放可以提高普通值的分辨率，但增加 scale 和实现开销。</figcaption>
-</figure>
-<p>不能只看一个容易的 benchmark。固定数据集版本、prompt、few-shot、采样参数和评测代码；对目标任务、长上下文和较难任务重复评测，记录均值和波动。报告应同时列性能与质量。GSM8K 只下降 0.3 个百分点不能单独证明“没有影响”，还要核对随机波动、样本量及目标业务任务。</p>
-</section>
-<section class="card" id="deploy">
-<h2>识别标签与加载模型</h2>
-<p>名字是线索，配置文件才是依据。检查模型的 config.json 中 quantization_config 或 hf_quant_config.json，关注位宽、group size、zero point、动态/静态 scale、按张量/通道/token 分组和 KV 算法。</p>
-<table>
-<thead>
-<tr>
-<th>示例</th>
-<th>名字线索</th>
-<th>配置中核对</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Qwen3-8B-AWQ</td>
-<td>AWQ INT4 权重，常见 W4A16</td>
-<td>bits=4、group_size=128、zero_point</td>
-</tr>
-<tr>
-<td>Qwen3-8B-FP8</td>
-<td>FP8 权重</td>
-<td>E4M3、block size、activation_scheme</td>
-</tr>
-<tr>
-<td>Qwen3-8B-NVFP4</td>
-<td>NVFP4 权重/激活路径</td>
-<td>group_size 与 KV 算法是否另设</td>
-</tr>
-<tr>
-<td>gpt-oss-120b</td>
-<td>文件名没有量化后缀</td>
-<td>MXFP4 可能只用于专家权重，其他模块保留更高精度</td>
-</tr>
-</tbody>
-</table>
-<p>部署前先确认 SGLang 版本、GPU、模型量化格式和 kernel 支持。预量化 checkpoint 通常直接指定模型路径并按配置加载；在线转 FP8 和单独设置 KV dtype 是不同操作，需按当前版本文档核实参数，不要把权重和 KV 的配置混为一谈。</p>
-</section>
-<section class="card" id="concepts">
-<h2>概念层级树</h2>
-<p>先确认概念之间的包含关系，再做题。</p>
-<div class="tree">
-<strong>低位表示 → 减少字节；权重 / 激活 / KV → 可分别量化；scale 与分组 → 控制误差；目标硬件与负载 → 决定性能；任务评测 → 检查质量。</strong>
-</div>
-</section>
-<section class="card" id="quiz">
-<h2>原文测试题参考答案</h2>
-<p>每道题对应上游本章测试题。先自己作答，再展开核对。</p>
-<div class="questions">
-<details>
-<summary>1. W4A16、W8A8-FP8 和 FP8 KV Cache 分别能省什么、加速什么？</summary>
-<p>W4A16 压缩权重，主要减少权重存储和 Decode 权重读取；W8A8-FP8 同时量化权重与激活，在兼容硬件上可降低带宽并加速矩阵乘；FP8 KV Cache 压缩历史 K/V，降低长上下文缓存占用与读写量，不改变权重格式。</p>
-</details>
-<details>
-<summary>2. 为什么 8B 模型 INT4 下载大小仍可有 6.1 GB，而不是 4 GB？</summary>
-<p>4 GB 是参数全部量化后的理想十进制裸权重估算。Embedding、lm_head 等可能保留高精度，另有 scale、分组元数据、对齐及文件开销。</p>
-</details>
-<details>
-<summary>3. 为什么 W4A16 对单请求 Decode 加速明显，对长输入 Prefill 帮助较小？</summary>
-<p>小 batch Decode 容易受权重搬运限制，4 bit 可减少读取字节。W4A16 的权重需反量化到较高精度，长 Prefill 更受矩阵计算限制，而权重位宽没有让其矩阵乘整体变成低精度。</p>
-</details>
-<details>
-<summary>4. 为什么对话越长，KV Cache 量化越有用？</summary>
-<p>每个 token 的 K/V 都要保留并在后续计算中读取，序列增长会提高 KV 占用与带宽成本。降低 KV 位宽可增加可容纳 token 数并减少读取量，但需检查长上下文精度。</p>
-</details>
-<details>
-<summary>5. GSM8K 只下降 0.3 个百分点，就能说量化没影响吗？还要检查什么？</summary>
-<p>不能仅凭单项分数下结论。要检查统计波动和样本量，覆盖较难任务、实际业务、长上下文和生成长度，固定评测配置并报告质量与性能。</p>
-</details>
-<details>
-<summary>6. 怎样判断 Qwen3-32B-AWQ、RedHat Llama 3.3 70B FP8 dynamic、DeepSeek R1 NVFP4、gpt-oss-20b 的量化？</summary>
-<p>Qwen3-32B-AWQ 是 AWQ INT4 权重（常见 W4A16）；RedHat FP8 dynamic 表示 FP8 权重及动态激活量化路径；DeepSeek R1 NVFP4 使用 NVIDIA NVFP4 低精度格式，KV 设置仍需单独查配置；gpt-oss-20b 使用 MXFP4，但要查看配置确认哪些模块量化。逐项检查 quantization_config 或 hf_quant_config.json 中位宽、格式、scale/分组与模块覆盖，不能仅凭名字断定所有张量格式。</p>
-</details>
-</div>
-</section>
-<section class="card sources">
-<h2>继续阅读</h2>
-<ul>
-<li>
-<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">Datawhale Part III 第 2 章原文</a>
-</li>
-<li>
-<a href="https://docs.sglang.io/docs/advanced_features/quantization" target="_blank" rel="noreferrer">SGLang 量化文档</a>
-</li>
-<li>
-<a href="https://qwen.readthedocs.io/en/latest/getting_started/speed_benchmark.html" target="_blank" rel="noreferrer">Qwen3 Speed Benchmark</a>
-</li>
-<li>
-<a href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noreferrer">SGLang KV Cache 量化文档</a>
-</li>
-<li>
-<a href="../ROADMAP.md">学习进度与待办</a>
-</li>
-</ul>
-</section>
-<nav class="page-nav">
-<a href="chapter-16-attention-backends.html">
-<small>上一章</small>注意力后端</a>
-<a href="chapter-18-hierarchical-cache.html">
-<small>下一步</small>分层缓存</a>
-</nav>
-</main>
-<footer>
-<div class="wrap">第 17 章 · Part III 深入真实 SGLang · <a href="index.html">返回课程目录</a>
-</div>
-</footer>
-<script>
-const ch=document.body.dataset.chapter;
-const out=document.querySelector('#demo-output');
-if(ch==='16') document.querySelector('#match')?.addEventListener('click',()=>{const s=document.querySelector('#stage').value,a=document.querySelector('#arch').value;out.textContent=a==='mla'?'先核对 MLA 专用支持，如 FlashMLA；不要假定通用 MHA kernel 可直接兼容。再按 Prefill/Decode 和 GPU 条件查支持表。':s==='decode'?'关注 KV 布局、上下文长度和分页请求。FlashInfer 的服务形状与 SplitKV 可作为候选方向；仍须按设备/版本验证。':'关注输入长度、Prefill 计算形状和硬件。可将支持该模型布局的 Triton/FlashAttention 类实现纳入对照；先查兼容矩阵，再实测。'});
-if(ch==='17'){const update=()=>{const p=Number(document.querySelector('#params').value)||0,b=Number(document.querySelector('#bits').value)||16;out.textContent=`理想裸权重约 ${(p*1e9*b/8/1e9).toFixed(2)} GB。未计入保留张量、scale、对齐和文件开销。`;};document.querySelectorAll('#params,#bits').forEach(x=>x.addEventListener('input',update));update();}
-if(ch==='18') document.querySelector('#level')?.addEventListener('change',e=>{out.textContent={l1:'直接从 GPU 复用前缀，新增部分继续计算。',l2:'先把命中的 Host KV 恢复到 GPU，再处理未命中部分。',l3:'从可选存储读到 Host，再恢复到 GPU；是否比重算快要看总恢复时间。',miss:'没有可用连续前缀，重新计算缺失部分并建立 KV。'}[e.target.value]});
-if(ch==='19') document.querySelector('#bottleneck')?.addEventListener('change',e=>{out.textContent={matrix:'TP 可切分层内矩阵；先核算节省的计算是否覆盖层内通信。',kv:'DP Attention 可按请求分配 KV，先确认原方案确有可消除的重复缓存。',experts:'EP 可分散专家权重；一起检查 dispatch/combine 通信与专家热点。',layers:'PP 可把连续模型层放进不同 stage；评估气泡、阶段均衡和跨段传输。'}[e.target.value]});
-if(ch==='20'){const update=()=>{const s=Math.max(0,Number(document.querySelector('#size').value)||0),b=Number(document.querySelector('#bandwidth').value)||0;out.textContent=b>0?`约 ${(s/b*1000).toFixed(0)} ms，尚未计入协议和排队开销。`:'带宽需大于 0 才能估算。'};document.querySelectorAll('#size,#bandwidth').forEach(x=>x.addEventListener('input',update));update();}
-</script>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part III · 第 17 章互动精讲</div>
+        <h1>量化与低精度推理，<br><span>换一把更粗的尺</span></h1>
+        <p class="lead">
+          第 16 章讲 Attention 后端怎么组织搬运和计算；这一章动的是数字本身：把权重从 16 位压到 8 位甚至 4 位，模型少占显存、Decode（逐 token 生成阶段）每一步少搬数据，
+          省下的地方还能留给 KV Cache。但刻度变粗，舍入误差、离群值、任务掉点这些代价也一起进场。
+          本章把“尺子有多粗”“体积能省多少”“带宽账怎么算”“离群值怎么搬走”逐个做成可以动手推的交互。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#basics">数轴舍入演示</a>
+          <a class="hero-tag" href="#formats">格式家族卡</a>
+          <a class="hero-tag" href="#benefits">体积计算器</a>
+          <a class="hero-tag" href="#speedup">带宽账</a>
+          <a class="hero-tag" href="#kvsave">权重 vs KV</a>
+          <a class="hero-tag" href="#outliers">离群值故事</a>
+          <a class="hero-tag" href="#quality">评测清单</a>
+          <a class="hero-tag" href="#deploy">读懂标签</a>
+          <a class="hero-tag" href="#quiz">自测与原题</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">数轴 [0,1] · 8 级 vs 256 级刻度</span>
+          </span>
+          <span class="hc-live"><i></i>舍入中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">原值</span>
+            <div class="hc-rulercol">
+              <div class="hc-ruler"><span class="hc-dot" style="left: 73%;"></span></div>
+              <span class="hc-ruler-tag">x = 0.73（构造的演示数）</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">8 级</span>
+            <div class="hc-rulercol">
+              <div class="hc-ruler r8"><span class="hc-dot" style="left: 75%;"></span></div>
+              <span class="hc-ruler-tag">落在 6/8 = 0.75，误差 +0.02</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">256 级</span>
+            <div class="hc-rulercol">
+              <div class="hc-ruler r256"><span class="hc-dot" style="left: 73.05%;"></span></div>
+              <span class="hc-ruler-tag">落在 187/256 ≈ 0.7305，误差 +0.0005</span>
+            </div>
+          </div>
+          <p class="hc-lane-note">
+            位宽越多，刻度越密，舍入误差越小——也越大个儿。量化就是在这两头之间挑一把尺。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>8 级</strong> ≈ 3 bit</span>
+          <span><strong>256 级</strong> = 8 bit</span>
+        </div>
+        <p class="hc-takeaway">
+          0.73 是本页为演示构造的示意数字，与 §02 的数轴交互同源；体积计算器、带宽账、离群值卡片各自另有独立的示意设定，互不通用。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">表示</span>
+      <a href="#bridge"><span class="num">01</span>这章解决什么</a>
+      <a href="#basics"><span class="num">02</span>数轴与 scale</a>
+      <a href="#formats"><span class="num">03</span>格式家族与 W/A</a>
+      <span class="toc-group">收益</span>
+      <a href="#benefits"><span class="num">04</span>体积计算器</a>
+      <a href="#speedup"><span class="num">05</span>带宽账</a>
+      <a href="#kvsave"><span class="num">06</span>权重 vs KV</a>
+      <span class="toc-group">代价</span>
+      <a href="#outliers"><span class="num">07</span>离群值故事</a>
+      <a href="#quality"><span class="num">08</span>怎么发现掉点</a>
+      <span class="toc-group">部署</span>
+      <a href="#deploy"><span class="num">09</span>标签与加载</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">10</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part III
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">第 2 章原文（量化与低精度推理）</a>
+      改编，概念、表格、图 1–6、测试题全部保留，出处随文标注。三条约定：
+      ① <strong>数字属性</strong>——标“原文”的是课程给定值（含 Qwen 官方与 SGLang 文档的实测表）；标“复算”的是本页按原文假设重算、并经 python3 核对的数；标“示意”的是本页为演示构造的数据，各处示意相互独立、互不通用。
+      ② <strong>容量口径</strong>——GB 一律按十进制（1 GB = 10⁹ 字节，与 Hugging Face 仓库页面一致）；KiB / MiB 按二进制；8B 模型指 8.19B 参数（原文口径）。
+      ③ <strong>实测口径</strong>——速度表来自 Qwen 官方 Speed Benchmark：单张 NVIDIA H20（96 GB）、SGLang 0.4.6.post1、batch size 1、每次生成 2,048 个 token；换硬件、版本或负载，结论需要重新测。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 16 章：后端解决了“怎么算”，量化解决“数字存多细”——存储、速度、精度三角。
+      <br><strong>02</strong> 量化是什么：数轴换刻度交互（8 级 vs 256 级）、π 的四种记法、<span class="math">x ≈ q × s</span>（图 17-2）。
+      <br><strong>03</strong> 格式家族：FP8 两种、INT8/INT4、FP4 位分配对照（图 17-1）；W/A 记号与常见方案表。
+      <br><strong>04</strong> 体积账：显存减半计算器（滑杆 + 80 GB 卡判定）；Qwen3-8B 四个版本为什么比理想估算大（图 17-3）。
+      <br><strong>05</strong> 提速账：Decode 每步读权重、耗时 ≳ 字节 ÷ 带宽；H20 实测表与加速比衰减（图 17-4）。
+      <br><strong>06</strong> 省下的地方给谁：权重量化与 KV Cache 量化是两台独立开关（点选对照）；同一张卡的 KV 容量账（图 17-5）。
+      <br><strong>07</strong> 代价之一：离群值把共享刻度撑粗（图 17-6 交互化），分组/按通道与 SmoothQuant 的“搬家”思路。
+      <br><strong>08</strong> 代价之二：怎么发现掉点——困惑度、任务评测表、分数波动与精度-速度 checklist。
+      <br><strong>09</strong> 部署：读懂量化标签与 <code>quantization_config</code>，SGLang 加载命令（原文全部示例）。
+      <br><strong>10</strong> 概念树 + 6 道自测 + 原文测试题六道全录（含参考答案）+ 术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapter 16</div>
+        <h2>服务跑起来之后：数字存多细，也是一笔性能账</h2>
+        <p class="lead-copy">
+          第 16 章 <a class="inline-link" href="chapter-16-attention-backends.html">注意力后端</a>解决了“同一批 token 怎么高效地算”；但后端再快，也绕不开一件事——
+          每一步都要<strong>把权重和 KV Cache 从显存搬进计算单元</strong>（第 3 章已算过账：单条 Decode 是 GEMV，卡的是 HBM 带宽，不是算力）。
+          量化的入手点就在搬运的“货物体积”上：<strong>量化（quantization）</strong>——把权重、激活、KV Cache 里的数字换用更少的比特来保存，
+          以 <a class="inline-link" href="chapter-3-gpu-intro.html#inference">Part I 第 3 章 70B = 140 GB</a> 那笔旧账为例，同样的模型换成 8 位大约 70 GB、4 位大约 35 GB——装不装得下、搬多快，全变了。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>量化是“换一把更粗的尺去量数字”——尺越粗，数字占的地方越小、搬得越快，但读出来的数误差越大；
+        本章的三件事就是：把尺讲清楚（02–03）、把收益算清楚（04–06）、把代价查清楚（07–08）。
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么量化对推理引擎格外重要？</h3>
+          <p>
+            三个方向同时受益：① <strong>装得下</strong>——大模型从“多卡才能伺候”变成“单卡能跑”；② <strong>搬得快</strong>——Decode 每步读的权重字节更少，缓解带宽瓶颈；
+            ③ <strong>塞得多</strong>——权重省出的显存可以划给 KV Cache，容纳更长上下文、更多并发请求。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>天下没有免费的位数</h3>
+          <p>
+            代价同样具体：舍入误差与离群值让模型“变笨”的方式难以预测；低位宽能不能提速还取决于硬件是否有对应的计算路径。
+            原文的判断是——<strong>位数越低，不一定跑得越快</strong>；一个方案合不合适用，要看哪些部分做了量化、硬件是否支持，再用实际任务测速度和效果。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li>说明量化如何减少存储开销，以及为什么会引入误差。</li>
+        <li>从 Decode 搬运量和 KV Cache 容量两方面解释量化的性能收益。</li>
+        <li>说明精度损失从哪里来，并用评测 benchmark 发现精度回归。</li>
+        <li>区分 W4A16、W8A8、FP8、NVFP4 等常见方案，读懂模型下载页上的量化标签。</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>表示</strong>刻度、scale 与格式家族（02–03）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>体积</strong>计算器 + 真实 checkpoint（04）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>速度</strong>带宽账与实测衰减（05）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>容量</strong>权重 vs KV 两台开关（06）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>代价</strong>离群值与掉点评测（07–08）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>部署</strong>标签、配置与加载（09）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>量化改变的是“数字怎么存”，模型结构原封不动；权重、激活、KV Cache 三者可以分别选精度——这正是后面所有方案名（W4A16、FP8、KV dtype）的由来。</div>
+    </section>
+    <!-- ==================== 02 · number line ==================== -->
+    <section class="lesson" id="basics">
+      <div class="section-head">
+        <div class="section-index">02 · Quantization = coarser ticks</div>
+        <h2>量化是用更少的比特表示数字：数轴、刻度与误差</h2>
+        <p class="lead-copy">
+          <strong>权重</strong>是模型的参数，<strong>激活（activation）</strong>是各层计算时输入、输出的中间结果，它们和 KV Cache 一样都要以某种数值格式保存。
+          以常见的 BF16 为例，每个数占 16 位、即 2 字节。<strong>量化（quantization）</strong>把这些数转成 8 位、4 位等低精度表示，以减少存储开销，并在合适的硬件上加速计算。
+          这有点像把 3.14159 记成 3.14：表示变短了，也丢了一点精度。每种格式都有一组<strong>可以表示的值（刻度）</strong>，存入一个数时通常要把它舍入到最近的可表示值。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>位宽决定数轴上有多少根刻度线——刻度越稀，原值和落点之间的距离（量化误差）越大；量化的全部工程问题，几乎都出在“怎么让有限的刻度用在刀刃上”。
+      </div>
+      <h3 class="section-subhead">先看 π 在四种格式里被记成什么（原文 §2.1 表）</h3>
+      <div class="table-wrap">
+        <table aria-label="π 在不同格式下的表示（原文表）">
+          <thead><tr><th>格式</th><th>每个数占用</th><th>最多能表示的值</th><th>π 被记成</th><th>误差</th></tr></thead>
+          <tbody>
+            <tr><td><a class="inline-link" href="chapter-3-gpu-intro.html#units">FP32</a></td><td>32 位（4 字节）</td><td>约 43 亿个</td><td>3.1415927</td><td>小于 0.0000001</td></tr>
+            <tr><td>FP16</td><td>16 位（2 字节）</td><td>65,536 个</td><td>3.140625</td><td>约 0.001</td></tr>
+            <tr><td>FP8（E4M3）</td><td>8 位（1 字节）</td><td>256 个</td><td>3.25</td><td>约 0.11</td></tr>
+            <tr><td>FP4（E2M1）</td><td>4 位（半字节）</td><td>16 个</td><td>3</td><td>约 0.14</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body-copy">
+        “最多能表示的值”按位模式总数算：8 位就是 2⁸ = 256 种组合。<span class="math">π → 3.25</span> 不是记错了，而是 3.14 附近<strong>根本没有更近的刻度</strong>——这就是刻度密度（位宽）换来的代价。
+      </p>
+      <h3 class="section-subhead" id="numline">交互 ①：把 [0,1] 交给两把尺</h3>
+      <p class="body-copy">
+        把单位区间切成均匀刻度：<strong>8 级</strong>（3 比特：2³ = 8 个间隔）与 <strong>256 级</strong>（8 比特：2⁸ = 256 个间隔）。
+        拖动滑杆输入原值，看它在哪把尺上落在哪根刻度、误差多大（刻度值 = <span class="math">q × s</span>，8 级尺的 <span class="math">s = 1/8 = 0.125</span>；原值与误差为演示构造，示意）：
+      </p>
+      <div class="demo-card" id="nlDemo">
+        <div class="controls">
+          <div class="slider-row" style="flex:1 1 260px">
+            <label><span>原值 x（0 ~ 1）</span><output id="nlValOut">0.730</output></label>
+            <input type="range" id="nlVal" min="0" max="1" step="0.001" value="0.73" aria-label="量化原值滑杆">
+          </div>
+          <button class="chip" type="button" id="nlReset">回到 0.73</button>
+        </div>
+        <div class="nl-track t8" aria-hidden="true"><span class="nl-mark" id="nlMark8"></span><span class="nl-dot" id="nlDot8"></span></div>
+        <div class="nl-track t256" aria-hidden="true"><span class="nl-mark" id="nlMark256"></span><span class="nl-dot" id="nlDot256"></span></div>
+        <div class="nl-out" aria-live="polite">
+          <span class="nl-chip">8 级尺：落在第 <b id="nlQ8">6</b> 格 → <b id="nlD8">0.750</b></span>
+          <span class="nl-chip bad">误差 <b id="nlE8">+0.0200</b></span>
+          <span class="nl-chip">256 级尺：落在第 <b id="nlQ256">187</b> 格 → <b id="nlD256">0.7305</b></span>
+          <span class="nl-chip good">误差 <b id="nlE256">+0.0005</b></span>
+        </div>
+        <p class="hint" style="margin-top:10px">同一条数轴，两把尺：黑线是你的原值，圆点是量化落点。位宽 ×2 不止让刻度 ×2 的错觉成立——8 比特比 3 比特密了 32 倍。</p>
+      </div>
+      <h3 class="section-subhead">整数刻度太“傻”，所以要有 scale</h3>
+      <p class="body-copy">
+        浮点格式（FP32/FP16/BF16、后面的 FP8/FP4）自带指数与尾数：<strong>指数位决定范围，尾数位影响精度</strong>，刻度靠近 0 时密、离 0 越远越稀。
+        整数格式（INT8、INT4）刻度是均匀的，而且本身表示不了 0.3 这样的小数——量化时要配一个<strong>缩放系数（scale，记作 <span class="math">s</span>）</strong>。
+        不带零点偏移时（原文 §2.2 口径）：
+      </p>
+      <div class="formula-card">
+        <div class="formula-label">原文 §2.2 · 量化与反量化的近似关系</div>
+        <div class="formula">x ≈ q × s　　（反量化 <span class="f-mut">dequantization</span>：把 q × s 还原成近似的 x）</div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>x</b>原来的高精度数值，比如一个 BF16 权重。</div>
+          <div class="annotation"><b>q</b>量化后真正存下来的整数（INT4/INT8 刻度上的格子号）。</div>
+          <div class="annotation"><b>s</b>scale：一格代表多少。原文例：s = 0.5 时，INT4 的 −8…7 对应 −4.0…3.5，相邻刻度差 0.5。</div>
+          <div class="annotation"><b>谁来共享</b>scale 用较高精度保存，由一组数（一个张量 / 一个通道 / 一组）共享。共享得越粗越省地方、越容易吃亏；FP8/FP4 范围有限，同样常配 scale。</div>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/17-2-%E6%AF%94%E7%89%B9%E8%B6%8A%E5%B0%91%E5%88%BB%E5%BA%A6%E8%B6%8A%E7%B2%97.png" alt="区间 2 到 4 上，FP16 有 1024 个刻度、FP8 E4M3 有 8 个、INT4 在 scale 为 0.5 时有 4 个；π 分别被记为 3.1406、3.25 和 3.0" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/2-2-比特越少刻度越粗.png</code> 有原图。要点：区间 [2,4) 上 FP16 有 1024 格、FP8 E4M3 有 8 格、INT4（s=0.5）只有 4 格。</div>
+        <figcaption>图 17-2 · 位越少刻度越粗，π 的落点越偏。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">原文 §2.2 图 2</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>量化 = 把数舍入到更稀的刻度上；整数刻度要配 scale 才能表示小数，而 scale 由一组数共享——“一组有多大”这个决定，从本节一路管到第 07 节。</div>
+    </section>
+    <!-- ==================== 03 · formats ==================== -->
+    <section class="lesson" id="formats">
+      <div class="section-head">
+        <div class="section-index">03 · Format family &amp; W/A notation</div>
+        <h2>格式家族与 W/A 记号：从 BF16 到 FP8、INT4</h2>
+        <p class="lead-copy">
+          Part I 第 3 章已经认识过 <a class="inline-link" href="chapter-3-gpu-intro.html#units">FP32（1+8+23）/ FP16（1+5+10）/ BF16（1+8+7）/ TF32（8 位指数 + 10 位尾数的 Tensor Core 内部格式）</a>。
+          这一章新加入的成员是 8 位和 4 位家族。所有浮点格式都是“<strong>符号位 + 指数位 + 尾数位</strong>”三段分配——指数位定范围，尾数位定精度；
+          整数格式则把全部位宽押在均匀刻度上。点名一下本节的新面孔：
+          <strong>FP8</strong> 有两种切法——<strong>E4M3</strong>（Exponent 4, Mantissa 3：1 符号 + 4 指数 + 3 尾数，最大 448）与
+          <strong>E5M2</strong>（1 + 5 + 2，最大 57,344，范围换精度）；<strong>INT8 / INT4</strong> 是 8 位 / 4 位整数格式，靠 scale（和可选的零点）表示小数；
+          <strong>FP4（E2M1）</strong>（1 + 2 + 1）只有 16 个可表示值。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>同样 8 位，E4M3 与 E5M2 是“精度 vs 范围”的不同押注；同样 4 位，INT4 与 FP4 是“均匀刻度 vs 浮点刻度”的不同押注——
+        没有全能格式，只有合不合负载。
+      </div>
+      <h3 class="section-subhead">交互 ②：格式家族卡（点开每个成员）</h3>
+      <p class="body-copy">复用第 3 章精度家族卡的思路，把位分配、表示范围和典型用途做成对照。点击卡片看详情（位分配与极值为各格式规范定义；[2,4) 刻度按“指数=1 区间、尾数 m 位 → 步长 2<sup>1−m</sup>”复算，示意位置）：</p>
+      <div class="demo-card" id="fmtDemo">
+        <div class="fmt-grid" id="fmtGrid">
+          <button class="fmt-card" type="button" data-fmt="fp16"><h3>FP16</h3><span class="fmt-sub">1+5+10 · 2 字节</span></button>
+          <button class="fmt-card" type="button" data-fmt="bf16"><h3>BF16</h3><span class="fmt-sub">1+8+7 · 2 字节</span></button>
+          <button class="fmt-card active" type="button" data-fmt="e4m3"><h3>FP8 E4M3</h3><span class="fmt-sub">1+4+3 · 1 字节</span></button>
+          <button class="fmt-card" type="button" data-fmt="e5m2"><h3>FP8 E5M2</h3><span class="fmt-sub">1+5+2 · 1 字节</span></button>
+          <button class="fmt-card" type="button" data-fmt="int8"><h3>INT8</h3><span class="fmt-sub">整数 · 1 字节</span></button>
+          <button class="fmt-card" type="button" data-fmt="int4"><h3>INT4</h3><span class="fmt-sub">整数 · 半字节</span></button>
+          <button class="fmt-card" type="button" data-fmt="e2m1"><h3>FP4 E2M1</h3><span class="fmt-sub">1+2+1 · 半字节</span></button>
+          <button class="fmt-card" type="button" data-fmt="mxnv"><h3>NVFP4 / MXFP4</h3><span class="fmt-sub">FP4 + 块 scale</span></button>
+        </div>
+        <div class="fmt-detail">
+          <h3 id="fmtTitle" style="font-family:var(--serif); font-size:1.15rem; margin-bottom:4px">FP8 E4M3</h3>
+          <div class="bitbar" id="fmtBar" aria-hidden="true"></div>
+          <div class="fmt-legend"><span><i class="bit-s"></i>符号 sign</span><span><i class="bit-e"></i>指数 exponent（定范围）</span><span><i class="bit-m"></i>尾数 mantissa（定精度）</span><span><i class="bit-i"></i>整数位</span></div>
+          <div class="fmt-kpis" id="fmtKpis"></div>
+          <p class="fmt-use" id="fmtUse"></p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/17-1-%E5%90%84%E6%A0%BC%E5%BC%8F%E7%9A%84%E4%BD%8D%E5%88%86%E9%85%8D.png" alt="7 种格式的位分配：FP16 为 1 符号 + 5 指数 + 10 尾数，最大约 65,504；BF16 为 1 + 8 + 7，范围与 FP32 相同；FP8 E4M3 为 1 + 4 + 3，最大 448；FP8 E5M2 为 1 + 5 + 2，最大 57,344；INT8 为 8 位整数，−128 到 127；INT4 为 4 位整数，−8 到 7；FP4 E2M1 为 1 + 2 + 1，只能表示 0、0.5、1、1.5、2、3、4、6 及其相反数" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/2-1-各格式的位分配.png</code> 有原图。要点：条的长度就是位数——同样一格位宽，切给指数还是尾数，决定了这把尺长什么样。</div>
+        <figcaption>图 17-1 · 常见格式的位分配与表示范围（图中条长为位数）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">原文 §2.2 图 1</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">W / A 记号：一个方案名在读什么</h3>
+      <p class="body-copy">
+        量化保留模型结构，只改变数值表示。权重、激活和 KV Cache 可以分别选精度，组合起来就是<strong>混合精度</strong>方案。
+        方案名用 <strong>W（weight，权重）/ A（activation，激活）记号</strong>：字母后的数字是位数——W4A16 = 权重 4 位、激活 16 位；W8A8 = 两者都 8 位。
+        注意 KV Cache 的精度<strong>不在 W/A 记号里</strong>，要单独指定（原文 §2.1 表全录）：
+      </p>
+      <div class="table-wrap">
+        <table aria-label="常见量化方案（原文 §2.1 表）">
+          <thead><tr><th>方案</th><th>权重 / 激活</th><th>常见标签</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td>W4A16</td><td>INT4 / BF16</td><td><code>-AWQ</code>、<code>-GPTQ-Int4</code></td><td>只量化权重，计算前<strong>反量化（dequantization）</strong>回 BF16；省显存和权重读取，精度最稳</td></tr>
+            <tr><td>W8A8-FP8</td><td>FP8 / FP8</td><td><code>-FP8</code>、<code>-FP8-dynamic</code></td><td>权重和激活都量化，直接用 FP8 Tensor Core 做矩阵乘（Ada / Hopper / Blackwell）</td></tr>
+            <tr><td>W8A8-INT8</td><td>INT8 / INT8</td><td><code>-W8A8</code></td><td>同上，改用 INT8 Tensor Core，适合不支持 FP8 的 GPU</td></tr>
+            <tr><td>NVFP4</td><td>FP4 / FP4</td><td><code>-NVFP4</code></td><td>W4A4，Blackwell 原生支持；更早的 GPU 上 SGLang 退回 W4A16 计算</td></tr>
+            <tr><td>MXFP4</td><td>FP4 / 视实现而定</td><td><code>mxfp4</code></td><td>另一种 4 位浮点格式，gpt-oss 的 MoE 专家权重使用它</td></tr>
+            <tr><td>FP8 KV Cache</td><td>—</td><td><code>--kv-cache-dtype fp8_e4m3</code></td><td>KV Cache 的精度不在 W/A 记号里，要单独指定</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">读表提醒</span>
+        <p>
+          模型名里的 INT4、FP8、FP4 描述的是<strong>精度格式</strong>，不足以单独说明“全部张量都用这个格式”——哪些模块量化、scale 怎么分配，要到第 09 节的配置文件里核对。
+          标签里的方法名（AWQ、GPTQ）是怎么“挑刻度、定 scale”的离线算法，第 07 节展开。
+        </p>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>8 位家族两种浮点切法（E4M3 保精度 / E5M2 保范围）加一种整数（INT8），4 位家族整数（INT4）与浮点（E2M1）各走各路；W/A 记号只说权重和激活，KV 精度另有开关。</div>
+    </section>
+    <!-- ==================== 04 · size calculator ==================== -->
+    <section class="lesson" id="benefits">
+      <div class="section-head">
+        <div class="section-index">04 · How small can it get</div>
+        <h2>体积账：权重量化能省多少显存</h2>
+        <p class="lead-copy">
+          存储开销可以直接按参数量和位数估算。原文 §2.3 的 8B 模型算例（8 位 × 1 字节、4 位 × 半字节）：<strong>FP16/BF16 约 16 GB、FP8 约 8 GB、INT4 约 4 GB</strong>——位宽减半，体积减半。
+          下面这台计算器把这笔账推广到任意参数量，并回答一个部署时最先撞上的问题：<strong>一张 80 GB 的卡（A100/H100 的常见规格，本计算器的假设值）装不装得下？</strong>
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>“70B 装不下、70B-FP8 勉强、70B-INT4 宽敞”这类判断都是这一行乘法：参数量 × 每参数字节数；但真实 checkpoint 永远比这行乘法大——省下的差额都有去处。
+      </div>
+      <h3 class="section-subhead" id="sizecalc">交互 ③：显存减半计算器</h3>
+      <p class="body-copy">拖动滑杆（或点预设）。按十进制 GB（1 GB = 10⁹ 字节）计<strong>理想裸权重</strong>，不含 KV Cache、激活、框架开销与量化元数据——公式与数字经 python3 复算（口径见页首约定②）：</p>
+      <div class="memcalc" id="szCalc">
+        <div class="demo-bar">
+          <strong>参数量 → 权重字节数 → 80 GB 单卡判定</strong>
+          <span class="hint">FP16/BF16 = 2 字节/参数 · FP8/INT8 = 1 字节 · INT4 = 0.5 字节</span>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row">
+              <label><span>参数量（十亿，B）</span><output id="szOut">8.19</output></label>
+              <input type="range" id="szParams" min="0.5" max="300" step="0.01" value="8.19" aria-label="参数量滑杆">
+            </div>
+            <div class="chip-row">
+              <button class="chip active" type="button" data-preset="8.19">Qwen3-8B（8.19B）</button>
+              <button class="chip" type="button" data-preset="70">70B（ch3 旧账）</button>
+              <button class="chip" type="button" data-preset="235">235B（Qwen3-A22B 量级）</button>
+              <button class="chip" type="button" data-preset="300">滑到上限 300B+</button>
+            </div>
+            <div class="calc-line" id="szFormula">params × bytes/param ÷ 10⁹</div>
+          </div>
+          <div class="calc-out">
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">FP16 / BF16</div><div class="k-value" id="sz16">—</div><div class="k-sub" id="sz16v">—</div></div>
+              <div class="kpi"><div class="k-label">FP8 / INT8</div><div class="k-value" id="sz8">—</div><div class="k-sub" id="sz8v">—</div></div>
+              <div class="kpi"><div class="k-label">INT4 / FP4</div><div class="k-value" id="sz4">—</div><div class="k-sub" id="sz4v">—</div></div>
+            </div>
+            <div class="verdict" id="szVerdict">—</div>
+            <p class="hint" id="szEcho"></p>
+          </div>
+        </div>
+      </div>
+      <h3 class="section-subhead">对照第 3 章的旧账</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>70B = 140 GB，然后呢？</h3>
+          <p>
+            <a class="inline-link" href="chapter-3-gpu-intro.html#inference">Part I 第 3 章</a>算过：70B 模型 FP16 权重约 <strong>140 GB（每个参数 2 字节）</strong>，一张 80 GB 卡装不下。
+            套进计算器：FP8 约 <strong>70 GB</strong>——单卡装得下权重了，但只剩约 10 GB 给 KV Cache 和运行时，相当局促；INT4 理想约 <strong>35 GB</strong>——腾出的空间能正经养一批并发请求。
+            参数量滑到 235B、671B（DeepSeek-V3 / R1 量级）就能看到：再低的位宽也救不了单卡，横向切分是另一章的事（第 19 章）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么“理想 4 GB”下载回来是 6.1 GB？</h3>
+          <p>
+            见下表。两个去处：<strong>embedding 和输出层 lm_head 保留 16 位</strong>（Qwen3-8B 约 12.4 亿参数、约 2.49 GB，原文数字）；
+            <strong>scale 等量化元数据</strong>要占地方（AWQ 每 128 个权重一组 scale+zero point，约 0.14 GB；NVFP4 每 16 个权重一个 FP8 scale，约 0.43 GB）。
+            分组越小、元数据越贵——这是第 07 节“刻度怎么分”的伏笔。
+          </p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Qwen3-8B 四个版本的体积（原文 §2.3 表）">
+          <thead><tr><th>版本</th><th>Hugging Face 仓库</th><th>按位宽估算</th><th>实际大小</th></tr></thead>
+          <tbody>
+            <tr><td>BF16</td><td><a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B" target="_blank" rel="noreferrer">Qwen/Qwen3-8B</a></td><td>16.4 GB <span class="small-tag">复算 8.19×2</span></td><td>16.38 GB</td></tr>
+            <tr><td>FP8</td><td><a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B-FP8" target="_blank" rel="noreferrer">Qwen/Qwen3-8B-FP8</a></td><td>8.2 GB</td><td>9.44 GB</td></tr>
+            <tr><td>INT4（AWQ）</td><td><a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B-AWQ" target="_blank" rel="noreferrer">Qwen/Qwen3-8B-AWQ</a></td><td>4.1 GB</td><td>6.10 GB</td></tr>
+            <tr><td>NVFP4</td><td><a class="inline-link" href="https://huggingface.co/nvidia/Qwen3-8B-NVFP4" target="_blank" rel="noreferrer">nvidia/Qwen3-8B-NVFP4</a></td><td>4.1 GB</td><td>6.40 GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="course-fig">
+        <img src="images/17-3-8B%E6%A8%A1%E5%9E%8B%E7%9A%84%E7%9C%9F%E5%AE%9E%E4%BD%93%E7%A7%AF.png" alt="Qwen3-8B 四个版本的体积拆分：线性层权重随位宽缩小，embedding 与 lm_head 约 2.49GB 不变，AWQ 与 NVFP4 另有 scale" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/2-3-8B模型的真实体积.png</code> 有原图。要点：线性层权重随位宽缩小；embedding + lm_head 约 2.49 GB 恒定；AWQ / NVFP4 再加 scale。</div>
+        <figcaption>图 17-3 · Qwen3-8B 四个版本的权重大小，按线性层、embedding 与 lm_head、量化附加信息拆分。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">原文 §2.3 图 3</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>体积 = 参数量 × 每参数字节数，位宽减半体积就减半；但真实 checkpoint 里有“不量化的模块 + scale 元数据”两块不跟着减——估算时永远要加回这两笔。</div>
+    </section>
+    <!-- ==================== 05 · bandwidth ==================== -->
+    <section class="lesson" id="speedup">
+      <div class="section-head">
+        <div class="section-index">05 · Why it gets faster</div>
+        <h2>提速账：权重变小，Decode 每步少搬多少</h2>
+        <p class="lead-copy">
+          逻辑很直白：权重变小以后，单步推理需要读取的数据减少了。回链 <a class="inline-link" href="chapter-3-gpu-intro.html#inference">Part I 第 3 章的 GEMV 结论</a>——
+          小 batch 的 Decode 每生成一个 token 都要把整份权重从显存搬进计算单元，算术强度 ≈ 1，卡在<strong>显存带宽</strong>上；
+          搬运字节 ÷ 带宽，就是每步耗时的物理下限。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>量化提速的第一性公式是“每步耗时 ≳ 权重字节 ÷ 显存带宽”——字节减半、下限减半；但端到端速度还看反量化开销和矩阵乘走不走低精度硬件，所以实测总高于下限、倍数也总小于位宽比。
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">原文 §3.2 · 小 batch Decode 的单步耗时下限</div>
+        <div class="formula">每一步的耗时 ≳ 权重的字节数 ÷ 显存带宽</div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>H20 ≈ 4 TB/s</b>原文给定的显存带宽（4,000 GB/s，量级口径）。</div>
+          <div class="annotation"><b>BF16 16.4 GB</b>→ 16.4 ÷ 4000 ≈ <strong>4.1 ms</strong> 下限（复算）。</div>
+          <div class="annotation"><b>FP8 9.4 GB</b>→ ≈ <strong>2.4 ms</strong>（复算 2.35）。</div>
+          <div class="annotation"><b>INT4 6.1 GB</b>→ ≈ <strong>1.5 ms</strong>（复算 1.53）。</div>
+        </div>
+      </div>
+      <h3 class="section-subhead">实测：Qwen3-8B 在 H20 上的前后对比（原文 §3.1，Qwen 官方 Speed Benchmark）</h3>
+      <div class="table-wrap">
+        <table aria-label="Qwen3-8B 各量化版本总 token 速度（原文实测）">
+          <thead><tr><th>输入长度</th><th>BF16 (token/s)</th><th>FP8 (token/s)</th><th>AWQ-INT4 (token/s)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>81.73</td><td>150.25 <span class="small-tag">1.84×</span></td><td>144.11 <span class="small-tag">1.76×</span></td></tr>
+            <tr><td>6,144</td><td>296.25</td><td>516.64 <span class="small-tag">1.74×</span></td><td>477.89 <span class="small-tag">1.61×</span></td></tr>
+            <tr><td>30,720</td><td>832.67</td><td>1,242.24 <span class="small-tag">1.49×</span></td><td>1,075.91 <span class="small-tag">1.29×</span></td></tr>
+            <tr><td>约 12.9 万</td><td>1,173.32</td><td>1,393.21 <span class="small-tag">1.19×</span></td><td>1,198.06 <span class="small-tag">1.02×</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body-copy">
+        测试条件（原文）：单张 NVIDIA H20（96 GB）、SGLang 0.4.6.post1、<code>mem_fraction_static=0.85</code>、AWQ 用 <code>awq_marlin</code> 实现；
+        batch size 1、每次生成 2,048 个 token；速度 =（输入 token 数 + 生成 token 数）÷ 总耗时。
+        第一行耗时几乎都在 Decode：FP8 与 INT4 都约为 BF16 的 1.8 倍；输入变长后加速比一路衰减，AWQ-INT4 到约 12.9 万输入时只剩 1.02×。
+      </p>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>下限 4.1 ms，实测每步为什么是 12.2 ms？</h3>
+          <p>
+            81.73 token/s 对应每步约 <strong>1000 ÷ 81.73 ≈ 12.2 ms（复算）</strong>——远高于 4.1 ms 的带宽下限。
+            差额是 Attention、采样、调度和 kernel 启动等开销，以及读取权重时实际带宽利用率不足。
+            量化的作用是<strong>把下限压下去</strong>：下限从 4.1 → 1.5 ms（INT4），其余固定开销还在，所以 1.76 倍 ≠ 4 倍。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么输入越长，量化的便宜越占不到？</h3>
+          <p>
+            输入变长，Prefill（对整段输入的并行首次计算）和长序列 Attention 的时间占比上升，权重读取占比下降。
+            <strong>W4A16 只减权重字节、不减矩阵乘精度</strong>（反量化回 BF16 再乘），对计算密集的 Prefill 几乎无感；
+            FP8 连激活也量化，矩阵乘能整体走 <strong>FP8 Tensor Core</strong>，所以长输入下仍保留 1.19×。两类瓶颈的划分口径见第 3 章、评测口径见 <a class="inline-link" href="chapter-5-benchmark.html">Part I 第 5 章 Benchmark</a>。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/17-4-W4A16%E4%B8%8EW8A8%E7%9A%84%E8%AE%A1%E7%AE%97%E8%B7%AF%E5%BE%84.png" alt="W4A16 从显存读 INT4 权重，在片上反量化为 BF16，再与 BF16 激活做 BF16 矩阵乘；W8A8-FP8 读 FP8 权重，激活在运行时量化为 FP8，直接做 FP8 矩阵乘，再乘回 scale 输出 BF16" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/2-4-W4A16与W8A8的计算路径.png</code> 有原图。要点：W4A16 读 INT4 → 片上反量化 BF16 → BF16 矩阵乘；W8A8-FP8 读 FP8 → 激活运行时量化 FP8 → FP8 矩阵乘 → 乘回 scale 输出 BF16。</div>
+        <figcaption>图 17-4 · W4A16 与 W8A8-FP8 从权重读取到矩阵乘、输出的计算流程。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">原文 §3.2 图 4</a>。</figcaption>
+      </figure>
+      <p class="body-copy">
+        这也解释了表中 INT4 略慢于 FP8：权重虽压到 BF16 的 37%，但 W4A16 路径多一道<strong>反量化</strong>，矩阵乘仍是 BF16；FP8 可以直接吃 H20 的 FP8 Tensor Core。
+        <strong>路径和硬件共同决定端到端速度</strong>——这正是“位数越低不一定越快”的机制。
+      </p>
+      <div class="takeaway"><strong>本节带走一句话：</strong>Decode 提速的本质是“每步搬的字节 ÷ 带宽”变小；反量化开销、矩阵乘走什么精度、Prefill 占比多大，共同决定你能兑现其中几成。</div>
+    </section>
+    <!-- ==================== 06 · kv capacity ==================== -->
+    <section class="lesson" id="kvsave">
+      <div class="section-head">
+        <div class="section-index">06 · Two independent switches</div>
+        <h2>省下的显存去哪：KV Cache 容量与两台独立开关</h2>
+        <p class="lead-copy">
+          量化不只为“单卡装下”，还在为一件事腾地方：<strong>KV Cache</strong>（Key-Value Cache，推理时缓存每个历史 token 各层 K/V 的显存池，概念与字节公式见
+          <a class="inline-link" href="chapter-4-kv-cache.html#ledger">Part I 第 4 章显存账本</a>）。
+          多请求服务中，权重省下的显存可以划给 KV Cache 池，容纳更多并发；而<strong>KV Cache 自身的精度也能单独压低</strong>——这是两台互不隶属的开关。先动手分清它们：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>权重量化管“模型本体多大、每步读多少”；KV 量化管“每个历史 token 占多少格子、池子能养几条请求”——改的东西、省的字节、冒的风险完全不同，配置里也各有各的参数。
+      </div>
+      <h3 class="section-subhead">交互 ④：量化对象二选一（点一下看对照）</h3>
+      <div class="demo-card" id="duoDemo">
+        <div class="chip-row">
+          <button class="chip" type="button" id="duoW">只看：权重量化</button>
+          <button class="chip" type="button" id="duoK">只看：KV Cache 量化</button>
+          <button class="chip" type="button" id="duoN">都看（对照）</button>
+        </div>
+        <div class="duo-grid">
+          <div class="duo-card" id="duoCardW">
+            <h3>权重量化（W4A16 / W8A8 …）</h3>
+            <p class="duo-row"><b>改什么：</b>模型参数（主要在线性层）的存储表示；embedding、lm_head、Norm 等常被豁免保留高精度（04 节差额）。</p>
+            <p class="duo-row"><b>省什么：</b>权重显存 → 腾给 KV 池；小 batch Decode 每步的权重读取字节 → 带宽下限下降（05 节）。</p>
+            <p class="duo-row"><b>风险在哪：</b>权重误差进入每一次计算、影响所有后续层；小参数模型（8B）掉点通常比大模型（32B）更狠（08 节表）。</p>
+            <p class="duo-row"><b>怎么配：</b>预量化 checkpoint 直接加载；BF16 权重在线转 FP8 用 <code>--quantization fp8</code>。</p>
+          </div>
+          <div class="duo-card" id="duoCardK">
+            <h3>KV Cache 量化（fp8_e4m3 / fp4_e2m1 …）</h3>
+            <p class="duo-row"><b>改什么：</b>缓存池里历史 token 各层 K/V 张量的存储精度；权重原封不动。</p>
+            <p class="duo-row"><b>省什么：</b>每 token 的 KV 字节（BF16→FP8 直接减半）→ 同卡装下更多 token、更长上下文、更多并发，读写 KV 的搬运量也降。</p>
+            <p class="duo-row"><b>风险在哪：</b>带误差的 KV 会被后续每个 token 反复读回去，误差随对话变长累积——难题、长任务上可能集中爆掉（GPT-OSS 的 AIME25 案例，08 节）。</p>
+            <p class="duo-row"><b>怎么配：</b><code>--kv-cache-dtype fp8_e4m3</code>，与权重参数互不隶属（09 节）。</p>
+          </div>
+        </div>
+        <p class="tl-note" id="duoNote" style="margin-top:12px; min-height:3em; padding:11px 13px; border-left:3px solid var(--accent); background:#fff; border-radius:0 11px 11px 0; color:#465262; font-size:.88rem"></p>
+      </div>
+      <h3 class="section-subhead">容量账：Qwen3-32B 在一张 H20 上能装多少 token</h3>
+      <div class="formula-card">
+        <div class="formula-label">原文 §3.3 · 每 token 的 KV Cache 字节（Qwen3-32B：64 层，每层 8 个 KV 头，每头 128 维）</div>
+        <div class="formula">2 × 64 × 8 × 128 × 2 字节 = 262,144 字节 = 256 KiB / token</div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>第一个 2</b>K 和 V 各存一份。</div>
+          <div class="annotation"><b>64 × 8 × 128</b>层 × KV 头数 × 每头维度。</div>
+          <div class="annotation"><b>最后的 2</b>BF16 每个数 2 字节；换 FP8 就 ×1，容量翻倍。</div>
+          <div class="annotation"><b>一个请求</b>输入 1,024 + 输出 512 = 1,536 token，最多占 1,536 × 256 KiB = <strong>384 MiB（复算）</strong>。</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="H20 单卡显存分配估算（原文图 5 口径）">
+          <thead><tr><th>方案（权重 / KV 精度）</th><th>权重占用</th><th>留给 KV</th><th>可容纳 token</th><th>约多少条请求</th></tr></thead>
+          <tbody>
+            <tr><td>BF16 / BF16</td><td>约 65.5 GB</td><td>约 16.1 GB</td><td>约 6.1 万</td><td>约 39（每请求 1,536 token）</td></tr>
+            <tr><td>FP8 / BF16</td><td>约 35 GB</td><td>约 46.6 GB</td><td>约 18 万</td><td>—</td></tr>
+            <tr><td>AWQ-INT4 / BF16</td><td>约 20 GB</td><td>约 61.6 GB</td><td>约 23.8 万</td><td>约 154</td></tr>
+            <tr><td>AWQ-INT4 / FP8 KV</td><td>约 20 GB</td><td>约 61.6 GB（每 token 减半）</td><td>约 47.5 万</td><td>再翻一倍</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body-copy">
+        预算与结果均为原文口径（示意）：H20 96 GB × <code>mem_fraction_static</code> 0.85 ≈ <strong>81.6 GB（复算）</strong>，减去权重近似得 KV 空间。
+        SGLang 启动时会计入运行时开销等其他显存，在日志里用 <code>max_total_num_tokens</code> 给出实际容量——<strong>以启动日志和实测为准</strong>（原文提醒）。
+        权重占显存比例越高，这项收益越明显：同一张卡上 Qwen3-8B 从 BF16 换 INT4，KV 容量只增加约 16%（复算：65.2 → 75.5 GB）；模型越大、收益越大。
+        还要记住原文的另一半句：<strong>容量收益不自动等于吞吐增长</strong>——要有足够请求填满更大的 batch（第 11 章 Continuous Batching），且其他阶段不先成为瓶颈。
+      </p>
+      <figure class="course-fig">
+        <img src="images/17-5-%E5%90%8C%E4%B8%80%E5%BC%A0%E5%8D%A1%E4%B8%8A%E7%9A%84KVCache%E5%AE%B9%E9%87%8F.png" alt="Qwen3-32B 在一张 H20 上：BF16 权重 65.5GB 只剩 16.1GB 给 KV Cache，约 6.1 万 token；FP8 约 18 万 token；AWQ-INT4 约 23.8 万 token；再把 KV Cache 量化为 FP8 后约 47.5 万 token" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/2-5-同一张卡上的KVCache容量.png</code> 有原图。要点：BF16 只剩 16.1 GB 给 KV（约 6.1 万 token）；FP8 约 18 万；AWQ-INT4 约 23.8 万；再叠 FP8 KV 约 47.5 万。</div>
+        <figcaption>图 17-5 · Qwen3-32B 在单张 H20 上的显存分配与各方案可容纳的 token 数估算（指定模型与硬件的教学估算）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">原文 §3.3 图 5</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>权重量化“腾地方”、KV 量化“格子缩小”，两台开关各自独立、可以叠加；对话越长 KV 越值钱（每个 token 的 K/V 都要保留并反复读取），这就是原文测试题 4 的答案骨架。</div>
+    </section>
+    <!-- ==================== 07 · outliers ==================== -->
+    <section class="lesson" id="outliers">
+      <div class="section-head">
+        <div class="section-index">07 · The price I: outliers</div>
+        <h2>代价之一：离群值把整组刻度撑粗——分组、按通道与“搬家”</h2>
+        <p class="lead-copy">
+          第 02 节说过：整数格式靠共享 scale 表示小数。如果一组权重里有少量<strong>离群值（outlier，数值远大于同组其他成员的极端值）</strong>，
+          按组内最大绝对值定 scale，整把尺就会被这个最大值拉粗：其余小数字挤在刻度底下，甚至统统舍入成 0。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>共享 scale 的通病是“一人撑腰、全组遭殃”——解法要么把共享范围切小（分组、按通道、按 token），要么把难量化的部分“搬”到能扛的地方去（SmoothQuant），要么换一种定刻度的算法（GPTQ / AWQ）。
+      </div>
+      <h3 class="section-subhead" id="obDemoTitle">交互 ⑤：同一组小权重，进不进同一把尺？</h3>
+      <p class="body-copy">
+        复刻图 17-6 的故事（构造数值，示意，与原文图同口径：INT4、按组最大绝对值定 scale）：7 个小权重 + 1 个离群值 4.0。
+        点开关对比“同组”与“离群值单独处理”两种分配（单独处理后离群值自己那把尺仍按 INT4 粗刻度存放，此处只看 7 个小数的命运）：
+      </p>
+      <div class="demo-card" id="obDemo">
+        <div class="chip-row">
+          <button class="chip active" type="button" id="obShare">离群值同组共享 scale</button>
+          <button class="chip" type="button" id="obSolo">离群值单独处理</button>
+        </div>
+        <div class="obar-wrap" id="obBars" aria-hidden="true"></div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table aria-label="INT4 量化逐值对照（示意）">
+            <thead><tr><th>原始值</th><th>格号 q（取整）</th><th>反量化 q × s</th><th>误差</th></tr></thead>
+            <tbody id="obBody"></tbody>
+          </table>
+        </div>
+        <div class="nl-out" style="margin-top:12px" aria-live="polite">
+          <span class="nl-chip">scale s ≈ <b id="obScale">0.571</b></span>
+          <span class="nl-chip bad">被舍成 0 的小数：<b id="obZero">5 / 7</b></span>
+          <span class="nl-chip">小数的最大误差 ≈ <b id="obErr">0.271</b></span>
+        </div>
+        <p class="hint" style="margin-top:10px" id="obEcho"></p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/17-6-%E7%A6%BB%E7%BE%A4%E5%80%BC%E6%8A%8A%E5%88%BB%E5%BA%A6%E6%92%91%E7%B2%97.png" alt="同样 7 个小权重用 INT4 表示：与离群值 4.0 同组时 scale 约 0.571，5 个数被记为 0；离群值单独处理时 scale 约 0.044，误差都不超过 0.02" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>images/2-6-离群值把刻度撑粗.png</code> 有原图。要点：同组 scale ≈ 4/7 ≈ 0.571，5 个小数归零；单独处理后 scale ≈ 0.044，误差 ≤ 0.02。</div>
+        <figcaption>图 17-6 · 离群值与其他权重共享 scale、单独处理两种情况下的 INT4 量化结果。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">原文 §4.1 图 6</a>。</figcaption>
+      </figure>
+      <h3 class="section-subhead">原文给的缓解手段（§4.1）+ 一条“搬家”思路</h3>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>把共享范围切小：per-group / per-channel / per-token</h3>
+          <p>
+            <strong>分组量化（group-wise，按组缩放，group size = 每组共享一个 scale 的元素数）</strong>：NVFP4 每 16 个数一个 scale、FP8 block-wise 每 128×128 一块；
+            <strong>per-channel（按通道）</strong>沿输入/输出维度分 scale，<strong>per-token（按 token）</strong>沿运行时激活的每行分 scale——共享越细，越贴局部数值范围，但 scale 元数据和实现开销越多（04 节那两笔差额）。
+            对应的还有<strong>动态刻度（dynamic）</strong>：运行时现算 scale，代价是每步多一趟统计。
+          </p>
+        </div>
+        <div class="concept-card">
+          <h3>换定刻度的算法：GPTQ、AWQ（配校准）</h3>
+          <p>
+            <strong>GPTQ</strong>（源自 GPT 模型的 Post-Training Quantization，训练后量化：逐列量化并用二阶（海森）近似把误差补偿给后面的列）与
+            <strong>AWQ</strong>（Activation-aware Weight Quantization，激活感知权重量化：按激活幅值找出“显著权重通道”并重点保护）。
+            两者都要先<strong>校准（calibration，量化前用少量代表性样本跑一遍统计数值分布，供离线定 scale、挑保护对象）</strong>——权重固定可离线定，激活随输入变、还常有数值极大的通道，更难伺候（原文）。
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead" id="sqdemo">SmoothQuant 的思路：把难量化的部分搬一搬</h3>
+      <p class="body-copy">
+        <strong>SmoothQuant</strong>（论文名，取“把激活数值分布抹平滑”之意的训练后量化方法）处理的是 W8A8 这类<strong>激活也量化</strong>的场景。
+        难点在激活：个别通道动辄顶到 8.0，其他通道只有零点几——共享一把 INT8 尺，普通通道只剩个位数格号。
+        它的妙处是恒等变形：<span class="math">y = (x ÷ d) × (w × d)</span>，把难缠的激活通道除以 d 压小，同位置的权重通道乘回 d，乘积不变——
+        离群值搬进“本来就精细、有余量”的权重侧，激活刻度立刻密起来。权重固定，这点难度它扛得住。
+      </p>
+      <div class="demo-card" id="sqDemo">
+        <div class="chip-row">
+          <button class="chip active" type="button" id="sqBefore">搬之前</button>
+          <button class="chip" type="button" id="sqAfter">搬之后（d = 8）</button>
+        </div>
+        <div class="demo-bar" style="margin:14px 0 0"><span class="control-label">激活向量（INT8，per-tensor scale = 最大绝对值 ÷ 127）：</span></div>
+        <div class="obar-wrap" id="sqActBars" aria-hidden="true"></div>
+        <div class="demo-bar" style="margin:14px 0 0"><span class="control-label">被搬那一列的权重（同乘 d，乘积不变）：</span></div>
+        <div class="obar-wrap" id="sqWBars" aria-hidden="true"></div>
+        <div class="nl-out" style="margin-top:14px" aria-live="polite">
+          <span class="nl-chip">激活 scale ≈ <b id="sqS">0.063</b></span>
+          <span class="nl-chip">普通通道 0.51 的格号：<b id="sqQ">8</b></span>
+          <span class="nl-chip">该通道贡献 x·w = <b id="sqProd">0.080</b>（搬运前后不变）</span>
+        </div>
+        <p class="hint" style="margin-top:10px" id="sqEcho"></p>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">示意口径</span>
+        <p>
+          上面的向量、d = 8 都是本页构造的示意数字（SmoothQuant 原论文还有 per-channel 细化和可调指数 α，这里只讲搬家的主干）。
+          误差不会消失，只会换地方：搬完的激活刻度密了约 8 倍，权重那一列的刻度相应变粗——之所以划算，是因为权重侧有分组/高精度兜底，而激活的离群通道“伤及面”最广。
+        </p>
+      </div>
+      <p class="body-copy">
+        原文还提醒：误差会传入后续层，量化后的 KV Cache 也会被后续 token 反复读取——单看一个数没事，不代表整条链路没事。
+        怎么观察链路终端的影响？下一节的评测。
+      </p>
+      <div class="takeaway"><strong>本节带走一句话：</strong>离群值是共享刻度的天敌：切小组（group/channel/token）、离线挑重点（GPTQ/AWQ + 校准）、或直接把难度搬走（SmoothQuant）——三条路都在回答同一个问题：这把尺该在哪儿变密。</div>
+    </section>
+    <!-- ==================== 08 · quality ==================== -->
+    <section class="lesson" id="quality">
+      <div class="section-head">
+        <div class="section-index">08 · The price II: finding regressions</div>
+        <h2>代价之二：掉点怎么发现——评测表与波动</h2>
+        <p class="lead-copy">
+          第 3 节的提速来自更少的位数，代价是更粗的刻度。量化本质上是一次取舍：吞吐上去了，精度可能下来。
+          粗刻度对任务的伤害不会写在报错里，只能靠<strong>评测</strong>把它请出来。两个层次：
+          ① 快而粗的自查——<strong>困惑度（perplexity，语言模型对一段文本的“意外程度”，数值越低表示模型对文本的预测越有把握）</strong>在保留语料上跑一遍即可看整体语言建模质量有没有塌；
+          ② 原文主张的任务级评测：固定数据集版本、prompt 模板、few-shot 数量、采样参数，<strong>只改变量化方式</strong>，对比前后得分。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>“掉没掉点”不是感受题，是统计题——固定条件、跑多次看波动、覆盖目标任务和长上下文；一个容易的 benchmark 证明不了安全，一次小分数下降也证明不了灾难。
+      </div>
+      <h3 class="section-subhead">实测一：权重量化的任务掉点（原文 §4.2，Qwen 官方 AWQ 模型页）</h3>
+      <div class="table-wrap">
+        <table aria-label="BF16 与 AWQ-INT4 评测对比（原文表）">
+          <thead><tr><th>模型与模式</th><th>LiveBench</th><th>GPQA</th><th>MMLU-Redux</th><th>AIME24</th></tr></thead>
+          <tbody>
+            <tr><td>Qwen3-8B，思考模式</td><td>67.1 → 65.5（−1.6）</td><td>62.0 → 59.0（−3.0）</td><td>87.5 → 86.4（−1.1）</td><td>76.0 → 71.3（−4.7）</td></tr>
+            <tr><td>Qwen3-8B，非思考模式</td><td>53.5 → 48.9（−4.6）</td><td>39.3 → 35.9（−3.4）</td><td>79.5 → 79.1（−0.4）</td><td>—</td></tr>
+            <tr><td>Qwen3-32B，思考模式</td><td>74.9 → 73.1（−1.8）</td><td>68.4 → 69.0（<strong>+0.6</strong>）</td><td>90.9 → 90.8（−0.1）</td><td>81.4 → 79.4（−2.0）</td></tr>
+            <tr><td>Qwen3-32B，非思考模式</td><td>59.8 → 59.8（0）</td><td>54.6 → 53.1（−1.5）</td><td>85.7 → 85.6（−0.1）</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>读表三件事（原文结论）</h3>
+          <p>
+            ① 同一方案对不同任务影响悬殊：8B 的 MMLU-Redux 最多掉 1.1，思考模式 AIME24 掉 4.7；
+            ② 参数量越小掉得越狠：这组结果里 8B 降幅普遍大于 32B；
+            ③ 分数也会“升高”：32B 思考模式 GPQA +0.6——题量与生成随机性都会带来波动，<strong>重复运行基线与量化版本、比较均值和波动范围</strong>才能分辨这类小幅变化。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>实测二：KV Cache 量化（SGLang 文档，GPT-OSS-120B）</h3>
+          <p>
+            评测集：GSM8K 0.9161 → 0.9163（FP8）/ 0.9152（FP4）——几乎没差；
+            AIME25 0.7533 → 0.7667（FP8）/ <strong>0.3533（FP4，崩了）</strong>；GPQA Diamond 0.5081 → 0.5434（FP8）/ 0.3202（FP4）。
+            同一文档中 Qwen3-235B-A22B、DeepSeek-R1-0528 的 AIME25 降幅约两成。<strong>简单任务的“没影响”完全掩盖难题上的塌方。</strong>
+          </p>
+        </div>
+      </div>
+      <h3 class="section-subhead" id="checklist">交互 ⑥：精度-速度权衡 checklist（逐条点掉）</h3>
+      <p class="body-copy">原文 §4.2 的评测清单，加上本页一条快速自查。部署前逐条过一遍（点击打勾，仅本地演示用）：</p>
+      <ul class="checklist" id="evalChecklist">
+        <li tabindex="0"><span><b>选贴近实际业务的评测。</b>覆盖基础任务，也覆盖有难度、输出较长的任务——GPT-OSS 的 GSM8K 与 AIME25 就是前车之鉴。</span></li>
+        <li tabindex="0"><span><b>固定评测条件。</b>数据集版本、few-shot 数量、prompt 模板、采样参数全部与 BF16 基线一致，只改量化方式这一个变量。</span></li>
+        <li tabindex="0"><span><b>多跑几次，先看清波动。</b>记录基线与量化版本的均值和波动范围，判断分数变化是否稳定出现（+0.6 也可能只是运气）。</span></li>
+        <li tabindex="0"><span><b>长上下文单独验证</b>，尤其是量化了 KV Cache 时——误差会被后续 token 反复读取。</span></li>
+        <li tabindex="0"><span><b>性能和精度一起报告。</b>对比性能要固定精度与量化方式（<a class="inline-link" href="chapter-5-benchmark.html">Part I 第 5 章</a>的口径）；反过来报告量化加速时，也必须同时给精度结果。</span></li>
+        <li tabindex="0"><span><b>（本页补充）先跑困惑度粗筛。</b>perplexity 在一小份保留语料上几分钟出结果，语言建模明显变差就不必往下细测了——但它粗，定不了任务级结论。</span></li>
+      </ul>
+      <div class="takeaway"><strong>本节带走一句话：</strong>评测是量化方案的“验尸官”：固定条件、跑波动、分难度、验长文——GSM8K 掉 0.3 分不足以说“没影响”，AIME25 掉一半也足以让方案出局。</div>
+    </section>
+    <!-- ==================== 09 · deploy ==================== -->
+    <section class="lesson" id="deploy">
+      <div class="section-head">
+        <div class="section-index">09 · Labels, configs, loading</div>
+        <h2>部署：标签只是线索，配置文件才是依据</h2>
+        <p class="lead-copy">
+          从模型名找到量化线索后，打开 <code>config.json</code> 里的 <code>quantization_config</code>（或单独的 <code>hf_quant_config.json</code>）确认细节。
+          配置里常见的 <strong>group size（分组大小：多少个数共享一个 scale，即“按组缩放”的组尺寸）</strong>、
+          <strong>dynamic / static（运行时现算 / 离线定好 scale）</strong>、
+          <strong>per-tensor / per-channel / per-token（按整个张量 / 按通道 / 按 token 共享 scale）</strong>与
+          <strong>zero point（零点偏移：非对称量化里记录的“基准线”，让无符号存储也能覆盖负数）</strong>，
+          说的都是同一件事：scale 怎么分配（原文 §5.1）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>名字告诉你“大概是什么”，配置告诉你“到底量化了什么”——位宽、格式、scale/分组方式、模块覆盖范围，四样都要核对；MoE 模型尤其要看哪些专家张量被量化、哪些模块保留高精度。
+      </div>
+      <div class="table-wrap">
+        <table aria-label="量化标签与配置核对（原文 §5.1 表）">
+          <thead><tr><th>模型</th><th>名字说明了什么</th><th>配置文件里还能看到什么</th></tr></thead>
+          <tbody>
+            <tr><td><a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B-AWQ" target="_blank" rel="noreferrer">Qwen/Qwen3-8B-AWQ</a></td><td>AWQ 方法产出的 INT4 权重，即 W4A16</td><td><code>bits: 4</code>、<code>group_size: 128</code>、<code>zero_point: true</code></td></tr>
+            <tr><td><a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B-FP8" target="_blank" rel="noreferrer">Qwen/Qwen3-8B-FP8</a></td><td>FP8 权重</td><td><code>fmt: e4m3</code>、<code>weight_block_size: [128, 128]</code>、<code>activation_scheme: dynamic</code>（激活也在运行时量化为 FP8）</td></tr>
+            <tr><td><a class="inline-link" href="https://huggingface.co/nvidia/Qwen3-8B-NVFP4" target="_blank" rel="noreferrer">nvidia/Qwen3-8B-NVFP4</a></td><td>NVFP4，即 W4A4</td><td>写在 <code>hf_quant_config.json</code>：<code>group_size: 16</code>、<code>kv_cache_quant_algo: FP8</code>——KV Cache 也是 FP8</td></tr>
+            <tr><td><a class="inline-link" href="https://huggingface.co/openai/gpt-oss-120b" target="_blank" rel="noreferrer">openai/gpt-oss-120b</a></td><td>名字里没有量化后缀</td><td><code>quant_method: mxfp4</code>，但 Attention、router、embedding 和 lm_head 不量化，只有 MoE 专家权重是 MXFP4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">核对字段示例 · 按原文 §5.1 表内字段还原（节选键，示意排版）</span><span class="code-tag">json</span></div>
+        <pre><code><span class="cl"><span class="cm">// Qwen3-8B-AWQ → config.json → quantization_config</span></span><span class="cl">{ <span class="kw">"quant_method"</span>: <span class="w">"awq"</span>, <span class="kw">"bits"</span>: 4, <span class="kw">"group_size"</span>: 128, <span class="kw">"zero_point"</span>: true }</span><span class="cl"><span class="cm">// Qwen3-8B-FP8 → quantization_config</span></span><span class="cl">{ <span class="kw">"quant_method"</span>: <span class="w">"fp8"</span>, <span class="kw">"fmt"</span>: <span class="w">"e4m3"</span>, <span class="kw">"weight_block_size"</span>: [128, 128],</span><span class="cl">  <span class="kw">"activation_scheme"</span>: <span class="w">"dynamic"</span> }</span><span class="cl"><span class="cm">// nvidia/Qwen3-8B-NVFP4 → hf_quant_config.json</span></span><span class="cl">{ <span class="w">…</span>, <span class="kw">"group_size"</span>: 16, <span class="kw">"kv_cache_quant_algo"</span>: <span class="w">"FP8"</span> }</span></code></pre>
+      </div>
+      <h3 class="section-subhead">在 SGLang 中加载（原文 §5.2 命令全录）</h3>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">三种加载姿势 · bash</span><span class="code-tag">bash</span></div>
+        <pre><code><span class="cl"><span class="cm"># 预量化模型：直接指路径，SGLang 读配置选实现，不要再加 --quantization</span></span><span class="cl">python3 -m sglang.launch_server --model-path Qwen/Qwen3-8B-AWQ</span><span class="cl"></span><span class="cl"><span class="cm"># 在线量化：把 BF16 权重转成 FP8，适合快速试验</span></span><span class="cl">python3 -m sglang.launch_server --model-path Qwen/Qwen3-8B <span class="kw">--quantization</span> fp8</span><span class="cl"></span><span class="cl"><span class="cm"># 权重不动，只把 KV Cache 设为 FP8 —— 与 --quantization 互不隶属</span></span><span class="cl">python3 -m sglang.launch_server --model-path Qwen/Qwen3-8B <span class="kw">--kv-cache-dtype</span> fp8_e4m3</span></code></pre>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>加载前确认三件事</h3>
+          <p>
+            ① <strong>SGLang 版本</strong>是否支持该量化方法（登记表：<a class="inline-link" href="https://github.com/sgl-project/sglang/blob/75878f27c88c2ffd296425d94226d0dc9bd42518/python/sglang/srt/layers/quantization/__init__.py" target="_blank" rel="noreferrer">layers/quantization/__init__.py</a>）；
+            ② <strong>GPU 架构</strong>是否有对应路径（FP8 Tensor Core、NVFP4 需要 Blackwell，老卡上 SGLang 会退回 W4A16 计算）；
+            ③ <strong>kernel 支持</strong>：AWQ 在兼容 GPU 上会自动切到更快的 <code>awq_marlin</code> 实现（<a class="inline-link" href="https://github.com/sgl-project/sglang/blob/75878f27c88c2ffd296425d94226d0dc9bd42518/python/sglang/srt/layers/quantization/awq/awq.py" target="_blank" rel="noreferrer">awq.py</a>）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>三个易混开关</h3>
+          <p>
+            <code>--quantization</code>（在线把 BF16 权重转 FP8）≠ 预量化 checkpoint（读它自带的配置）≠ <code>--kv-cache-dtype</code>（只管 KV）。
+            不要把权重和 KV 的配置混为一谈；具体参数名以
+            <a class="inline-link" href="https://docs.sglang.io/docs/advanced_features/quantization" target="_blank" rel="noreferrer">SGLang 量化文档</a>与
+            <a class="inline-link" href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noreferrer">KV Cache 量化文档</a>的当前版本为准。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>看到标签先查 config——位宽、格式、scale/分组、模块覆盖四项逐个核；权重开关（--quantization / 预量化 ckpt）与 KV 开关（--kv-cache-dtype）永远分开写。</div>
+    </section>
+    <!-- ==================== 10 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">10 · Check yourself</div>
+        <h2>自测与原文练习：概念树、6 道选择题、原章 6 题、术语小抄</h2>
+        <p class="lead-copy">
+          先过概念树，再做 6 道交互选择题；文末附<strong>原章 §6.2 测试题六道全录</strong>（含参考答案，逐题对应原文）与术语小抄。
+        </p>
+      </div>
+      <div class="concept-map" id="concepts">
+        <h3 class="section-subhead">概念层级总览：量化世界的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">落到</span>=概念落到实物/代码。量化这一件事：尺子（格式与 scale）→ 量什么（权重/激活/KV）→ 省什么（体积/带宽/容量）→ 赔什么（误差与掉点）→ 怎么验证（评测与配置）。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">量化方案</span><span class="ctfull">quantization scheme</span><span class="cdesc">对“哪些张量、用什么格式、怎么分 scale”的一整套决定</span></summary>
+            <details><summary><span class="ctag ct-incl">尺子</span><span class="cterma">数值格式家族</span><span class="ctfull">float / int</span><span class="cdesc">位分配决定范围与刻度（03 节家族卡）</span></summary>
+              <div class="ctleaf"><span class="ctag ct-isa">浮点一族</span><span class="cterma">FP32 / FP16 / BF16 / TF32</span><span class="ctfull">Part I ch3</span><span class="cdesc">回链 Part I 第 3 章精度家族卡；BF16 每数 2 字节是本章基线</span></div>
+              <div class="ctleaf"><span class="ctag ct-isa">浮点低精</span><span class="cterma">FP8 E4M3 / E5M2、FP4 E2M1</span><span class="ctfull">max 448 / 57,344 / 6</span><span class="cdesc">E4M3 保精度、E5M2 保范围；E2M1 仅 16 个值</span></div>
+              <div class="ctleaf"><span class="ctag ct-isa">整数一族</span><span class="cterma">INT8 / INT4</span><span class="ctfull">均匀刻度 + scale(±zero point)</span><span class="cdesc">x ≈ q × s；刻度密度靠 s 与分组撑（02 节）</span></div>
+              <div class="ctleaf"><span class="cterma">scale 分配方式</span><span class="ctfull">per-tensor / per-channel / per-token · group size · dynamic / static</span><span class="cdesc">分组越细误差越小、元数据越多（04/07 节）</span></div>
+            </details>
+            <details><summary><span class="ctag ct-incl">量什么</span><span class="cterma">三个独立对象</span><span class="ctfull">weight / activation / KV</span><span class="cdesc">W/A 记号只覆盖前两者，KV 单独指定（06 节对照）</span></summary>
+              <div class="ctleaf"><span class="cterma">W4A16（AWQ/GPTQ 产出）</span><span class="ctfull">INT4 权重 · BF16 激活</span><span class="cdesc">反量化后做 BF16 矩阵乘；精度最稳、Decode 省搬运</span></div>
+              <div class="ctleaf"><span class="cterma">W8A8（FP8 / INT8）</span><span class="ctfull">矩阵乘走低精度 Tensor Core</span><span class="cdesc">FP8 需 Ada/Hopper/Blackwell；INT8 兜老卡</span></div>
+              <div class="ctleaf"><span class="cterma">NVFP4 / MXFP4</span><span class="ctfull">FP4 + 细粒度块 scale</span><span class="cdesc">NVFP4 每 16 数一个 FP8 scale；MXFP4 用于 gpt-oss 专家权重</span></div>
+              <div class="ctleaf"><span class="ctag ct-map">落到参数</span><span class="cterma">FP8 / FP4 KV Cache</span><span class="ctfull">--kv-cache-dtype</span><span class="cdesc">每 token KV 减半/减更多 → 容量与带宽；误差被后续 token 复读</span></div>
+            </details>
+            <details><summary><span class="ctag ct-isa">收益与代价</span><span class="cterma">两条账</span><span class="ctfull">省：体积/搬运/容量　赔：精度</span><span class="cdesc">收益兑现看硬件路径（05 节图 17-4）</span></summary>
+              <div class="ctleaf"><span class="cterma">误差源头</span><span class="ctfull">舍入 · 离群值 · 误差传播</span><span class="cdesc">缓解：细分组 · GPTQ/AWQ 校准 · SmoothQuant 搬家（07 节）</span></div>
+              <div class="ctleaf"><span class="cterma">发现掉点</span><span class="ctfull">perplexity · benchmark · 波动</span><span class="cdesc">固定条件多跑、覆盖难题与长上下文、性能精度同报（08 节）</span></div>
+            </details>
+            <details><summary><span class="ctag ct-map">落到工程</span><span class="cterma">识别与加载</span><span class="ctfull">标签 → config → 启动参数</span><span class="cdesc">名字是线索，quantization_config / hf_quant_config.json 是依据（09 节）</span></summary>
+              <div class="ctleaf"><span class="cterma">SGLang 侧</span><span class="ctfull">预量化 ckpt · --quantization fp8 · --kv-cache-dtype</span><span class="cdesc">三个开关别混用；方法与硬件见官方文档</span></div>
+            </details>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，用一句话说清它与父节点的关系（例如“group size 是 scale 的共享范围，切得越细误差越小但元数据越多”）；答不出就回对应小节。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原章 §6.2 测试题 · 六道全录（参考答案）</h3>
+      <div class="answers">
+        <details>
+          <summary>原章第 1 题 · W4A16、W8A8-FP8 和 FP8 KV Cache 分别能省什么、加速什么？</summary>
+          <div class="ans-body">
+            <p><strong>三者作用对象不同（对应 03/05/06 节）：</strong></p>
+            <ul>
+              <li><strong>W4A16</strong>：压缩权重（INT4 存、计算前反量化回 BF16）——省权重显存与小 batch Decode 的权重读取字节，加速主要落在带宽受限的 Decode。</li>
+              <li><strong>W8A8-FP8</strong>：权重与激活都量化——除带宽外，矩阵乘可直接走 FP8 Tensor Core，Prefill 这类计算密集段也能保一部分加速（长输入下 1.19× vs AWQ 1.02×）。</li>
+              <li><strong>FP8 KV Cache</strong>：只压历史 K/V——每 token 缓存字节减半，容量与 KV 读写带宽受益，长上下文、高并发下最有价值；不改变权重格式。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>原章第 2 题 · 为什么 8B 模型量化成 INT4 后，下载大小仍有 6.1 GB，而不是 4 GB？</summary>
+          <div class="ans-body">
+            <p>4 GB 是“参数全量化”的理想十进制裸权重估算（8.19B × 0.5 字节 ≈ 4.1 GB）。真实 checkpoint 大在两处（04 节，原文数字）：
+            <strong>embedding 与 lm_head 保留 16 位</strong>（约 12.4 亿参数、约 2.49 GB）；
+            <strong>量化附带元数据</strong>——AWQ 每 128 个权重一组 scale + zero point 约 0.14 GB，再加对齐与文件结构开销。
+            2.49 + 0.14 与线性层 INT4 部分相加即接近 6.10 GB。</p>
+          </div>
+        </details>
+        <details>
+          <summary>原章第 3 题 · 为什么 W4A16 对单请求 Decode 加速明显，对长输入 Prefill 帮助较小？</summary>
+          <div class="ans-body">
+            <p><strong>Decode</strong>：小 batch 每步都要整读权重，是带宽瓶颈（第 3 章 GEMV）；4 bit 直接减少搬运字节，单步下限从约 4.1 ms 压到 1.5 ms（05 节复算），提速明显。</p>
+            <p><strong>Prefill</strong>：长输入下矩阵乘是计算密集（GEMM），受算力而非权重搬运限制；W4A16 只改权重存储，计算前反量化回 BF16，<strong>矩阵乘精度没变、算力没省</strong>，还有反量化开销——所以加速随输入变长而消退（1.76× → 1.02×，原文表）。</p>
+          </div>
+        </details>
+        <details>
+          <summary>原章第 4 题 · 为什么对话越长，KV Cache 量化越有用？</summary>
+          <div class="ans-body">
+            <p>每个历史 token 的 K/V 都要保留并在后续每步被读取（第 4 章）：序列越长，KV 占用和读取带宽越高——Qwen3-32B 每 token 恒占 256 KiB（BF16），长对话最先撑爆的是缓存池。
+            降低 KV 位宽可成倍提高可容纳 token 数并减少读取量（06 节表）。但代价同样随长度累积：误差会被后续 token 反复读取，所以<strong>必须检查长上下文精度</strong>（08 节 AIME25 教训）。</p>
+          </div>
+        </details>
+        <details>
+          <summary>原章第 5 题 · GSM8K 只下降了 0.3 个百分点，就能说量化没影响吗？还要检查什么？</summary>
+          <div class="ans-body">
+            <p><strong>不能。</strong>单项简单任务的微小变化不足以定论（08 节）：① 与随机波动比——0.3 分可能淹没在重复运行的均值波动里，要记录均值与波动范围；
+            ② 样本量与题目难度够不够——GSM8K 上的“没事”与 AIME25 上的“塌一半”可以同框出现；
+            ③ 是否覆盖目标业务任务、长上下文与较长生成长度；④ 评测条件（数据集版本、few-shot、prompt 模板、采样参数）是否与基线一致；
+            ⑤ 最后，性能与精度要一起报告，不能只讲加速。</p>
+          </div>
+        </details>
+        <details>
+          <summary>原章第 6 题 · 下面这些模型用了什么量化方案？如何从配置文件确认？（Qwen3-32B-AWQ / RedHatAI Llama-3.3-70B-FP8-dynamic / nvidia DeepSeek-R1-0528-NVFP4 / openai gpt-oss-20b）</summary>
+          <div class="ans-body">
+            <ul>
+              <li><strong>Qwen/Qwen3-32B-AWQ</strong>：AWQ 产出的 INT4 权重，常见即 W4A16；核对 <code>bits: 4</code>、<code>group_size</code>、<code>zero_point</code>。</li>
+              <li><strong>RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic</strong>：FP8 权重 + 动态激活量化路径（运行时算激活 scale）；核对 <code>fmt</code> 与 <code>activation_scheme: dynamic</code>。</li>
+              <li><strong>nvidia/DeepSeek-R1-0528-NVFP4</strong>：NVIDIA NVFP4（FP4 权重/激活，细粒度分组）；KV 是否也量化要另看 <code>kv_cache_quant_algo</code>。</li>
+              <li><strong>openai/gpt-oss-20b</strong>：使用 MXFP4，但参考 120b 的配置，仅 MoE 专家权重量化、Attention/router/embedding/lm_head 保留——<strong>哪些模块量化必须查配置</strong>。</li>
+            </ul>
+            <p>通用方法（原文 §5.1）：逐项检查 <code>quantization_config</code> 或 <code>hf_quant_config.json</code> 的位宽、格式、scale/分组与模块覆盖；不能仅凭名字断定所有张量都是同一格式。</p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>量化 quantization</dt><dd>把权重/激活/KV 的数字换用更少比特表示（如 16 位→8 位/4 位），省存储与搬运，引入舍入误差。</dd></div>
+          <div class="glossary-item"><dt>反量化 dequantization</dt><dd>计算前把低比特存储值还原成较高精度（W4A16：INT4 → BF16 再矩阵乘）；开销来自这一步。</dd></div>
+          <div class="glossary-item"><dt>W/A 记号</dt><dd>W = weight 权重、A = activation 激活，数字是位数：W4A16、W8A8。KV Cache 精度不在记号内，单独指定。</dd></div>
+          <div class="glossary-item"><dt>FP32 / FP16 / BF16 / TF32</dt><dd>Part I 第 3 章的老朋友：1+8+23 / 1+5+10 / 1+8+7 / Tensor Core 内部 8 指数+10 尾数。本章基线 BF16 = 每参数 2 字节。</dd></div>
+          <div class="glossary-item"><dt>FP8 E4M3 / E5M2</dt><dd>8 位浮点两种切法：E4M3（1+4+3，最大 448，无无穷、全 1 指数配全 1 尾数留作 NaN）偏精度，E5M2（1+5+2，最大 57,344）偏范围。推理权重/激活/KV 主力是 E4M3。</dd></div>
+          <div class="glossary-item"><dt>INT8 / INT4</dt><dd>8 / 4 位整数格式，刻度均匀，本身表示不了小数，配 scale（可加 zero point）使用；INT4 常见无符号 0–15 存储。</dd></div>
+          <div class="glossary-item"><dt>FP4 E2M1 / NVFP4 / MXFP4</dt><dd>4 位浮点（1+2+1），仅 ±{0,0.5,1,1.5,2,3,4,6}；NVFP4 = 每 16 数配 FP8 scale 的 W4A4（Blackwell 原生），MXFP4 = Microscaling 阵营的 4 位浮点（gpt-oss MoE 专家）。</dd></div>
+          <div class="glossary-item"><dt>scale 缩放系数</dt><dd>一格刻度代表的数值大小（x ≈ q × s）；用较高精度保存，由一组数共享。</dd></div>
+          <div class="glossary-item"><dt>group size / per-channel / per-token</dt><dd>scale 的共享范围：每 N 个数一组（分组量化）/ 按通道 / 按运行时 token 行。越细误差越小、元数据与实现越贵。</dd></div>
+          <div class="glossary-item"><dt>zero point 零点</dt><dd>非对称量化的基准偏移：让无符号整数刻度覆盖不对称的数值区间。</dd></div>
+          <div class="glossary-item"><dt>static / dynamic</dt><dd>scale 是离线定死（静态）还是运行时现算（动态）；动态更贴分布，多花统计开销。</dd></div>
+          <div class="glossary-item"><dt>校准 calibration</dt><dd>量化前用少量代表性样本统计数值分布，供离线定 scale、挑显著权重的过程；GPTQ/AWQ 都依赖它。</dd></div>
+          <div class="glossary-item"><dt>GPTQ</dt><dd>面向 GPT 类模型的训练后量化（Post-Training Quantization）：逐列量化，用二阶（海森）近似补偿误差。</dd></div>
+          <div class="glossary-item"><dt>AWQ</dt><dd>Activation-aware Weight Quantization，激活感知权重量化：按激活幅值识别显著权重通道重点保护；产出标签常见 <code>-AWQ</code>。</dd></div>
+          <div class="glossary-item"><dt>SmoothQuant</dt><dd>W8A8 训练后量化方法：把激活离群通道的难度（÷d）搬到权重列（×d），乘积不变、激活刻度变密。</dd></div>
+          <div class="glossary-item"><dt>outlier 离群值</dt><dd>组内远大于其余成员的极端值；共享 scale 时把整把尺撑粗，是激活量化的头号难题。</dd></div>
+          <div class="glossary-item"><dt>perplexity 困惑度</dt><dd>语言模型对文本的“意外程度”，越低越好；量化前后的快自查指标，粗筛用，定不了任务级结论。</dd></div>
+          <div class="glossary-item"><dt>KV Cache 量化</dt><dd>单独压低缓存池中 K/V 的存储精度（<code>--kv-cache-dtype fp8_e4m3</code>）；省每 token 字节，误差随上下文累积。</dd></div>
+          <div class="glossary-item"><dt>awq_marlin</dt><dd>AWQ 在兼容 GPU 上自动选用的快速 Marlin 反量化+矩阵乘融合 kernel（原文测试条件）。</dd></div>
+          <div class="glossary-item"><dt>quantization_config / hf_quant_config.json</dt><dd>权重量化的“身份证”：位宽、格式、分组、模块覆盖都在里面；名字只是线索。</dd></div>
+          <div class="glossary-item"><dt>mem_fraction_static / max_total_num_tokens</dt><dd>SGLang 启动参数与日志字段：前者是显存预算比例（原文用 0.85），后者报告 KV 池实际容量（按 token 位置）。</dd></div>
+          <div class="glossary-item"><dt>GEMV / 带宽账</dt><dd>Decode 的矩阵×向量计算（Part I 第 3 章）：每步耗时下限 = 权重字节 ÷ 显存带宽，量化直接压分子。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>本章小结（原文 §6.1）：</strong>
+        量化就是用更少的位数存数据，让模型少占显存、少搬数据，有时还能算得更快。但位数越低不一定跑得越快，而且量化可能影响回答质量。
+        选方案时，要看哪些部分做了量化、硬件是否支持，再用实际任务测试速度和效果。
+        下一章进入 <a class="inline-link" href="chapter-18-hierarchical-cache.html">分层缓存</a>：KV 装不下的部分，如何在 GPU、主机内存与磁盘之间分层存放。
+      </div>
+      <div class="note">
+        <strong>参考资料（原文全录）：</strong>
+        <a class="inline-link" href="https://docs.sglang.io/docs/advanced_features/quantization" target="_blank" rel="noreferrer">SGLang 量化文档</a> ·
+        <a class="inline-link" href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noreferrer">SGLang KV Cache 量化文档</a> ·
+        <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/75878f27c88c2ffd296425d94226d0dc9bd42518/python/sglang/srt/layers/quantization/__init__.py" target="_blank" rel="noreferrer">SGLang 量化方法注册表</a> ·
+        <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/75878f27c88c2ffd296425d94226d0dc9bd42518/python/sglang/srt/layers/quantization/awq/awq.py" target="_blank" rel="noreferrer">SGLang AWQ 实现与 Marlin 自动切换</a> ·
+        <a class="inline-link" href="https://qwen.readthedocs.io/en/latest/getting_started/speed_benchmark.html" target="_blank" rel="noreferrer">Qwen Speed Benchmark</a> ·
+        <a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B-AWQ" target="_blank" rel="noreferrer">Qwen3-8B-AWQ 模型页（精度对比）</a> ·
+        <a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-32B-AWQ" target="_blank" rel="noreferrer">Qwen3-32B-AWQ 模型页</a> ·
+        <a class="inline-link" href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noreferrer">Microscaling（MX）数据格式论文</a> ·
+        <a class="inline-link" href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noreferrer">AWQ 论文</a> ·
+        <a class="inline-link" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noreferrer">GPTQ 论文</a> ·
+        <a class="inline-link" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noreferrer">SmoothQuant 论文</a> ·
+        <a class="inline-link" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noreferrer">DeepSeek-V3 技术报告（FP8 block-wise）</a> ·
+        <a class="inline-link" href="https://lmsys.org/blog/2026-01-26-int4-qat/" target="_blank" rel="noreferrer">LMSYS INT4 QAT 端到端实践</a> ·
+        <a class="inline-link" href="https://lmsys.org/blog/2025-12-02-modelopt-quantization/" target="_blank" rel="noreferrer">LMSYS SGLang × NVIDIA Model Optimizer 量化</a> ·
+        <a href="../ROADMAP.md">学习进度与待办</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part III 第 2 章（第 17 章互动精讲）</span>
+      <span class="footer-links">
+        <a href="chapter-16-attention-backends.html">上一章：注意力后端</a>
+        ·
+        <a href="chapter-18-hierarchical-cache.html">下一章：分层缓存</a>
+        ·
+        <a href="index.html#part3">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.md" target="_blank" rel="noreferrer">本章原文</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const fmt = (n, d) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+      const sign = (n, d) => (n >= 0 ? "+" : "−") + fmt(Math.abs(n), d);
+      /* ---------- 02 · number line ---------- */
+      const nlVal = $("#nlVal");
+      function nlRender() {
+        const v = Number(nlVal.value);
+        $("#nlValOut").textContent = fmt(v, 3);
+        const rows = [
+          { lv: 8, mark: "#nlMark8", dot: "#nlDot8", q: "#nlQ8", dv: "#nlD8", er: "#nlE8", dp: 3 },
+          { lv: 256, mark: "#nlMark256", dot: "#nlDot256", q: "#nlQ256", dv: "#nlD256", er: "#nlE256", dp: 4 },
+        ];
+        rows.forEach((r) => {
+          const q = Math.round(v * r.lv);
+          const dq = q / r.lv;
+          const err = dq - v;
+          $(r.mark).style.left = (v * 100).toFixed(2) + "%";
+          $(r.dot).style.left = (dq * 100).toFixed(2) + "%";
+          $(r.q).textContent = String(q);
+          $(r.dv).textContent = fmt(dq, r.dp);
+          $(r.er).textContent = sign(err, r.dp);
+        });
+      }
+      nlVal.addEventListener("input", nlRender);
+      $("#nlReset").addEventListener("click", () => { nlVal.value = "0.73"; nlRender(); });
+      nlRender();
+      /* ---------- 03 · format family cards ---------- */
+      const FMTS = {
+        fp16: {
+          title: "FP16（半精度浮点）",
+          bits: [["S", "bit-s", 1], ["E", "bit-e", 5], ["M", "bit-m", 10]],
+          kpis: [["位宽", "16 位（2 字节）"], ["最大正规数", "约 65,504"], ["区间 [2,4) 刻度", "1024 格，步长 0.001953"]],
+          use: "老一代推理/训练主力；范围窄是大短板——梯度与激活容易溢出。位分配图见 <a class=\"inline-link\" href=\"chapter-3-gpu-intro.html#units\">Part I 第 3 章精度家族卡</a>。",
+        },
+        bf16: {
+          title: "BF16（bfloat16）",
+          bits: [["S", "bit-s", 1], ["E", "bit-e", 8], ["M", "bit-m", 7]],
+          kpis: [["位宽", "16 位（2 字节）"], ["范围", "与 FP32 同（8 位指数）"], ["区间 [2,4) 刻度", "128 格，步长 0.015625"]],
+          use: "本章的“没量化”基线：砍尾数保指数，范围像 FP32、精度粗于 FP16。Qwen3-8B BF16 版约 16.38 GB（原文）。",
+        },
+        e4m3: {
+          title: "FP8 E4M3（Exponent 4, Mantissa 3）",
+          bits: [["S", "bit-s", 1], ["E", "bit-e", 4], ["M", "bit-m", 3]],
+          kpis: [["位宽", "8 位（1 字节）"], ["最大有限值", "448（无无穷编码）"], ["区间 [2,4) 刻度", "8 格，步长 0.25"]],
+          use: "推理主力：权重、激活、KV Cache 的常见 FP8 选择；Ada / Hopper / Blackwell 的 Tensor Core 直接支持。π 在这里只能记成 3.25（02 节表）。",
+        },
+        e5m2: {
+          title: "FP8 E5M2（Exponent 5, Mantissa 2）",
+          bits: [["S", "bit-s", 1], ["E", "bit-e", 5], ["M", "bit-m", 2]],
+          kpis: [["位宽", "8 位（1 字节）"], ["最大有限值", "57,344"], ["区间 [2,4) 刻度", "4 格，步长 0.5"]],
+          use: "范围换精度：继承 FP16 级别的数值跨度，刻度更稀；训练里（梯度等）更常见，推理 KV 场景少见。",
+        },
+        int8: {
+          title: "INT8（8 位整数）",
+          bits: [["S", "bit-s", 1], ["整数位", "bit-i", 7]],
+          kpis: [["位宽", "8 位（1 字节）"], ["整数跨度", "−128 … 127（均匀刻度）"], ["小数能力", "无——必须配 scale（±zero point）"]],
+          use: "W8A8-INT8 路线：在不支持 FP8 Tensor Core 的 GPU 上走 INT8 矩阵乘（原文表）。刻度均匀是优点也是弱点——离群值会撑爆共享 scale（07 节）。",
+        },
+        int4: {
+          title: "INT4（4 位整数）",
+          bits: [["S", "bit-s", 1], ["整数位", "bit-i", 3]],
+          kpis: [["位宽", "4 位（半字节）"], ["整数跨度", "−8 … 7；常见无符号 0 … 15 + zero_point"], ["小数能力", "无——必须配 scale；AWQ 每 128 数一组"]],
+          use: "权重侧的绝对主力（W4A16，AWQ / GPTQ 产出）；4 位算不了激活矩阵乘（没有 INT4 Tensor Core 主流路径），所以 A 仍是 16。",
+        },
+        e2m1: {
+          title: "FP4 E2M1",
+          bits: [["S", "bit-s", 1], ["E", "bit-e", 2], ["M", "bit-m", 1]],
+          kpis: [["位宽", "4 位（半字节）"], ["全部可表示值", "±{0, 0.5, 1, 1.5, 2, 3, 4, 6}，共 16 个"], ["区间 [2,4) 刻度", "只有 2 和 3"]],
+          use: "4 位浮点的最小形态：范围极窄，必须配块 scale 才有工程价值。π 在这里记成 3（02 节表）。",
+        },
+        mxnv: {
+          title: "NVFP4 / MXFP4（FP4 + 块 scale 家族）",
+          bits: [["S", "bit-s", 1], ["E", "bit-e", 2], ["M", "bit-m", 1], ["块 scale", "bit-i", 8]],
+          kpis: [["分组", "NVFP4 每 16 数一个 FP8 scale；MXFP4（Microscaling）每 32 数一个块指数"], ["计算路径", "NVFP4 为 Blackwell 原生 W4A4，老卡上 SGLang 退回 W4A16"], ["用户", "gpt-oss 的 MoE 专家权重用 MXFP4（09 节）"]],
+          use: "把 E2M1 的“玩具刻度”接上分组 scale，才成为可部署的方案——块 scale 本身也占存储（NVFP4 版比理想估算多约 0.43 GB，原文，04 节表）。参考 <a class=\"inline-link\" href=\"https://arxiv.org/abs/2310.10537\" target=\"_blank\" rel=\"noreferrer\">Microscaling 论文</a>。",
+        },
+      };
+      function fmtBar(bits) {
+        return bits.map(([lab, cls, n]) => `<i class="${cls}" style="flex:${n}">${lab} ${n}</i>`).join("");
+      }
+      function pickFmt(key) {
+        const f = FMTS[key];
+        if (!f) return;
+        $$(".fmt-card").forEach((c) => c.classList.toggle("active", c.dataset.fmt === key));
+        $("#fmtTitle").textContent = f.title;
+        $("#fmtBar").innerHTML = fmtBar(f.bits);
+        $("#fmtKpis").innerHTML = f.kpis.map(([k, v]) => `<div class="kpi"><div class="k-label">${k}</div><div class="k-value" style="font-size:.9rem">${v}</div></div>`).join("");
+        $("#fmtUse").innerHTML = "<strong>典型用途：</strong>" + f.use;
+      }
+      $$(".fmt-card").forEach((card) => card.addEventListener("click", () => pickFmt(card.dataset.fmt)));
+      pickFmt("e4m3");
+      /* ---------- 04 · size calculator ---------- */
+      const szParams = $("#szParams");
+      const CAP = 80;
+      function fmtGB(n) {
+        if (n >= 1000) return (n / 1000).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TB";
+        return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " GB";
+      }
+      function szRender() {
+        const p = Number(szParams.value);
+        $("#szOut").textContent = p.toLocaleString("en-US", { maximumFractionDigits: 2 });
+        const g16 = p * 2, g8 = p * 1, g4 = p * 0.5;
+        $("#sz16").textContent = fmtGB(g16);
+        $("#sz8").textContent = fmtGB(g8);
+        $("#sz4").textContent = fmtGB(g4);
+        const marks = [[g16, "#sz16v"], [g8, "#sz8v"], [g4, "#sz4v"]];
+        marks.forEach(([g, sel]) => {
+          $(sel).innerHTML = g <= CAP ? (CAP - g < 10 ? "单卡勉强 · 余量小" : "单卡装得下") : "超出 " + CAP + " GB";
+          $(sel).style.color = g <= CAP ? (CAP - g < 10 ? "#8a6d3b" : "#40584a") : "#8a5245";
+        });
+        $("#szFormula").innerHTML = `${p.toLocaleString("en-US", { maximumFractionDigits: 2 })}B × 2 / 1 / 0.5 字节 ÷ 10⁹ <span class="dim">= 理想裸权重（十进制 GB）</span>`;
+        const v = $("#szVerdict");
+        let text, cls;
+        if (g16 <= CAP && g8 <= CAP && g4 <= CAP) {
+          cls = "good";
+          text = `<strong>三种位宽都能进 80 GB 单卡。</strong>注意 FP8 余量 ${fmtGB(CAP - g8)}、INT4 余量 ${fmtGB(CAP - g4)}——这些空间要留给 KV Cache 和运行时（06 节）。`;
+        } else if (g8 <= CAP || g4 <= CAP) {
+          cls = "";
+          text = `<strong>FP16 装不下（${fmtGB(g16)} > ${CAP} GB），但降位宽后单卡可行：</strong>FP8 约 ${fmtGB(g8)}、INT4 约 ${fmtGB(g4)}。这正是“量化把多卡模型拉进单卡”的算术根源。`;
+        } else {
+          cls = "bad";
+          text = `<strong>连 INT4 也要 ${fmtGB(g4)}，80 GB 单卡无解。</strong>继续压位宽救不了所有规模——要么多卡切分（第 19 章并行），要么稀疏/专家路由（MoE 每次只激活部分参数）。`;
+        }
+        v.className = "verdict " + cls;
+        v.innerHTML = text;
+        const echo = $("#szEcho");
+        if (Math.abs(p - 70) < 0.005) echo.textContent = "接上第 3 章旧账：70B × 2 字节 = 140 GB，正是 Part I 第 3 章那句“每生成一个 token 都要搬 140 GB 级别权重”的出处。";
+        else if (Math.abs(p - 8.19) < 0.005) echo.textContent = "8.19B 对齐 Qwen3-8B：理想 16.38 / 8.19 / 4.10 GB——对照下方真实表，FP8 实际 9.44 GB、AWQ 实际 6.10 GB（差额去处见右侧卡片）。";
+        else echo.textContent = "";
+      }
+      szParams.addEventListener("input", () => { $$("#szCalc .chip").forEach((c) => c.classList.remove("active")); szRender(); });
+      $$("#szCalc .chip[data-preset]").forEach((chip) => chip.addEventListener("click", () => {
+        $$("#szCalc .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        szParams.value = chip.dataset.preset;
+        szRender();
+      }));
+      szRender();
+      /* ---------- 06 · duo ---------- */
+      const duoNote = $("#duoNote");
+      const duoTexts = {
+        w: "<strong>聚焦权重量化：</strong>它动的是磁盘与显存里的模型参数；省下的显存转成 KV 容量（06 节表），每步少搬的字节直接压低 Decode 带宽下限（05 节）。",
+        k: "<strong>聚焦 KV Cache 量化：</strong>权重原封不动，动的是缓存池里每个历史 token 的 K/V 字节——上下文越长越值钱，但误差被后续 token 复读，长上下文必须单独验证（08 节）。",
+        n: "<strong>两台独立开关：</strong>一个管“模型本体”，一个管“历史缓存”；可以同时开（AWQ-INT4 + FP8 KV ≈ 47.5 万 token，图 17-5），配置参数也彼此分离——这正是原章测试题 1 的答题框架。",
+      };
+      function duoPick(which) {
+        $("#duoCardW").classList.toggle("focus", which === "w" || which === "n");
+        $("#duoCardK").classList.toggle("focus", which === "k" || which === "n");
+        $("#duoW").classList.toggle("active", which === "w");
+        $("#duoK").classList.toggle("active", which === "k");
+        $("#duoN").classList.toggle("active", which === "n");
+        duoNote.innerHTML = duoTexts[which];
+      }
+      $("#duoW").addEventListener("click", () => duoPick("w"));
+      $("#duoK").addEventListener("click", () => duoPick("k"));
+      $("#duoN").addEventListener("click", () => duoPick("n"));
+      duoPick("n");
+      /* ---------- 07 · outlier bars ---------- */
+      const OB_SMALL = [0.12, 0.18, 0.05, 0.30, 0.09, 0.31, 0.15];
+      const OB_OUT = 4.0;
+      let obSolo = false;
+      function obRender() {
+        const s = obSolo ? Math.max(...OB_SMALL) / 7 : OB_OUT / 7;
+        const maxV = OB_OUT;
+        $("#obBars").innerHTML = OB_SMALL.concat([OB_OUT]).map((v, i) => {
+          const isOut = i === OB_SMALL.length;
+          const q = Math.round(v / s);
+          const dq = q * s;
+          const showQ = isOut && obSolo ? "单独处理" : String(q);
+          return `<div class="obar-row">
+            <span class="obar-lab">${isOut ? "离群值" : "小权重 " + (i + 1)}</span>
+            <div class="obar-track"><div class="obar-fill ${isOut ? "hot" : ""}" style="width:${(v / maxV * 100).toFixed(1)}%"></div></div>
+            <span class="obar-val">${v.toFixed(2)} → q=${showQ}${isOut && obSolo ? "" : " → " + dq.toFixed(3)}</span>
+          </div>`;
+        }).join("");
+        $("#obBody").innerHTML = OB_SMALL.map((v) => {
+          const q = Math.round(v / s);
+          const dq = q * s;
+          const e = Math.abs(dq - v);
+          return `<tr><td>${v.toFixed(2)}</td><td>${q}${q === 0 ? '<span class="zero-tag">被舍成 0</span>' : ""}</td><td>${dq.toFixed(3)}</td><td>${e.toFixed(3)}</td></tr>`;
+        }).join("");
+        $("#obScale").textContent = s.toFixed(3);
+        $("#obZero").textContent = OB_SMALL.filter((v) => Math.round(v / s) === 0).length + " / 7";
+        $("#obErr").textContent = Math.max(...OB_SMALL.map((v) => Math.abs(Math.round(v / s) * s - v))).toFixed(3);
+        $("#obEcho").innerHTML = obSolo
+          ? "离群值单独处理后：其余小数独占一把细尺（s ≈ 0.044），小数全部保住、最大误差 ≈ 0.017——代价是多存一份 scale。这就是“分组越细、误差越小、元数据越多”的现场版。"
+          : "共享一把尺时，s ≈ 0.571 由离群值 4.0 决定（4 ÷ 7 格）：一半以上的小数直接归零，权重信息成片丢失。";
+      }
+      $("#obShare").addEventListener("click", () => { obSolo = false; $("#obShare").classList.add("active"); $("#obSolo").classList.remove("active"); obRender(); });
+      $("#obSolo").addEventListener("click", () => { obSolo = true; $("#obSolo").classList.add("active"); $("#obShare").classList.remove("active"); obRender(); });
+      obRender();
+      /* ---------- 07 · smoothquant mini ---------- */
+      const SQ_ACT = [0.42, 0.51, 0.38, 8.0];
+      const SQ_D = 8;
+      let sqMoved = false;
+      function sqRender() {
+        const acts = sqMoved ? SQ_ACT.map((v, i) => (i === 3 ? v / SQ_D : v)) : SQ_ACT.slice();
+        const maxA = 8;
+        const s = Math.max(...acts) / 127;
+        $("#sqActBars").innerHTML = acts.map((v, i) => {
+          const q = Math.round(v / s);
+          return `<div class="obar-row">
+            <span class="obar-lab">通道 ${i + 1}${i === 3 ? "（离群）" : ""}</span>
+            <div class="obar-track"><div class="obar-fill ${i === 3 ? (sqMoved ? "" : "hot") : ""}" style="width:${(v / maxA * 100).toFixed(1)}%"></div></div>
+            <span class="obar-val">${v.toFixed(2)} → q=${q}</span>
+          </div>`;
+        }).join("");
+        const wShown = sqMoved ? 0.01 * SQ_D : 0.01;
+        $("#sqWBars").innerHTML = `<div class="obar-row">
+          <span class="obar-lab">权重 w₄</span>
+          <div class="obar-track"><div class="obar-fill warm" style="width:${(wShown / 0.08 * 100).toFixed(1)}%"></div></div>
+          <span class="obar-val">${wShown.toFixed(3)}${sqMoved ? "（×d）" : ""}</span>
+        </div>`;
+        $("#sqS").textContent = s.toFixed(4);
+        $("#sqQ").textContent = String(Math.round(0.51 / s));
+        $("#sqProd").textContent = (acts[3] * wShown).toFixed(3);
+        $("#sqEcho").innerHTML = sqMoved
+          ? "搬完之后：最大激活 1.00 → scale 细了 8 倍，普通通道 0.51 的格号从 8 升到 65（分辨率 ×8）；那一列权重 0.010 → 0.080，通道贡献 8.0×0.010 = 1.0×0.080 = 0.080 不变（示意数字，构造自洽）。"
+          : "搬之前：离群通道 8.0 定下 scale ≈ 0.063，普通通道 0.51 只落在第 8 格——刻度几乎没用上。点“搬之后”看恒等变形：激活 ÷8、对应权重列 ×8，乘积不变。";
+      }
+      $("#sqBefore").addEventListener("click", () => { sqMoved = false; $("#sqBefore").classList.add("active"); $("#sqAfter").classList.remove("active"); sqRender(); });
+      $("#sqAfter").addEventListener("click", () => { sqMoved = true; $("#sqAfter").classList.add("active"); $("#sqBefore").classList.remove("active"); sqRender(); });
+      sqRender();
+      /* ---------- 08 · checklist ---------- */
+      $$("#evalChecklist li").forEach((li) => {
+        const toggle = () => {
+          li.classList.toggle("on");
+          li.setAttribute("aria-pressed", li.classList.contains("on") ? "true" : "false");
+        };
+        li.setAttribute("role", "button");
+        li.setAttribute("aria-pressed", "false");
+        li.addEventListener("click", toggle);
+        li.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); }
+        });
+      });
+      /* ---------- 10 · quiz ---------- */
+      const quizData = [
+        {
+          q: "“W4A16”这个方案名在读出来是什么意思？",
+          options: [
+            "权重和 KV 都用 4 位，激活用 16 位",
+            "权重以 INT4 存储，计算前反量化回 BF16，与 16 位激活做 BF16 矩阵乘",
+            "权重 16 位、激活 4 位",
+            "整张卡的数据通路都是 4+16 混合精度",
+          ],
+          answer: 1,
+          explain: "W = weight、A = activation，数字是位数（03 节表）。W4A16 只量化权重，激活与矩阵乘仍是 BF16；KV 精度不在记号里，要单独配（06 节）。",
+        },
+        {
+          q: "8.19B 参数的模型全量化成 INT4，理想裸权重约 4.1 GB，实际 AWQ checkpoint 约 6.1 GB。差额主要花在哪？",
+          options: [
+            "文件被打包压缩得不好",
+            "embedding 与 lm_head 保留 16 位（约 2.49 GB），再加每 128 数一组的 scale / zero point 等元数据（约 0.14 GB）",
+            "INT4 存储天然要 1 字节对齐，翻倍",
+            "SGLang 会额外下载一份 BF16 备份",
+          ],
+          answer: 1,
+          explain: "原文 §2.3 的拆分：不是全参数都量化——高敏感模块留 16 位；量化部分还要附带 scale 元数据（图 17-3）。分组越细，这部分越贵（NVFP4 每 16 数一组，多出约 0.43 GB）。",
+        },
+        {
+          q: "H20 实测里，AWQ-INT4 相对 BF16 的加速从（输入 1 token）1.76× 一路掉到（输入约 12.9 万）1.02×。最合理的解释是？",
+          options: [
+            "长输入时 INT4 权重会退回 BF16 计算",
+            "输入越长，Prefill 与长序列 Attention 占比越大、权重读取占比越小；而 W4A16 不减矩阵乘精度，带宽红利无处发挥",
+            "KV Cache 变长后把显存挤爆，量化失效",
+            "batch size 变大了",
+          ],
+          answer: 1,
+          explain: "量化的带宽收益只在“权重搬运占大头”的场景兑现（小 batch Decode）。Prefill 是计算密集 GEMM，W4A16 矩阵乘仍是 BF16；FP8 因连激活一起量化、可走 FP8 Tensor Core，长输入仍剩 1.19×（05 节）。",
+        },
+        {
+          q: "启动命令里同时写了 --quantization fp8 和 --kv-cache-dtype fp8_e4m3，含义是？",
+          options: [
+            "写重了，后者覆盖前者",
+            "权重在线转 FP8，同时 KV Cache 用 FP8 存储——两台独立开关都打开",
+            "只影响 KV，权重不变",
+            "会让模型跑不起来：两者互斥",
+          ],
+          answer: 1,
+          explain: "--quantization 管权重（在线 BF16→FP8），--kv-cache-dtype 管缓存池里 K/V 的精度，互不隶属、可以叠加（06/09 节）。注意预量化 checkpoint 不要重复加 --quantization。",
+        },
+        {
+          q: "某组激活里有一个通道的值顶到 8.0，其余通道都在 0.5 上下。以下哪一项【不能】缓解它对量化的伤害？",
+          options: [
+            "把 scale 的共享范围切小：per-channel / per-token 各自定 scale",
+            "用 SmoothQuant 思路把离群通道的难度搬到权重列（激活 ÷d、权重 ×d）",
+            "把整个张量的 scale 调得更大，给离群值留更多余量",
+            "对离群通道单独用更高精度保存（混合精度）",
+          ],
+          answer: 2,
+          explain: "scale 调大只会让所有普通值的刻度更粗、误差更大——方向反了。正确思路是让刻度用在刀刃上：细分共享范围、搬移难度、或高精度豁免（07 节）。",
+        },
+        {
+          q: "量化后 GSM8K 从 0.9161 变到 0.9152，团队宣布“精度无损”。按本章口径，这个结论缺了哪些环节？",
+          options: [
+            "缺了显存占用对比",
+            "缺了：与重复运行波动范围的比较、难题/长上下文/目标业务任务的覆盖、以及与性能一起报告；单看一个简单 benchmark 不足以下结论",
+            "缺了模型结构图",
+            "什么都不缺，GSM8K 是标准基准",
+          ],
+          answer: 1,
+          explain: "同一评测里 AIME25 从 0.75 塌到 0.35（08 节表）——简单任务的“没影响”掩盖不了难题上的塌方。0.0009 的变化也可能只是随机波动，要记录均值与波动范围再判断。",
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      $("#quizList").addEventListener("click", (event) => {
+        const option = event.target.closest(".option");
+        if (!option) return;
+        const qi = Number(option.dataset.quiz);
+        const oi = Number(option.dataset.option);
+        if (quizRevealed[qi]) return;
+        quizAnswers[qi] = oi;
+        quizRevealed[qi] = true;
+        renderQuiz();
+      });
+      $("#quizReset").addEventListener("click", () => {
+        quizAnswers = quizData.map(() => null);
+        quizRevealed = quizData.map(() => false);
+        renderQuiz();
+      });
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .demo-card, .memcalc, .table-wrap, .multi-flow, .formula-card, .code-panel, .quiz-list, .takeaway, .logic-note, figure.course-fig, .concept-map, .checklist");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .demo-card, .memcalc, .formula-card, .code-panel, .fmt-card, .duo-card");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
 </body>
 </html>

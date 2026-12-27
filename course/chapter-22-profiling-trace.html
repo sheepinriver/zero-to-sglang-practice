@@ -1,0 +1,2113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 22 章 Profiling 与 Trace 分析 · 互动精讲</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .inline-link { color: var(--accent-deep); }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .logic-note {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .logic-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .logic-note p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--accent-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Takeaway / one-liner ---------- */
+    .takeaway {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+      font-size: .96rem;
+    }
+    .takeaway::before {
+      content: "本节带走一句话";
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .1em;
+    }
+    .takeaway strong { color: var(--accent-deep); }
+    /* ---------- Shared blocks ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .qa-card p + p { margin-top: 8px; }
+    .component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .component-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .component-card .tag {
+      display: inline-block; margin-bottom: 9px; border-radius: 999px;
+      padding: 4px 10px; background: #e4e6e8; color: #55585d;
+      font-family: var(--mono); font-size: .72rem;
+    }
+    .component-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.2rem; }
+    .component-card p { margin: 0 0 9px; color: #5e6671; font-size: .9rem; }
+    .component-card p:last-child { margin-bottom: 0; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .mini-list { margin: 10px 0 0; padding-left: 18px; color: #5e6671; font-size: .88rem; }
+    .mini-list li + li { margin-top: 5px; }
+    .mini-list strong { color: var(--ink); }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px; padding: 16px;
+      border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px; padding: 11px 13px; border-radius: 12px;
+      background: #fff; border: 1px solid #d9dbde;
+      font-size: .82rem; line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .timeline { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .timeline li {
+      display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .timeline li:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(17,18,22,.06); }
+    .timeline .year { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; font-size: .85rem; }
+    .timeline p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .timeline p strong { color: var(--ink); }
+    /* ---------- Table / formula ---------- */
+    .table-wrap {
+      overflow-x: auto; max-width: 100%;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    table { width: 100%; min-width: 660px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px; text-align: left;
+      border-bottom: 1px solid #e1e3e6; font-size: .88rem;
+    }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px;
+      border-radius: 999px; background: #edeff1; color: var(--accent-deep);
+      font-size: .72rem; vertical-align: middle;
+    }
+    .formula-details {
+      margin-top: 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; padding: 0 16px;
+    }
+    .formula-details summary { cursor: pointer; padding: 13px 0; color: #444b56; font-weight: 600; font-size: .9rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details > :last-child { margin-bottom: 14px; }
+    .component-grid > * { min-width: 0; }
+    .component-card pre { overflow-x: auto; }
+    .component-card code { overflow-wrap: anywhere; }
+    .formula-mini {
+      margin: 10px 0; padding: 11px 13px; border-radius: 10px;
+      background: #f3f4f5; border: 1px solid #d9dbdf;
+      font-family: var(--mono); font-size: .78rem; color: #525a64;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .formula-inline {
+      font-family: var(--mono);
+      background: #f1f2f4; border: 1px solid #dde0e5;
+      border-radius: 6px; padding: 1px 5px;
+      font-size: .85em; color: #4d5561;
+    }
+    /* ---------- Controls / badges / tabs ---------- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .kpi { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .kpi .kpi-top { color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
+    .kpi .kpi-value { display: block; margin: 6px 0 4px; color: var(--ink); font-family: var(--mono); font-size: 1.16rem; font-weight: 700; }
+    .kpi .kpi-hint { display: block; color: #6e7580; font-size: .8rem; line-height: 1.55; }
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d8dce2; border-radius: 999px;
+      padding: 5px 10px; background: #fff;
+      color: #5e6671; font-size: .78rem;
+    }
+    .badge.accent { border-color: #c5d1df; background: #eef2f6; color: var(--accent-deep); }
+    .badge.ok { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .badge.warm { border-color: #d9d3c8; background: #f5f3ee; color: #6b6254; }
+    .btn {
+      border: 1px solid #d4d9e0; border-radius: 999px;
+      background: #fff; color: #3f4753;
+      padding: 9px 15px; cursor: pointer; font-size: .86rem;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .22);
+    }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .tab-btn {
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      color: #4e5664; padding: 9px 16px; cursor: pointer; font-size: .88rem;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .mode-panel { display: none; }
+    .mode-panel.active { display: block; animation: fadeUp .25s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .mode-text { color: #5c5f64; font-size: .86rem; }
+    .interact-guide {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px;
+    }
+    .interact-guide span {
+      border: 1px dashed #c3cad4; border-radius: 999px;
+      padding: 5px 12px; background: #fbfcfd;
+      color: #4d5a6c; font-size: .8rem;
+    }
+    .interact-guide b { color: var(--accent-deep); }
+    .bottleneck-verdict {
+      margin-top: 10px; padding: 8px 11px;
+      border-radius: 10px; background: #f3f6f9;
+      border: 1px solid #d8e0e8; font-size: .78rem; color: #444e5a; line-height: 1.5;
+    }
+    .bottleneck-verdict strong { color: var(--ink); }
+    /* ---------- Figures ---------- */
+    figure.plate {
+      margin: 24px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    figure.plate img {
+      display: block; width: 100%; max-width: 860px; height: auto;
+      margin: 0 auto; border-radius: 12px; background: #f3f4f5;
+    }
+    figure.plate figcaption {
+      margin-top: 12px; color: var(--muted); font-size: .82rem; line-height: 1.65;
+    }
+    figure.plate figcaption b { color: #4c525b; }
+    figure.plate figcaption a { color: var(--accent-deep); }
+    /* ---------- 01 guess card ---------- */
+    .guess-card {
+      margin: 20px 0; padding: 22px;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9);
+    }
+    .guess-card h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.2rem; }
+    .guess-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .guess-answer { display: none; margin-top: 12px; }
+    .guess-card.revealed .guess-answer { display: block; animation: fadeUp .3s ease both; }
+    .guess-card.revealed .guess-opts .btn { opacity: .55; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%; text-align: left;
+      border: 1px solid #d0d3d8; border-radius: 11px; background: #fff;
+      padding: 10px 12px; cursor: pointer; font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; color: #5e6671; font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0; border-radius: 999px; background: #fff;
+      padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    /* ---------- Answers (原文三题) ---------- */
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers details[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li + li { margin-top: 4px; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-src { font-family: var(--mono); }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; transition: background .25s ease, color .25s ease; }
+    .code-panel .cl.hl { background: rgba(143, 168, 195, .24); box-shadow: inset 3px 0 0 #9fb8cf; color: #fff; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+    .code-panel .cl .rm { color: #cf9f9f; }
+    .code-panel .cl .ad { color: #9fcfb0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px; margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px; border-radius: 12px; background: #f5f6f7;
+      border: 1px solid #e0e2e4; font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    /* ---------- Design layer ---------- */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
+    .hc-key {
+      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
+      text-transform: uppercase;
+    }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 22px; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
+    }
+    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 74px; line-height: 1.5; }
+    .hc-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; display: flex; }
+    .hc-bar i { display: block; height: 100%; width: 34%; border-radius: inherit; background: linear-gradient(90deg, #8d9cb0, #b9c7d6); animation: hcBusyS0 5.6s ease-in-out infinite; }
+    .hc-bar.alt i { background: linear-gradient(90deg, #5f7465, #93ab97); animation: hcBusyS1 5.6s ease-in-out infinite; }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .68rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
+    @keyframes hcBusyS0 { 0%, 100% { width: 36%; } 34%, 58% { width: 100%; } 76%, 90% { width: 48%; } }
+    @keyframes hcBusyS1 { 0%, 24% { width: 0%; } 32%, 52% { width: 56%; } 62%, 100% { width: 0%; } }
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .qa-card, .component-card, .concept-card, .kpi, .guess-card, .triage, .tl-card, .flow3 .cell,
+    .check-row, .diff-item, figure.plate, .code-panel, .glossary-item {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background .25s ease, opacity .25s ease;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(77, 99, 124, .35);
+      outline-offset: 2px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    /* ---------- Ch22: triage desk (02) ---------- */
+    .triage { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
+    .triage-grid { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+    .triage-btns { display: grid; gap: 8px; align-content: start; }
+    .triage-btns .tab-btn { text-align: left; width: 100%; }
+    .triage-panel { display: none; }
+    .triage-panel.active { display: block; animation: fadeUp .25s ease both; }
+    .triage-panel h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.12rem; }
+    .triage-steps { display: grid; gap: 8px; }
+    .triage-step { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 11px 13px; border: 1px solid #dfe3e8; border-radius: 12px; background: #fff; font-size: .85rem; color: #525a64; }
+    .triage-step .ts-k { color: var(--accent-deep); font-family: var(--mono); font-size: .76rem; font-weight: 700; line-height: 1.7; }
+    .triage-step ul { margin: 0; padding-left: 1.05em; }
+    .triage-step li + li { margin-top: 3px; }
+    /* ---------- Ch22: trace timeline (03) ---------- */
+    .tl-card { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
+    .tl-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .tl-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .tl-svg { display: block; min-width: 660px; width: 100%; height: auto; }
+    .tl-svg text { font-family: var(--mono); font-size: 10.5px; fill: #4a525d; }
+    .tl-svg .tlabel { font-weight: 700; fill: #33475d; font-family: var(--sans); font-size: 11.5px; }
+    .tl-svg .lane { fill: #f1f3f5; }
+    .tl-svg .grid { stroke: #e7eaee; stroke-width: 1; }
+    .tl-svg .axis { stroke: #cfd4da; stroke-width: 1; }
+    .tl-svg .ticklab { fill: #8b93a0; font-size: 9.5px; }
+    .tl-svg .box { fill: #c3cfdc; stroke: #8fa1b5; stroke-width: 1; rx: 5; }
+    .tl-svg .cpu .box { fill: #e6dcc9; stroke: #a99a80; }
+    .tl-svg .s1 .box { fill: #cfdcd2; stroke: #87a08d; }
+    .tl-svg .evt { cursor: pointer; }
+    .tl-svg .evt:hover .box { filter: brightness(.94); }
+    .tl-svg .evt.sel .box { stroke: #22303f; stroke-width: 2.4; }
+    .tl-svg .inlab { fill: #2e3945; font-size: 9.5px; pointer-events: none; }
+    .tl-svg .ov { opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+    .tl-svg.show-dur .ov-dur, .tl-svg.show-rep .ov-rep, .tl-svg.show-gap .ov-gap, .tl-svg.show-dep .ov-dep { opacity: 1; }
+    .tl-svg .ov .band { fill: rgba(75, 97, 120, .07); stroke: rgba(75, 97, 120, .55); stroke-width: 1.2; stroke-dasharray: 5 4; rx: 8; }
+    .tl-svg .ov-dur .band { fill: rgba(133, 122, 90, .10); stroke: rgba(107, 92, 58, .6); }
+    .tl-svg .ov-gap .band { fill: rgba(133, 122, 90, .16); stroke: rgba(107, 92, 58, .65); }
+    .tl-svg .ov .brace { stroke: #6b5c3a; stroke-width: 1.4; fill: none; }
+    .tl-svg .ov .link { stroke: #566a80; stroke-width: 1.4; stroke-dasharray: 4 3; fill: none; }
+    .tl-svg .ov .ovtxt { font-size: 10px; fill: #3d4650; font-family: var(--sans); }
+    .tl-svg .ov .cap { font-weight: 700; fill: #2f4258; font-family: var(--sans); font-size: 10.5px; }
+    .tl-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tl-detail { margin-top: 14px; padding: 14px 16px; border: 1px solid #d8dce2; border-radius: 14px; background: #fff; }
+    .tl-detail h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.05rem; }
+    .tl-detail .tl-meta { color: var(--muted); font-size: .78rem; font-family: var(--mono); }
+    .tl-detail dl { margin: 10px 0 0; }
+    .tl-detail dt { font-size: .74rem; color: var(--accent-deep); font-family: var(--mono); letter-spacing: .06em; margin-top: 8px; }
+    .tl-detail dd { margin: 2px 0 0; color: #525a64; font-size: .88rem; line-height: 1.6; }
+    /* ---------- Ch22: flow3 link cards (04) ---------- */
+    .flow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 4px; }
+    .flow3-col { display: grid; gap: 8px; align-content: start; }
+    .flow3-head { font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; color: var(--accent-deep); padding: 2px 4px; }
+    .flow3 .cell { border: 1px solid var(--line); border-radius: 13px; background: #fff; padding: 11px 13px; font-size: .82rem; line-height: 1.55; color: #5c6673; cursor: pointer; opacity: .48; transition: opacity .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease; }
+    .flow3 .cell strong { color: var(--ink); display: block; margin-bottom: 2px; font-size: .86rem; }
+    .flow3 .cell.lit { opacity: 1; border-color: var(--accent); background: #f7f9fb; box-shadow: 0 0 0 3px rgba(77, 99, 124, .08); }
+    /* ---------- Ch22: plate pair + diff chips (05) ---------- */
+    .plate-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .plate-pair > * { min-width: 0; }
+    .diff-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .diff-item { text-align: left; border: 1px solid #d6dae0; border-radius: 13px; background: #fff; padding: 11px 13px; cursor: pointer; font-size: .82rem; color: #525a64; transition: border-color .25s ease, background .25s ease, box-shadow .25s ease; }
+    .diff-item b { display: block; color: var(--accent-deep); font-family: var(--mono); font-size: .74rem; margin-bottom: 3px; }
+    .diff-item.active { border-color: var(--accent); background: #f2f5f8; box-shadow: 0 0 0 3px rgba(77, 99, 124, .09); }
+    .diff-note { margin-top: 10px; padding: 12px 14px; border: 1px dashed #c3cad4; border-radius: 12px; background: #fbfcfd; color: #4d5a6c; font-size: .85rem; line-height: 1.65; min-height: 44px; }
+    /* ---------- Ch22: checklist (07) ---------- */
+    .check-list { display: grid; gap: 10px; margin: 14px 0 4px; }
+    .check-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; }
+    .check-row:hover { border-color: var(--accent); }
+    .check-row input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+    .check-row .ck-t { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .check-row .ck-d { color: #5e6671; font-size: .84rem; margin-top: 3px; }
+    .check-row.done { background: #f2f5f3; border-color: #c8d4cc; }
+    .check-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .check-count { font-family: var(--mono); font-size: .84rem; color: var(--accent-deep); font-weight: 700; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (max-width: 900px) {
+      .plate-pair { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .qa-grid, .component-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .flow3 { grid-template-columns: 1fr; }
+      .diff-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .triage-grid { grid-template-columns: 1fr; }
+      .triage-step { grid-template-columns: 1fr; gap: 4px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .timeline li { grid-template-columns: 62px minmax(0, 1fr); }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+      .ctree .ctfull { display: none; }
+      .ctree summary { gap: 4px; }
+      .ctree details details { margin-left: 10px; padding-left: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part IV · 第 22 章互动精讲</div>
+        <h1>Profiling 与 Trace 分析，<br><span>不够快的时候，学会找原因</span></h1>
+        <p class="lead">
+          上一章（<a class="inline-link" href="chapter-21-cookbook-deploy.html">Cookbook 部署实战</a>）我们把一个能测的服务跑了起来。
+          但服务跑起来只是开始——吞吐不如预期、首 token 迟迟不来，光看 benchmark（基准测试）的数字说不出原因。
+          这一章学两件事：<strong>benchmark 看结果，profiling（性能剖析）找原因</strong>；
+          再跟着 SGLang 维护者 BBuf 的 <a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587" target="_blank" rel="noreferrer">PR #13587</a>，
+          从原始 trace（追踪记录）截图一路走到代码和 benchmark，看一个真实优化是怎么被证明的。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#triage">分诊台</a>
+          <a class="hero-tag" href="#trace">Trace 读图器</a>
+          <a class="hero-tag" href="#loop">症状→假设→验证</a>
+          <a class="hero-tag" href="#case">PR13587 实例</a>
+          <a class="hero-tag" href="#e2e">端到端对照</a>
+          <a class="hero-tag" href="#checklist">可信对比</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">GPU Profiler · 追踪记录</span>
+          </span>
+          <span class="hc-live"><i></i>采集中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">Stream 0</span>
+            <div class="hc-blocks">
+              <span class="hc-block">prefill</span><span class="hc-block">decode k</span><span class="hc-block">decode k+1</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">空隙？</span>
+            <div class="hc-bar"><i></i></div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">Stream 1</span>
+            <div class="hc-bar alt"><i></i></div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">耗时</span>
+            <div class="hc-blocks">
+              <span class="hc-block">7.854 μs</span><span class="hc-block">→</span><span class="hc-block">6.544 μs</span>
+            </div>
+          </div>
+          <p class="hc-lane-note">一条流有空隙 ≠ 整卡空闲：另一条流可能还在跑。</p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>3</strong> 件要事：耗时 · 重复 · 空隙</span>
+          <span>PR <strong>#13587</strong> · 局部 −1.3 μs</span>
+        </div>
+        <p class="hc-takeaway">本章把 benchmark 与 trace 接成闭环：指标定症状 → trace 找原因 → 回到 benchmark 验结果。</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">缘起</span>
+      <a href="#intro"><span class="num">01</span>为什么要学剖析</a>
+      <a href="#triage"><span class="num">02</span>黑盒 · 白盒分诊台</a>
+      <span class="toc-group">读图法</span>
+      <a href="#trace"><span class="num">03</span>Trace 时间线读图</a>
+      <a href="#loop"><span class="num">04</span>症状→假设→验证</a>
+      <span class="toc-group">实例</span>
+      <a href="#case"><span class="num">05</span>省掉一个 padding kernel</a>
+      <a href="#e2e"><span class="num">06</span>回到 benchmark：快了多少</a>
+      <span class="toc-group">落地</span>
+      <a href="#checklist"><span class="num">07</span>可信对比清单</a>
+      <a href="#quiz"><span class="num">08</span>自测与全录</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定：</strong>本页内容依据课程原文
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.md" target="_blank" rel="noreferrer">《第 2 章 Profiling 与 Trace 分析》</a>（Part IV 第 2 章）。
+      实例与数字出处：
+      <a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587" target="_blank" rel="noreferrer">SGLang PR #13587</a>（正文、截图与
+      <a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587#issuecomment-3558359315" target="_blank" rel="noreferrer">benchmark 评论</a>）、
+      <a class="inline-link" href="https://github.com/sgl-project/sglang/commit/bfcf15a129fd4e26ef8d4af140f30cbcf02a6696" target="_blank" rel="noreferrer">合并 commit bfcf15a</a>、
+      <a class="inline-link" href="https://docs.sglang.io/docs/developer_guide/benchmark_and_profiling" target="_blank" rel="noreferrer">SGLang benchmark 与 profiling 文档</a>、
+      <a class="inline-link" href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" target="_blank" rel="noreferrer">PyTorch Profiler 教程</a>。
+      <br><strong>示意声明：</strong>03 节交互时间线与 06 节 Amdahl 推演例的数值是<strong>教学构造示意</strong>（两套相互独立），与 PR #13587 的实测截图数字无关；
+      标注了出处的数字（7.854/6.544 μs、表中吞吐与 TPOT 等）来自 PR 作者 BBuf 的测试记录。
+      <br><strong>前置阅读：</strong>指标口径回看 <a class="inline-link" href="chapter-2-inference-intro.html">第 2 章（ITL、带宽）</a>与
+      <a class="inline-link" href="chapter-5-benchmark.html#read">第 5 章「解读三原则」</a>；kernel / attention backend 是什么见
+      <a class="inline-link" href="chapter-16-attention-backends.html">第 16 章</a>；先有一个能测的服务见
+      <a class="inline-link" href="chapter-21-cookbook-deploy.html">第 21 章</a>。
+    </div>
+    <div class="note">
+      <strong>阅读地图（方法 → 实例 → 落地）：</strong>
+      <br><strong>方法 01–02</strong>：本章解决什么问题；benchmark 和 profiling 各回答什么、什么时候该开 profiler（负责记录的工具，02 节有三件套定义；交互式分诊台）。
+      <br><strong>读图法 03–04</strong>：一张 trace 时间线看哪四件事（耗时、重复、空隙、依赖）；把读图串成「症状 → 假设 → 验证」的完整流程。
+      <br><strong>实例 05–06</strong>：PR #13587 省掉一个 padding kernel——原始 trace 对照、代码改法、回到 benchmark 看端到端收益；理解局部提速与整体提升的差距。
+      <br><strong>落地 07–08</strong>：把方法落成「可信对比」勾选清单；<strong>08 自测</strong>：6 道选择题 + 原文 §4.2 三题逐题详细参考答案 + 概念树 + 术语小抄。
+      <br>赶时间可只看每节顶部的灰色高亮结论框；每节末尾有「本节带走一句话」。
+    </div>
+
+    <!-- ==================== 01 · intro ==================== -->
+    <section class="lesson" id="intro">
+      <div class="section-head">
+        <div class="section-index">01 · Why Profiling</div>
+        <h2>服务跑起来了，然后呢：数字回答不了「为什么」</h2>
+        <p class="lead-copy">
+          前面的章节讲了很多优化方案——批处理、分页 KV、量化、注意力后端……但实战中「具体哪个方案能带来提升」，
+          往往要具体情况具体分析。<strong>只看一个吞吐数字，通常回答不了这个问题。</strong>
+          上一章我们按 Cookbook 把一个可测的服务部署好了；这一章学的是发现「不够快」之后，怎样系统地找出原因。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>本章主线：</strong>先弄清 benchmark 和 profiling 各回答什么问题（02）→ 学会读一张 trace 时间线（03）→
+        把读图串成「症状 → 假设 → trace 检查 → 修改并验证」的流程（04）→ 用真实 PR #13587 完整走一遍（05–06）→
+        落成自己的可信对比清单（07）。
+      </div>
+
+      <p>原文 §1 给本章定了三个学习目标，学完你应该能回答：</p>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>目标一：分清两种测量</h3>
+          <p>Benchmark 和 profiling 分别回答什么问题？trace 中应该看什么？</p>
+          <p>对应 02–03 节：黑盒看结果、白盒找原因；trace 看<strong>耗时、重复、空隙</strong>，外加<strong>依赖与重叠</strong>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>目标二：会走完整流程</h3>
+          <p>怎样从症状提出假设，用真实 trace 定位问题，并验证代码改动？</p>
+          <p>对应 04–05 节：PR #13587 里作者正是「发现独立 fill → 提出 fuse 假设 → trace 对照 → 代码改动 → benchmark + 正确性验证」。</p>
+        </div>
+      </div>
+      <div class="qa-grid" style="grid-template-columns: 1fr;">
+        <div class="qa-card">
+          <h3>目标三：理解「局部快 ≠ 整体快」</h3>
+          <p>局部耗时和端到端（end-to-end：从提交请求到收到完整响应的全过程）吞吐的差距——局部加速不等于端到端的等量提升。对应 06 节：PR 里那段工作快了约 16.7%，端到端吞吐只提升了约 +1%（作者实测记录，出处见 06 节表格）。</p>
+        </div>
+      </div>
+
+      <div class="guess-card" id="guessCard">
+        <h3>热身：先答一道判断题</h3>
+        <p class="mode-text">
+          <strong>点什么：</strong>三选一；<strong>看什么：</strong>揭示后的解释；
+          <strong>得出什么：</strong>本章的动机——指标数字只能说明「哪里慢了」，说明不了「为什么慢」。
+        </p>
+        <p>线上服务的吞吐比预期低了 10%。只看 benchmark 输出的那几行汇总数字，你能直接说出该优化哪一段吗？</p>
+        <div class="guess-opts">
+          <button class="btn" type="button" data-guess="0">A. 能——吞吐低就是 GPU 算得不够快</button>
+          <button class="btn" type="button" data-guess="1">B. 不能——数字只告诉你「哪里慢了」，分不清是排队、prefill 还是某个 kernel 的问题</button>
+          <button class="btn" type="button" data-guess="2">C. 能——把 batch 调大再试几次就知道了</button>
+        </div>
+        <div class="guess-answer">
+          <p><span class="badge accent">答案</span> <strong>B。</strong>
+          第 5 章「解读三原则」<a class="inline-link" href="chapter-5-benchmark.html#read">(回看)</a>说过，汇总指标会互相掩盖：吞吐低可能是排队等准入、
+          可能是单步 decode 慢、也可能是 CPU 提交跟不上。要区分这些，得打开程序内部看「时间花在哪」——这就是本章的 profiling（性能剖析）与 trace（追踪记录）。
+          调大 batch 是优化动作，不是诊断手段：不知道原因时的调整只是在碰运气。</p>
+        </div>
+      </div>
+
+      <p class="takeaway">Benchmark 是体检报告上的数字，profiling 是 CT 片——想知道「为什么慢」，得学会看片子。</p>
+    </section>
+    <!-- ==================== 02 · triage ==================== -->
+    <section class="lesson" id="triage">
+      <div class="section-head">
+        <div class="section-index">02 · Benchmark vs Profiling</div>
+        <h2>Benchmark 看结果，Profiling 找原因</h2>
+        <p class="lead-copy">
+          Part I 里的 TTFT（Time To First Token，首 token 延迟）、TPOT（Time Per Output Token，每个输出 token 的平均时间）和吞吐（throughput，单位时间完成的工作量），
+          描述的都是<strong>请求侧的表现</strong>：多久收到第一个 token、后续 token 生成得多快、单位时间完成多少工作。
+          用固定负载跑 benchmark，可以确认「哪里慢了」，以及改动前后有没有改善。
+          但<strong>TTFT 高，可能是排队久，也可能是 prefill 慢，单看这个数字分不清</strong>。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>把 benchmark 看成<strong>黑盒测量</strong>——只喂请求、看指标；把 profiling（性能剖析）看成<strong>打开内部过程的白盒观察</strong>——
+        记录 CPU 在运行哪些 operator（算子）、GPU 执行了哪些 kernel（GPU 上的一段并行计算程序，回看
+        <a class="inline-link" href="chapter-16-attention-backends.html">第 16 章</a>）、时间花在哪里。
+        两者要配合：<strong>先用指标明确问题，再用内部记录检验原因，修改后回到 benchmark 看结果。</strong>
+      </div>
+
+      <div class="component-grid">
+        <div class="component-card">
+          <span class="tag">黑盒 · benchmark</span>
+          <h3>回答「慢不慢、改完有没有变快」</h3>
+          <p>固定负载压测，产出吞吐、TTFT、TPOT 等请求侧指标。它不知道内部发生了什么，所以「为什么慢」它答不了。</p>
+          <p>指标口径与解读方法见<a class="inline-link" href="chapter-5-benchmark.html">第 5 章</a>（尤其
+          <a class="inline-link" href="chapter-5-benchmark.html#read">解读三原则</a>：分清负载、看分布别看单点、警惕互相掩盖）。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">白盒 · profiling</span>
+          <h3>回答「时间花在哪一段」</h3>
+          <p>用 profiler（性能剖析器，负责记录的工具）采集 CPU / GPU 事件，得到 trace（追踪记录，就是记录下来的数据），再用 viewer（查看器，负责展示）打开。</p>
+          <p>原文一句话定位三件套：<strong>「Profiler 负责记录，trace 是记录下来的数据，viewer 负责展示。」</strong>
+          实践中常用 <a class="inline-link" href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" target="_blank" rel="noreferrer">PyTorch Profiler</a>
+          采集 CPU / GPU 事件，再用 <a class="inline-link" href="https://perfetto.dev/" target="_blank" rel="noreferrer">Perfetto</a> 打开生成的 trace；
+          SGLang 的采集方式见<a class="inline-link" href="https://docs.sglang.io/docs/developer_guide/benchmark_and_profiling" target="_blank" rel="noreferrer">官方 profiling 文档</a>。</p>
+        </div>
+      </div>
+
+      <h3 class="section-subhead">交互：症状分诊台——先看哪个指标，何时开 profiler</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>左侧选择一个「症状」</span>
+        <span><b>看：</b>四步卡片——先查哪个指标、什么时候值得开 profiler、有哪些可检查的假设、怎么收尾</span>
+        <span><b>得：</b>§2.3 的顺序在心里成型：<strong>明确症状 → 提出可检查的假设 → trace 检验 → 修改并验证</strong></span>
+      </div>
+      <div class="triage" id="triageDesk">
+        <div class="triage-grid">
+          <div class="triage-btns" role="tablist" aria-label="症状列表">
+            <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tri="ttft">TTFT 高（首 token 慢）</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tri="throughput">吞吐上不去</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tri="itl">ITL 抖（token 间隔时快时慢）</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tri="single">单请求慢，汇总指标却正常</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tri="regression">新版本疑似回归</button>
+          </div>
+          <div class="triage-panels">
+            <div class="triage-panel active" role="tabpanel" data-tri-panel="ttft">
+              <h3>TTFT 高</h3>
+              <div class="triage-steps">
+                <div class="triage-step"><span class="ts-k">① 先看指标</span><p>TTFT 的<strong>分布</strong>（不只是均值）随并发怎么变；服务端排队/等待时间的计数。排队久和 prefill 慢，往往靠「并发越高 TTFT 涨得越快」先分辨个大概。</p></div>
+                <div class="triage-step"><span class="ts-k">② 何时开 profiler</span><p>分不清「排队久」还是「prefill 本身慢」时——在相同 rank、相同执行阶段采一段短 trace，看请求生命周期的<strong>开头</strong>：是迟迟没有 kernel 提交（在排队），还是提交了一串很长的 prefill 工作。</p></div>
+                <div class="triage-step"><span class="ts-k">③ 查这些假设</span><ul><li>请求在排队：容量、准入或预算限制太紧；</li><li>prefill 慢：输入过长、前缀缓存没命中（第 12–13 章）；</li><li>CPU 侧提交/胶水代码慢，GPU 在空等。</li></ul></div>
+                <div class="triage-step"><span class="ts-k">④ 怎么验证</span><p>每次集中改一个问题，确认目标开销减少，关掉 profiler，重复同条件 benchmark，并补正确性检查。</p></div>
+              </div>
+            </div>
+            <div class="triage-panel" role="tabpanel" data-tri-panel="throughput">
+              <h3>吞吐上不去</h3>
+              <div class="triage-steps">
+                <div class="triage-step"><span class="ts-k">① 先看指标</span><p>实际 batch（同时参与一轮计算的请求数）有多大、并发喂了多少、GPU 忙碌时间占比。注意「GPU 在忙」不等于「干得有效」（第 11 章对 GPU-Util 口径的辨析）。</p></div>
+                <div class="triage-step"><span class="ts-k">② 何时开 profiler</span><p>batch 已经顶到上限、吞吐仍不涨——开 trace 看每一步 decode 的时间构成：计算、通信、等待各占多少。</p></div>
+                <div class="triage-step"><span class="ts-k">③ 查这些假设</span><ul><li>实际 batch 远小于目标（准入/内存把批压小）；</li><li>decode 卡在显存带宽（第 2 章 Roofline 的账）；</li><li>多卡时等通信（TP 的 allreduce，第 14、19 章）。</li></ul></div>
+                <div class="triage-step"><span class="ts-k">④ 怎么验证</span><p>同负载、同并发档重跑 benchmark，对比改动前后；别用「GPU 利用率变高」代替吞吐证据。</p></div>
+              </div>
+            </div>
+            <div class="triage-panel" role="tabpanel" data-tri-panel="itl">
+              <h3>ITL / TPOT 抖</h3>
+              <div class="triage-steps">
+                <div class="triage-step"><span class="ts-k">① 先看指标</span><p>ITL（Inter-Token Latency，相邻两个输出 token 的间隔）的 P99 和 P50 差多远；毛刺出现的时间点是否和新请求到达对得上。</p></div>
+                <div class="triage-step"><span class="ts-k">② 何时开 profiler</span><p>怀疑 decode 被别的活打断时——开 trace 看 decode 小方块之间是否插进了大块 prefill 或其他工作。</p></div>
+                <div class="triage-step"><span class="ts-k">③ 查这些假设</span><ul><li>prefill 插入挤占：一轮里混进了长 prefill，同轮 decode 请求全体变慢（第 11 章连续批处理的经典现象）；</li><li>依赖或同步把两步之间的空隙拉长；</li><li>采样、调度等 CPU 工作挡住下一步提交。</li></ul></div>
+                <div class="triage-step"><span class="ts-k">④ 怎么验证</span><p>调整（如分块 prefill、调度策略）后重跑同负载，看 ITL 分布是否收敛——均值没变但 P99 变好，也是收益。</p></div>
+              </div>
+            </div>
+            <div class="triage-panel" role="tabpanel" data-tri-panel="single">
+              <h3>单请求慢，汇总指标却正常</h3>
+              <div class="triage-steps">
+                <div class="triage-step"><span class="ts-k">① 先看指标</span><p>单请求总耗时 = 排队 + TTFT 里的计算 + 生成段 + 收尾。汇总吞吐正常，说明问题藏在分布或个别阶段里。</p></div>
+                <div class="triage-step"><span class="ts-k">② 何时开 profiler</span><p>这类「只有白盒能答」的场景最该开：黑盒指标已经分不出原因，只能看事件序列。</p></div>
+                <div class="triage-step"><span class="ts-k">③ 查这些假设</span><ul><li>CPU↔GPU 互相等待，提交节奏断续；</li><li>大量「单次只有几微秒」的小 kernel 重复了很多层、很多步，累计可观（原文 §2.2 原话）；</li><li>某条依赖链把等待放大（03 节的空隙）。</li></ul></div>
+                <div class="triage-step"><span class="ts-k">④ 怎么验证</span><p>把可疑事件对应到代码，集中改一处，先确认目标开销在 trace 里减少，再回 benchmark 看这个请求是否真的快了。</p></div>
+              </div>
+            </div>
+            <div class="triage-panel" role="tabpanel" data-tri-panel="regression">
+              <h3>新版本疑似回归</h3>
+              <p class="mode-text">回归（regression）：代码或配置改动后，性能相对旧版本变差。</p>
+              <div class="triage-steps">
+                <div class="triage-step"><span class="ts-k">① 先看指标</span><p>先排除负载变化：固定模型、硬件、版本、输入输出长度和并发重跑（原文 §2.3 第一步）。很多「变慢了」其实是流量构成变了。</p></div>
+                <div class="triage-step"><span class="ts-k">② 何时开 profiler</span><p>同条件下确认回归后，再对<strong>两个版本</strong>在相同 rank、相同执行阶段各采一段短 trace，对时间线。</p></div>
+                <div class="triage-step"><span class="ts-k">③ 查这些假设</span><ul><li>新增了一次独立 kernel（就像 05 节 PR 之前的那次独立 fill）；</li><li>融合或缓存路径失效；</li><li>默认参数、后端选择被改掉（第 16 章）。</li></ul></div>
+                <div class="triage-step"><span class="ts-k">④ 怎么验证</span><p>定位到具体事件 → 对应到具体提交/代码块 → 回滚或修复 → 关掉 profiler 重跑同条件 benchmark 成对对比。</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottleneck-verdict" id="triageVerdict"></div>
+      </div>
+
+      <div class="logic-note">
+        <span class="logic-badge">原文提醒</span>
+        <p>分诊台的每一步都遵守 §2.3 那句提醒：<strong>指标决定从哪里查，但本身不是原因的证明</strong>。
+        「TTFT 高所以一定是排队」不成立——要用 trace 里的证据检验假设，改完还要回 benchmark 确认。</p>
+      </div>
+
+      <p class="takeaway">黑盒定症状、白盒验假设：benchmark 说「哪里慢了」，profiling 说「为什么慢」，改完再回 benchmark 说「真的快了」。</p>
+    </section>
+
+    <!-- ==================== 03 · trace ==================== -->
+    <section class="lesson" id="trace">
+      <div class="section-head">
+        <div class="section-index">03 · Reading a Trace</div>
+        <h2>一张 Trace 时间线要看哪些东西</h2>
+        <p class="lead-copy">
+          Trace 通常展示成<strong>时间线</strong>：横轴是时间，不同 track（泳道）对应 CPU thread、GPU stream 等；
+          一个色块代表一次事件，宽度表示它持续了多久。这里先把 GPU stream（流）说清楚：
+          <strong>GPU stream 是一条按顺序执行 kernel 的队列——同一条流上的任务严格排队，不同流之间可以并行重叠</strong>。
+          所以「一条流上有空隙」不能直接推出「GPU 闲着」。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论（原文 §2.2）：</strong>值得关注的其实就是三件事——<strong>耗时长的事件、频繁重复的事件、事件之间的空隙</strong>；
+        再叠加第四件事：<strong>依赖与重叠</strong>。不同 stream 的 kernel 可以在时间上重叠，
+        <strong>把所有 duration（事件耗时）加起来并不等于请求延迟</strong>——真正影响完成时间的是<strong>必须等待的那条执行路径</strong>（常称关键路径）。
+      </div>
+
+      <div class="concept-grid">
+        <div class="concept-card"><h3>① 耗时长</h3><p>单次就占一大截时间的事件，是第一批候选。看块宽，也要看它在整条链上的位置。</p></div>
+        <div class="concept-card"><h3>② 频繁重复</h3><p>「一个 kernel 单次只有几微秒，重复很多层、很多步后也可能值得优化」——单次便宜 ≠ 总量便宜，要按次数乘回去。</p></div>
+        <div class="concept-card"><h3>③ 空隙</h3><p>一个 stream 上有空隙，需要继续检查<strong>其他 stream、CPU 提交和依赖</strong>——空隙可能是在等别条流的活，或等 CPU 提交。</p></div>
+        <div class="concept-card"><h3>④ 依赖与重叠</h3><p>异流并行、同流顺序；重叠的耗时不算进端到端。所以「trace 中某项工作少了，仍需要 benchmark 确认整体是否变快」。</p></div>
+      </div>
+
+      <h3 class="section-subhead">交互：读图器——一条时间线，四种标注</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>上面四个标注开关（可叠加），再<strong>点任意色块</strong></span>
+        <span><b>看：</b>开关亮起的横带/虚线；下方卡片显示「该看什么 / 看出什么」</span>
+        <span><b>得：</b>亲手验证一句关键结论——<strong>Stream 0 的空隙期间，Stream 1 还在跑，整卡并不空闲</strong></span>
+      </div>
+      <div class="tl-card" id="tlCard">
+        <div class="tl-toolbar" role="group" aria-label="标注开关">
+          <button class="tab-btn" type="button" aria-pressed="false" data-tl="dur">标注：耗时</button>
+          <button class="tab-btn" type="button" aria-pressed="false" data-tl="rep">标注：重复</button>
+          <button class="tab-btn" type="button" aria-pressed="false" data-tl="gap">标注：空隙</button>
+          <button class="tab-btn" type="button" aria-pressed="false" data-tl="dep">标注：依赖</button>
+          <button class="btn" type="button" id="tlClear">全部关掉</button>
+        </div>
+        <p class="mode-text" id="tlStatus" aria-live="polite">当前标注：无。时间刻度与所有时长均为教学示意，与 05 节 PR 截图的实测数字无关。</p>
+        <div class="tl-scroll">
+          <svg class="tl-svg" id="tlSvg" viewBox="0 0 900 300" role="img" aria-label="教学示意：CPU 提交、GPU Stream 0 与 Stream 1 三条泳道的 kernel 时间线，含长 prefill、重复 decode 步、空隙与重叠执行">
+            <rect class="lane" x="118" y="22" width="764" height="30" rx="8"></rect>
+            <rect class="lane" x="118" y="104" width="764" height="46" rx="8"></rect>
+            <rect class="lane" x="118" y="200" width="764" height="44" rx="8"></rect>
+            <line class="grid" x1="290" y1="18" x2="290" y2="252"></line>
+            <line class="grid" x1="430" y1="18" x2="430" y2="252"></line>
+            <line class="grid" x1="570" y1="18" x2="570" y2="252"></line>
+            <line class="grid" x1="710" y1="18" x2="710" y2="252"></line>
+            <line class="grid" x1="850" y1="18" x2="850" y2="252"></line>
+            <line class="axis" x1="86" y1="20" x2="86" y2="252" stroke-dasharray="3 4"></line>
+            <text class="ticklab" x="150" y="290" text-anchor="middle">0ms</text>
+            <text class="ticklab" x="290" y="290" text-anchor="middle">10</text>
+            <text class="ticklab" x="430" y="290" text-anchor="middle">20</text>
+            <text class="ticklab" x="570" y="290" text-anchor="middle">30</text>
+            <text class="ticklab" x="710" y="290" text-anchor="middle">40</text>
+            <text class="ticklab" x="850" y="290" text-anchor="middle">50</text>
+            <text class="ticklab" x="86" y="14" text-anchor="middle">请求到达</text>
+            <text class="ticklab" x="862" y="127" fill="#33475d">●</text>
+            <text class="tlabel" x="110" y="34" text-anchor="end">CPU Thread 0</text>
+            <text class="ticklab" x="110" y="46" text-anchor="end">提交侧</text>
+            <text class="tlabel" x="110" y="120" text-anchor="end">GPU Stream 0</text>
+            <text class="ticklab" x="110" y="132" text-anchor="end">主计算</text>
+            <text class="tlabel" x="110" y="216" text-anchor="end">GPU Stream 1</text>
+            <text class="ticklab" x="110" y="228" text-anchor="end">可并行</text>
+
+            <g class="evt cpu" tabindex="0" role="button" data-name="CPU Thread 0 · 提交 prefill 批次" data-meta="时长约 4ms · 示意" data-look="CPU 把 kernel 提交给 GPU 的动作本身也占一格——看提交和 GPU 执行是否衔接紧密" data-find="如果 GPU 长时间等提交，问题在 CPU 侧（同步等待、胶水代码），不在 GPU">
+              <rect class="box" x="130" y="26" width="52" height="22" rx="5"></rect>
+              <text class="inlab" x="134" y="41">提交 prefill</text>
+            </g>
+            <g class="evt cpu" tabindex="0" role="button" data-name="CPU Thread 0 · 采样与收尾" data-meta="时长约 2.4ms · 示意" data-look="采样这一步在 CPU 侧要等多久、GPU 有没有被它拖住" data-find="采样若卡住后续提交，decode 步进之间会出现周期性空隙">
+              <rect class="box" x="192" y="26" width="34" height="22" rx="5"></rect>
+              <text class="inlab" x="196" y="41">采样</text>
+            </g>
+            <g class="evt cpu" tabindex="0" role="button" data-name="CPU Thread 0 · 提交 decode 步 k" data-meta="时长约 2.6ms · 示意" data-look="提交节奏：比 GPU 执行早到多少" data-find="提交一直早于执行开始一拍，说明流水线健康；反了就是 CPU 跟不上">
+              <rect class="box" x="628" y="26" width="36" height="22" rx="5"></rect>
+              <text class="inlab" x="632" y="41">提交k</text>
+            </g>
+            <g class="evt cpu" tabindex="0" role="button" data-name="CPU Thread 0 · 提交 decode 步 k+1" data-meta="时长约 2.6ms · 示意" data-look="同上：观察提交与执行的先后" data-find="decode 段的空隙要分别检查 CPU 提交和其他流，而不是先怪 GPU">
+              <rect class="box" x="714" y="26" width="36" height="22" rx="5"></rect>
+              <text class="inlab" x="718" y="41">k+1</text>
+            </g>
+            <g class="evt cpu" tabindex="0" role="button" data-name="CPU Thread 0 · 提交 decode 步 k+2" data-meta="时长约 2.6ms · 示意" data-look="同上：观察提交与执行的先后" data-find="这一段若和 GPU 执行几乎同时结束，说明提交没成为瓶颈">
+              <rect class="box" x="800" y="26" width="36" height="22" rx="5"></rect>
+              <text class="inlab" x="804" y="41">k+2</text>
+            </g>
+
+            <g class="evt s0" tabindex="0" role="button" data-name="GPU Stream 0 · prefill kernel 群" data-meta="约 32ms · 本图最长 · 示意" data-look="块宽 = 单次耗时：这是全场最长的事件" data-find="最长的块是第一批优化候选——但值不值得动，还要看它出现得多不多、在不在关键路径上">
+              <rect class="box" x="150" y="112" width="320" height="30" rx="5"></rect>
+              <text class="inlab" x="158" y="131">prefill kernel 群（长事件）</text>
+            </g>
+            <g class="evt s0" tabindex="0" role="button" data-name="GPU Stream 0 · decode 步 k" data-meta="约 3.3ms · 重复块之一 · 示意" data-look="同款小块在重复出现——单次很短" data-find="重复的小事件按「层数 × 步数」乘回去再看：PR #13587 省掉的正是这种「每次 7.8μs 但每步都跑」的块">
+              <rect class="box" x="640" y="112" width="46" height="30" rx="5"></rect>
+              <text class="inlab" x="644" y="131">步 k</text>
+            </g>
+            <g class="evt s0" tabindex="0" role="button" data-name="GPU Stream 0 · decode 步 k+1" data-meta="约 3.3ms · 重复块之一 · 示意" data-look="同款小块在重复出现——单次很短" data-find="同一件事做了很多遍，就值得问一句：能不能合并、融合，或干脆省掉一次">
+              <rect class="box" x="726" y="112" width="46" height="30" rx="5"></rect>
+              <text class="inlab" x="730" y="131">步 k+1</text>
+            </g>
+            <g class="evt s0" tabindex="0" role="button" data-name="GPU Stream 0 · decode 步 k+2" data-meta="约 3.3ms · 重复块之一 · 示意" data-look="同款小块在重复出现——单次很短" data-find="该请求的最后一步：请求完成时刻由它的位置决定，不由所有块宽度之和决定">
+              <rect class="box" x="812" y="112" width="46" height="30" rx="5"></rect>
+              <text class="inlab" x="816" y="131">步 k+2</text>
+            </g>
+
+            <g class="evt s1" tabindex="0" role="button" data-name="GPU Stream 1 · 异步拷贝（H2D/D2H）" data-meta="约 17ms · 与 Stream 0 重叠 · 示意" data-look="它和 Stream 0 的大块几乎同时在进行——这就是重叠执行" data-find="重叠执行的耗时不该简单相加：把 duration 全加起来会高估请求延迟">
+              <rect class="box" x="200" y="206" width="240" height="26" rx="5"></rect>
+              <text class="inlab" x="206" y="223">异步拷贝（与 S0 重叠）</text>
+            </g>
+            <g class="evt s1" tabindex="0" role="button" data-name="GPU Stream 1 · TP 通信（allreduce）" data-meta="约 8.7ms · 正好填着 S0 的空隙 · 示意" data-look="对照 Stream 0：这段正是 S0 的空隙时间" data-find="关键证据：一条流有空隙 ≠ 整卡空闲——此刻另一条流在跑通信。要看的是其他 stream、CPU 提交和依赖">
+              <rect class="box" x="474" y="206" width="122" height="26" rx="5"></rect>
+              <text class="inlab" x="480" y="223">通信 allreduce</text>
+            </g>
+            <g class="evt s1" tabindex="0" role="button" data-name="GPU Stream 1 · 后续通信重叠" data-meta="约 4.3ms · 示意" data-look="通信与计算的重叠程度" data-find="通信若能藏在计算背后就不占关键路径；一旦排队，端到端照样变慢">
+              <rect class="box" x="656" y="206" width="60" height="26" rx="5"></rect>
+              <text class="inlab" x="660" y="223">重叠</text>
+            </g>
+
+            <g class="ov ov-dur">
+              <rect class="band" x="146" y="108" width="328" height="38"></rect>
+              <path class="brace" d="M150 154 L150 160 L470 160 L470 154"></path>
+              <text class="ovtxt" x="310" y="174" text-anchor="middle">宽度 = 耗时 ≈ 32ms：全场最长 → 第一个该问「值不值得优化」的块</text>
+            </g>
+            <g class="ov ov-rep">
+              <rect class="band" x="636" y="108" width="54" height="38"></rect>
+              <rect class="band" x="722" y="108" width="54" height="38"></rect>
+              <rect class="band" x="808" y="108" width="54" height="38"></rect>
+              <text class="ovtxt" x="750" y="98" text-anchor="middle">同款 × 3（示意；实际一步里还有更多层）</text>
+              <text class="ovtxt" x="750" y="172" text-anchor="middle">单次几毫秒~几微秒也要算总账：× 层数 × 步数</text>
+            </g>
+            <g class="ov ov-gap">
+              <rect class="band" x="474" y="108" width="162" height="38"></rect>
+              <text class="cap" x="555" y="98" text-anchor="middle">空隙 ≈ 12ms</text>
+              <path class="link" d="M555 148 C540 176 528 190 516 202"></path>
+              <polygon points="513,196 523,205 512,208" fill="#566a80"></polygon>
+              <text class="ovtxt" x="472" y="266" text-anchor="start">同一时刻 Stream 1 在跑 →</text>
+              <text class="ovtxt" x="472" y="280" text-anchor="start"><tspan font-weight="700" fill="#2f4258">整卡没有空闲</tspan>：先查其他流 / CPU 提交 / 依赖</text>
+            </g>
+            <g class="ov ov-dep">
+              <path class="link" d="M156 50 C160 82 190 94 200 108"></path>
+              <polygon points="195,103 206,109 196,114" fill="#566a80"></polygon>
+              <path class="link" d="M646 50 C650 76 654 90 660 108"></path>
+              <polygon points="655,103 666,109 657,114" fill="#566a80"></polygon>
+              <path class="link" d="M732 50 C736 76 743 90 748 108"></path>
+              <polygon points="743,103 754,109 745,114" fill="#566a80"></polygon>
+              <path class="link" d="M818 50 C822 76 830 92 834 108"></path>
+              <polygon points="829,103 840,109 831,114" fill="#566a80"></polygon>
+              <text class="ovtxt" x="252" y="80">虚线：每次 CPU 提交启动对应的 GPU kernel（依赖关系）</text>
+              <text class="ovtxt" x="588" y="80">真正决定完成时间的是必须等待的那条路径</text>
+            </g>
+          </svg>
+        </div>
+        <div class="tl-legend">
+          <span class="badge warm">CPU 提交</span>
+          <span class="badge accent">Stream 0 · 主计算</span>
+          <span class="badge ok">Stream 1 · 并行/通信</span>
+          <span class="mode-text">点色块看「该看什么 / 看出什么」；数值为构造示意。</span>
+        </div>
+        <div class="tl-detail" id="tlDetail">
+          <h3 id="tlDetailName">还没有选中事件</h3>
+          <p class="tl-meta" id="tlDetailMeta">提示：先打开「空隙」标注，再点 Stream 1 上那块「通信 allreduce」。</p>
+          <dl>
+            <dt>该看什么</dt><dd id="tlDetailLook">在时间线上，空隙要对照其他泳道看，不能只看自己那条流。</dd>
+            <dt>看出什么</dt><dd id="tlDetailFind">一条流空闲 ≠ 整卡空闲；把所有事件耗时相加 ≠ 请求端到端延迟。</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="logic-note">
+        <span class="logic-badge">原文提醒</span>
+        <p>把 §2.2 最后一句抄在这里：「不同 stream 的 kernel 可以在时间上重叠，把所有 duration 加起来并不等于请求延迟。
+        真正影响完成时间的是必须等待的那条执行路径。<strong>因此，trace 中某项工作少了，仍需要 benchmark 确认整体是否变快。</strong>」
+        这句话正是 05–06 节实例的伏笔。</p>
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="images/22-1-Trace%E6%97%B6%E9%97%B4%E7%BA%BF%E8%AF%BB%E5%9B%BE%E7%A4%BA%E6%84%8F.png"
+          alt="图 22-1：Trace 教学示意——CPU 提交与 GPU 执行分开，两个 GPU stream 展示长 kernel、重复的小 kernel、空隙和重叠；stream 0 空隙期间 stream 1 仍在执行">
+        <figcaption><b>图 22-1 · Trace 时间线读图示意。</b>课程原文图 1：CPU 提交与 GPU 执行分开，两个 GPU stream 展示长 kernel、重复的小 kernel、空隙与重叠；
+        <strong>教学示意，不代表实测数据</strong>；虚线连接 CPU 提交与对应的 GPU kernel。对应上游文件
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/2-1-Trace%E6%97%B6%E9%97%B4%E7%BA%BF%E8%AF%BB%E5%9B%BE%E7%A4%BA%E6%84%8F.png" target="_blank" rel="noreferrer">course-material/ch/part4/images/2-1-Trace时间线读图示意.png</a>；
+        出处：<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.md" target="_blank" rel="noreferrer">原文 §2.2</a>。上面交互读图器与它口径一致，数值是另一套独立构造的示意。</figcaption>
+      </figure>
+
+      <p class="note">
+        <strong>上手路径：</strong>在 SGLang 里，benchmark 与 profiling 都走同一套脚本参数（例如给 bench 命令开 profiler 输出，再用 Perfetto 打开 json trace），
+        具体命令见 <a class="inline-link" href="https://docs.sglang.io/docs/developer_guide/benchmark_and_profiling" target="_blank" rel="noreferrer">官方文档</a>。
+        采集时遵循 §2.3 的口径：<strong>在相同 rank、相同执行阶段采集「短」trace</strong>——trace 太长既难看也难比。
+      </p>
+
+      <p class="takeaway">一图四看：耗时长、重复多、有空隙、有依赖；空隙先查别的流和提交，快没快最终回 benchmark 说了算。</p>
+    </section>
+    <!-- ==================== 04 · loop ==================== -->
+    <section class="lesson" id="loop">
+      <div class="section-head">
+        <div class="section-index">04 · Symptom → Hypothesis → Verify</div>
+        <h2>从症状到假设，再到验证</h2>
+        <p class="lead-copy">
+          把 02–03 节的工具串起来，就是原文 §2.3 给出的基本顺序：<strong>明确症状 → 提出假设 → 用 trace 检查 → 修改并验证</strong>。
+          它不是一次走完的直线，而是一个环——证据不支持时，回到假设继续排查。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>症状要「固定环境后仍可复现」才算数；假设要「可以被 trace 检查」才有意义；
+        验证要「benchmark + 正确性」两条腿。<strong>指标决定从哪里查，但本身不是原因的证明。</strong>
+      </div>
+
+      <div class="multi-flow">
+        <div class="flow-step"><strong>① 明确症状</strong>固定模型、硬件、版本、输入输出长度和并发，看慢的是 TTFT、TPOT 还是吞吐；先排除负载变化造成的差异。</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><strong>② 提出可检查的假设</strong>TTFT 高 → 查排队和 prefill；TPOT 抖 → 查 decode 是否被 prefill 插入或其他工作阻塞；吞吐上不去 → 查实际 batch、并发和计算 / 通信等待。</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><strong>③ 用 trace 检查</strong>在相同 rank、相同执行阶段采集短 trace，把可疑事件对应到代码。</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><strong>④ 修改并验证</strong>每次集中改一个问题，确认目标开销减少；关闭 profiler，重复跑同条件 benchmark，并补正确性检查。证据不支持 → 回到 ②。</div>
+      </div>
+
+      <h3 class="section-subhead">交互：三列联动卡——点一个症状，看假设与验证怎么接上</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>任意一张卡片（症状、假设、验证三列都行）</span>
+        <span><b>看：</b>同一组（同色边框亮起）的三张卡被点亮，串成一条「症状 → 可检查假设 → 检查与验证」</span>
+        <span><b>得：</b>四类常见症状各有一套现成的检查路线；D 组就是下一节 PR #13587 的完整预演</span>
+      </div>
+      <div class="flow3" id="flow3">
+        <div class="flow3-col">
+          <div class="flow3-head">症状（黑盒可观察）</div>
+          <div class="cell" data-group="A" tabindex="0" role="button"><strong>A · TTFT 变高</strong>首 token 迟迟不来，均值和长尾一起恶化。</div>
+          <div class="cell" data-group="B" tabindex="0" role="button"><strong>B · TPOT / ITL 抖</strong>生成中的请求，token 间隔忽快忽慢。</div>
+          <div class="cell" data-group="C" tabindex="0" role="button"><strong>C · 吞吐上不去</strong>加并发也不见产出增长。</div>
+          <div class="cell" data-group="D" tabindex="0" role="button"><strong>D · trace 里发现重复小开销</strong>每步都有个几微秒的独立 kernel，次数极多。</div>
+        </div>
+        <div class="flow3-col">
+          <div class="flow3-head">可检查的假设</div>
+          <div class="cell" data-group="A" tabindex="0" role="button"><strong>排队 or prefill or 提交</strong>请求在准入处等待？prefill 本身慢（输入长/前缀未命中）？CPU 提交拖了后腿？</div>
+          <div class="cell" data-group="B" tabindex="0" role="button"><strong>decode 被打断</strong>decode 被插入的 prefill 或其他工作阻塞——两轮 decode 之间混进了别的大块。</div>
+          <div class="cell" data-group="C" tabindex="0" role="button"><strong>batch 或等待</strong>实际 batch 没上去？时间花在计算还是通信等待？并发本身够不够？</div>
+          <div class="cell" data-group="D" tabindex="0" role="button"><strong>能否并入已有 kernel</strong>如果已有 kernel 能顺手完成这件事，独立执行的那次启动开销就能省（§2.3 末段提出的比方，即 PR #13587 的假设）。</div>
+        </div>
+        <div class="flow3-col">
+          <div class="flow3-head">trace 检查 + 验证</div>
+          <div class="cell" data-group="A" tabindex="0" role="button"><strong>看请求生命周期开头</strong>短 trace 里：是没有提交（排队），还是提交了一串长 prefill；对照到达时刻与第一个 kernel 的间隔。</div>
+          <div class="cell" data-group="B" tabindex="0" role="button"><strong>看 decode 步之间</strong>decode 小块的间隙里是否出现 prefill 大块或其他流的工作；改调度后重跑看 ITL 分布是否收敛。</div>
+          <div class="cell" data-group="C" tabindex="0" role="button"><strong>看每步时间构成</strong>decode 步的宽度、通信块与计算块的重叠度；回 benchmark 按并发档位对比。</div>
+          <div class="cell" data-group="D" tabindex="0" role="button"><strong>对齐同一段工作</strong>改动前后在相同阶段采短 trace，确认目标块消失、正确工作仍在；关 profiler 跑同条件 benchmark + 正确性检查 → 详见 05–06 节。</div>
+        </div>
+      </div>
+      <p class="mode-text" id="flow3Hint" aria-live="polite">还没有点亮任何一组：点一张卡片试试。四个组分别对应 02 节分诊台的四种症状路线。</p>
+
+      <div class="logic-note">
+        <span class="logic-badge">原文提醒</span>
+        <p>第 ③④ 步里有两个容易跳过的动作，原文特意写了出来：<strong>「每次集中改一个问题」</strong>——一次改多处，trace 里的变化就没法归因；
+        以及<strong>「确认目标开销减少」之后还要「关闭 profiler」再跑 benchmark</strong>——profiling 本身有开销，带着它测端到端数字会失真。</p>
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="images/22-2-Profiling%E4%BB%8E%E7%97%87%E7%8A%B6%E5%88%B0%E9%AA%8C%E8%AF%81.png"
+          alt="图 22-2：Profiling 流程——固定环境与负载，从症状提出假设，用 trace 对应代码，再做 benchmark 和正确性验证；证据不支持时返回假设">
+        <figcaption><b>图 22-2 · 从症状到验证的完整流程。</b>课程原文图 2：从指标提出可检查的假设，再用 trace、benchmark 和正确性检查验证；证据不支持时，回到假设继续排查。
+        对应上游文件 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/2-2-Profiling%E4%BB%8E%E7%97%87%E7%8A%B6%E5%88%B0%E9%AA%8C%E8%AF%81.png" target="_blank" rel="noreferrer">course-material/ch/part4/images/2-2-Profiling从症状到验证.png</a>；
+        出处：<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.md" target="_blank" rel="noreferrer">原文 §2.3</a>。</figcaption>
+      </figure>
+
+      <p class="takeaway">流程四步走：固定环境定症状 → 假设必须可被 trace 检查 → 一次只改一个问题 → benchmark + 正确性收尾；证据不支持就回假设。</p>
+    </section>
+
+    <!-- ==================== 05 · case ==================== -->
+    <section class="lesson" id="case">
+      <div class="section-head">
+        <div class="section-index">05 · Case Study</div>
+        <h2>实例：怎样省掉一个 padding kernel</h2>
+        <p class="lead-copy">
+          下面用一个真实 PR 走一遍 04 节的流程。<a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587" target="_blank" rel="noreferrer">PR #13587</a>
+          由 SGLang core maintainer <strong>BBuf</strong> 提交，于 <strong>2025-11-21 合并</strong>（以下背景、数字、截图均出自该 PR 记录）。
+          这个案例属于 Kimi K2 优化系列，改动集中在一个 MoE 公共函数，作者还补充了 DeepSeek-R1 的端到端 benchmark。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>这个 PR 提供的是一个很具体的假设——<strong>MoE 的准备阶段单独跑了一次 padding（填充），
+        如果已有 kernel 能顺手完成，能不能省掉这次独立执行？</strong>
+        答案是可以：填充工作保留、挪进 alignment kernel，省掉的是「为填充单独启动一个 kernel」的开销。
+      </div>
+
+      <h3 class="section-subhead">背景：MoE 为什么需要 padding</h3>
+      <div class="component-grid">
+        <div class="component-card">
+          <span class="tag">机制 · 原文</span>
+          <h3>补齐到 block size 的整数倍</h3>
+          <p>MoE（Mixture of Experts，混合专家模型）把 token 分配给不同 expert（专家网络）后，需要把每个 expert 的工作量<strong>补齐到 block size 的整数倍</strong>，方便后续矩阵计算。</p>
+          <p>原文的例子：某个 expert 分到 3 个 token、block size 为 4，就需要 1 个 padding 位置——填入<strong>无效 token 的标记</strong>，后续计算会忽略它。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">症状 · 优化前</span>
+          <h3>大 buffer 时多了一次独立 kernel</h3>
+          <p>优化前，<code>moe_align_block_size()</code> 根据 buffer 大小选择两条路径：<strong>小 buffer</strong> 在 alignment kernel 内完成 padding；
+          <strong>超过 4,096 个元素</strong>时，先调用 <code>sorted_ids.fill_()</code>，再执行 alignment——后者多了一次<strong>独立的 GPU kernel</strong>。</p>
+          <p>启动和执行一个 kernel 本身有成本（提交、调度、空转等待），所以「少拆出这一步，就有机会省下一点时间」。</p>
+        </div>
+      </div>
+      <p class="mode-text">kernel、MoE、TP 这些概念的回看入口：<a class="inline-link" href="chapter-16-attention-backends.html">第 16 章（kernel / 后端）</a>、<a class="inline-link" href="chapter-14-multiprocess-tp.html">第 14 章（TP 多卡）</a>。</p>
+
+      <h3 class="section-subhead">第一步：看作者的原始 trace——究竟少了什么</h3>
+      <div class="interact-guide">
+        <span><b>点：</b>三张「关键差异」卡片，逐条定位</span>
+        <span><b>看：</b>Before / After 截图里同一区域的不同</span>
+        <span><b>得：</b>读图口诀——先对齐同一段工作，再看独立事件；<strong>不要只比较色块的像素宽度</strong></span>
+      </div>
+      <div class="plate-pair">
+        <figure class="plate">
+          <img loading="lazy"
+            src="images/22-3-PR13587%E5%8E%9F%E5%A7%8BTraceBefore.png"
+            alt="图 22-3a：BBuf 在 PR #13587 中提供的 main 版本原始 profiling 截图，蓝色选区从 void at:... 事件开始，选区 7.854μs">
+          <figcaption><b>图 22-3a · Before：main 版本。</b>直接引用 <a href="https://github.com/sgl-project/sglang/pull/13587" target="_blank" rel="noreferrer">BBuf 的 PR #13587</a>，保留原始像素与标注；蓝色选区 <b>7.854μs</b>。
+          <a href="https://github.com/user-attachments/assets/b9d82fb5-c289-45bc-a6b0-55666b12662b" target="_blank" rel="noreferrer">查看原图</a>；对应上游文件
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/2-3-PR13587%E5%8E%9F%E5%A7%8BTraceBefore.png" target="_blank" rel="noreferrer">…/part4/images/2-3-PR13587原始TraceBefore.png</a>（原文 §3.1 图 3a）。</figcaption>
+        </figure>
+        <figure class="plate">
+          <img loading="lazy"
+            src="images/22-3-PR13587%E5%8E%9F%E5%A7%8BTraceAfter.png"
+            alt="图 22-3b：BBuf 在 PR #13587 中提供的 PR 版本原始 profiling 截图，蓝色选区直接从 void moe_align_bl... 开始，选区 6.544μs">
+          <figcaption><b>图 22-3b · After：PR 版本。</b>来源同上；蓝色选区直接从 <code>moe_align</code> 块开始，<b>6.544μs</b>。
+          <a href="https://github.com/user-attachments/assets/589a56b1-e924-4587-ad0e-b1a50f816686" target="_blank" rel="noreferrer">查看原图</a>；对应上游文件
+          <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/2-3-PR13587%E5%8E%9F%E5%A7%8BTraceAfter.png" target="_blank" rel="noreferrer">…/part4/images/2-3-PR13587原始TraceAfter.png</a>（原文 §3.1 图 3b）。</figcaption>
+        </figure>
+      </div>
+      <div class="triage" id="diffDesk">
+        <div class="diff-row" role="group" aria-label="关键差异点">
+          <button class="diff-item active" type="button" data-diff="1"><b>差异 ①</b>独立填充块消失：Before 在 <code>moe_align_bl…</code> 前还有一个 <code>void at:…</code> 色块，After 里没有了</button>
+          <button class="diff-item" type="button" data-diff="2"><b>差异 ②</b>选区起点变化：Before 从 <code>void at:…</code> 开始，After 直接从 <code>void moe_align_bl…</code> 开始</button>
+          <button class="diff-item" type="button" data-diff="3"><b>差异 ③</b>选区时长：7.854μs → 6.544μs，这一段总共快了约 1.3μs</button>
+        </div>
+        <div class="diff-note" id="diffNote" aria-live="polite"></div>
+      </div>
+
+      <div class="logic-note">
+        <span class="logic-badge">原文读图提醒</span>
+        <p>§3.1 特意交代方法：读图时<strong>先对齐同一段 MoE alignment 工作，再检查独立的 fill 事件和后续 alignment；不要只比较截图中色块的像素宽度</strong>。
+        截图里的名称被截断了（<code>void at:…</code>、<code>void moe_align_bl…</code>），要结合下面的 diff，才能把少掉的操作对应到 <code>sorted_ids.fill_()</code>。</p>
+      </div>
+
+      <h3 class="section-subhead">第二步：对照代码——把 padding 交给已有 kernel</h3>
+      <div class="code-panel">
+        <div class="code-head">
+          <span class="code-src">moe_align_block_size() 调用点 · 依据原文叙述改写的示意片段（省略参数列表；核心行出自合并 diff）</span>
+          <span class="code-tag">Python · 示意</span>
+        </div>
+        <pre><code><span class="cl"><span class="cm"># Before（main 版本）</span></span><span class="cl"><span class="kw">fuse_sorted_ids_padding</span> = sorted_ids.shape[0] &lt;= 4096</span><span class="cl"><span class="kw">if not</span> fuse_sorted_ids_padding:</span><span class="cl rm">    sorted_ids.fill_(topk_ids.numel())        <span class="cm"># 大 buffer：先单独启动一次填充 kernel</span></span><span class="cl">sgl_moe_align_block_size(..., fuse_sorted_ids_padding)</span><span class="cl"> </span><span class="cl"><span class="cm"># After（PR #13587）</span></span><span class="cl ad">sgl_moe_align_block_size(..., True)          <span class="cm"># 让 alignment kernel 始终负责 padding</span></span></code></pre>
+      </div>
+      <p class="mode-text">合并 diff 原文：<a class="inline-link" href="https://github.com/sgl-project/sglang/commit/bfcf15a129fd4e26ef8d4af140f30cbcf02a6696" target="_blank" rel="noreferrer">commit bfcf15a</a>；CUDA 实现：<a class="inline-link" href="https://github.com/sgl-project/sglang/blob/bfcf15a129fd4e26ef8d4af140f30cbcf02a6696/sgl-kernel/csrc/moe/moe_align_kernel.cu" target="_blank" rel="noreferrer">sgl-kernel/csrc/moe/moe_align_kernel.cu</a>。</p>
+
+      <p>最后一个参数控制 kernel 是否负责 padding。改成 <code>True</code> 后，原来由独立 <code>fill_</code> 完成的工作交给已有 kernel，
+      Python 层的大小判断和单独填充就可以删除。可以把它理解成：<strong>原来专门叫 GPU 做一次填充，再做 alignment；现在让 alignment kernel 顺手把填充也做了。</strong></p>
+
+      <div class="note">
+        <strong>正确性没有缩水（原文 §3.2）：</strong>这并不是对未初始化的 buffer 放任不管。
+        该版本的 CUDA 实现在 <code>pad_sorted_token_ids</code> 为真时，会把 padding 区域填成 <code>numel</code>，也就是无效 token 的标记。
+        <strong>省掉的是独立执行的开销，正确性需要的填充仍然保留。</strong>
+        填充本身还要做，只是不再为这点工作单独启动一个 kernel——这就是差异 ① 里那个 <code>void at:…</code> 块消失的原因。
+      </div>
+
+      <p class="takeaway">一次「省 kernel」的标准动作：trace 里看到独立小块 → 假设可并入已有 kernel → diff 确认填充仍在、只是不再单独启动 → 局部从 7.854μs 降到 6.544μs。</p>
+    </section>
+    <!-- ==================== 06 · e2e ==================== -->
+    <section class="lesson" id="e2e">
+      <div class="section-head">
+        <div class="section-index">06 · Back to Benchmark</div>
+        <h2>回到 benchmark：局部快了，服务快多少</h2>
+        <p class="lead-copy">
+          trace 证明「那段工作确实变快了」，但请求的完成时间由<strong>必须等待的那条执行路径</strong>决定（03 节）——
+          所以要按 §2.3 的第 ④ 步收尾：关闭 profiler，回到端到端（end-to-end：从提交请求到收到完整响应的全过程）benchmark。
+          作者在 <a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587#issuecomment-3558359315" target="_blank" rel="noreferrer">benchmark 评论</a>里给出了一组成对数据。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>那段 alignment 工作<strong>快了约 16.7%</strong>（7.854μs → 6.544μs，PR 截图实测），
+        端到端输出吞吐的提升却只有 <strong>−0.25% ～ +1.10%</strong>（同一 PR 的 benchmark 记录）。
+        这不是「优化失败」，而是<strong>局部加速 ≠ 端到端等量提升</strong>的教科书样本。
+      </div>
+
+      <p>测试条件（摘自作者记录）：<strong>DeepSeek-R1、TP8</strong>（Tensor Parallel 8：模型切到 8 张卡上并行，第 14 章讲过机制），
+      random input / output length 都设为 <strong>1,000</strong>，<code>random-range-ratio=1</code>（每条请求的长度都取满设定值，不随机浮动），
+      每组有 <strong>5 个 warmup（预热）请求</strong>。下表保留全部并发档位；数字出处：<a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587#issuecomment-3558359315" target="_blank" rel="noreferrer">PR #13587 benchmark 评论</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>最大并发</th><th>请求数</th><th>Output throughput：main → PR（token/s）</th><th>变化</th><th>Mean TPOT：main → PR（ms）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>5</td><td>105.806 → 105.542</td><td>−0.25%<span class="small-tag">噪声量级</span></td><td>9.067 → 9.164</td></tr>
+            <tr><td>4</td><td>20</td><td>372.914 → 373.976</td><td>+0.28%</td><td>10.243 → 10.211</td></tr>
+            <tr><td>16</td><td>80</td><td>1,049.407 → 1,060.126</td><td>+1.02%</td><td>14.590 → 14.482</td></tr>
+            <tr><td>32</td><td>160</td><td>1,657.395 → 1,675.659</td><td>+1.10%<span class="small-tag">最高档</span></td><td>18.158 → 18.030</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="def-list">
+        <li><strong>并发 1 时 −0.25%、TPOT 略升</strong>：单请求档位上这点改动淹没在波动里——第 5 章「看分布别看单点」的口径（<a class="inline-link" href="chapter-5-benchmark.html#read">回看解读三原则</a>）在这里直接适用，别拿一个点宣称胜利或失败。</li>
+        <li><strong>并发越高收益越稳定</strong>：16、32 档吞吐 +1.02% / +1.10%，TPOT 同步小降。这类「每步都跑的小开销」在大批量、多步数的负载里被乘出来，正好符合 §2.2 说的「重复很多层、很多步后值得优化」。</li>
+        <li><strong>结论要限定范围</strong>：作者测的是 DeepSeek-R1 / TP8 / 输入输出各 1,000 token 这组负载；换模型、换并发、换长度，收益范围要重新测。</li>
+      </ul>
+
+      <h3 class="section-subhead">为什么 16.7% 只剩 1% 左右：Amdahl 定律</h3>
+      <div class="component-grid">
+        <div class="component-card">
+          <span class="tag">定律 · 全称</span>
+          <h3>Amdahl's Law（阿姆达尔定律）</h3>
+          <p>由计算机建筑师 Gene Amdahl 在 1967 年提出，用来回答「把系统的一部分加速后，整体能快多少」。</p>
+          <p><strong>白话一句话：整体加速的上限，由没被加速的那部分决定——你优化的片段只占总时间的一小块时，把这一小块压得再狠，总时间的减少也只有它的零头。</strong></p>
+        </div>
+        <div class="component-card">
+          <span class="tag">推演 · 示意</span>
+          <h3>套在 PR13587 上算一笔账</h3>
+          <p>设 alignment 那段工作占端到端总时间的比例是 p，本例局部提速约 16.7%（即每单位这段工作省下 0.167）：</p>
+          <div class="formula-mini">端到端时间节省 ≈ p × 16.7%　（近似：该段完全在关键路径上时成立；构造推演，p 为假设值）</div>
+          <p>若 p = 5%，端到端约省 0.8%——与作者实测 +1.10% 量级吻合。换句话说，<strong>实测数字反过来告诉我们这段工作大约占了百分之几的时间，而不是 16.7%</strong>。模型里还有大量别的计算，整体快多少，只能看 benchmark。</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-top">局部耗时（PR 截图实测）</span>
+          <span class="kpi-value">7.854 → 6.544 μs</span>
+          <span class="kpi-hint">这段 MoE alignment 工作快了约 1.3μs、约 16.7%（出处：PR #13587 §3.1 截图标注）。</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-top">端到端吞吐（同 PR benchmark 记录）</span>
+          <span class="kpi-value">−0.25% ～ +1.10%</span>
+          <span class="kpi-hint">并发 1→32 四档；高并发约 +1%。正确性记录：GSM8K（小学数学应用题评测集）实际完成 1,319 道题，accuracy 0.938、invalid 0。</span>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>正确性检查的分寸（原文 §3.3）：</strong>PR 正文附了一次 GSM8K 测试，说明作者检查了模型输出；
+        但<strong>没有给出成对的 main / PR accuracy，不能据此声称两版完全等价</strong>。
+        做自己的对比时，请跑成对的正确性测试，而不只是「新版的分数看着还行」。
+      </div>
+
+      <div class="logic-note">
+        <span class="logic-badge">为什么值得示范</span>
+        <p>原文的评价：这个 PR 值得示范，在于 <strong>scope 小，证据能对应到代码</strong>——
+        多余的独立 fill 是具体目标，已有 kernel 接手 padding 是具体机制，多个并发档位的 benchmark 限定了收益范围。
+        读完后，我们知道改了什么、为什么可能更快，也知道<strong>哪些结论还需要更多测量</strong>。</p>
+      </div>
+
+      <p class="takeaway">局部 −16.7%，端到端 +1% 上下：Amdahl 定律（整体加速受未优化部分限制）说透了差距——收益多大、在哪些负载下有效，只有 benchmark 能回答。</p>
+    </section>
+
+    <!-- ==================== 07 · checklist ==================== -->
+    <section class="lesson" id="checklist">
+      <div class="section-head">
+        <div class="section-index">07 · Trustworthy Comparison</div>
+        <h2>把方法落成清单：一组可信的优化前后对比</h2>
+        <p class="lead-copy">
+          原文 §4.1 用三段话总结了本章的方法论；这一节把它翻译成一张<strong>可勾选的执行清单</strong>——
+          下次你改了一个 kernel、调了一个参数，想在别人问「你怎么证明变快了」时答得上来，就按这个顺序做。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>先记住结论：</strong>可信对比 = <strong>固定环境 + 固定负载 + 预热 + 正确的 profiler 时机 + 同条件重测 + 正确性检查</strong>。
+        缺任何一项，结论都要降级为「待验证」。
+      </div>
+
+      <div class="interact-guide">
+        <span><b>点：</b>逐项勾选（点整行即可）</span>
+        <span><b>看：</b>底部进度计数与完成提示——括号里是 PR #13587 对照做的证据</span>
+        <span><b>得：</b>一张你下次优化可以直接照抄的清单</span>
+      </div>
+      <div class="check-list" id="checkList">
+        <label class="check-row"><input type="checkbox"><span><span class="ck-t">① 固定环境</span><span class="ck-d">模型、硬件、引擎版本（精确到 commit）、启动参数全部写死——对比只改变被测试的那一处。（PR 对照：main vs PR #13587 两个 commit，TP8 同一套集群）</span></span></label>
+        <label class="check-row"><input type="checkbox"><span><span class="ck-t">② 固定负载</span><span class="ck-d">输入输出长度、并发、采样参数、随机范围都定下来；先排除负载变化造成的差异，再谈「变快 / 变慢」。（PR 对照：random 输入输出各 1,000，random-range-ratio=1，四档并发）</span></span></label>
+        <label class="check-row"><input type="checkbox"><span><span class="ck-t">③ 预热</span><span class="ck-d">丢弃 JIT 编译、缓存建立、连接建立阶段的波动，正式计数前先跑 warmup 请求。（PR 对照：每组 5 个 warmup 请求）</span></span></label>
+        <label class="check-row"><input type="checkbox"><span><span class="ck-t">④ profiler 用在刀刃上</span><span class="ck-d">排查阶段：相同 rank、相同执行阶段采「短」trace，把可疑事件对应到代码，每次集中改一个问题；profiling 本身有开销，别带着它报端到端数字。（PR 对照：alignment 段的成对截图）</span></span></label>
+        <label class="check-row"><input type="checkbox"><span><span class="ck-t">⑤ 关闭 profiler 重跑 benchmark</span><span class="ck-d">同条件、多并发档重复测，记录目标开销减少之外的<strong>整体</strong>变化，把收益限定在测过的负载范围内。（PR 对照：并发 1/4/16/32 全档列出）</span></span></label>
+        <label class="check-row"><input type="checkbox"><span><span class="ck-t">⑥ 补正确性检查</span><span class="ck-d">跑数据集评测或成对输出对比，确认必要的计算（比如 padding 填充）没有被顺手删掉；结论里写清哪些部分尚未验证。（PR 对照：GSM8K 1,319 题、accuracy 0.938、invalid 0，但无成对 accuracy）</span></span></label>
+      </div>
+      <div class="check-foot">
+        <span class="check-count" id="checkCount" aria-live="polite">已勾选 0 / 6</span>
+        <button class="reset-btn" type="button" id="checkReset">清空重来</button>
+        <span class="mode-text" id="checkHint">一项都没勾——先从「固定环境」开始，没有它后面全部作废。</span>
+      </div>
+
+      <p class="note">
+        <strong>结论怎么写才算诚实（原文 §4.1 末段）：</strong>「局部耗时下降不等于整体按同比例加速，
+        结论应说明<strong>在哪些负载下有效、收益有多大，以及还有哪些未验证的部分</strong>。」
+        把这半句话贴在 PR 描述里，就是最好的收尾模板。
+      </p>
+
+      <p class="takeaway">六步清单：固定环境、固定负载、预热、短 trace 定位、关 profiler 重测、正确性兜底——每一项都要在报告里留下证据。</p>
+    </section>
+    <!-- ==================== 08 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">08 · Check Yourself</div>
+        <h2>自测：6 道选择题 + 原文三题全录</h2>
+        <p class="lead-copy">
+          先做 6 道选择题（点选项即判分，可重做）；再展开<strong>原文 §4.2 测试题三道的逐题详细参考答案</strong>；
+          最后是本章概念树与术语小抄。题目解析都标了对应小节，答错就回去复读。
+        </p>
+      </div>
+
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+
+      <h3 class="section-subhead">原文 §4.2 测试题 · 三题全录（参考答案）</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · 如果 benchmark 显示 TTFT 升高，你会提出哪些假设？需要结合哪些 trace 信息来区分这些原因？</summary>
+          <div class="ans-body">
+            <p><strong>假设（至少三条，都可被检查）：</strong></p>
+            <ul>
+              <li><strong>排队等待</strong>：并发或准入限制导致请求在 prefill 之前等待——特征是 TTFT 随并发升高明显恶化，而单请求计算量没变；</li>
+              <li><strong>prefill 本身变慢</strong>：输入变长、前缀缓存未命中、batch 组法或后端变化——特征是每请求的 prefill 计算时间真的变长了；</li>
+              <li><strong>CPU 提交/调度变慢</strong>：GPU 在等活干——特征是 GPU 上有空隙且 CPU 侧提交稀疏。</li>
+            </ul>
+            <p><strong>trace 信息如何区分（03 节读图法 + 02 节分诊台）：</strong>在相同 rank、相同执行阶段采短 trace，对齐到请求生命周期的开头——
+            若长时间没有任何提交出现，指向排队/准入（还要结合服务端计数）；若提交随即带来一长串 prefill kernel，且块宽比旧版本大，指向 prefill 变慢；
+            若 CPU thread 泳道提交块之间空隙大、GPU 泳道在等，指向 CPU 侧。另外先按 §2.3 固定模型、硬件、版本、输入输出长度和并发重跑 benchmark，排除负载变化造成的假象。</p>
+            <p>关键心法（原文）：<strong>指标决定从哪里查，但本身不是原因的证明</strong>——每条假设都要有 trace 或计数证据接住。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 一个 GPU stream 上出现空隙，能否说明整个 GPU 都在空闲？一个 kernel 耗时明显下降，又为什么不一定带来同等比例的端到端收益？</summary>
+          <div class="ans-body">
+            <p><strong>不能。</strong>GPU stream 是同流顺序、异流并行的队列：Stream 0 的空隙期间，其他 stream 可能正在跑通信或拷贝，也可能是 CPU 尚未提交、或该 kernel 在等待依赖
+            （原文：一个 stream 上有空隙，需要继续检查<strong>其他 stream、CPU 提交和依赖</strong>）。03 节交互图里就是例子：Stream 0 空隙 ≈ 12ms 时，Stream 1 的通信块正好压着同一段时间。</p>
+            <p><strong>耗时下降 ≠ 端到端等量收益，有三层原因：</strong></p>
+            <ol>
+              <li><strong>重叠</strong>：不同 stream 的 kernel 时间上重叠，所有 duration 加起来并不等于请求延迟——省掉的开销若本来藏在别的计算背后，端到端一点没变；</li>
+              <li><strong>占比</strong>：Amdahl 定律（整体加速受未优化部分限制）——那段工作只占总时间的 p，省掉它的 16.7%，端到端至多省 p × 16.7%（06 节推演；PR 实测即局部 −16.7% vs 端到端约 +1%）；</li>
+              <li><strong>系统耦合</strong>：batch 组成、调度、队列动力学都会改变这段工作出现在关键路径上的频率。</li>
+            </ol>
+            <p>所以原文要求：<strong>trace 中某项工作少了，仍需要 benchmark 确认整体是否变快</strong>；并且确认正确性没有被顺手改掉。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 如何设计一组可信的优化前后对比？请说明需要固定的条件、profiler 的使用时机，以及性能和正确性应分别检查什么。</summary>
+          <div class="ans-body">
+            <p><strong>需要固定的条件（§2.3 第一步 + 07 节清单 ①②③）：</strong>模型、硬件、引擎版本（精确到 commit）、输入输出长度、并发、采样与随机范围（如 <code>random-range-ratio=1</code>）、
+            warmup 请求数；并且<strong>每次集中改一个问题</strong>，让差异可归因。</p>
+            <p><strong>profiler 的使用时机（清单 ④⑤）：</strong>定位阶段——在相同 rank、相同执行阶段采集短 trace，把可疑事件对应到代码，确认改动后目标开销减少；
+            报数阶段——<strong>关闭 profiler</strong> 再重复跑同条件的端到端 benchmark（profiling 自身有开销，带着它测端到端会失真）。</p>
+            <p><strong>性能检查什么：</strong>同条件成对重跑，覆盖多个并发档位（如 PR 的 1/4/16/32），看吞吐与 TTFT/TPOT 的分布变化，而不是单点均值；
+            把结论限定在测过的负载范围。</p>
+            <p><strong>正确性检查什么：</strong>成对的评测（如 GSM8K 跑分）或输出对比，确认「必要的计算仍然完成」——PR13587 里即 padding 区域仍被填成无效 token 标记；
+            并诚实写出未验证部分（作者只给了一次 0.938 的记录，没有 main/PR 成对 accuracy，就不能声称两版完全等价）。</p>
+          </div>
+        </details>
+      </div>
+
+      <h3 class="section-subhead">本章概念树：性能分析世界的家族图</h3>
+      <div class="concept-map">
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">落到</span>=概念落到实物/证据。本章一件事：把「不够快」变成「哪一段、为什么、改没改对」。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">性能分析</span><span class="ctfull">Benchmark + Profiling</span><span class="cdesc">黑盒看结果，白盒找原因，两头都要有证据</span></summary>
+            <details><summary><span class="ctag ct-isa">黑盒</span><span class="cterma">Benchmark</span><span class="ctfull">基准测试</span><span class="cdesc">固定负载回答「哪里慢了、改完有没有变快」</span></summary>
+              <div class="ctleaf"><span class="ctag ct-incl">产出</span><span class="cterma">请求侧指标</span><span class="ctfull">TTFT · TPOT · 吞吐</span><span class="cdesc">口径回看第 5 章；单点不作结论</span></div>
+            </details>
+            <details><summary><span class="ctag ct-isa">白盒</span><span class="cterma">Profiling</span><span class="ctfull">性能剖析</span><span class="cdesc">记录内部执行：operator、kernel、时间花在哪</span></summary>
+              <details><summary><span class="ctag ct-incl">三件套</span><span class="cterma">记录 · 数据 · 展示</span><span class="ctfull">profiler / trace / viewer</span><span class="cdesc">原文定义：Profiler 记录，trace 是数据，viewer 展示</span></summary>
+                <div class="ctleaf"><span class="ctag ct-map">落到工具</span><span class="cterma">PyTorch Profiler + Perfetto</span><span class="cdesc">采集 CPU/GPU 事件 → json trace → 时间线查看</span></div>
+              </details>
+              <details><summary><span class="ctag ct-incl">trace 里看什么</span><span class="cterma">四件事</span><span class="ctfull">耗时 · 重复 · 空隙 · 依赖</span><span class="cdesc">03 节读图器的四个开关</span></summary>
+                <div class="ctleaf"><span class="ctag ct-isa">载体</span><span class="cterma">GPU stream / CPU thread 泳道</span><span class="cdesc">同流顺序、异流并行；一块一事件</span></div>
+                <div class="ctleaf"><span class="ctag ct-map">关键结论</span><span class="cterma">Σduration ≠ 请求延迟</span><span class="cdesc">影响完成时间的是必须等待的路径（关键路径）</span></div>
+              </details>
+            </details>
+            <details><summary><span class="ctag ct-isa">方法论</span><span class="cterma">症状→假设→验证闭环</span><span class="ctfull">§2.3</span><span class="cdesc">固定环境 → 可检查假设 → 短 trace → 一次一改 → benchmark+正确性</span></summary>
+              <div class="ctleaf"><span class="ctag ct-map">落到</span><span class="cterma">可信对比清单</span><span class="ctfull">07 节六项</span><span class="cdesc">环境 · 负载 · 预热 · profiler 时机 · 同条件重测 · 正确性</span></div>
+              <div class="ctleaf"><span class="ctag ct-isa">定律</span><span class="cterma">Amdahl 定律</span><span class="ctfull">Amdahl's Law</span><span class="cdesc">整体加速受未优化部分限制：局部快 ≠ 整体等量快</span></div>
+            </details>
+            <details><summary><span class="ctag ct-isa">实例</span><span class="cterma">PR #13587</span><span class="ctfull">省掉一个 padding kernel</span><span class="cdesc">BBuf · 2025-11-21 合并 · Kimi K2 优化系列</span></summary>
+              <div class="ctleaf"><span class="ctag ct-map">证据链</span><span class="cterma">原始截图 → diff → benchmark</span><span class="ctfull">7.854→6.544μs · +0.28%~+1.10% · GSM8K 0.938</span><span class="cdesc">局部与端到端都留下记录</span></div>
+              <div class="ctleaf"><span class="ctag ct-isa">机制</span><span class="cterma">padding 并入 alignment kernel</span><span class="ctfull">fuse_sorted_ids_padding=True</span><span class="cdesc">独立 fill_ 消失，填充保留在 kernel 内</span></div>
+            </details>
+          </details>
+        </div>
+        <p class="ct-note">读法：纵向是「包含」层级，横向标签说明关系类型；叶子节点落到具体工具、定律或 PR 证据。</p>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>benchmark / 基准测试</dt><dd>用固定负载压测服务、产出吞吐/TTFT/TPOT 等指标的黑盒测量；回答「慢不慢」，不回答「为什么」。</dd></div>
+          <div class="glossary-item"><dt>profiling / profiler</dt><dd>性能剖析 / 剖析器：记录程序内部执行（operator、kernel、耗时）的白盒手段与工具。原文：Profiler 负责记录。</dd></div>
+          <div class="glossary-item"><dt>trace / 追踪记录</dt><dd>记录下来的数据本身，常展示为时间线：横轴时间、泳道是 CPU thread 或 GPU stream、色块是事件、宽度是耗时。</dd></div>
+          <div class="glossary-item"><dt>viewer</dt><dd>展示器：把 trace 渲染成可交互时间线的软件，如 Perfetto。</dd></div>
+          <div class="glossary-item"><dt>PyTorch Profiler / Perfetto</dt><dd>原文工具链：前者采集 CPU/GPU 事件，后者打开生成的 trace 文件。</dd></div>
+          <div class="glossary-item"><dt>kernel / 算子</dt><dd>GPU 上执行的一段并行计算程序；operator 偏指逻辑层。回看第 16 章「后端与 kernel」。</dd></div>
+          <div class="glossary-item"><dt>GPU stream / 流</dt><dd>一条按顺序执行 kernel 的队列：同流顺序、异流并行——空隙判断与重叠分析的基础。</dd></div>
+          <div class="glossary-item"><dt>padding kernel</dt><dd>为「把数据补齐到 block size 整数倍」单独启动的一次 GPU kernel；PR13587 省掉的就是它（填充动作本身并入 alignment kernel）。</dd></div>
+          <div class="glossary-item"><dt>MoE / expert / block size</dt><dd>混合专家模型 / 其中一个专家网络 / 对齐粒度。token 分给 expert 后工作量要补齐到 block size 的倍数。</dd></div>
+          <div class="glossary-item"><dt>sorted_ids.fill_()</dt><dd>PyTorch 张量填充调用：把整块 buffer 一次写成某值；main 版本用它做独立 padding，PR 后由 alignment kernel 接管。</dd></div>
+          <div class="glossary-item"><dt>关键路径</dt><dd>决定完成时间的「必须等待」执行链；Σduration 会高估端到端，因为异流可以重叠。</dd></div>
+          <div class="glossary-item"><dt>Amdahl 定律</dt><dd>Amdahl's Law：系统整体加速上限受未优化部分限制——局部提速 16.7%，端到端只按该段占比折算。</dd></div>
+          <div class="glossary-item"><dt>端到端（end-to-end）</dt><dd>从客户端提交请求到收到完整响应的全过程；性能语境下与「单段 kernel 耗时」相对。</dd></div>
+          <div class="glossary-item"><dt>回归（regression）</dt><dd>改动后性能相对旧版本变差；确认回归要先排除负载变化，再成对对比 trace。</dd></div>
+          <div class="glossary-item"><dt>TTFT / TPOT / ITL / 吞吐</dt><dd>首 token 延迟 / 每输出 token 平均时间 / 相邻 token 间隔 / 单位时间完成量。口径详见第 2、5 章。</dd></div>
+          <div class="glossary-item"><dt>warmup / 预热</dt><dd>正式计数前先跑的请求，用来吃掉 JIT、缓存建立等一次性开销（PR 每组 5 个）。</dd></div>
+          <div class="glossary-item"><dt>TP8 / random-range-ratio</dt><dd>8 卡张量并行 / random 数据集下请求长度在设定范围内取样的比例（=1 表示都取满 1,000）。</dd></div>
+          <div class="glossary-item"><dt>GSM8K</dt><dd>Grade School Math 1.3K 小学数学应用题评测集；PR 用它做正确性记录（1,319 题、0.938、invalid 0）。</dd></div>
+        </dl>
+      </details>
+
+      <div class="note">
+        <strong>本章小结（原文 §4.1 全录）：</strong>
+        <br>Benchmark 确认性能表现，profiling 帮助检验原因；读 trace 时，要同时看耗时、重复、空隙和执行依赖。
+        <br>分析性能问题时，先固定环境和负载，用指标明确症状，再提出可以检查的假设。通过 trace 把可疑开销对应到代码，每次集中修改一个问题；修改后，既要确认目标开销减少，也要检查必要的计算是否仍然正确完成。
+        <br>最后关闭 profiler，重复跑同条件的端到端 benchmark，并补正确性检查。局部耗时下降不等于整体按同比例加速，结论应说明在哪些负载下有效、收益有多大，以及还有哪些未验证的部分。
+        <br>下一章把这套「找原因 → 改代码 → 摆证据」的方法用到开源协作上：<a class="inline-link" href="chapter-23-pr-workflow.html">第 23 章 PR 工作流</a>。
+      </div>
+
+      <p class="takeaway">性能问题不是「猜着改」，是「证据链」：症状 → 假设 → trace → 代码 → benchmark → 正确性，六环相扣。</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part IV 第 2 章（第 22 章互动精讲）</span>
+      <span class="footer-links">
+        <a href="chapter-21-cookbook-deploy.html">上一章：Cookbook 部署实战</a>
+        ·
+        <a href="chapter-23-pr-workflow.html">下一章：PR 工作流</a>
+        ·
+        <a href="index.html">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://github.com/sgl-project/sglang/pull/13587" target="_blank" rel="noreferrer">实例出处：PR #13587</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      /* ---------- 01 · warm-up guess ---------- */
+      const guessCard = $("#guessCard");
+      if (guessCard) {
+        $$("[data-guess]", guessCard).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            guessCard.classList.add("revealed");
+            $$("[data-guess]", guessCard).forEach((b) => b.setAttribute("disabled", ""));
+            if (btn.dataset.guess === "1") {
+              btn.style.opacity = "1";
+              btn.style.borderColor = "var(--accent)";
+            }
+          });
+        });
+      }
+
+      /* ---------- 02 · triage desk ---------- */
+      const triageVerdict = $("#triageVerdict");
+      const TRIAGE_VERDICTS = {
+        ttft: "分诊要点：TTFT 高 ≠ prefill 慢——先用分布和排队计数区分「等的人」和「算得慢」，分不开再开白盒；指标只是路标，不是证据。",
+        throughput: "分诊要点：先看实际 batch 与并发是否到位，再看每步时间构成（计算 / 通信 / 等待）。「GPU 利用率不低」不代表有效产出高。",
+        itl: "分诊要点：P99 与 P50 的差距说明抖动；对照新请求到达时间，trace 里确认 decode 小块之间是否混进了大工作。",
+        single: "分诊要点：汇总正常、单请求慢——这是最典型的「黑盒失效、白盒上场」场景，直接按相同 rank、相同阶段采短 trace。",
+        regression: "分诊要点：先固定条件重跑排除负载变化，再对两个版本成对采集同阶段短 trace，一次只归因一个问题。"
+      };
+      const triageBtns = $$("[data-tri]");
+      const triagePanels = $$("[data-tri-panel]");
+      function showTriage(key) {
+        triageBtns.forEach((b) => {
+          const on = b.dataset.tri === key;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        triagePanels.forEach((p) => p.classList.toggle("active", p.dataset.triPanel === key));
+        if (triageVerdict) triageVerdict.innerHTML = `<strong>结论：</strong>${TRIAGE_VERDICTS[key] || ""}`;
+      }
+      if (triageBtns.length) {
+        triageBtns.forEach((b) => b.addEventListener("click", () => showTriage(b.dataset.tri)));
+        showTriage("ttft");
+      }
+
+      /* ---------- 03 · trace timeline ---------- */
+      const tlSvg = $("#tlSvg");
+      const tlStatus = $("#tlStatus");
+      const tlClear = $("#tlClear");
+      const tlBtns = $$("[data-tl]");
+      const TL_NAMES = { dur: "耗时", rep: "重复", gap: "空隙", dep: "依赖" };
+      const tlOn = new Set();
+      function renderTl() {
+        if (!tlSvg) return;
+        ["dur", "rep", "gap", "dep"].forEach((k) => tlSvg.classList.toggle("show-" + k, tlOn.has(k)));
+        tlBtns.forEach((b) => {
+          const on = tlOn.has(b.dataset.tl);
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        const names = ["dur", "rep", "gap", "dep"].filter((k) => tlOn.has(k)).map((k) => TL_NAMES[k]);
+        tlStatus.textContent = names.length
+          ? `当前标注：${names.join(" · ")}。时间刻度与所有时长均为教学示意，与 05 节 PR 截图的实测数字无关。`
+          : "当前标注：无。时间刻度与所有时长均为教学示意，与 05 节 PR 截图的实测数字无关。";
+      }
+      if (tlSvg) {
+        tlBtns.forEach((b) => b.addEventListener("click", () => {
+          const k = b.dataset.tl;
+          if (tlOn.has(k)) tlOn.delete(k); else tlOn.add(k);
+          renderTl();
+        }));
+        if (tlClear) tlClear.addEventListener("click", () => { tlOn.clear(); renderTl(); });
+        const dName = $("#tlDetailName");
+        const dMeta = $("#tlDetailMeta");
+        const dLook = $("#tlDetailLook");
+        const dFind = $("#tlDetailFind");
+        let prevSel = null;
+        $$("g.evt", tlSvg).forEach((g) => {
+          const pick = () => {
+            if (prevSel && prevSel !== g) prevSel.classList.remove("sel");
+            g.classList.add("sel");
+            prevSel = g;
+            dName.textContent = g.dataset.name;
+            dMeta.textContent = g.dataset.meta;
+            dLook.textContent = g.dataset.look;
+            dFind.textContent = g.dataset.find;
+          };
+          g.addEventListener("click", pick);
+          g.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pick(); }
+          });
+        });
+        renderTl();
+      }
+
+      /* ---------- 04 · flow3 linked cards ---------- */
+      const flow3 = $("#flow3");
+      if (flow3) {
+        const cells = $$(".cell", flow3);
+        const hint = $("#flow3Hint");
+        let started = false;
+        function lightGroup(key) {
+          started = true;
+          cells.forEach((c) => c.classList.toggle("lit", c.dataset.group === key));
+          if (hint) hint.textContent = `已点亮 ${key} 组：症状 → 可检查假设 → trace 检查与验证，一条链走完。再点别的卡片换一组。`;
+        }
+        cells.forEach((c) => {
+          c.classList.add("lit");
+          c.addEventListener("click", () => lightGroup(c.dataset.group));
+          c.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); lightGroup(c.dataset.group); }
+          });
+        });
+        if (hint) hint.textContent = "当前展示全部四组。点任意一张卡片，聚焦它所在的那条「症状 → 假设 → 验证」链。";
+        void started;
+      }
+
+      /* ---------- 05 · PR13587 diff chips ---------- */
+      const DIFF_TEXTS = {
+        1: "<strong>差异 ① · 独立填充块消失。</strong>Before 在 <code>void moe_align_bl…</code> 所在行之前，还有一个 <code>void at:…</code> 色块——那就是 <code>sorted_ids.fill_()</code> 单独启动的一次填充 kernel；After 里这个色块没了，填充交给 alignment kernel 内部完成。截图名称被截断，结合 05 节 diff 才能把它对应到 <code>sorted_ids.fill_()</code>（出处：PR #13587 原始截图与合并 commit bfcf15a）。",
+        2: "<strong>差异 ② · 选区起点变化。</strong>Before 的蓝色选区从 <code>void at:…</code> 事件开始，After 的选区直接从 <code>void moe_align_bl…</code> 开始——作者在对比「同一段 MoE alignment 工作」，起点本身就是独立步骤消失的证据。这正是 §3.1 的读图顺序：先对齐同一段工作，再看独立事件与后续 alignment。",
+        3: "<strong>差异 ③ · 时长 7.854μs → 6.544μs。</strong>蓝圈圈住的时间：Before 7.854μs，After 6.544μs，这一段总共快了约 1.3μs，即该段工作耗时下降约 16.7%（数字出处：PR #13587 截图标注）。「该做的事还在，但少了一次单独执行。」整卡/整请求快多少，要看 06 节的 benchmark。"
+      };
+      const diffBtns = $$("[data-diff]");
+      const diffNote = $("#diffNote");
+      if (diffBtns.length && diffNote) {
+        function showDiff(key) {
+          diffBtns.forEach((b) => b.classList.toggle("active", b.dataset.diff === key));
+          diffNote.innerHTML = DIFF_TEXTS[key] || "";
+        }
+        diffBtns.forEach((b) => b.addEventListener("click", () => showDiff(b.dataset.diff)));
+        showDiff("1");
+      }
+
+      /* ---------- 07 · trustworthy-comparison checklist ---------- */
+      const checkList = $("#checkList");
+      if (checkList) {
+        const rows = $$(".check-row", checkList);
+        const count = $("#checkCount");
+        const hint = $("#checkHint");
+        const reset = $("#checkReset");
+        function syncChecks() {
+          let done = 0;
+          rows.forEach((row) => {
+            const on = $("input", row).checked;
+            row.classList.toggle("done", on);
+            if (on) done += 1;
+          });
+          count.textContent = `已勾选 ${done} / ${rows.length}`;
+          if (done === rows.length) {
+            hint.textContent = "六项齐了 ✅ 这正是 PR #13587 走过并留下记录的链条——你的报告也要能逐项给出证据。";
+          } else if (done >= 3) {
+            hint.textContent = "已过一半。最容易漏的是 ④「profiler 时机」和 ⑤「关闭 profiler 重测」——端到端数字不能带着 profiling 开销报。";
+          } else if (done > 0) {
+            hint.textContent = "进行中。记住顺序：先固定环境与负载，再谈快慢。";
+          } else {
+            hint.textContent = "一项都没勾——先从「固定环境」开始，没有它后面全部作废。";
+          }
+        }
+        rows.forEach((row) => $("input", row).addEventListener("change", syncChecks));
+        if (reset) reset.addEventListener("click", () => {
+          rows.forEach((row) => { $("input", row).checked = false; });
+          syncChecks();
+        });
+        syncChecks();
+      }
+
+      /* ---------- 08 · quiz ---------- */
+      const quizData = [
+        {
+          q: "关于 benchmark 与 profiling 的分工，下面哪句最符合原文 §2.1？",
+          options: [
+            "benchmark 测线上，profiling 测线下，两者互斥",
+            "benchmark 是黑盒测量（看结果：哪里慢、改完有没有改善），profiling 是白盒观察（找原因：内部时间花在哪），修改后还要回到 benchmark 确认",
+            "profiling 比 benchmark 更精确，所以有 profiling 就不需要 benchmark",
+            "两者都是端到端压测，只是脚本不同"
+          ],
+          answer: 1,
+          explain: "见 02 节。原文：先用指标明确问题，再用内部记录检验原因，修改后回到 benchmark 看结果——黑盒白盒是配合关系，不是替代关系。"
+        },
+        {
+          q: "「Profiler 负责记录，trace 是记录下来的数据，viewer 负责展示。」按这个定义，用 PyTorch Profiler 采集事件后用 Perfetto 打开，Perfetto 是哪个角色？",
+          options: [
+            "Profiler——它负责记录",
+            "Trace——它就是数据本身",
+            "Viewer——它负责把 trace 渲染出来",
+            "Benchmark——它在测性能"
+          ],
+          answer: 2,
+          explain: "见 02 节。PyTorch Profiler 是 profiler，生成的 json 文件是 trace，Perfetto 这类打开它、画时间线的软件是 viewer。三件套各管一段，别混称。"
+        },
+        {
+          q: "trace 里看到 GPU Stream 0 有一段空隙，最符合原文 §2.2 的做法是？",
+          options: [
+            "直接下结论：GPU 空闲了，加并发就行",
+            "检查其他 stream 是否正在执行、CPU 提交是否跟上、空隙处是否存在依赖等待",
+            "把所有事件的 duration 加起来，和请求延迟对比",
+            "把 profiler 关掉，空隙就消失了"
+          ],
+          answer: 1,
+          explain: "见 03 节。stream 是「同流顺序、异流并行」的队列：一条流的空隙可能正好是另一条流在跑通信/拷贝，或在等 CPU 提交、等依赖。03 节交互图演示过这一点。"
+        },
+        {
+          q: "关于「把所有 duration 加起来」，原文 §2.2 的观点是？",
+          options: [
+            "它就是请求的端到端延迟，可以直接用",
+            "它并不等于请求延迟：异流可以重叠，真正影响完成时间的是必须等待的那条执行路径；某项工作变少仍要 benchmark 确认整体变快",
+            "只有 CPU 事件的 duration 需要相加",
+            "duration 之和永远小于真实延迟"
+          ],
+          answer: 1,
+          explain: "见 03 节「依赖与重叠」卡片。重叠意味着相加会高估；关键路径才是完成时间的决定者。所以 trace 只能证明「这段少了」，整体快了没有要回黑盒测。"
+        },
+        {
+          q: "PR #13587 具体省掉了什么？（出处：原文 §3.1–3.2 与 PR 记录）",
+          options: [
+            "省掉了 padding 这项工作本身，填充区域不再写无效 token 标记",
+            "省掉了一次为填充单独启动的 GPU kernel：sorted_ids.fill_() 被移除，padding 由 alignment kernel 在 kernel 内部继续完成",
+            "省掉了整个 moe_align_block_size 调用",
+            "把 block size 从 4 改成 1，不需要对齐"
+          ],
+          answer: 1,
+          explain: "见 05 节。CUDA 实现里 pad_sorted_token_ids 为真时仍会把 padding 区域填成 numel（无效 token 标记）——省掉的是独立执行的开销，正确性需要的填充仍然保留。"
+        },
+        {
+          q: "PR 里那段 alignment 从 7.854μs 降到 6.544μs（约 16.7%），端到端吞吐只提升 −0.25%～+1.10%。下面哪个解释最完整？",
+          options: [
+            "benchmark 测得不准，多跑几遍就能跑出 16.7%",
+            "作者改错了代码，填充被删导致计算变少",
+            "这段工作只占端到端时间的一小部分，且可能与其它工作重叠；Amdahl 定律说明整体加速受未优化部分限制，真实收益必须用关 profiler 的同条件 benchmark 分并发档确认",
+            "并发越高收益必然线性放大，测到 +1.10% 说明还有 15% 空间没挖"
+          ],
+          answer: 2,
+          explain: "见 06 节推演与 04 题口径：局部耗时 × 占比（且需在关键路径上）才是端到端收益的上限；并发 1 档 −0.25% 还提示要看分布、别看单点。收益范围以作者四档并发实测为准。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .kpi, .guess-card, .triage, .tl-card, .flow3, .check-list, .multi-flow, .table-wrap, .quiz-list, .concept-map, .code-panel, .answers, figure.plate");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .guess-card, .triage, .tl-card, .check-row, .diff-item, .code-panel, figure.plate");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>
+
+
+

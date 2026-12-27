@@ -79,6 +79,16 @@ Part I 五章课件已全部完成，按编号顺序读，页脚有上一章/下
 | [第 19 章 · 横向扩展](chapter-19-scaling-out.html) | [按瓶颈选择并行方式](chapter-19-scaling-out.html#compose) | [自测与答案](chapter-19-scaling-out.html#quiz) |
 | [第 20 章 · Prefill-Decode 分离](chapter-20-pd-disaggregation.html) | [估算 KV 交接时间](chapter-20-pd-disaggregation.html#cost) | [自测与答案](chapter-20-pd-disaggregation.html#quiz) |
 
+### Part IV · 参与开源
+
+第 21–23 章对应上游 Part IV 三章（用 Cookbook 部署、Profiling 与 Trace 分析、SGLang PR 工作流）。每章含逐节讲解、课程插图、概念层级树、互动练习和全部原章测试题参考答案；第 23 章末尾附全书主线回顾。
+
+| 章节 | 动手试一试 | 练习 |
+| --- | --- | --- |
+| [第 21 章 · 用 Cookbook 部署](chapter-21-cookbook-deploy.html) | [五连问向导合成启动命令并三步验证](chapter-21-cookbook-deploy.html#decide) | [自测与答案](chapter-21-cookbook-deploy.html#quiz) |
+| [第 22 章 · Profiling 与 Trace 分析](chapter-22-profiling-trace.html) | [在 trace 时间线上找空隙、重复与依赖](chapter-22-profiling-trace.html#trace) | [自测与答案](chapter-22-profiling-trace.html#quiz) |
+| [第 23 章 · SGLang PR 工作流](chapter-23-pr-workflow.html) | [走一遍 PR 生命周期 + review 往返演练](chapter-23-pr-workflow.html#lifecycle) | [自测与答案 + 全书回顾](chapter-23-pr-workflow.html#quiz) |
+
 ## 章节练习
 
 - [chapter-2-inference-questions.md](chapter-2-inference-questions.md) — **Task 2**：第 2 章原文 §7.2 五道测试题的参考答案，覆盖训练与推理的区别和联系、Prefill/Decode 的瓶颈、Roofline model 的意义与使用方法，以及 RAG + 长多轮对话金融分析场景。

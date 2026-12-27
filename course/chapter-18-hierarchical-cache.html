@@ -1,185 +1,1895 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="第 18 章 分层缓存 互动精讲">
-<title>第 18 章 分层缓存 · 互动精讲</title>
-<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#f5f6f7;color:#1c2229;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#365775;text-underline-offset:3px}a:hover{color:#173b5c}header{padding:64px 0 48px;background:linear-gradient(135deg,#edf1f4,#fafbfc);border-bottom:1px solid #dce2e8}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.crumb{font-size:.88rem;color:#687888}.crumb a{text-decoration:none}.eyebrow{margin-top:34px;color:#55708c;font:600 .8rem ui-monospace,monospace;letter-spacing:.11em}.hero h1{margin:8px 0;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.04em}.english{color:#718196;font-size:.87rem;letter-spacing:.12em}.lead{max-width:800px;color:#4c5967;font-size:1.14rem}.tags,.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tags span{padding:5px 11px;border:1px solid #d3dce4;border-radius:99px;background:#fff;color:#526477;font-size:.85rem}.toc{position:sticky;top:0;z-index:4;background:#f7f8f9ed;border-bottom:1px solid #dce2e8;backdrop-filter:blur(12px)}.toc .wrap{display:flex;gap:6px;overflow:auto;padding:9px 0;scrollbar-width:thin}.toc a{white-space:nowrap;padding:6px 11px;text-decoration:none;color:#596877;border-radius:8px;font-size:.9rem}.toc a:hover{background:#e4e9ee}main{padding:24px 0 60px}.card{margin:18px 0;padding:clamp(22px,4vw,42px);background:white;border:1px solid #e0e5e9;border-radius:20px;box-shadow:0 14px 38px #1b29350a;scroll-margin-top:70px}.card h2{margin:0 0 14px;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3}.card h3{margin:22px 0 8px;font-size:1.12rem}.card p{margin:10px 0}.grid{display:grid;gap:14px;margin:18px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:17px;border:1px solid #e4e8ec;border-radius:14px;background:#fafbfc}.grid article h3{margin:0 0 5px}.grid article p{margin:0;color:#56616d}.formula{margin:18px auto;padding:16px;text-align:center;border-radius:12px;background:#f0f3f5;color:#20364a;font:1.25rem ui-monospace,monospace}.formula.inline{display:inline;margin:0;padding:2px 6px;font-size:.95em}.callout{margin:16px 0;padding:14px 18px;border-left:4px solid #66809b;background:#f1f4f6;border-radius:0 10px 10px 0}figure{margin:22px 0;text-align:center}figure img{display:block;max-width:min(100%,900px);max-height:600px;object-fit:contain;margin:auto;border:1px solid #e7eaed;border-radius:10px}figcaption{margin:7px auto 0;max-width:900px;color:#697580;font-size:.9rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px 12px;border-bottom:1px solid #e6e9ec;text-align:left;vertical-align:top}th{background:#f5f7f8;color:#394a5a}.demo{margin:24px 0;padding:20px;border:1px solid #ced8e1;border-radius:16px;background:#f6f8fa}.demo h3{margin:0 0 10px}.demo label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0;color:#394b5d}.demo input,.demo select{padding:7px 9px;border:1px solid #bbc8d3;border-radius:8px;background:white;color:#18232d}.demo input{width:110px}.demo button{padding:8px 14px;border:0;border-radius:8px;background:#385b7b;color:#fff;cursor:pointer}.demo button:hover{background:#284764}.demo p{padding:10px 12px;background:#fff;border-radius:9px}.muted{color:#677481;font-size:.92rem}.chips code{padding:5px 8px;border:1px solid #dbe1e6;border-radius:7px;background:#f5f7f8;font: .8rem ui-monospace,monospace}.tree{padding:16px 18px;background:#f8f9fa;border:1px solid #e2e7eb;border-radius:14px}.tree ul{padding-left:24px;margin:6px}.tree li{padding:3px}.tree strong{color:#304c67}.questions>details,.source-list>details{margin:10px 0;border:1px solid #e0e5e9;border-radius:12px;background:#fff;overflow:hidden}.questions summary,.source-list summary{cursor:pointer;padding:13px 15px;font-weight:600}.questions details p{margin:0;padding:0 16px 16px;color:#43505d}.sources{font-size:.92rem}.sources li{margin:6px 0}.page-nav{display:flex;justify-content:space-between;gap:12px;margin:24px 0}.page-nav a{flex:1;padding:14px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-decoration:none}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:#74808c}footer{padding:30px 0 52px;color:#71808d;font-size:.88rem}.objectives{padding-left:21px}.objectives li{margin:5px 0}@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}.card{padding:22px 18px}.page-nav{flex-direction:column}.page-nav a:last-child{text-align:left}table{font-size:.86rem}th,td{padding:8px}.lead{font-size:1.03rem}}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第 18 章 分层缓存 HiCache 互动精讲：GPU→Host→存储三层、跨层匹配、备份-驱逐-恢复、预取与按层重叠、恢复 vs 重算的账">
+  <title>第 18 章 分层缓存 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); overflow-wrap: anywhere; }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+@keyframes aurora { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.07); } }@keyframes floatRing { from { transform: translate3d(0, -8px, 0) scale(1); } to { transform: translate3d(0, 10px, 0) scale(1.03); } }    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+@keyframes gradientShift { to { background-position: 200% center; } }    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e9; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    .matrix-panel { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .matrix-title { margin-bottom: 12px; color: #5b5f64; font-size: .86rem; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-src { font-family: var(--mono); }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; transition: background .25s ease, color .25s ease; }
+    .code-panel .cl.hl { background: rgba(143, 168, 195, .24); box-shadow: inset 3px 0 0 #9fb8cf; color: #fff; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.2rem, 2.4vw, 1.7rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    .formula-inline { font-family: "Times New Roman" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    /* ---------- Cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Timeline board (overlap demo) ---------- */
+    .tl-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .tl-mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .tl-board { overflow-x: auto; padding: 4px 0 6px; }
+    .tl-grid { display: grid; gap: 5px; min-width: 720px; grid-template-columns: 120px repeat(var(--tl-n), minmax(46px, 1fr)); }
+    .tl-h { text-align: center; font-family: var(--mono); font-size: .72rem; color: #7a828d; padding: 4px 2px; border-radius: 8px; background: #eff0f2; }
+    .tl-h.cur { background: linear-gradient(135deg, #181b20, #485567); color: #fff; }
+    .tl-corner { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: #8a919c; font-size: .72rem; }
+    .tl-lab { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: #5b6572; font-size: .74rem; font-weight: 700; text-align: right; white-space: nowrap; }
+    .tl-lab small { display: block; font-weight: 400; color: #9aa1ab; font-size: .64rem; }
+    .tl-cell { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; border-radius: 9px; border: 1px solid #e0e3e7; background: #fff; font-family: var(--mono); font-size: .7rem; color: #6b7480; padding: 2px 3px; }
+    .tl-cell.cur { box-shadow: 0 0 0 2px rgba(75, 97, 120, .5); border-color: rgba(75, 97, 120, .55); }
+    .tl-cell.gap { background: #f4f5f7; border-style: dashed; color: #c0c5cc; }
+    .tl-cell .req { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; padding: 2px 5px; border-radius: 6px; color: #fff; font-weight: 700; }
+    .reqc-ra { background: #5b7794; }
+    .reqc-rb { background: #748c74; }
+    .reqc-rc { background: #8f8368; }
+    .reqc-rd { background: #7c7188; }
+    .tl-note { min-height: 3.2em; margin: 10px 0 0; padding: 11px 13px; border-left: 3px solid var(--accent); background: #fff; border-radius: 0 11px 11px 0; color: #465262; font-size: .88rem; }
+    .tl-note strong { color: var(--accent-deep); }
+    .tl-kpi { margin-top: 10px; color: #5a6470; font-size: .82rem; }
+    .tl-kpi b { font-family: var(--mono); color: var(--accent-deep); }
+    .tl-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; color: #6c7480; font-size: .76rem; }
+    .tl-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    /* ---------- Tower (三层存储塔, 交互①) ---------- */
+    .tower-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .tw-shelves { display: grid; gap: 10px; margin-top: 14px; }
+    .tw-shelf { display: grid; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) minmax(90px, 130px); gap: 12px; align-items: center; padding: 13px 15px; border: 1px solid #d9dde3; border-radius: 16px; background: #fff; cursor: pointer; text-align: left; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .tw-shelf:hover { border-color: #aeb8c4; }
+    .tw-shelf.sel { border-color: var(--accent); background: #f7fafc; box-shadow: 0 0 0 2px rgba(75, 97, 120, .16); }
+    .tw-name { font-weight: 700; font-size: .95rem; color: var(--ink); }
+    .tw-sub { display: block; color: #79818c; font-size: .74rem; font-weight: 400; line-height: 1.5; }
+    .tw-blocks { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; align-items: center; }
+    .tw-blk { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; padding: 5px 9px; border-radius: 9px; font-family: var(--mono); font-size: .72rem; border: 1px solid #d3d8de; background: #f2f4f6; color: #98a0aa; }
+    .tw-blk.here { background: #dfe7ef; border-color: #aebfd2; color: #33475d; font-weight: 700; }
+    .tw-blk.here.blk-warm { background: #f3ece0; border-color: #d5c4a8; color: #6a5a3c; }
+    .tw-blk.here.blk-cool { background: #ece9f2; border-color: #c3bcd6; color: #574f6e; }
+    .tw-bar { display: flex; flex-direction: column; gap: 3px; }
+    .tw-bar .bwrap { height: 8px; border-radius: 999px; background: #eceef1; overflow: hidden; }
+    .tw-bar .bfill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-deep), #8ea3ba); }
+    .tw-bar .blab { font-family: var(--mono); font-size: .64rem; color: #7a828d; text-align: right; }
+    .tw-detail { margin-top: 14px; padding: 16px; border: 1px solid #dfe3e8; border-radius: 16px; background: #fff; }
+    .tw-detail h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.12rem; }
+    .tw-detail p { margin: 6px 0; color: #565f6b; font-size: .88rem; }
+    .tw-spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .tw-spec .kpi { padding: 11px 12px; }
+    .tw-dir { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; color: #5b6572; font-size: .82rem; }
+    .tw-dir .arrowd { color: var(--accent); font-weight: 700; }
+    /* ---------- Path compare (命中路径, 交互③) ---------- */
+    .path-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .path-track { position: relative; margin-top: 14px; height: 46px; border: 1px solid #dfe2e6; border-radius: 12px; background: repeating-linear-gradient(135deg, #f3f5f7, #f3f5f7 6px, #edf0f3 6px, #edf0f3 12px); overflow: hidden; }
+    .path-seg { position: absolute; top: 6px; bottom: 6px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-family: var(--mono); font-size: .7rem; color: #fff; white-space: nowrap; overflow: hidden; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s ease; opacity: 0; transform: translateX(-24px); }
+    .path-seg.show { opacity: 1; transform: none; }
+    .path-seg.move { background: linear-gradient(135deg, #8f8368, #a89a7d); }
+    .path-seg.recomp { background: linear-gradient(135deg, #5b7794, #7189a5); }
+    .path-seg.calc { background: linear-gradient(135deg, #748c74, #889e88); }
+    .path-flag { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: .68rem; color: #33475d; background: #fff; border: 1px solid #cdd4dc; border-radius: 999px; padding: 2px 9px; opacity: 0; transition: opacity .4s ease .3s; }
+    .path-flag.show { opacity: 1; }
+    .path-bars { display: grid; gap: 8px; margin-top: 14px; }
+    .pb-row { display: grid; grid-template-columns: minmax(96px, 128px) minmax(0, 1fr) 92px; gap: 10px; align-items: center; }
+    .pb-lab { color: #5c6672; font-size: .8rem; text-align: right; line-height: 1.35; }
+    .pb-track { display: flex; height: 26px; border-radius: 9px; border: 1px solid #dfe2e6; background: #fff; overflow: hidden; opacity: .45; transition: opacity .3s ease; }
+    .pb-row.hot .pb-track { opacity: 1; box-shadow: 0 0 0 2px rgba(75, 97, 120, .22); }
+    .pb-seg { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .64rem; color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; }
+    .pb-seg.s-move { background: #8f8368; }
+    .pb-seg.s-recomp { background: #5b7794; }
+    .pb-seg.s-calc { background: #748c74; }
+    .pb-ms { font-family: var(--mono); font-size: .78rem; color: #525a64; }
+    .pb-row.hot .pb-ms { color: var(--accent-deep); font-weight: 700; }
+    /* ---------- Eviction shelves (淘汰降级演示, 交互④) ---------- */
+    .evdemo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .ev-shelf { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .ev-shelf .shelf-name { font-weight: 700; font-size: .86rem; color: #4c525b; display: flex; flex-direction: column; justify-content: center; }
+    .ev-shelf .shelf-name small { font-weight: 400; color: #8a919c; font-size: .7rem; }
+    .ev-slots { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .ev-slotblk { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; padding: 6px 9px; border-radius: 9px; font-family: var(--mono); font-size: .7rem; font-weight: 700; }
+    .ev-slotblk.lock { background: #dfe7ef; border: 1px solid #aebfd2; color: #33475d; }
+    .ev-slotblk.free0 { background: #f6efe6; border: 1px dashed #cbb795; color: #7a6440; }
+    .ev-slotblk.hostk { background: #e7efe8; border: 1px solid #b6cbb9; color: #44584d; }
+    .ev-slotblk.stork { background: #ece9f2; border: 1px solid #c3bcd6; color: #574f6e; }
+    .ev-slotblk.gone { background: #f2f4f6; border: 1px dashed #c5cbd2; color: #9aa1ab; }
+    .ev-slotblk.newreq { background: #f4f6f8; border: 1px dashed #b9c2cd; color: #5b6572; }
+    .ev-log { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .76rem; color: #5b6572; max-height: 180px; overflow-y: auto; line-height: 1.8; }
+    .ev-log .ok { color: #4f675d; }
+    .ev-log .warn { color: #7a5c40; }
+    .ev-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    /* ---------- Prefetch (预取时间线, 交互②) ---------- */
+    .pf-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .pf-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 6px; }
+    .pf-lanes { display: grid; gap: 10px; margin-top: 16px; }
+    .pf-row { display: grid; grid-template-columns: minmax(104px, 148px) minmax(0, 1fr) 86px; gap: 10px; align-items: center; }
+    .pf-lab { color: #5c6672; font-size: .8rem; text-align: right; line-height: 1.35; }
+    .pf-track { position: relative; display: flex; height: 30px; border-radius: 9px; border: 1px solid #dfe2e6; background: #fff; overflow: hidden; }
+    .pf-seg { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .64rem; color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; transition: flex-basis .35s ease, width .35s ease; }
+    .pf-seg.busy { background: #5b7794; }
+    .pf-seg.pf { background: #8f8368; }
+    .pf-seg.pf-part { background: repeating-linear-gradient(135deg, #a89a7d, #a89a7d 4px, #97896c 4px, #97896c 8px); }
+    .pf-seg.waitseg { background: repeating-linear-gradient(135deg, #f0f2f4, #f0f2f4 5px, #e7ebee 5px, #e7ebee 10px); color: #9aa1ab; }
+    .pf-seg.load { background: #7c7188; }
+    .pf-seg.recomp { background: #6d5f7c; }
+    .pf-seg.calc { background: #748c74; }
+    .pf-out { font-family: var(--mono); font-size: .76rem; color: #525a64; }
+    .pf-out b { color: var(--accent-deep); }
+    /* ---------- Admission-style calculator ---------- */
+    .memcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type= "range" ] { width: 100%; margin-inline: 0; accent-color: var(--accent); }
+    .calc-out { display: grid; gap: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .verdict { margin-top: 4px; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .verdict strong { color: var(--accent-deep); }
+    .verdict.bad { background: #f8f1ef; border-color: #e0c4bf; color: #6b4a44; }
+    .verdict.good { background: #eff4f0; border-color: #c2d2c8; color: #40584a; }
+    .cl-note { margin-top: 10px; color: #79818c; font-size: .76rem; line-height: 1.6; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    .qkv-grid { grid-template-columns: 1fr; }
+    .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+    .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+    .calc-layout { grid-template-columns: 1fr; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .pf-controls { grid-template-columns: 1fr; } .tw-shelf { grid-template-columns: minmax(104px, 130px) minmax(0, 1fr); } .tw-shelf .tw-bar { grid-column: 1 / -1; } .tw-spec { grid-template-columns: 1fr; } .tl-grid { grid-template-columns: 92px repeat(var(--tl-n), minmax(40px, 1fr)); } }@media (max-width: 620px) { .wrap { width: min(100% - 26px, 1120px); } .hero { padding: 52px 0 44px; } .lesson { border-radius: 20px; margin: 14px 0; } .glossary-grid { grid-template-columns: 1fr; } .kpi-row { grid-template-columns: 1fr; } .ev-kpi { grid-template-columns: 1fr; } .toc .wrap { padding: 9px 0; } .pb-row { grid-template-columns: minmax(84px, 100px) minmax(0, 1fr) 78px; } .pf-row { grid-template-columns: minmax(84px, 108px) minmax(0, 1fr) 78px; } }@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { text-decoration: none; cursor: pointer; transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-lane.tier-l1 .hc-block.live { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+@keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }@keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }@keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }@keyframes hcProb { from { width: 34%; } to { width: 74%; } }@keyframes hcPrefillPulse { 0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); } 35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); } }    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+@media (max-width: 1000px) { .hero .wrap { grid-template-columns: 1fr; } .hero-console { display: block; margin-top: 26px; } }@media (prefers-reduced-motion: reduce) { .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; } .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; } }    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctree .ckids { margin-left: 2px; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-link { background: rgba(107, 106, 115, .22); border: 1px solid rgba(107, 106, 115, .45); color: #4d4c56; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .annotation, .ans-body code { overflow-wrap: anywhere; }
+    @media (max-width: 600px) { .annotation-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body data-chapter="18">
-<header>
-<div class="wrap">
-<div class="crumb">
-<a href="index.html">课程目录</a>　/　<a href="index.html#part3">Part III</a>　/　第 18 章</div>
-<div class="eyebrow">PART III · 第 18 章</div>
-<h1>分层缓存</h1>
-<div class="english">HIERARCHICAL CACHING</div>
-<p class="lead">GPU 缓存空间有限，长前缀即使暂时被驱逐，也可以在 Host 或可选存储层保留；命中后要权衡恢复时间与重新计算。</p>
-<div class="tags">
-<span>L1 GPU</span>
-<span>L2 Host</span>
-<span>L3 可选存储</span>
-<span>HiCache</span>
-</div>
-</div>
-</header>
-<nav class="toc">
-<div class="wrap">
-<a href="#why">缓存层级</a>
-<a href="#tiers">命中恢复</a>
-<a href="#tradeoff">恢复取舍</a>
-<a href="#fit">负载验证</a>
-<a href="#quiz">原文习题</a>
-</div>
-</nav>
-<main class="wrap">
-<section class="card">
-<h2>本章学习目标</h2>
-<p>说明 Paged KV/前缀缓存/HiCache 的边界；追踪 L1–L3 生命周期；比较恢复和重算；用服务指标验证缓存收益。</p>
-<p class="muted">对应 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">Datawhale 上游原章材料 ↗</a>。正文按本地互动课件顺序组织，章末保留原章全部测试题及参考答案。</p>
-</section>
-<section class="card" id="why">
-<h2>从分页分配到跨请求复用</h2>
-<p>Paged KV Cache 把 KV 分成可管理的 page，改善分配与回收；前缀缓存让 token 前缀相同的请求复用已经算出的 KV。但 GPU 容量有限，缓存可能因新请求而驱逐。HiCache 在此基础上加入更低层级的副本，帮助保留可能再次使用的前缀。</p>
-<figure>
-<img src="images/18-1-HiCache缓存层级与恢复路径.png" alt="L1 GPU、L2 Host 与可选 L3 存储之间的缓存层级和恢复方向" loading="lazy">
-<figcaption>页表式管理、前缀匹配和跨设备保留分别解决不同问题。</figcaption>
-</figure>
-<p>分层缓存不会让每次请求都更快。它主要适合重复长前缀和 GPU KV 容量压力明显的服务；唯一短请求可能直接重新计算更便宜。</p>
-</section>
-<section class="card" id="tiers">
-<h2>命中条件与缓存生命周期</h2>
-<div class="grid three">
-<article>
-<h3>L1 · GPU</h3>
-<p>命中数据已在 GPU，可直接参与计算。</p>
-</article>
-<article>
-<h3>L2 · Host memory</h3>
-<p>缓存存在本机 CPU 内存，使用前要恢复到 GPU。</p>
-</article>
-<article>
-<h3>L3 · optional storage</h3>
-<p>仅在配置存储后存在；通常要先读到 Host，再送到 GPU。它不一定是共享存储。</p>
-</article>
-</div>
-<p>首次请求执行 Prefill，得到文档前缀 KV。系统可按配置把 KV 备份到更低层。后续请求沿前缀逐段匹配，只能复用从请求开头连续匹配的部分。命中副本表示“能取到”，不表示数据已经就绪在 GPU；中间断开的段不能跳过去直接复用。</p>
-<figure>
-<img src="images/18-2-文档缓存的备份驱逐与恢复.png" alt="同一份文档 KV 在第一次计算后向 Host 备份，GPU 驱逐后由后续请求恢复" loading="lazy">
-<figcaption>缓存保留与恢复取决于配置、容量和可用副本。</figcaption>
-</figure>
-<div class="demo" id="demo">
-<h3>选择命中层，追踪恢复路径</h3>
-<label>缓存命中 <select id="level">
-<option value="l1">L1 GPU</option>
-<option value="l2">L2 Host</option>
-<option value="l3">L3 存储</option>
-<option value="miss">未命中</option>
-</select>
-</label>
-<p id="demo-output" aria-live="polite">直接从 GPU 复用前缀，新增部分继续计算。</p>
-</div>
-</section>
-<section class="card" id="tradeoff">
-<h2>恢复、重算与预取</h2>
-<p>决定缓存层是否有用，要比较“恢复到 GPU 的总耗时”和“重新 Prefill 的耗时”。示例中重算要 200 ms、Host 恢复要 40 ms，Host 命中有收益；如果存储读取比重算还慢，L3 命中仍可能不划算。实际中可以在请求排队期间预取，把恢复与等待重叠起来。</p>
-<figure>
-<img src="images/18-3-恢复缓存与重新计算的成本.png" alt="重新计算、Host 恢复和存储层恢复的耗时比较" loading="lazy">
-<figcaption>图中时间为解释成本取舍的示例，实际延迟随带宽和排队变化。</figcaption>
-</figure>
-<figure>
-<img src="images/18-4-预取与请求排队时间线.png" alt="请求排队时预取 KV，尝试让恢复过程与等待重叠" loading="lazy">
-<figcaption>预取越早越能隐藏搬运，但也可能取回最终没有使用的缓存。</figcaption>
-</figure>
-<p>若请求开始执行时数据还没全部就绪，策略会在等待与及时开始工作之间取舍：<code>best_effort</code> 使用已就绪前缀并重算剩余部分；<code>wait_complete</code> 等待完整命中部分；<code>timeout</code> 最多等待设定时间，之后按可用数据继续。</p>
-<p>按层恢复可以让第 0 层所需状态到达后就开始该层计算，同时继续搬运后续层 KV。前提是各层计算只依赖已经就绪的数据，且调度、缓存槽位和传输顺序正确；这不是跳过层间依赖。</p>
-<figure>
-<img src="images/18-5-按层恢复与计算重叠.png" alt="逐层恢复 KV 并让已就绪层的计算与后续传输重叠" loading="lazy">
-<figcaption>重叠可能隐藏部分搬运时间，需满足逐层依赖。</figcaption>
-</figure>
-</section>
-<h3>用指标验证</h3>
-<p>同时观察前缀命中与连续命中长度、各层恢复字节数和耗时、预取命中/浪费、GPU/Host/存储带宽、重算 token 数、队列时间以及 TTFT 尾延迟。命中率上升本身不足以证明体验变好。</p>
-</section>
-<section class="card" id="fit">
-<h2>适合什么负载</h2>
-<p>优先寻找“重复前缀长 + GPU KV 有驱逐压力”的组合，例如相同文档被多次提问、系统提示词很长、缓存池被持续使用。若前缀很少重复、L2/L3 带宽紧张或请求在缓存恢复处排队，应先测恢复成本。</p>
-<p>比较开关前后的 TTFT、P95/P99、GPU 利用率、KV 复用和重算量，固定请求分布与并发。Decode 不会因为启用分层缓存就天然变快；收益主要来自减少可复用前缀的重算或改善缓存容量。</p>
-</section>
-<section class="card" id="concepts">
-<h2>概念层级树</h2>
-<p>先确认概念之间的包含关系，再做题。</p>
-<div class="tree">
-<strong>Paged KV → 管理 GPU page；前缀缓存 → 识别连续相同 token；HiCache → L1 GPU、L2 Host、可选 L3；预取/逐层恢复 → 尝试隐藏数据移动。</strong>
-</div>
-</section>
-<section class="card" id="quiz">
-<h2>原文测试题参考答案</h2>
-<p>每道题对应上游本章测试题。先自己作答，再展开核对。</p>
-<div class="questions">
-<details>
-<summary>1. 已有 Paged KV Cache 和前缀缓存，为什么还可能需要 HiCache？它们分别解决什么问题？</summary>
-<p>Paged KV Cache 改善 GPU KV 的分配回收与碎片；前缀缓存识别可共享的相同 token 前缀；HiCache 把可复用 KV 备份到 GPU 之外的层级，在 GPU 驱逐后仍可能恢复。</p>
-</details>
-<details>
-<summary>2. 命中 L1、L2 和 L3 时分别要做什么？L3 是否一定是共享存储？</summary>
-<p>L1 已在 GPU，可直接用；L2 从 Host 恢复到 GPU；L3 需从配置的存储读到 Host 再送 GPU。L3 是可选配置，不必然共享。所有层都要求从请求开头连续匹配。</p>
-</details>
-<details>
-<summary>3. 前缀重算 150ms、Host 恢复 30ms、存储读取还需 200ms，不重叠时哪层有收益？</summary>
-<p>Host 命中约 30ms，低于重算 150ms，有延迟收益；若 L3 路径还需额外 200ms，则合计约 230ms，比重算慢，单看延迟没有收益。</p>
-</details>
-<details>
-<summary>4. 请求排队时预取有什么用？best_effort、wait_complete、timeout 如何取舍？</summary>
-<p>排队时间可以隐藏部分恢复延迟。best_effort 不等全量就绪，复用已到达部分并重算其余；wait_complete 等完整命中段；timeout 最多等到时间上限，再按可用数据继续。</p>
-</details>
-<details>
-<summary>5. 为什么第 0 层 KV 就绪后可能开始计算？要满足什么依赖？</summary>
-<p>第 0 层计算只依赖该层所需输入与 KV，因此可以先执行并与后续层搬运重叠。每个层的依赖、缓存地址和调度顺序仍须满足，不能使用未就绪数据。</p>
-</details>
-<details>
-<summary>6. 命中率增加但 TTFT 尾延迟变差，应检查什么？</summary>
-<p>检查命中前缀长度和层级、恢复/排队时延、预取浪费、传输竞争与带宽、缓存分配/驱逐、连续命中条件和请求分布，并看 P95/P99，而非只看命中次数。</p>
-</details>
-</div>
-</section>
-<section class="card sources">
-<h2>继续阅读</h2>
-<ul>
-<li>
-<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">Datawhale Part III 第 3 章原文</a>
-</li>
-<li>
-<a href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/docs/docs/advanced_features/hicache_design.mdx" target="_blank" rel="noreferrer">SGLang HiCache 系统设计</a>
-</li>
-<li>
-<a href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/docs/docs/advanced_features/hicache_best_practices.mdx" target="_blank" rel="noreferrer">SGLang HiCache 使用与配置</a>
-</li>
-<li>
-<a href="../ROADMAP.md">学习进度与待办</a>
-</li>
-</ul>
-</section>
-<nav class="page-nav">
-<a href="chapter-17-quantization.html">
-<small>上一章</small>量化与低精度推理</a>
-<a href="chapter-19-scaling-out.html">
-<small>下一步</small>横向扩展</a>
-</nav>
-</main>
-<footer>
-<div class="wrap">第 18 章 · Part III 深入真实 SGLang · <a href="index.html">返回课程目录</a>
-</div>
-</footer>
-<script>
-const ch=document.body.dataset.chapter;
-const out=document.querySelector('#demo-output');
-if(ch==='16') document.querySelector('#match')?.addEventListener('click',()=>{const s=document.querySelector('#stage').value,a=document.querySelector('#arch').value;out.textContent=a==='mla'?'先核对 MLA 专用支持，如 FlashMLA；不要假定通用 MHA kernel 可直接兼容。再按 Prefill/Decode 和 GPU 条件查支持表。':s==='decode'?'关注 KV 布局、上下文长度和分页请求。FlashInfer 的服务形状与 SplitKV 可作为候选方向；仍须按设备/版本验证。':'关注输入长度、Prefill 计算形状和硬件。可将支持该模型布局的 Triton/FlashAttention 类实现纳入对照；先查兼容矩阵，再实测。'});
-if(ch==='17'){const update=()=>{const p=Number(document.querySelector('#params').value)||0,b=Number(document.querySelector('#bits').value)||16;out.textContent=`理想裸权重约 ${(p*1e9*b/8/1e9).toFixed(2)} GB。未计入保留张量、scale、对齐和文件开销。`;};document.querySelectorAll('#params,#bits').forEach(x=>x.addEventListener('input',update));update();}
-if(ch==='18') document.querySelector('#level')?.addEventListener('change',e=>{out.textContent={l1:'直接从 GPU 复用前缀，新增部分继续计算。',l2:'先把命中的 Host KV 恢复到 GPU，再处理未命中部分。',l3:'从可选存储读到 Host，再恢复到 GPU；是否比重算快要看总恢复时间。',miss:'没有可用连续前缀，重新计算缺失部分并建立 KV。'}[e.target.value]});
-if(ch==='19') document.querySelector('#bottleneck')?.addEventListener('change',e=>{out.textContent={matrix:'TP 可切分层内矩阵；先核算节省的计算是否覆盖层内通信。',kv:'DP Attention 可按请求分配 KV，先确认原方案确有可消除的重复缓存。',experts:'EP 可分散专家权重；一起检查 dispatch/combine 通信与专家热点。',layers:'PP 可把连续模型层放进不同 stage；评估气泡、阶段均衡和跨段传输。'}[e.target.value]});
-if(ch==='20'){const update=()=>{const s=Math.max(0,Number(document.querySelector('#size').value)||0),b=Number(document.querySelector('#bandwidth').value)||0;out.textContent=b>0?`约 ${(s/b*1000).toFixed(0)} ms，尚未计入协议和排队开销。`:'带宽需大于 0 才能估算。'};document.querySelectorAll('#size,#bandwidth').forEach(x=>x.addEventListener('input',update));update();}
-</script>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part III · 第 18 章互动精讲</div>
+        <h1>分层缓存，<br><span>装不下≠要重算</span></h1>
+        <p class="lead">
+          第 13 章的前缀缓存让相同开头的请求复用已算好的 KV，第 4 章算过这笔显存有多贵——但 GPU 显存终究有限，长上下文压力下，热缓存会被<strong>驱逐（eviction，容量不够时按策略把一部分缓存腾出去）</strong>。
+          <strong>分层缓存 HiCache（SGLang 的 Hierarchical Cache：把 KV 按 GPU 显存 → CPU 内存 → 远端/磁盘分层存放，用数据搬运换取更少的重复计算）</strong>回答的就是这个新问题：
+          <strong>算过、但 GPU 没地方继续保留的历史状态，能不能先留在别处，需要时再读回来？</strong>本章把容量、带宽、延迟三笔账做成可动手推的交互。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#tiers">三层存储塔</a>
+          <a class="hero-tag" href="#life">淘汰→降级演示</a>
+          <a class="hero-tag" href="#hitpath">恢复 vs 重算</a>
+          <a class="hero-tag" href="#prefetch">预取时间线</a>
+          <a class="hero-tag" href="#overlap">按层重叠</a>
+          <a class="hero-tag" href="#ledger">账本卡</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">HiCache · 三层塔与恢复路径</span>
+          </span>
+          <span class="hc-live"><i></i>搬运中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane tier-l1"><span class="hc-key">L1 GPU</span>
+            <div class="hc-blocks"><span class="hc-block live">页₁</span><span class="hc-block live">页₂</span><span class="hc-lane-tag">在算的与最近的</span></div>
+          </div>
+          <div class="hc-lane"><span class="hc-key">L2 Host</span>
+            <div class="hc-blocks"><span class="hc-block">页₃</span><span class="hc-lane-tag">GPU 装不下→降级到这</span></div>
+          </div>
+          <div class="hc-lane"><span class="hc-key">L3 存储</span>
+            <div class="hc-blocks"><span class="hc-block">页₄</span><span class="hc-lane-tag">可选 · 更远但更大</span></div>
+          </div>
+          <div class="hc-prob"><span class="hc-key">恢复流</span><span class="hc-prob-track"><span></span></span><b>L3→Host→GPU</b></div>
+          <p class="hc-lane-note">
+            命中不是终点：查到副本只说明“有地方可以取”，L2/L3 的 KV 仍要搬回 GPU 才能参与计算。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>备份</strong>下层加副本</span>
+          <span><strong>驱逐</strong>GPU 腾空间</span>
+          <span><strong>恢复</strong>沿路径搬回</span>
+        </div>
+        <p class="hc-takeaway">
+          示意取自原文 §3.2 的“1024 token 分四页、各层各存一段”例子，是讲解设定，不是服务日志；本页各交互的示意数字相互独立。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">问题</span>
+      <a href="#bridge"><span class="num">01</span>这章解决什么</a>
+      <a href="#why"><span class="num">02</span>前缀缓存为何不够</a>
+      <span class="toc-group">机制</span>
+      <a href="#tiers"><span class="num">03</span>三层存储塔</a>
+      <a href="#match"><span class="num">04</span>跨层前缀匹配</a>
+      <a href="#life"><span class="num">05</span>生命周期·淘汰降级</a>
+      <span class="toc-group">取舍</span>
+      <a href="#hitpath"><span class="num">06</span>恢复 vs 重算</a>
+      <a href="#prefetch"><span class="num">07</span>预取时间线</a>
+      <a href="#overlap"><span class="num">08</span>按层重叠</a>
+      <span class="toc-group">检验</span>
+      <a href="#ledger"><span class="num">09</span>账本卡·验证</a>
+      <a href="#quiz"><span class="num">10</span>自测</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part III
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">第 3 章原文（本课程第 18 章）</a>
+      改编，概念、示例数字、测试题全部保留，出处随文标注；硬件数值沿用 Part I
+      <a class="inline-link" href="chapter-3-gpu-intro.html">第 3 章 GPU 篇</a>的 A100 口径。四条约定：
+      ① <strong>数字属性</strong>——标“原文”的是课程给定值；标“示意”的是本页为演示构造的数据，且各交互（存储塔、命中路径、预取时间线、淘汰演示、账本计算器）的示意<strong>相互独立、互不通用</strong>。
+      ② <strong>版本口径</strong>——HiCache 机制描述对应原文引用的 SGLang 提交
+      <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/docs/docs/advanced_features/hicache_design.mdx" target="_blank" rel="noreferrer">1d019ce 的 HiCache 设计文档 ↗</a>，参数与行为可能随版本演进，实操以所用版本的文档为准。
+      ③ <strong>硬件口径</strong>——凡涉及带宽/容量，未注明的一律以“单张 A100 PCIe 80GB + 主机 DRAM + 一块本地 NVMe”为示意环境。
+      ④ <strong>时间口径</strong>——所有“ms”均为教学假设下的耗时比较，不是任何实测数据。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接第 4、13 章：前缀缓存省下了重算，但 GPU 装不下全部历史——HiCache 的问题定义。
+      <br><strong>02</strong> 原文 §2 的“一份文档、两次提问”：驱逐怎么把复用机会弄丢。
+      <br><strong>03</strong> L1/L2/L3 各放什么、命中后要做什么：三层存储塔交互，容量/带宽/延迟对比（图 18-1）。
+      <br><strong>04</strong> 跨层匹配三步：先查本地树、再按需查存储、拼出“连续且就绪”的可复用前缀。
+      <br><strong>05</strong> 一段 KV 的一生：计算 → 备份 → 驱逐 → 恢复（图 18-2）；把第 13 章的 LRU 淘汰升级成“降级搬运”。
+      <br><strong>06</strong> 核心取舍：恢复时间与重算时间谁短（图 18-3）；三条命中路径动画对照。
+      <br><strong>07</strong> 预取：把存储读取提前到排队窗口（图 18-4）；best_effort / wait_complete / timeout 滑杆推演。
+      <br><strong>08</strong> 按层恢复：搬运与逐层计算交叠（图 18-5）；“边算边搬”的分步演示。
+      <br><strong>09</strong> 账本卡：多大前缀、多大带宽差距值得分层？计算器 + 判定清单 + 服务指标验证（原文 §6）。
+      <br><strong>10</strong> 概念树 + 6 道选择题 + 原文测试题 6 道全录（含参考答案）+ 术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From chapters 4 &amp; 13</div>
+        <h2>省下了重算，却装不下历史：这一章解决什么</h2>
+        <p class="lead-copy">
+          前面已经铺好两块地基：<a class="inline-link" href="chapter-12-paged-kv-cache.html">Paged KV Cache</a>（分页式 KV 管理）把显存切成可管理的页，改善分配与回收；
+          <a class="inline-link" href="chapter-13-radix-attention.html">RadixAttention（基数注意力，SGLang 的前缀缓存实现）</a>沿<strong>前缀树（radix tree / prefix tree，基数树/前缀树：把 token 序列按公共开头组织成树，共享的前缀只存一条路径）</strong>识别相同开头，
+          让第二个请求跳过重复的 Prefill（提示词整段前向）。两块地基各自都成立，但共享同一个天花板——<strong>这些都发生在 GPU 显存（HBM，High Bandwidth Memory，高带宽显存：多层 DRAM 堆叠、贴着 GPU 封装的显存，概念见
+          <a class="inline-link" href="chapter-3-gpu-intro.html#memory">第 3 章内存金字塔</a>）里</strong>。容量不够时，缓存管理器会驱逐旧前缀，
+          第 13 章 <a class="inline-link" href="chapter-13-radix-attention.html#evict">淘汰演示</a>里那种“叶子被摘掉”一旦发生，这次复用机会就永远失去了。
+          HiCache 把缓存从“一层显存”扩展成“一条存储梯队”，让被腾出去的数据<strong>先降级保存、之后还能搬回来</strong>。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>分页解决“怎么放”，前缀缓存解决“谁能共用”，分层缓存解决“放不下就存到别处，用时搬回来”——
+        用数据搬运换取更少的重复计算，代价是命中之后要先付一段恢复时间。
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li>解释为什么已有前缀缓存，还需要分层缓存。</li>
+        <li>说明 HiCache 的 L1、L2、L3 分别存放什么，以及不同层的命中意味着什么。</li>
+        <li>描述一段前缀状态从计算、备份到恢复复用的过程。</li>
+        <li>比较读回缓存与重新计算的成本，并解释预取、计算与搬运重叠的作用。</li>
+        <li>判断哪些请求场景更可能从 HiCache 中获益。</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>问题</strong>驱逐让“算过”归零（02 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>结构</strong>三层塔：容量/带宽/延迟（03 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>匹配</strong>连续 + 就绪才算命中（04 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>生命周期</strong>计算→备份→驱逐→恢复（05 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>取舍</strong>恢复 vs 重算，预取与重叠（06–08 节）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>验证</strong>账本清单与服务指标（09 节）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>分层缓存不产生新的计算结果，它只是把“已经算过的 KV”存得更远一点、取回来更慢一点——值不值，是本章后半程要算的账。</div>
+    </section>
+    <!-- ==================== 02 · why ==================== -->
+    <section class="lesson" id="why">
+      <div class="section-head">
+        <div class="section-index">02 · Why prefix cache is not enough</div>
+        <h2>“算过，但没有地方继续保留”：一次驱逐弄丢的复用</h2>
+        <p class="lead-copy">
+          原文 §2 的场景很具体：用户上传一份长文档，先问“这份文档主要讲了什么”，过一段时间再问“第二节的方案有哪些限制”。
+          两次输入以相同的文档开头，第二次<strong>本可以</strong>复用文档前缀的 KV，只算后面的新问题。可在这两次提问之间，服务处理了大量其他请求——
+          为了给当时的请求腾显存，缓存管理器驱逐了部分暂时不用的前缀（第 13 章的规则：只摘 <code>ref_count</code>（引用计数：记录当前有几个活动请求正用着这份 KV）为 0 的叶子，按
+          <strong>LRU（Least Recently Used，最久未使用先淘汰）</strong>排序下手）。如果文档 KV 只保存在 GPU 上，被驱逐后就再也用不上了。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>“两次提问之间隔着一段空闲时间”是常态——复用机会丢不丢，取决于那段 KV 被驱逐后<strong>还有没有下一份副本</strong>可以搬回来。
+      </div>
+      <div class="pipeline" aria-label="三层职责递进">
+        <div class="pipeline-step">
+          <span class="step-no">①</span>
+          <div>
+            <h3>Paged KV Cache：管的是“放”</h3>
+            <p>
+              把 KV 切成可管理的 page（页），改善显存的分配与回收、减少碎片（<a class="inline-link" href="chapter-12-paged-kv-cache.html">第 12 章</a>）。
+              它让同一份显存装下更多请求，但<strong>装不下就是装不下</strong>。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">②</span>
+          <div>
+            <h3>前缀缓存：管的是“共用”</h3>
+            <p>
+              沿前缀树识别相同 token 开头，避免重复 Prefill（<a class="inline-link" href="chapter-13-radix-attention.html#prefix">第 13 章</a>）。
+              命中的前提是<strong>那份 KV 还在 GPU 上</strong>——第 13 章已经点破：若节点被淘汰，后续命中该前缀的请求仍需重新计算。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">③</span>
+          <div>
+            <h3>HiCache：管的是“装不下之后”</h3>
+            <p>
+              在前两者之上回答：<strong>GPU 暂时放不下的历史状态，能否先留在其他地方，等需要时再读回来？</strong>
+              这正是第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#lifecycle">生命周期</a>里“结束 → 释放或保留”那个分叉的延续——
+              “保留”不再只有 GPU 池一个去处。
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>为什么 GPU 显存留不住历史？</h3>
+          <p>
+            第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#ledger">显存账本</a>（KV<sub>bytes</sub> = B×T×L×2×n<sub>kv</sub>×d<sub>h</sub>×s）算过：KV 随并发数、上下文长度、层数连乘膨胀，
+            而显存还要跟模型权重、激活值抢地方。长上下文压力下，<strong>“大量驱逐与重算”不是异常，是常态</strong>——原文开篇就是这句话。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么不干脆把显存做大？</h3>
+          <p>
+            能做大当然好，但第 3 章内存金字塔的规律摆在那：越靠近计算单元，每 GB 越贵、总量越小。
+            HiCache 的思路是<strong>顺着金字塔往下放</strong>：GPU 的 HBM 之外，本机的 CPU 内存（DRAM，Dynamic Random Access Memory，动态随机存取存储器，即普通电脑内存条那类存储）大一个量级、便宜得多；再往下还有磁盘与远端存储。
+            空间换不来更快的计算，但能换回“已经算过”这件事本身。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>分页管分配、前缀缓存管共用，两者都受 GPU 容量约束——HiCache 是第三种能力：跨设备保留，让“被驱逐”不再是“被删除”。</div>
+    </section>
+    <!-- ==================== 03 · tiers ==================== -->
+    <section class="lesson" id="tiers">
+      <div class="section-head">
+        <div class="section-index">03 · Three tiers</div>
+        <h2>三层存储塔：L1 GPU、L2 Host、L3 可选存储</h2>
+        <p class="lead-copy">
+          HiCache 按<strong>数据所在的位置</strong>划分层次（原文 §3.1）。三层不是“快中慢”三种套餐，而是同一个 KV 在不同介质上的副本：
+          越往下容量越大、离计算越远。点开下面每一层，看它的容量、带宽与搬运代价（数字属性见表注，均为示意环境：单张 A100 PCIe 80GB + 主机 DRAM + 本地 NVMe）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>命中 L1 是“直接开工”，命中 L2 是“先搬 20 来毫秒再开工”，命中 L3 是“先读回 Host 再搬”——层越深，等待越要从重算时间换。
+      </div>
+      <div class="table-wrap">
+        <table aria-label="三层职责（原文 §3.1 表）">
+          <thead><tr><th>层级</th><th>保存位置</th><th>主要用途</th><th>命中后怎样使用</th></tr></thead>
+          <tbody>
+            <tr><td><strong>L1</strong></td><td>GPU 显存（HBM）</td><td>保存当前计算和近期复用的状态</td><td>所需 KV 已在 GPU，可直接参与计算</td></tr>
+            <tr><td><strong>L2</strong></td><td>本实例的 Host 内存（CPU 侧 DRAM）</td><td>保留更多暂时不在 GPU 上的历史</td><td>先将所需 KV 搬回 GPU</td></tr>
+            <tr><td><strong>L3</strong></td><td>可选的外部存储后端（磁盘/远端）</td><td>保存更大范围的历史；配置为共享存储时支持跨实例复用</td><td>通常先读到 Host，再搬回 GPU</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tower-demo" id="towerDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:6px">
+          <strong>交互① · 点一层，看它的容量/带宽/延迟账</strong>
+          <span class="hint">KV 块按原文 §3.2 例子的落位：1024 token 文档前缀 ÷ 每页 256 token = 页₁～页₄</span>
+        </div>
+        <div class="tw-shelves" role="group" aria-label="三层存储塔">
+          <button class="tw-shelf sel" type="button" data-tier="l1" aria-expanded="true">
+            <span><span class="tw-name">L1 · GPU HBM</span><small class="tw-sub">HBM = High Bandwidth Memory 高带宽显存</small></span>
+            <span class="tw-blocks" aria-hidden="true"><span class="tw-blk here">页₁</span><span class="tw-blk here">页₂</span><span class="tw-blk">页₃</span><span class="tw-blk">页₄</span></span>
+            <span class="tw-bar" aria-hidden="true"><span class="blab">带宽 ≈2TB/s</span><span class="bwrap"><span class="bfill" style="width:100%"></span></span></span>
+          </button>
+          <button class="tw-shelf" type="button" data-tier="l2" aria-expanded="false">
+            <span><span class="tw-name">L2 · Host DRAM</span><small class="tw-sub">DRAM = Dynamic Random Access Memory，主机内存</small></span>
+            <span class="tw-blocks" aria-hidden="true"><span class="tw-blk">页₁</span><span class="tw-blk">页₂</span><span class="tw-blk here blk-warm">页₃</span><span class="tw-blk">页₄</span></span>
+            <span class="tw-bar" aria-hidden="true"><span class="blab">过 PCIe ≈25GB/s</span><span class="bwrap"><span class="bfill" style="width:14%"></span></span></span>
+          </button>
+          <button class="tw-shelf" type="button" data-tier="l3" aria-expanded="false">
+            <span><span class="tw-name">L3 · 磁盘/远端</span><small class="tw-sub">可选配置 · 本地 NVMe 或网络存储</small></span>
+            <span class="tw-blocks" aria-hidden="true"><span class="tw-blk">页₁</span><span class="tw-blk">页₂</span><span class="tw-blk">页₃</span><span class="tw-blk here blk-cool">页₄</span></span>
+            <span class="tw-bar" aria-hidden="true"><span class="blab">NVMe ≈3.2GB/s</span><span class="bwrap"><span class="bfill" style="width:2%"></span></span></span>
+          </button>
+        </div>
+        <div class="tw-detail" id="twDetail" aria-live="polite"></div>
+        <p class="cl-note">带宽条按 ≈1935 / 25 / 3.2 GB/s 的相对宽度绘制（示意环境，独立于 06/07 节的示意时间）。搬 512MiB 的换算见各层详情。</p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/18-1-HiCache%E7%BC%93%E5%AD%98%E5%B1%82%E7%BA%A7%E4%B8%8E%E6%81%A2%E5%A4%8D%E8%B7%AF%E5%BE%84.png" alt="L1 位于 GPU，L2 位于本实例 Host 内存，L3 为可选存储，恢复沿 L3 到 Host 到 GPU 进行" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/18-1-HiCache缓存层级与恢复路径.png</code> 有原图。要点：下层保存更多历史；执行前，所需状态沿恢复路径回到 GPU。</div>
+        <figcaption>图 1 · 下层保存更多历史；执行前，所需状态沿恢复路径回到 GPU。原图说明：<em>图 1. 下层保存更多历史；执行前，所需状态沿恢复路径回到 GPU。</em>来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">原文 §3.1 图 1</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>PCIe、NVLink 都是什么？为什么 L2 只值 25GB/s？</h3>
+          <p>
+            <strong>PCIe</strong>（Peripheral Component Interconnect Express，外围组件互连高速总线：显卡插在主板上与 CPU/内存通信的通道）——第 3 章拆过 A100 板卡上的金手指。
+            PCIe 4.0 ×16 单向理论带宽 ≈31.5 GB/s（16 通道 × 16 GT/s × 128/130 编码），按约八成有效 ≈25 GB/s（示意）；而 HBM 直读 ≈1.9 TB/s（产品规格，
+            <a class="inline-link" href="chapter-3-gpu-intro.html#memory">第 3 章内存金字塔</a>），差约 77 倍。<strong>NVLink</strong>（NVIDIA 为 GPU 之间互连设计的专用高速链路）
+            走的是卡对卡，不在这条 Host→GPU 路径上——分层缓存的搬运瓶颈就在 PCIe 这类主机通道上。对照第 3 章
+            <a class="inline-link" href="chapter-3-gpu-intro.html#cpu-vs-gpu">CPU 与 GPU 的“仓库与工作台”</a>：HBM↔DRAM 的分层，就是 CPU 缓存↔内存分层的跨设备放大版。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>命中率高 ≠ 首 token 延迟低</h3>
+          <p>
+            <strong>命中率（hit rate：多少请求（或多少 token 前缀）真的复用到了缓存）</strong>上升只说明“有地方可以取”变多了；
+            L2/L3 命中还要付出恢复成本。用户看到的<strong>TTFT（Time To First Token，首 token 延迟：从提交请求到看见第一个输出 token 的时间，链路拆解见
+            <a class="inline-link" href="chapter-5-benchmark.html#timeline">第 5 章请求时间轴</a>）</strong>
+            = 排队 + 恢复（若有）+ 新增部分计算。06–07 节把这笔比较做成动画；这也是本章“并不一定更快”的伏笔。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>三层塔的规律一句话：往下每退一层，容量上一个量级、带宽掉一个量级——L1 直接用、L2 搬回用、L3 读回 Host 再搬回用。</div>
+    </section>
+    <!-- ==================== 04 · match ==================== -->
+    <section class="lesson" id="match">
+      <div class="section-head">
+        <div class="section-index">04 · Cross-tier matching</div>
+        <h2>跨层前缀匹配：查到副本只是“能取”，复用必须“连续且就绪”</h2>
+        <p class="lead-copy">
+          新请求照旧从输入的开头寻找相同的连续 token 前缀。但这段前缀的 KV 可能一部分在 GPU、一部分在 Host、还有一部分只在 L3。
+          跨层匹配要同时回答两个问题（原文 §3.2）：<strong>前缀相同到哪里？这些位置的 KV 又能从哪里取得？</strong>
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>匹配是索引问题（第 13 章的树），复用是就绪问题——能接起来的最长连续前缀、且每段都取到并搬进 GPU，才谈得上“命中”。
+      </div>
+      <div class="pipeline" aria-label="跨层匹配三步">
+        <div class="pipeline-step">
+          <span class="step-no">①</span>
+          <div>
+            <h3>先匹配本地 L1 和 L2</h3>
+            <p>
+              沿本地缓存树从请求开头逐段比较 token。树中节点既记录这一段 token，也记录它在 GPU 或 Host 中的副本。
+              <strong>这一步主要查索引，还没把 Host 的 KV 搬回 GPU</strong>——机制承接第 13 章的
+              <a class="inline-link" href="chapter-13-radix-attention.html#radix">radix 树匹配与分裂</a>。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">②</span>
+          <div>
+            <h3>再按需查询 L3</h3>
+            <p>
+              若启用了 L3，对本地没匹配到的后续部分，按缓存页生成查找 key 向存储后端查询有没有对应 KV。这个 key 可理解为
+              <strong>“前缀指纹”</strong>：结合当前页的 token 与此前前缀生成，避免把“相同文字、不同上下文”的状态混在一起。
+              系统按需查询这些页，不需要维护整个 L3 的全局位置表（实现见原文引用的
+              <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/python/sglang/srt/managers/cache_controller.py" target="_blank" rel="noreferrer">HiCacheController ↗</a>）。
+            </p>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <span class="step-no">③</span>
+          <div>
+            <h3>确定能连续复用多长的前缀</h3>
+            <p>
+              各层命中的部分要<strong>从请求开头连续接起来</strong>，不能中间缺一段、却跳到后面的缓存开始复用；
+              查到副本只是确认“有地方可以取”，L2/L3 的 KV 内容仍需搬运到 GPU 才能计算。
+            </p>
+          </div>
+        </div>
+      </div>
+      <h3 class="section-subhead">原文例子：1024 token 的文档前缀，分在三层</h3>
+      <p style="color:#5e6671; font-size:.94rem">假设文档前缀有 <strong>1,024 tokens</strong> 可复用，每个缓存页包含 <strong>256 tokens</strong>（1024 ÷ 256 = 4 页，原文数字），各段满足复用条件：</p>
+      <div class="table-wrap">
+        <table aria-label="分段命中表（原文 §3.2）">
+          <thead><tr><th>文档前缀中的位置</th><th>可用副本在哪里</th><th>参与 GPU 计算前需要做什么</th></tr></thead>
+          <tbody>
+            <tr><td>第 1–512 个 token（页₁、页₂）</td><td>L1</td><td>直接使用</td></tr>
+            <tr><td>第 513–768 个 token（页₃）</td><td>L2</td><td>从 Host 恢复到 GPU</td></tr>
+            <tr><td>第 769–1,024 个 token（页₄）</td><td>L3</td><td>先读到 Host，再恢复到 GPU</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">断一段会怎样</span>
+        <p>
+          如果这三段都成功就绪，就能复用完整的 1,024 tokens；<strong>如果最后一段（页₄）没有可用副本，就只能复用前 768 tokens</strong>，
+          剩余文档和新问题仍要计算（原文）。匹配到的前缀可以来自不同层，但实际复用的前缀必须<strong>连续</strong>、状态必须<strong>就绪</strong>。
+          3 层的 KV 块落位见 03 节存储塔顶部的页₁～页₄。
+        </p>
+      </div>
+      <div class="grid-2" style="margin-top:20px">
+        <div class="matrix-panel">
+          <div class="matrix-title">全部就绪：可复用 1024（示意，页块对应原文分段表）</div>
+          <div class="tw-blocks">
+            <span class="tw-blk here">页₁·L1</span><span class="tw-blk here">页₂·L1</span><span class="tw-blk here blk-warm">页₃·L2</span><span class="tw-blk here blk-cool">页₄·L3</span>
+            <span class="hint" style="margin-left:8px">→ 连续 1024 全部可复用</span>
+          </div>
+        </div>
+        <div class="matrix-panel">
+          <div class="matrix-title">页₃ 缺失：只可复用 512，后面即使有副本也接不上</div>
+          <div class="tw-blocks">
+            <span class="tw-blk here">页₁·L1</span><span class="tw-blk here">页₂·L1</span><span class="tw-blk gone" style="border-style:dashed;color:#9aa1ab">页₃·无</span><span class="tw-blk">页₄·L3</span>
+            <span class="hint" style="margin-left:8px">→ 从第一个断点截断：复用 512 + 重算其余</span>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <strong>两个容易忽略的边界（原文）：</strong>
+        ① 这里比的是 <strong>token 是否完全一致</strong>，不能因为文本“意思差不多”就复用——即使文档内容相同，前面的 system prompt 或模板不同，也可能改变可匹配的前缀。
+        ② 本节用全注意力的 KV 说明流程；混合模型架构（如带滑窗注意力的模型）还要检查 SWA 窗口 KV、MAMBA 递归状态等是否完整，相关实现见原文引用的
+        <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/python/sglang/mem_cache/unified_radix_cache.py" target="_blank" rel="noreferrer">Unified Radix Cache ↗</a>。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>跨层匹配 = 先查本地树（L1/L2）、再按“前缀指纹”查存储（L3）、最后只认“从开头连续、且都能取到搬回”的那一段。</div>
+    </section>
+    <!-- ==================== 05 · life ==================== -->
+    <section class="lesson" id="life">
+      <div class="section-head">
+        <div class="section-index">05 · Lifecycle &amp; eviction-as-demotion</div>
+        <h2>一次文档缓存的生命周期：计算 → 备份 → 驱逐（降级）→ 恢复</h2>
+        <p class="lead-copy">
+          继续“同一份文档、两个问题”的例子（原文 §4）。第一次请求输入“文档＋问题甲”：系统没有可用缓存，完成 Prefill、在 GPU 得到 KV、生成回答；
+          按所选策略，HiCache 可以把适合保留的前缀状态<strong>备份到 Host（write，写入/备份）</strong>，启用 L3 时还可继续写入存储——
+          备份是在下层<strong>增加副本</strong>，GPU 上的原数据可以继续使用，直到后来需要回收。第二次请求输入“同一文档＋问题乙”，按数据在哪分四种走法：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>开了 HiCache 的“驱逐”不再是删除，而是一次<strong>降级搬运</strong>——GPU 腾出空间的同时把冷块写进 Host，复用机会得以保留；但备份本身也花带宽和 Host 容量，不是免费保险。
+      </div>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>① L1 命中 · 直接复用</h3>
+          <p>文档前缀的 KV 仍在 GPU，接着算新增部分即可。</p>
+        </div>
+        <div class="concept-card">
+          <h3>② L2 命中 · 先搬再算</h3>
+          <p>GPU 副本已被驱逐，但 Host 保留了状态：分配所需 GPU 槽位，把状态搬回来（load，恢复），再执行新增部分。</p>
+        </div>
+        <div class="concept-card">
+          <h3>③ L3 命中 · 两段接力</h3>
+          <p>本地未保留足够状态，但存储中有兼容副本：先读到 Host，再恢复到 GPU。</p>
+        </div>
+        <div class="concept-card">
+          <h3>④ 没有可用缓存 · 重算</h3>
+          <p>重新计算缺失部分，建立新的 KV——回到第 13 章之前的世界。</p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>节省的到底是什么（原文 §4.2 末）：</strong>缓存省下的是<strong>可复用前缀的重复前向计算</strong>。新问题及其必要的计算仍然要执行，
+        而且新增 token 的 Attention 仍然要读取文档 KV——<strong>缓存了文档，并不意味着回答新问题时不再使用文档内容</strong>。
+      </div>
+      <h3 class="section-subhead" id="evdemo">交互④ · 淘汰演示升级：容量压力下“降级”而非“删除”</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        第 13 章 <a class="inline-link" href="chapter-13-radix-attention.html#evict">淘汰演示</a>里，LRU 摘叶子 = 数据消失。同样的守卫规则（<code>ref_count</code> 不为 0 的谁也不能动、LRU 排队）搬到分层场景，摘下去的动作变成了“先写副本、再腾槽位”。
+        场景为示意设定：GPU KV 池共 <strong>12 槽</strong>，已放满三段文档前缀——α 段（引用计数 1，锁保护）、β 段（最久未访问）、γ 段（较新访问）；Host 池充足。
+        点“下一步”走一遍，再切到“HiCache 关”对比同一步骤的结局（两段示意相互独立于其他节）：
+      </p>
+      <div class="evdemo" id="evDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:8px">
+          <button class="btn" type="button" id="evPrev">← 上一步</button>
+          <button class="btn primary" type="button" id="evNext">下一步 →</button>
+          <button class="btn" type="button" id="evReset">重播</button>
+          <span class="stepno" id="evStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">步骤 0 / 6</span>
+        </div>
+        <div class="tl-mode-row">
+          <span class="control-label">配置：</span>
+          <button class="chip active" type="button" id="evOn">HiCache 开（降级）</button>
+          <button class="chip" type="button" id="evOff">HiCache 关（删除）</button>
+          <span class="hint">同一驱逐顺序，只换“摘下去之后”的处理</span>
+        </div>
+        <div class="ev-shelf">
+          <span class="shelf-name">L1 · GPU<small>12 槽，放满即驱逐</small></span>
+          <span class="ev-slots" id="evGpu" aria-live="polite"></span>
+        </div>
+        <div class="ev-shelf">
+          <span class="shelf-name">L2 · Host<small>本机内存副本池</small></span>
+          <span class="ev-slots" id="evHost"></span>
+        </div>
+        <div class="ev-shelf">
+          <span class="shelf-name">L3 · 存储<small>本演示未启用（可选）</small></span>
+          <span class="ev-slots" id="evStor"></span>
+        </div>
+        <div class="ev-log" id="evLog" aria-live="polite"></div>
+        <div class="ev-kpi">
+          <div class="kpi"><div class="k-label">GPU 占用槽</div><div class="k-value" id="evKpiGpu">12 / 12</div><div class="k-sub">α+β+γ 各 4 槽</div></div>
+          <div class="kpi"><div class="k-label">Host 副本段</div><div class="k-value" id="evKpiHost">0</div><div class="k-sub">被降级数据的去处</div></div>
+          <div class="kpi"><div class="k-label">复用机会</div><div class="k-value" id="evKpiChance">保留 β·γ</div><div class="k-sub">驱逐 ≠ 机会消失？</div></div>
+        </div>
+        <div class="tl-legend">
+          <span><i style="background:#dfe7ef;border:1px solid #aebfd2"></i>蓝底 = ref_count&gt;0，锁保护，不能动（同第 13 章）</span>
+          <span><i style="background:#f6efe6;border:1px dashed #cbb795"></i>琥珀 = ref_count=0 的候选，按 LRU 排队</span>
+          <span><i style="background:#e7efe8;border:1px solid #b6cbb9"></i>绿 = Host 中的副本</span>
+          <span><i style="background:#f2f4f6;border:1px dashed #c5cbd2"></i>灰虚线 = 已删除，无法恢复</span>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/18-2-%E6%96%87%E6%A1%A3%E7%BC%93%E5%AD%98%E7%9A%84%E5%A4%87%E4%BB%BD%E9%A9%B1%E9%80%90%E4%B8%8E%E6%81%A2%E5%A4%8D.png" alt="文档 KV 经历 GPU 计算、Host 备份、GPU 驱逐和 Host 恢复四个阶段" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/18-2-文档缓存的备份驱逐与恢复.png</code> 有原图。要点：一次 L2 复用 = 备份增加副本、驱逐释放 GPU 空间、再次请求时恢复文档状态。</div>
+        <figcaption>图 2 · 一次 L2 复用的过程：备份增加副本，驱逐释放 GPU 空间，再次请求时恢复文档状态。原图说明：<em>图 2. 一次 L2 复用的过程：备份增加副本，驱逐释放 GPU 空间，再次请求时恢复文档状态。</em>来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">原文 §4.2 图 2</a>。</figcaption>
+      </figure>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">读源码地图 · HiCacheController（原文 §4.2 引用）</span><span class="code-tag">python/sglang/srt/managers/cache_controller.py</span></div>
+        <pre><code><span class="cl" data-cl="w">write   <span class="cm"># GPU → Host/存储 的备份：下层增加副本（05 节演示的“降级”动作）</span></span><span class="cl" data-cl="l">load    <span class="cm"># Host → GPU 的恢复：命中 L2 后“先搬再算”的搬运动作</span></span><span class="cl" data-cl="p">prefetch <span class="cm"># 提前把存储读到 Host：排队窗口里的“边等边搬”（07 节）</span></span></code></pre>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>HiCache 给驱逐加了个“下半场”：摘下来的块先备份再释放，下次请求沿树找回去就能恢复——代价是备份可能白做，恢复也要花时间。</div>
+    </section>
+    <!-- ==================== 06 · hitpath ==================== -->
+    <section class="lesson" id="hitpath">
+      <div class="section-head">
+        <div class="section-index">06 · Restore vs recompute</div>
+        <h2>恢复、重算与那本时间账：开启分层缓存不一定更快</h2>
+        <p class="lead-copy">
+          原文 §5 开头有一句“意料之外但情理之中”的话：<strong>开启分级缓存，并不一定更快</strong>。分级缓存节省了重复计算相同前缀 KV 的时间，
+          但相应增加了各级之间搬运 KV 的开销。L1 命中的状态已经在 GPU 上；L2、L3 命中还要付出数据恢复成本。对同一段可复用前缀，粗略比较（原文 §5.1）：
+        </p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">原文 §5.1 · 恢复时间的分段账</div>
+        <div class="formula">
+          T<sub>restore</sub> ≈ T<sub>storage→Host</sub> + T<sub>Host→GPU</sub>
+        </div>
+        <div class="annotation-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="annotation"><b>L2 命中</b>不需要第一项，只有 T<sub>Host→GPU</sub>：沿 PCIe 把 KV 搬回显存。</div>
+          <div class="annotation"><b>L3 命中</b>通常两项都要：先读回 Host，再恢复到 GPU。</div>
+          <div class="annotation"><b>判据</b>暂不考虑重叠与其他开销时，只有恢复时间 &lt; 重算这段前缀的时间，复用才有直接的延迟收益。</div>
+        </div>      </div>
+      <h3 class="section-subhead" id="pathdemo">交互③ · 命中路径对照：三条路 + 未命中，各走一段动画</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        沿用原文 §5.1 的假设例子（标注为原文假设数，<strong>不是实测</strong>）：某段前缀<strong>重算需要 200ms</strong>、
+        <strong>从 Host 恢复需要 40ms</strong>、<strong>从较慢存储读取再恢复共 250ms</strong>；新增问题的计算记 25ms（本页构造示意）。
+        按“恢复/重算 → 算新增 → 出首 token”排成串行时间，选一条路径看动画（<a class="inline-link" href="chapter-5-benchmark.html#timeline">TTFT 的排队/计算拆解见第 5 章</a>）：
+      </p>
+      <div class="path-demo" id="pathDemo">
+        <div class="chip-row" role="group" aria-label="选择命中路径">
+          <button class="chip active" type="button" data-path="l1">命中 L1 · 已在 GPU</button>
+          <button class="chip" type="button" data-path="l2">命中 L2 · 先搬再算</button>
+          <button class="chip" type="button" data-path="l3">命中 L3 · 读回再搬</button>
+          <button class="chip" type="button" data-path="miss">未命中 · 重算前缀</button>
+        </div>
+        <div class="path-track" id="pathTrack" role="img" aria-label="所选路径的时间流动画"></div>
+        <p class="tl-note" id="pathNote"></p>
+        <div class="path-bars" id="pathBars" aria-label="四条路径耗时对照（原文假设数 + 构造新增段，示意）"></div>
+        <p class="cl-note">横条长度按时间比例绘制。对比结论（原文口径）：Host 命中有收益；<strong>如果存储读取比重算还慢，L3 命中仍可能不划算</strong>——250ms &gt; 200ms。新增段 25ms 为本页构造示意，四条路径都有它、不影响比较。</p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/18-3-%E6%81%A2%E5%A4%8D%E7%BC%93%E5%AD%98%E4%B8%8E%E9%87%8D%E6%96%B0%E8%AE%A1%E7%AE%97%E7%9A%84%E6%88%90%E6%9C%AC.png" alt="假设重算 200ms、L2 恢复 40ms、L3 读取并恢复共 250ms 的耗时比较" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/18-3-恢复缓存与重新计算的成本.png</code> 有原图。要点：用正文假设数字比较恢复与重算，不计两种路径共有的后续计算。</div>
+        <figcaption>图 3 · 用正文中的假设数字比较恢复与重算，不计两种路径共有的后续计算；这些数字不是实测结果。原图说明：<em>图 3. 用正文中的假设数字比较恢复与重算，不计两种路径共有的后续计算；这些数字不是实测结果。</em>来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">原文 §5.1 图 3</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>备份本身也有成本</h3>
+          <p>
+            原文 §5.1 末：如果大量前缀以后都不会再使用，系统只是多写了一批数据，却没有省下任何后续计算。
+            所以评估 HiCache 要观察<strong>复用是否真的发生</strong>，以及节省的计算是否足以覆盖备份与恢复开销——这正是“命中率上升 ≠ 变快”的两头夹击：
+            命中要付搬运，不命中备份白做。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>搬运和重算，物理上是哪两种快慢？</h3>
+          <p>
+            重算是<strong>算力的账</strong>（Prefill 吃计算资源，Decode——逐 token 生成的阶段——吃显存带宽，见第 3 章
+            <a class="inline-link" href="chapter-3-gpu-intro.html#inference">Prefill/Decode 对硬件的不同要求</a>）；搬运是<strong>链路的账</strong>（每字节固定收费：字节数 ÷ 有效带宽，
+            回链第 3 章 Roofline 式比较思路——先算两笔时间谁小，再谈优化）。字节数怎么估，用第 4 章
+            <a class="inline-link" href="chapter-4-kv-cache.html#ledger">显存账本</a>公式：09 节的账本计算器就把两条都摆出来。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>下两层命中省的是“这段前缀的重算时间”，花的是“搬运时间”——40ms 换 200ms 是赚，250ms 换 200ms 是赔，先比时间再谈开启。</div>
+    </section>
+    <!-- ==================== 07 · prefetch ==================== -->
+    <section class="lesson" id="prefetch">
+      <div class="section-head">
+        <div class="section-index">07 · Prefetch &amp; policies</div>
+        <h2>预取：把读取提前到等待阶段，再谈三种策略</h2>
+        <p class="lead-copy">
+          针对“跨层读取要等”的第一个优化（原文 §5.2）：<strong>预取（prefetch，提前取数：在请求还没轮到执行时，就先把它可能用的缓存搬到位）</strong>。
+          假设 GPU 正在处理请求 A，请求 B 已经到达但还在排队，而 B 的文档前缀只保存在 L3。
+          HiCache 可以在 B 等待时先把缓存读到 Host，让存储访问与其他请求的计算<strong>同时进行</strong>。
+          这种“等待窗口里偷偷干活”依赖<strong>异步搬运（async copy：搬运交给拷贝引擎/后台流，不占用正在计算的执行单元）</strong>。
+          轮到 B 执行时数据若已就绪，就省掉临时读存储的等待；能隐藏多少，取决于排队窗口有多长、存储能否及时读完。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>预取买的是“把搬运塞进本来就浪费的排队时间”；但排队窗口不一定够长、数据也不一定真被用到——所以轮到执行时仍未读完，就有了三种取舍不同的策略。
+      </div>
+      <div class="pf-demo" id="pfDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:8px">
+          <strong>交互② · 预取提前量滑杆</strong>
+          <span class="hint">对应图 18-4：GPU 正忙，B 在排队。拖两个滑杆，看三种策略各自的 TTFT 附加等待怎么变</span>
+          <button class="chip active" type="button" id="pfPreset">回到原文式设定</button>
+        </div>
+        <div class="pf-controls">
+          <div class="slider-row">
+            <label><span>B 的排队窗口（预取提前量）</span><output id="pfQueueOut">150 ms</output></label>
+            <input type="range" id="pfQueue" min="0" max="400" step="10" value="150">
+          </div>
+          <div class="slider-row">
+            <label><span>存储→Host 读完所需时间</span><output id="pfReadOut">120 ms</output></label>
+            <input type="range" id="pfRead" min="40" max="300" step="10" value="120">
+          </div>
+        </div>
+        <div class="pf-lanes" id="pfLanes" aria-label="预取与三种策略时间线（示意）" role="img"></div>
+        <p class="tl-note" id="pfNote"></p>
+        <p class="cl-note">设定（独立于其他节示意）：命中的前缀全量若不等预取，需串行付“存储读取（本滑杆）+ Host→GPU 恢复 40ms”；不预取的缺失部分按原文口径重算 200ms。
+        预取与 GPU 上 A 的计算同时进行（异步搬运）；轮到 B 时已到达 Host 的比例 = min(1, 窗口 ÷ 读取时间)。三条策略的时间线为简化串行示意：wait_complete 等全部读完；
+        timeout 最多再等 60ms；best_effort 不等，已就绪部分搬运、其余重算。</p>
+      </div>
+      <h3 class="section-subhead">三种策略怎么读（原文 §5.2 表）</h3>
+      <div class="table-wrap">
+        <table aria-label="预取策略对照（原文）">
+          <thead><tr><th>预取策略</th><th>数据尚未读完时怎样处理</th><th>主要取舍</th></tr></thead>
+          <tbody>
+            <tr><td><code>best_effort</code>（尽力而为）</td><td>不额外等待，复用已经就绪的前缀，剩余部分重算</td><td>尽早开始执行，但可能放弃部分复用</td></tr>
+            <tr><td><code>wait_complete</code>（等全量）</td><td>等预取完成再执行</td><td>争取复用更多前缀，但增加等待</td></tr>
+            <tr><td><code>timeout</code>（限时等待）</td><td>在限定等待时间内争取读完，之后使用已经就绪的前缀</td><td>在等待时间与重算量之间折中</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文提醒</span>
+        <p>
+          这三种策略<strong>没有固定优劣</strong>：长前缀重算很贵时，多等一会可能更快；前缀很短或存储拥堵时，继续等待可能拖慢请求。
+          <strong>用户关心的是完整请求的耗时，而不是尽可能高的命中率。</strong>把上面两个滑杆各拖一遍就能验证：
+          读取时间短（存储快）时 <code>wait_complete</code> 占优；读取时间拖到 250ms 附近、重算 200ms 反而更便宜时，<code>best_effort</code> 才划算——
+          这正是 06 节“恢复 vs 重算”账在策略选择上的投影。
+        </p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/18-4-%E9%A2%84%E5%8F%96%E4%B8%8E%E8%AF%B7%E6%B1%82%E6%8E%92%E9%98%9F%E6%97%B6%E9%97%B4%E7%BA%BF.png" alt="请求 B 排队时从存储预取到 Host，使读取与请求 A 的 GPU 计算交叠" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/18-4-预取与请求排队时间线.png</code> 有原图。要点：预取把存储读取提前到排队阶段；所需 KV 仍要恢复到 GPU。</div>
+        <figcaption>图 4 · 预取把存储读取提前到排队阶段。原图说明：<em>图 4. 预取把存储读取提前到排队阶段。时间单位和时长为教学假设；所需 KV 仍要恢复到 GPU。</em>来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">原文 §5.2 图 4</a>。</figcaption>
+      </figure>
+      <div class="takeaway"><strong>本节带走一句话：</strong>预取把“存储→Host”塞进排队窗口，Host→GPU 的最后一公里仍要付——三种策略不是好坏排名，而是“重算贵就等、读取贵就抢跑、拿不准限时折中”。</div>
+    </section>
+    <!-- ==================== 08 · overlap ==================== -->
+    <section class="lesson" id="overlap">
+      <div class="section-head">
+        <div class="section-index">08 · Layer-wise overlap</div>
+        <h2>按层恢复：让搬运与计算交叠（边算边搬）</h2>
+        <p class="lead-copy">
+          除了提前从存储读取，Host→GPU 的恢复也可以与模型计算交叠（原文 §5.3）。关键事实：<strong>模型是逐层执行的</strong>——
+          处理第 0 层时只需要这一层所需的历史 KV，不必先等所有层的 KV 都搬完。于是系统可以在第 0 层状态就绪后就开始执行新增 token 的第 0 层计算，
+          同时继续搬运后续层的 KV；执行到某一层之前，仍要确保该层需要的数据已经到达 GPU。
+          下面把两种排法各走一遍（时间格为示意：每层搬运 1 格、每层计算 1 格，共 4 层；真实各层耗时并不相同）。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>“搬完全部再算”把 GPU 变成装卸工；“按层恢复”让搬运流与计算流各跑各的（双缓冲式的接力：算第 k 层时用已就绪数据、后台继续搬第 k+1 层）——
+        但每层计算仍要等<strong>本层</strong> KV 就绪，依赖没有被取消。
+      </div>
+      <div class="tl-demo" id="ovDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:12px">
+          <button class="btn" type="button" id="ovPrev">← 上一格</button>
+          <button class="btn primary" type="button" id="ovNext">下一格 →</button>
+          <button class="btn" type="button" id="ovReset">重播</button>
+          <span class="stepno" id="ovStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px"></span>
+        </div>
+        <div class="tl-mode-row">
+          <span class="control-label">排法：</span>
+          <button class="chip" type="button" id="ovSerial">等全部搬完再算</button>
+          <button class="chip active" type="button" id="ovPipe">按层恢复 · 交叠</button>
+          <span class="hint">同一份 4 层 KV，只换排法</span>
+        </div>
+        <div class="tl-board" role="img" aria-label="按层恢复与等全部搬完的对比时间线"></div>
+        <p class="tl-note" id="ovNote"></p>
+        <div class="tl-legend">
+          <span><i class="reqc-rc"></i>搬运（Host→GPU，异步拷贝引擎执行）</span>
+          <span><i class="reqc-ra"></i>计算（新增 token 在该层的前向）</span>
+          <span><i style="background:#f4f5f7; border:1px dashed #d5dade"></i>空等 / 未到</span>
+          <span>示意格宽等长，不代表真实耗时（独立于其他节示意）。</span>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/18-5-%E6%8C%89%E5%B1%82%E6%81%A2%E5%A4%8D%E4%B8%8E%E8%AE%A1%E7%AE%97%E9%87%8D%E5%8F%A0.png" alt="全部 KV 搬完才计算与本层计算时搬运后续层的时间线对比" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/18-5-按层恢复与计算重叠.png</code> 有原图。要点：按层恢复使搬运与计算交叠，但每层仍要等自身 KV 就绪。</div>
+        <figcaption>图 5 · 按层恢复使搬运与计算交叠，但每层仍要等自身 KV 就绪。原图说明：<em>图 5. 按层恢复使搬运与计算交叠，但每层仍要等自身 KV 就绪。时长为教学假设。</em>来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">原文 §5.3 图 5</a>。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>交叠的前提是什么？</h3>
+          <p>
+            原文与本页共同强调：<strong>各层计算只依赖已经就绪的数据</strong>，且调度、缓存槽位和传输顺序正确——第 k 层的计算输入（该层新 token 的隐藏状态与本层历史 KV）必须先备齐，
+            才能把“边算边搬”接进执行管线。这不是跳过层间依赖，也不是把 Attention 算错：模型本来就要一层一层走完（第 1 章的前向顺序）。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>它省的是哪段时间？</h3>
+          <p>
+            减少的是 <strong>GPU 空等搬运的时间</strong>：等全量排法里 GPU 干等 4 格搬运；按层排法第 2 格就开始算第 0 层，搬运藏在计算背后。
+            实际效果取决于传输与计算能否重叠——若某层 KV 迟迟没到，计算照样要停在这里等。更完整的图解可参见原文引用的
+            <a class="inline-link" href="https://yichizhang.dev/AI-Infra-Visualized/lessons/hicache/" target="_blank" rel="noreferrer">HiCache 可视化课程 ↗</a>。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>按层恢复 = 把“一条大搬运”切成“逐层小搬运”塞进逐层计算的缝隙——省空等，不省依赖；下一层没到，照样得等。</div>
+    </section>
+    <!-- ==================== 09 · ledger ==================== -->
+    <section class="lesson" id="ledger">
+      <div class="section-head">
+        <div class="section-index">09 · Is it worth it</div>
+        <h2>账本卡：多大前缀、多大带宽差，分层才值得？</h2>
+        <p class="lead-copy">
+          原文 §6 的判断顺序：<strong>先看重复前缀，再看容量压力</strong>。多轮对话重复携带历史、围绕同一份长文档反复问答、Agent 多次使用相同任务前缀——共同点是“已经计算的长前缀会再次被使用”。
+          然后才问“这些前缀是否容易被 GPU 驱逐”：热点都在 L1 里待着，下层收益有限；历史多、复用间隔长、GPU 不够时，L2/L3 才补回失去的命中。
+          最后落到那笔时间账——06 节公式的可计算版：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>值不值 = 比较「搬回来要多久」和「重算要多久」——搬运时间 = 前缀 KV 字节数 ÷ 链路有效带宽（第 4 章账本公式换字节、第 3 章 Roofline 式比时间），重算时间 = 前缀 token 数 ÷ Prefill 吞吐。
+      </div>
+      <div class="memcalc" id="lgCalc">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:14px">
+          <strong>交互⑤ · 分层收益计算器</strong>
+          <span class="hint">默认值对齐原文假设例子的量级（重算 200ms ↔ Host 恢复数十 ms；示意口径独立）</span>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row">
+              <label><span>前缀长度（token）</span><output id="lgLenOut">1,024</output></label>
+              <input type="range" id="lgLen" min="128" max="8192" step="64" value="1024">
+            </div>
+            <div class="slider-row">
+              <label><span>每 token KV（MiB）</span><output id="lgKvOut">0.50</output></label>
+              <input type="range" id="lgKv" min="0.1" max="2" step="0.05" value="0.5">
+            </div>
+            <div class="slider-row">
+              <label><span>Host→GPU 有效带宽（GB/s）</span><output id="lgBwOut">25</output></label>
+              <input type="range" id="lgBw" min="5" max="31" step="1" value="25">
+            </div>
+            <div class="slider-row">
+              <label><span>Prefill 重算吞吐（token/ms）</span><output id="lgTpOut">5.12</output></label>
+              <input type="range" id="lgTp" min="0.5" max="10" step="0.01" value="5.12">
+            </div>
+            <div class="slider-row">
+              <label><span>存储→Host 读带宽（GB/s，0 = 无 L3）</span><output id="lgStorOut">3.2</output></label>
+              <input type="range" id="lgStor" min="0" max="6" step="0.1" value="3.2">
+            </div>
+          </div>
+          <div class="calc-out">
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">这段前缀的 KV 体积</div><div class="k-value" id="lgSize">—</div><div class="k-sub">token × 每 token KV</div></div>
+              <div class="kpi"><div class="k-label">重算这段前缀</div><div class="k-value" id="lgRe">—</div><div class="k-sub">token ÷ 重算吞吐</div></div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">L2 恢复（Host→GPU）</div><div class="k-value" id="lgL2">—</div><div class="k-sub">体积 ÷ PCIe 有效带宽</div></div>
+              <div class="kpi"><div class="k-label">L3 恢复（读回+搬回）</div><div class="k-value" id="lgL3">—</div><div class="k-sub">存储段 + L2 段串行</div></div>
+            </div>
+            <div class="verdict" id="lgVerdict">—</div>
+            <div class="calc-line" id="lgFormula" style="white-space:normal">—</div>
+          </div>
+        </div>
+      </div>
+      <p style="color:#5e6671; font-size:.92rem">
+        换算口径：体积 = 前缀 token × 每 token KV（MiB→GB 按 1MiB=1.048576MB）；每 token KV 可用第 4 章
+        <a class="inline-link" href="chapter-4-kv-cache.html#ledger">显存账本</a>公式估（例如 LLaMA-7B 量级 ≈0.5MiB/token，见 06 节）；
+        比时间的思路同第 3 章 <a class="inline-link" href="chapter-3-gpu-intro.html#inference">Roofline 讨论</a>——不比峰值，比“这段活儿在各自瓶颈上耗多久”。
+      </p>
+      <h3 class="section-subhead">怎么开：从两层起步（原文 §6.2）</h3>
+      <div class="code-panel">
+        <div class="code-head"><span class="code-src">启用 HiCache（原文命令）</span><span class="code-tag">bash</span></div>
+        <pre><code><span class="cl"><span class="kw">python3</span> -m sglang.launch_server \</span><span class="cl">  --model-path Qwen/Qwen3-0.6B \</span><span class="cl">  <span class="kw">--enable-hierarchical-cache</span>  <span class="cm"># 启用 L1+L2；不会自动配置共享 L3</span></span></code></pre>
+      </div>
+      <p style="color:#5e6671; font-size:.92rem">
+        Host 池大小、备份策略及存储接入方法，应结合安装版本的
+        <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/docs/docs/advanced_features/hicache_best_practices.mdx" target="_blank" rel="noreferrer">HiCache 使用文档 ↗</a>确认。
+        测试方法（原文）：重复请求相同长前缀，并在两次请求间插入其他流量，观察 GPU 驱逐后能否从下层恢复；与关闭 HiCache 的基线比较时，
+        保持模型、请求分布、并发和其他配置一致。
+      </p>
+      <h3 class="section-subhead">判定清单与指标验证</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>✅ 值得上分层的信号</h3>
+          <ul class="def-list" style="margin:4px 0 0">
+            <li>重复前缀长且会再见：同文档多问、长 system prompt、Agent 固定任务前缀。</li>
+            <li>GPU KV 有驱逐压力：历史多、两次复用间隔长、热点前缀被挤出去过（回链 05 节演示）。</li>
+            <li>链路账算得过来：计算器显示恢复 &lt; 重算（至少 L2 层），且 PCIe 带宽没被其他流量挤占（对照第 3 章
+              <a class="inline-link" href="chapter-3-gpu-intro.html#cpu-vs-gpu">CPU↔GPU 通道对比</a>）。</li>
+            <li>重算很贵（前缀长、Prefill 吞吐一般）——搬运的相对收益随前缀长度上升。</li>
+          </ul>
+        </div>
+        <div class="qa-card">
+          <h3>⚠️ 先别急着开的信号</h3>
+          <ul class="def-list" style="margin:4px 0 0">
+            <li>请求几乎没有相同前缀、输入很短：没有可搬回来的东西。</li>
+            <li>搬运链路已经拥堵：存储访问与别的请求抢带宽，恢复时间膨胀。</li>
+            <li>计算器显示 L3 路径 ≈ 甚至 &gt; 重算：L3 只当容量池、别指望它加速。</li>
+            <li>期待 Decode 变快或上下文上限变大：<strong>HiCache 主要减少重复 Prefill，不能仅凭开启它就推断 Decode 会变快，也不会提高模型的最大上下文长度</strong>（原文 §6.1）。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note">
+        <strong>用服务指标验证收益（原文 §6.2 + 原章结论）：</strong>
+        比较开关前后的 <strong>TTFT、输入吞吐、P95/P99 尾延迟</strong>与 GPU 利用率，同时检查：各层实际复用的 token 数、连续命中长度、
+        Host 占用与搬运负载、预取命中与浪费（取回却没用到）、各层恢复字节数与耗时、重算 token 数、请求在缓存恢复处的排队时间。
+        <strong>只有命中增加、并且服务指标确实改善，才能说明新增保存空间转化成了收益</strong>——命中率上升本身不足以证明体验变好。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>分层值不值，先问“有没有会再见的长前缀、GPU 挤不挤”，再按“体积÷带宽 vs 长度÷重算吞吐”算时间账，最后用 TTFT/尾延迟验收——三步都过才开。</div>
+    </section>
+    <!-- ==================== 10 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">10 · Check yourself</div>
+        <h2>6 道选择题，检查你是不是真的懂了</h2>
+        <p class="lead-copy">
+          先自己选，再看反馈。后面附<strong>原文 §7.2 测试题六道全录</strong>（含参考答案）、本章概念树与术语小抄。
+        </p>
+      </div>
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：分层缓存的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">落到</span>=概念落到实物/代码，<span class="ctag ct-link">建基于</span>=站在更早章节的地基上。分层这一件事：结构是三层塔、规则是连续+就绪、动作是写/搬/预取、判据是时间账。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">分层缓存 HiCache</span><span class="ctfull">Hierarchical Cache（SGLang）</span><span class="cdesc">KV 按 GPU→Host→存储分层存放，用搬运换更少的重复计算</span></summary>
+            <div class="ckids">
+              <details><summary><span class="ctag ct-incl">结构</span><span class="cterma">三层塔</span><span class="ctfull">L1 HBM · L2 DRAM · L3 可选存储</span><span class="cdesc">越深越大越慢；命中含义各不相同（03 节）</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="cterma">L1 GPU 显存</span><span class="ctfull">HBM ≈2TB/s</span><span class="cdesc">在算的与最近的；命中=直接用</span></div>
+                  <div class="ctleaf"><span class="cterma">L2 Host 内存</span><span class="ctfull">DRAM，过 PCIe ≈25GB/s 有效</span><span class="cdesc">命中=先搬回 GPU 再用</span></div>
+                  <div class="ctleaf"><span class="cterma">L3 外部存储</span><span class="ctfull">磁盘/远端，可选配置</span><span class="cdesc">命中=读回 Host 再搬 GPU；配共享存储才跨实例</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">规则</span><span class="cterma">跨层匹配</span><span class="ctfull">连续 + 就绪</span><span class="cdesc">从请求开头连续、每段都有副本可取回（04 节）</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="cterma">前缀指纹 key</span><span class="ctfull">page 级查找</span><span class="cdesc">token+此前前缀生成；按需查询，无全局位置表</span></div>
+                  <div class="ctleaf"><span class="ctag ct-link">建基于</span><span class="cterma">RadixAttention 前缀树</span><span class="ctfull">第 13 章</span><span class="cdesc">本地 L1/L2 匹配沿树逐段比较</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">生命周期</span><span class="cterma">计算→备份→驱逐→恢复</span><span class="ctfull">write / load / prefetch</span><span class="cdesc">驱逐从“删除”变“降级”（05 节）</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="cterma">淘汰守卫</span><span class="ctfull">ref_count + LRU</span><span class="cdesc">沿用上章规则：锁着的不能动</span></div>
+                  <div class="ctleaf"><span class="ctag ct-map">落在代码</span><span class="cterma">HiCacheController</span><span class="ctfull">managers/cache_controller.py</span><span class="cdesc">组织 Host↔GPU 备份、恢复与存储操作</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-incl">取舍</span><span class="cterma">恢复 vs 重算</span><span class="ctfull">T_restore ≈ T_stg→Host + T_Host→GPU</span><span class="cdesc">比时间不比容量（06 节）</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="cterma">预取三策略</span><span class="ctfull">best_effort · wait_complete · timeout</span><span class="cdesc">把搬运塞进排队窗口；无固定优劣（07 节）</span></div>
+                  <div class="ctleaf"><span class="cterma">按层重叠</span><span class="ctfull">layer-wise 恢复</span><span class="cdesc">边算边搬，依赖不取消（08 节）</span></div>
+                  <div class="ctleaf"><span class="cterma">账本清单</span><span class="ctfull">体积÷带宽 vs 长度÷吞吐</span><span class="cdesc">重复前缀 + 驱逐压力 + 时间账（09 节）</span></div>
+                </div>
+              </details>
+              <details><summary><span class="ctag ct-isa">验证</span><span class="cterma">服务指标</span><span class="ctfull">TTFT · P95/P99 · 复用token · 搬运负载</span><span class="cdesc">命中率只是入场券（09 节）</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="ctag ct-link">建基于</span><span class="cterma">第 5 章压测口径</span><span class="ctfull">同分布对照开关前后</span><span class="cdesc">固定模型/请求分布/并发再比较</span></div>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，用一句话说清它与父节点的关系（例如“预取三策略属于取舍：决定轮到执行时读完没有、要不要等”）；答不出就回对应小节。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原文 §7.2 测试题 · 六道全录（参考答案）</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · 已有 Paged KV Cache 和前缀缓存，为什么还可能需要 HiCache？它们分别解决什么问题？</summary>
+          <div class="ans-body">
+            <p><strong>三者管三件事：</strong>Paged KV Cache 改善 GPU KV 的分配回收与碎片（“放”）；前缀缓存识别可共享的相同 token 前缀、避免重复 Prefill（“共用”）；
+            两者都受 GPU 容量约束——长上下文压力下大量驱逐与重算是常态。HiCache 解决的是第三种问题：<strong>被 GPU 腾出去的可复用前缀，先在 Host/存储保留副本，之后还能恢复复用</strong>（“装不下之后”）。
+            没有 HiCache，驱逐即消失，第二次提问只能整体重算。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 同一段前缀命中 L1、L2 和 L3 时，执行前分别需要做哪些事情？L3 是否一定是共享存储？</summary>
+          <div class="ans-body">
+            <p><strong>分层动作不同：</strong>L1 已在 GPU，直接参与计算；L2 要先分配 GPU 槽位、把 Host 副本搬回来；L3 通常先从存储读到 Host，再恢复到 GPU。
+            三层的共同前提：命中的段必须<strong>从请求开头连续</strong>，中间断开就不能跳到后面的缓存开始复用。
+            <strong>L3 是可选配置，不必然共享</strong>——只有配置为共享存储时才支持跨实例复用；没配置就没有 L3 这一层。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 某段前缀重新计算需要 150ms，从 Host 恢复需要 30ms，从存储读取还需要 200ms。不考虑重叠时，两种下层命中是否都有延迟收益？</summary>
+          <div class="ans-body">
+            <p><strong>只有 Host 命中有收益。</strong>按原文 §5.1 的分段账：</p>
+            <div class="calc-line" style="white-space:normal">L2：恢复 ≈ 30ms &lt; 重算 150ms → 直接延迟收益 ≈120ms<br>L3：恢复 ≈ 200ms（存储→Host）+ 30ms（Host→GPU）= 230ms &gt; 150ms → 单看延迟没有收益</div>
+            <p>除非用预取/按层恢复把 230ms 与排队、计算重叠掉，或这段读取时间本身能变短，否则这条 L3 路径不如直接重算。数字为原文测试题给定的假设值，非实测。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 4 题 · 请求排队时预取有什么作用？轮到执行时尚未读完，best_effort、wait_complete 和 timeout 分别怎样取舍？</summary>
+          <div class="ans-body">
+            <p><strong>作用：</strong>排队时间可以隐藏部分恢复延迟——在 B 等待时就把 L3 数据读到 Host，与正在执行的其他请求计算同时进行；轮到 B 时若已就绪，省掉临时读存储的等待。</p>
+            <p><strong>三策略：</strong><code>best_effort</code> 不额外等待，复用已到达部分并重算其余（尽早开始，可能放弃部分复用）；
+            <code>wait_complete</code> 等完整命中段再执行（争取多复用，但增加等待）；
+            <code>timeout</code> 最多等到设定时间，之后按可用数据继续（折中）。
+            三者无固定优劣：长前缀重算贵时多等可能更快；前缀短或存储拥堵时等待反而拖慢——判据始终是完整请求耗时，不是命中率本身。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 5 题 · 为什么第 0 层的 KV 就绪后就可能开始计算，而不用等所有层恢复？这种重叠需要满足什么数据依赖？</summary>
+          <div class="ans-body">
+            <p><strong>为什么可以：</strong>模型逐层执行，第 0 层的计算只依赖该层所需输入与本层历史 KV——后面的层还没搬完不妨碍第 0 层先算，同时搬运流继续送后续层。</p>
+            <p><strong>依赖清单：</strong>每层计算前，该层需要的数据（新 token 隐藏状态 + 该层 KV）确实已到达 GPU；缓存槽位、调度与传输顺序正确；
+            未就绪的层不能使用。重叠消除的是 GPU 空等，<strong>不是层间依赖本身</strong>——下一层 KV 没到，轮到它时照样要等。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 6 题 · 开启 HiCache 后命中率增加，但 TTFT 的尾延迟变差。应该从哪些方面检查原因？</summary>
+          <div class="ans-body">
+            <p><strong>沿“恢复链”逐项排查（对应 04–07 节）：</strong>
+            ① 命中前缀的长度分布与各层占比——命中变多但多是深链长前缀，搬运量随之暴涨；
+            ② 恢复与排队时间：请求是否堵在缓存恢复处（Host→GPU 槽位不足、调度等待）；
+            ③ 带宽竞争：备份写入、预取读取与恢复搬运是否互相挤占（PCIe/存储负载）；
+            ④ 预取浪费：取回的数据最终没用到；
+            ⑤ 连续命中条件：从开头连续+就绪的判定是否让部分等待变成长尾；
+            ⑥ 驱逐与分配：恢复挤占 GPU 池，反而驱逐了别的热点。
+            指标口径：看 P95/P99 而不仅是平均命中率；必要时按原文 §6.2 方法，固定请求分布与并发对照开关前后。</p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>HiCache / 分层缓存</dt><dd>Hierarchical Cache（分层缓存）：SGLang 把 KV 按 GPU 显存 → CPU 内存 → 远端/磁盘分层存放的实现，用数据搬运换取更少的重复计算。对应原文参数 <code>--enable-hierarchical-cache</code>。</dd></div>
+          <div class="glossary-item"><dt>L1 / L2 / L3</dt><dd>按数据所在位置划分的三层：L1 = GPU 显存（HBM）；L2 = 本实例 Host 内存（DRAM）；L3 = 可选外部存储后端（配置为共享存储时支持跨实例复用）。</dd></div>
+          <div class="glossary-item"><dt>HBM</dt><dd>High Bandwidth Memory，高带宽显存：多层 DRAM 堆叠、贴着 GPU 封装的显存（A100 ≈2TB/s；第 3 章内存金字塔）。</dd></div>
+          <div class="glossary-item"><dt>DRAM</dt><dd>Dynamic Random Access Memory，动态随机存取存储器：主机内存条的存储介质，容量比 HBM 大一个量级、带宽低一个量级，GPU 要用它的数据得过 PCIe 搬。</dd></div>
+          <div class="glossary-item"><dt>PCIe</dt><dd>Peripheral Component Interconnect Express，显卡与主板/CPU 通信的高速串行总线标准。PCIe 4.0 ×16 单向理论 ≈31.5GB/s，是 L2→L1 恢复的带宽上限（第 3 章拆机图有金手指）。</dd></div>
+          <div class="glossary-item"><dt>NVLink</dt><dd>NVIDIA 为 GPU 之间互连设计的专用高速链路，走卡对卡通信，不在 Host→GPU 的分层恢复路径上（详见第 3 章 A100 板卡一节）。</dd></div>
+          <div class="glossary-item"><dt>备份 / write</dt><dd>把 GPU 上适合保留的前缀状态复制到下层（Host/存储）：下层增加副本，GPU 原件继续用。备份花带宽与容量，没被复用就是白写。</dd></div>
+          <div class="glossary-item"><dt>恢复 / load</dt><dd>命中 L2/L3 后把副本搬回 GPU 的过程：先分配所需 GPU 槽位，再执行数据搬运。</dd></div>
+          <div class="glossary-item"><dt>预取 / prefetch</dt><dd>请求排队时就提前把它可能用的缓存读到 Host，让存储访问与其他请求的计算同时进行；预取到的数据仍要恢复到 GPU。</dd></div>
+          <div class="glossary-item"><dt>best_effort / wait_complete / timeout</dt><dd>轮到执行时预取未读完的三种策略：不等待、用已就绪部分重算其余 / 等全部读完 / 限时等待后按可用数据继续。无固定优劣，看完整请求耗时。</dd></div>
+          <div class="glossary-item"><dt>异步搬运 / 按层恢复</dt><dd>搬运交给拷贝引擎在后台跑，不占用计算；按层恢复指算到某层前只要该层 KV 就绪即可开算，把搬运藏进逐层计算的缝隙。</dd></div>
+          <div class="glossary-item"><dt>淘汰 / eviction、LRU</dt><dd>eviction：容量不足时按策略把部分缓存腾出去；LRU（Least Recently Used）按“最久未用先走”排队，ref_count&gt;0 的块受保护（第 13 章规则，本章把“摘除”升级成“降级”）。</dd></div>
+          <div class="glossary-item"><dt>ref_count（引用计数）</dt><dd>记录当前有几个活动请求正用着这份 KV；分层场景里它同样守卫驱逐：有引用的块不能降级，防止边算边被搬走（第 4 章生命周期、第 13 章）。</dd></div>
+          <div class="glossary-item"><dt>前缀树 / radix 树</dt><dd>radix tree（基数树/前缀树）：把 token 序列按公共开头组织成树。HiCache 的本地匹配沿这棵树的节点查 L1/L2 副本（第 13 章地基）。</dd></div>
+          <div class="glossary-item"><dt>前缀指纹 key</dt><dd>L3 查找用的缓存键：结合当前页 token 与此前前缀生成，防“相同文字、不同上下文”混淆；按页查询，无需全局位置表。</dd></div>
+          <div class="glossary-item"><dt>缓存页 / page</dt><dd>按固定 token 数（原文例子 256）切分的 KV 单位，跨层备份与恢复按页对齐（第 12 章分页思想的下层延伸）。</dd></div>
+          <div class="glossary-item"><dt>命中率 / 连续命中长度</dt><dd>命中率（hit rate）：多少请求或 token 前缀复用到了缓存；连续命中长度：从请求开头能连续复用的 token 数——只有后者才真正省重算。</dd></div>
+          <div class="glossary-item"><dt>TTFT</dt><dd>Time To First Token，首 token 延迟 = 排队 + 恢复（若有）+ 新增计算。分层缓存的收益最终要落在 TTFT 与尾延迟上（第 5 章时间轴）。</dd></div>
+          <div class="glossary-item"><dt>Unified Radix Cache</dt><dd>SGLang 统一管理多类缓存状态的结构：混合架构下要检查 SWA 窗口 KV、MAMBA 递归状态是否完整才可复用（原文 §3.2 注）。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>本章小结（原文 §7.1）：</strong>
+        HiCache 延续前缀缓存的思路，把历史状态的保存范围从 GPU 扩展到 Host 和可选存储。命中 L1 可以直接使用；命中 L2 或 L3 需要恢复到 GPU；没有可用状态的部分仍然要重新计算。
+        分层缓存用更大的容量争取后续复用，用预取和按层恢复减少等待，但也消耗带宽和存储资源。判断是否值得，应比较真实的重复前缀、重算成本与恢复成本，并最终回到首 token 延迟和服务吞吐。
+        下一章进入 <a class="inline-link" href="chapter-19-scaling-out.html">横向扩展</a>：单机之内腾挪完容量与带宽，下一步是怎么跨过多张卡。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part III 第 3 章（第 18 章互动精讲）· 深入真实 SGLang</span>
+      <span class="footer-links">
+        <a href="chapter-17-quantization.html">上一章：量化与低精度推理</a>
+        ·
+        <a href="chapter-19-scaling-out.html">下一章：横向扩展</a>
+        ·
+        <a href="index.html#part3">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC3%E7%AB%A0_%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98.md" target="_blank" rel="noreferrer">本章原文</a>
+        ·
+        <a href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/docs/docs/advanced_features/hicache_design.mdx" target="_blank" rel="noreferrer">HiCache 设计文档</a>
+        ·
+        <a href="https://github.com/sgl-project/sglang/blob/1d019ce1c85e11ff2f425344e66f446b106f6074/docs/docs/advanced_features/hicache_best_practices.mdx" target="_blank" rel="noreferrer">HiCache 使用配置</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const fmtMs = (ms) => ms >= 1000 ? (ms / 1000).toFixed(2) + " s" : Math.round(ms * 10) / 10 + " ms";
+      const fmtN = (n) => n.toLocaleString("en-US");
+      /* ---------- 03 · Tower (交互①) ---------- */
+      const TIERS = {
+        l1: {
+          title: "L1 · GPU 显存（HBM）——工作台上",
+          spec: [
+            ["容量（示意环境）", "A100 80GB 中扣除权重/激活后的共享池", "产品规格 80GB；KV 池实际大小见第 4 章显存账本"],
+            ["带宽", "≈1,935 GB/s（HBM 直读）", "真实产品标称值（第 3 章口径）"],
+            ["访问延迟量级", "百 ns 级", "示意量级：GPU 片上互连直达"],
+          ],
+          body: "512MiB 的 KV（0.5MiB/token × 1024 token，第 4 章 LLaMA-7B 锚点数字）从 HBM 喂给计算单元约 0.5369GB ÷ 1.935TB/s ≈ <b>0.3ms</b>——量级上可忽略，所以“命中 L1 = 直接参与计算”。页₁页₂ 的落位对应原文 §3.2 分段表。",
+          dir: "位置：紧贴 GPU 芯片，算的时候直接吃",
+        },
+        l2: {
+          title: "L2 · Host 内存（DRAM）——隔壁仓库",
+          spec: [
+            ["容量（示意配置）", "本机 512GB DRAM，比 KV 池大一个量级", "配置假设：内存条那类存储，第 3 章 CPU-GPU 对比"],
+            ["带宽", "内存侧数百 GB/s；GPU 取用过 PCIe：理论 31.5，有效 ≈25 GB/s", "PCIe 4.0 ×16 规格 ÷ 约 80% 有效（示意）"],
+            ["访问延迟量级", "µs 级（含发起与传输往返）", "示意量级：跨设备 DMA 拷贝"],
+          ],
+          body: "同样搬 0.5369GB：0.5369 ÷ 25 ≈ <b>21.5ms</b>。这就是 06 节“恢复 40ms（原文假设）”同一量级的账——比 HBM 直读慢约 77 倍（1,935 ÷ 25，示意），但仍远快于重算 200ms。命中的正确姿势：分配 GPU 槽位 → 搬回 → 再算新增。",
+          dir: "恢复路径：DRAM →（PCIe 4.0 ×16）→ HBM",
+        },
+        l3: {
+          title: "L3 · 磁盘 / 远端存储——远处的仓库",
+          spec: [
+            ["容量（示意配置）", "本地 NVMe 4TB，或网络存储（可更大）", "配置假设；NVMe = 走 PCIe 的固态盘协议"],
+            ["带宽", "NVMe 顺序读 ≈3.2 GB/s；网络存储再打折", "示意量级：主流企业 NVMe 盘区间"],
+            ["访问延迟量级", "盘 ~10–100µs；远端另加网络往返", "示意量级：设备本身延迟，非传输总时长"],
+          ],
+          body: "0.5369GB ÷ 3.2 ≈ <b>168ms</b>，加上 Host→GPU 的 21.5ms 共约 190ms——跟重算 200ms 几乎打平（原文测试题第 3 题更夸张：读 200ms + 恢复 30ms = 230ms &gt; 150ms，直接没收益）。<strong>L3 首先是容量层，不是加速层</strong>；配成共享存储时还能跨实例复用，但它是可选配置，开了参数也不会自动出现。",
+          dir: "恢复路径：存储 →（读）→ Host →（PCIe）→ GPU，两段串行",
+        },
+      };
+      function renderTier(key) {
+        const d = TIERS[key];
+        $$("#towerDemo .tw-shelf").forEach((b) => {
+          const sel = b.dataset.tier === key;
+          b.classList.toggle("sel", sel);
+          b.setAttribute("aria-expanded", sel ? "true" : "false");
+        });
+        $("#twDetail").innerHTML =
+          `<h3>${d.title}</h3>
+           <div class="tw-spec">
+             ${d.spec.map(([k, v, src]) => `<div class="kpi"><div class="k-label">${k}</div><div class="k-value" style="font-size:.86rem">${v}</div><div class="k-sub">${src}</div></div>`).join("")}
+           </div>
+           <p>${d.body}</p>
+           <div class="tw-dir"><span class="arrowd">→</span>${d.dir}</div>`;
+      }
+      $$("#towerDemo .tw-shelf").forEach((b) => b.addEventListener("click", () => renderTier(b.dataset.tier)));
+      renderTier("l1");
+      /* ---------- 05 · Eviction-as-demotion (交互④) ---------- */
+      const BLK = {
+        a: { name: "α 段", cls: "lock", slots: 4, note: "ref=1 锁保护" },
+        b: { name: "β 段", cls: "free0", slots: 4, note: "LRU 最老" },
+        c: { name: "γ 段", cls: "free0", slots: 4, note: "LRU 较新" },
+      };
+      function blkHtml(id, extraCls, label) {
+        const b = BLK[id];
+        return `<span class="ev-slotblk ${extraCls || b.cls}">${label || b.name}</span>`;
+      }
+      const hostBlk = (name) => `<span class="ev-slotblk hostk">${name}</span>`;
+      const goneBlk = (name) => `<span class="ev-slotblk gone">${name}</span>`;
+      const newBlk = (name) => `<span class="ev-slotblk newreq">${name}</span>`;
+      const EV = {
+        on: [
+          { gpu: ["a", "b", "c"], host: [], stor: [], log: [["", "初始：GPU 池 12/12 满。α 段 ref=1（正在被用），β、γ 段 ref=0 排队等命运——守卫规则与第 13 章完全相同。"]], chance: "β·γ 只活在 GPU" },
+          { gpu: ["a", "b", "c"], host: [], stor: [], log: [["", "新请求 D 到达，需要 4 个空闲槽——free list = 0，触发驱逐。"]], chance: "β·γ 只活在 GPU" },
+          { gpu: ["a", "b", "c"], host: [], stor: [], log: [["", "候选筛选：α 被引用计数锁住（不能动）；β、γ 的 ref=0 可摘 → 按 LRU 选最久未用的 <b>β</b>。"]], chance: "轮到 β" },
+          { gpu: ["a", "b", "c"], host: ["b"], stor: [], log: [["ok", "HiCache 的差别在这一步：write——先把 β 段备份到 Host（占 PCIe 带宽与 Host 容量；搬 512MiB 约 21.5ms 量级，示意）。GPU 原件此时还在。"]], chance: "β 已有副本" },
+          { gpu: ["a", "d", "c"], host: ["b"], stor: [], log: [["ok", "备份完成 → 释放 GPU 的 β 槽位 → D 登记进来。驱逐发生了，但复用机会没死：β 沿树仍可查，副本在 Host。"]], chance: "β 可恢复" },
+          { gpu: ["a", "c"], host: ["b"], stor: [], log: [["", "D 结束，归还自己的 4 槽（<a class=\"inline-link\" href=\"chapter-11-continuous-batching.html#recycle\">结束与回收见第 11 章</a>；此处 α、γ 不动）。"]], chance: "β 可恢复" },
+          { gpu: ["a", "b2", "c"], host: ["b"], stor: [], log: [["ok", "β 文档的第二个提问到达：沿本地树匹配到 L2 副本 → load 搬回 GPU（恰好有刚才 D 还的空位）。恢复约 40ms（原文假设量级） vs 重算 200ms——<b>降级把这次复用救回来了</b>。恢复后 Host 副本仍可保留作下层备份。"]], chance: "救回 β ✓" },
+          { gpu: ["a", "b2", "c"], host: ["b"], stor: [], log: [["ok", "复盘：开关之间每一步的 LRU 选择完全相同，唯一区别是第 4 步“摘下去之后写不写副本”。备份不是免费保险——若 β 再也没有第二个提问，第 4 步的写入就是纯开销（原文 §5.1）。"]], chance: "β 复用成功 ✓" },
+        ],
+        off: [
+          { gpu: ["a", "b", "c"], host: [], stor: [], log: [["", "同一初始状态，但 HiCache 关闭：没有 Host 副本池。"]], chance: "β·γ 只活在 GPU" },
+          { gpu: ["a", "b", "c"], host: [], stor: [], log: [["", "新请求 D 到达，需要 4 个空闲槽——free list = 0，触发驱逐。"]], chance: "β·γ 只活在 GPU" },
+          { gpu: ["a", "b", "c"], host: [], stor: [], log: [["", "候选筛选完全相同：α 锁着，按 LRU 选中 β。"]], chance: "轮到 β" },
+          { gpu: ["a", "c"], host: [], stor: [], log: [["warn", "摘下去 = 删除：β 段的 KV 从此不存在——这就是第 13 章淘汰演示的结局。GPU 腾出 4 槽。"]], chance: "β 已丢失 ✗" },
+          { gpu: ["a", "d", "c"], host: [], stor: [], log: [["warn", "D 登记进来。β 的副本从未存在，无从恢复。"]], chance: "β 已丢失 ✗" },
+          { gpu: ["a", "c"], host: [], stor: [], log: [["", "D 结束，归还 4 槽——但这对 β 已经无济于事。"]], chance: "β 已丢失 ✗" },
+          { gpu: ["a", "m", "c"], host: [], stor: [], log: [["warn", "β 的第二个提问到达：哪层都查不到 → miss → 整段重算 200ms（原文假设），新 KV 从零建起。同样一份“算过”的历史：一边 40ms 搬回来，一边 200ms 从头算——差别只是有没有副本。"]], chance: "只能重算 ✗" },
+          { gpu: ["a", "m", "c"], host: [], stor: [], log: [["warn", "复盘：未开启时的“驱逐即消失”，把 02 节故事里“两次提问之间的空闲时间”变成了复用机会的坟场。"]], chance: "复用失败 ✗" },
+        ],
+      };
+      let evMode = "on";
+      let evIdx = 0;
+      function renderEv() {
+        const steps = EV[evMode];
+        const s = steps[clamp(evIdx, 0, steps.length - 1)];
+        const gpuMap = { d: { cls: "newreq", label: "D 段·新请求" }, m: { cls: "gone", label: "重算·新建" } };
+        $("#evGpu").innerHTML = s.gpu.map((id) => {
+          if (gpuMap[id]) return `<span class="ev-slotblk ${gpuMap[id].cls}">${gpuMap[id].label}</span>`;
+          if (id === "b2") return `<span class="ev-slotblk lock" style="background:#e7efe8;border-color:#b6cbb9;color:#44584d">β 段·恢复</span>`;
+          return blkHtml(id);
+        }).join("") + `<span style="font-family:var(--mono);font-size:.66rem;color:#8a919c;margin-left:6px">12 槽位（块 = 4 槽）</span>`;
+        $("#evHost").innerHTML = s.host.map((id) => id === "b" ? hostBlk("β 副本") : id === "c" ? hostBlk("γ 副本") : hostBlk(id)).join("") || `<span class="ev-slotblk gone" style="border-style:dashed">（空）</span>`;
+        $("#evStor").innerHTML = s.stor.length ? s.stor.map((x) => `<span class="ev-slotblk stork">${x}</span>`).join("") : `<span style="font-family:var(--mono);font-size:.66rem;color:#9aa1ab">本演示未启用 L3</span>`;
+        $("#evLog").innerHTML = steps.slice(0, evIdx + 1).flatMap((st) => st.log.map(([k, t]) => `<div class="${k}">▸ ${t}</div>`)).join("");
+        $("#evLog").scrollTop = 1e6;
+        $("#evKpiGpu").textContent = `${s.gpu.length * 4} / 12`;
+        $("#evKpiHost").textContent = s.host.length;
+        $("#evKpiChance").textContent = s.chance;
+        $("#evStepNo").textContent = `步骤 ${evIdx + 1} / ${steps.length}`;
+        $("#evPrev").disabled = evIdx <= 0;
+        $("#evNext").disabled = evIdx >= steps.length - 1;
+        $("#evNext").textContent = evIdx >= steps.length - 1 ? "已演完 ✓" : "下一步 →";
+      }
+      $("#evNext").addEventListener("click", () => { evIdx = Math.min(evIdx + 1, EV[evMode].length - 1); renderEv(); });
+      $("#evPrev").addEventListener("click", () => { evIdx = Math.max(evIdx - 1, 0); renderEv(); });
+      $("#evReset").addEventListener("click", () => { evIdx = 0; renderEv(); });
+      $("#evOn").addEventListener("click", () => {
+        evMode = "on"; evIdx = 0;
+        $("#evOn").classList.add("active"); $("#evOff").classList.remove("active");
+        renderEv();
+      });
+      $("#evOff").addEventListener("click", () => {
+        evMode = "off"; evIdx = 0;
+        $("#evOff").classList.add("active"); $("#evOn").classList.remove("active");
+        renderEv();
+      });
+      renderEv();
+      /* ---------- 06 · Hit paths (交互③) ---------- */
+      const PATHS = {
+        l1: { segs: [["calc", "算新增", 25]], note: "<b>命中 L1</b>：所需 KV 已在 GPU，跳过搬运与重算，直接处理新增问题——25ms 后出首 token（新增段示意，其余为原文假设数）。", total: 25 },
+        l2: { segs: [["move", "Host→GPU 搬回 40", 40], ["calc", "算新增", 25]], note: "<b>命中 L2</b>：先沿 PCIe 把文档 KV 搬回 GPU（原文假设 40ms），再算新增 25ms——对比重算 200ms，这趟搬得值。", total: 65 },
+        l3: { segs: [["move", "存储读回+搬回 250", 250], ["calc", "算新增", 25]], note: "<b>命中 L3</b>：两段串行（原文假设共 250ms）再加新增 25ms——比未命中重算（200+25）还慢！单看延迟，这一层这次不划算（07 节预取与按层重叠就是在救这笔账）。", total: 275 },
+        miss: { segs: [["recomp", "重算整段前缀 200", 200], ["calc", "算新增", 25]], note: "<b>未命中</b>：没有可用副本，整段前缀重算（原文假设 200ms）+ 新增 25ms。这是“关闭 HiCache 的世界”里每次驱逐后的默认结局。", total: 225 },
+      };
+      let pathTimer = [];
+      function renderPath(key) {
+        const p = PATHS[key];
+        $$("#pathDemo .chip").forEach((c) => c.classList.toggle("active", c.dataset.path === key));
+        const track = $("#pathTrack");
+        pathTimer.forEach((t) => window.clearTimeout(t));
+        pathTimer = [];
+        track.innerHTML = "";
+        const scale = Math.max(...Object.values(PATHS).map((x) => x.total));
+        let acc = 0;
+        p.segs.forEach(([cls, label, ms], i) => {
+          const seg = document.createElement("span");
+          seg.className = `path-seg ${cls}`;
+          seg.style.left = (acc / scale * 100) + "%";
+          seg.style.width = (ms / scale * 100) + "%";
+          seg.textContent = `${label} · ${ms}ms`;
+          track.appendChild(seg);
+          pathTimer.push(window.setTimeout(() => seg.classList.add("show"), 120 * i + 30));
+          acc += ms;
+        });
+        const flag = document.createElement("span");
+        flag.className = "path-flag";
+        flag.textContent = `首 token ≈ ${p.total}ms`;
+        track.appendChild(flag);
+        pathTimer.push(window.setTimeout(() => flag.classList.add("show"), 120 * p.segs.length));
+        $("#pathNote").innerHTML = p.note;
+        const bars = $("#pathBars");
+        bars.innerHTML = Object.entries(PATHS).map(([k, x]) => {
+          const segHtml = x.segs.map(([cls, label, ms]) =>
+            `<span class="pb-seg s-${cls === "move" ? "move" : cls === "recomp" ? "recomp" : "calc"}" style="flex:${ms} 1 0" title="${label} ${ms}ms">${ms >= 60 ? label : ""}</span>`).join("");
+          return `<div class="pb-row${k === key ? " hot" : ""}"><span class="pb-lab">${{ l1: "命中 L1", l2: "命中 L2", l3: "命中 L3", miss: "未命中" }[k]}</span><span class="pb-track">${segHtml}</span><span class="pb-ms">${x.total} ms</span></div>`;
+        }).join("");
+      }
+      $$("#pathDemo .chip").forEach((c) => c.addEventListener("click", () => renderPath(c.dataset.path)));
+      renderPath("l1");
+      /* ---------- 07 · Prefetch (交互②) ---------- */
+      const pfQueue = $("#pfQueue"), pfRead = $("#pfRead");
+      const PF_G = 40, PF_C = 200, PF_TO = 60, PF_SCALE = 640;
+      function laneRow(label, segs, outHtml) {
+        const total = segs.reduce((s, x) => s + x[1], 0);
+        const pad = Math.max(0, PF_SCALE - total);
+        return `<div class="pf-row"><span class="pf-lab">${label}</span>
+          <span class="pf-track">
+            ${segs.map(([cls, w, tip]) => `<span class="pf-seg ${cls}" style="flex:${w} 1 0" title="${tip}">${w >= 90 ? tip : ""}</span>`).join("")}
+            ${pad ? `<span class="pf-seg" style="flex:${pad} 1 0;background:transparent;border:0"></span>` : ""}
+          </span>
+          <span class="pf-out">${outHtml}</span></div>`;
+      }
+      function updatePf() {
+        const W = Number(pfQueue.value);
+        const R = Number(pfRead.value);
+        $("#pfQueueOut").textContent = `${W} ms`;
+        $("#pfReadOut").textContent = `${R} ms`;
+        const f = clamp(W / R, 0, 1);
+        const hitPct = Math.round(f * 100);
+        const rows = [];
+        rows.push(laneRow("GPU 忙 A（排队窗口）", [["busy", W, `窗口 ${W}ms`]], `预取进度 <b>${hitPct}%</b>`));
+        const beTTFT = f * PF_G + (1 - f) * PF_C;
+        rows.push(laneRow("best_effort · 不等", [
+          ["pf", Math.min(W, R), `预取 ${Math.min(W, R)}ms`],
+          ["waitseg", 0.1, ""],
+          ["load", f * PF_G, `搬回就绪部分 ${Math.round(f * PF_G)}ms`],
+          ["recomp", (1 - f) * PF_C, `重算其余 ${Math.round((1 - f) * PF_C)}ms`],
+        ], `附加等待 <b>${Math.round(beTTFT)}ms</b>`));
+        const wcWait = Math.max(0, R - W);
+        const wcTTFT = wcWait + PF_G;
+        rows.push(laneRow("wait_complete · 等全量", [
+          ["pf", Math.min(W, R), `预取 ${Math.min(W, R)}ms`],
+          ["waitseg", wcWait, `补等 ${wcWait}ms`],
+          ["load", PF_G, `搬回 ${PF_G}ms`],
+        ], `附加等待 <b>${Math.round(wcTTFT)}ms</b>`));
+        const w = Math.min(Math.max(0, R - W), PF_TO);
+        const f2 = clamp((W + w) / R, 0, 1);
+        const toTTFT = w + f2 * PF_G + (1 - f2) * PF_C;
+        rows.push(laneRow(`timeout · 限时 ${PF_TO}ms`, [
+          ["pf", Math.min(W, R), `预取 ${Math.min(W, R)}ms`],
+          ["waitseg", w, `补等 ${w}ms`],
+          ["load", f2 * PF_G, `搬回 ${Math.round(f2 * PF_G)}ms`],
+          ["recomp", (1 - f2) * PF_C, `重算其余 ${Math.round((1 - f2) * PF_C)}ms`],
+        ], `附加等待 <b>${Math.round(toTTFT)}ms</b>`));
+        rows.push(laneRow("不预取（基线）", [
+          ["recomp", PF_C, `全量重算 ${PF_C}ms`],
+        ], `附加等待 <b>${PF_C}ms</b>`));
+        $("#pfLanes").innerHTML = rows.join("");
+        const best = Math.min(beTTFT, wcTTFT, toTTFT);
+        let who = [];
+        if (beTTFT <= best + 0.5) who.push("best_effort");
+        if (wcTTFT <= best + 0.5) who.push("wait_complete");
+        if (toTTFT <= best + 0.5) who.push("timeout");
+        const noWin = W === 0;
+        $("#pfNote").innerHTML =
+          `<strong>窗口 ${W}ms × 读取 ${R}ms</strong>：预取能完成 ${hitPct}%。本轮最快：${who.join(" ≈ ")}（附加等待 ≈ ${Math.round(best)}ms）。` +
+          (R + PF_G < PF_C
+            ? ` 读取+搬回（${R + PF_G}ms）比全量重算（${PF_C}ms）便宜——窗口不够时<b>等全量更值</b>，这正是“长前缀重算很贵时，多等一会可能更快”。`
+            : ` 读取+搬回（${R + PF_G}ms）已超过全量重算（${PF_C}ms）——<b>抢跑不等更值</b>，继续等全量只会拖慢请求。`) +
+          (noWin ? ` 注意窗口为 0：预取没抢到任何时间，只剩策略差异。` : ` 预取把 ${Math.min(W, R)}ms 读取藏进了排队，剩余 ${Math.max(0, R - W)}ms 才是“轮到你要用还没好”的部分。`) ;
+      }
+      [pfQueue, pfRead].forEach((el) => el.addEventListener("input", () => {
+        $("#pfPreset").classList.remove("active"); updatePf();
+      }));
+      $("#pfPreset").addEventListener("click", () => {
+        pfQueue.value = "150"; pfRead.value = "120";
+        $("#pfPreset").classList.add("active"); updatePf();
+      });
+      updatePf();
+      /* ---------- 08 · Layer-wise overlap ---------- */
+      const OV = {
+        serial: {
+          labels: ["格1", "格2", "格3", "格4", "格5", "格6", "格7", "格8"],
+          move: ["K0", "K1", "K2", "K3", "", "", "", ""],
+          calc: ["", "", "", "", "C0", "C1", "C2", "C3"],
+          notes: [
+            "搬运第 0 层 KV——计算单元闲着。",
+            "搬运第 1 层 KV。",
+            "搬运第 2 层 KV。",
+            "搬运第 3 层（最后一层）KV。全部就绪才敢开算——GPU 白白空等 4 格。",
+            "开算第 0 层（历史 KV 都已就位）。",
+            "开算第 1 层。",
+            "开算第 2 层。",
+            "开算第 3 层，新增 token 的首个结果产出。<b>总计 8 格</b>。",
+          ],
+        },
+        pipe: {
+          labels: ["格1", "格2", "格3", "格4", "格5", "格6", "格7"],
+          move: ["K0", "K1", "K2", "K3", "", "", ""],
+          calc: ["", "C0", "C1", "C2", "C3", "", ""],
+          notes: [
+            "搬运第 0 层 KV——这是唯一还“白等”的一格。",
+            "第 0 层 KV 已就绪 → 开算 C0；<b>同时后台继续搬 K1</b>（异步拷贝，不占计算）。",
+            "算 C1；K2 在搬运流里跟上。每层开算前检查：本层 KV 必须已到 GPU。",
+            "算 C2；K3 搬运中。",
+            "算 C3——最后一层 KV 已在上一格就位。<b>总计 5 格</b>，比等全量少 3 格。",
+            "搬运流已清空，无后续。",
+            "收尾：省下的 3 格全部来自“GPU 不再等装卸工”。若某层 KV 迟到（带宽被挤占），C 流会在对应格停下等它——依赖没有被取消。",
+          ],
+        },
+      };
+      let ovMode = "pipe";
+      let ovIdx = 0;
+      function renderOv() {
+        const ds = OV[ovMode];
+        ovIdx = clamp(ovIdx, 0, ds.labels.length - 1);
+        let html = `<div class="tl-grid" style="--tl-n:${ds.labels.length}">`;
+        html += `<span class="tl-corner">时间 →</span>`;
+        ds.labels.forEach((l, t) => { html += `<span class="tl-h${t === ovIdx ? " cur" : ""}">${l}</span>`; });
+        html += `<span class="tl-lab">搬运流<small>Host→GPU</small></span>`;
+        ds.move.forEach((m, t) => {
+          let cls = "tl-cell";
+          if (t === ovIdx) cls += " cur";
+          const body = m && t <= ovIdx ? `<span class="req reqc-rc">${m}</span>` : (m ? "" : `<span style="color:#c0c5cc">·</span>`);
+          if (m && t > ovIdx) cls += " gap";
+          html += `<span class="${cls}">${t <= ovIdx ? body : (m ? "" : "·")}</span>`;
+        });
+        html += `<span class="tl-lab">计算流<small>新增 token 逐层</small></span>`;
+        ds.calc.forEach((m, t) => {
+          let cls = "tl-cell";
+          if (t === ovIdx) cls += " cur";
+          const body = m && t <= ovIdx ? `<span class="req reqc-ra">${m}</span>` : "";
+          if (m && t > ovIdx) cls += " gap";
+          html += `<span class="${cls}">${body}</span>`;
+        });
+        html += `</div>`;
+        $("#ovDemo .tl-board").innerHTML = html;
+        $("#ovStepNo").textContent = `第 ${ovIdx + 1} / ${ds.labels.length} 格`;
+        $("#ovNote").innerHTML = `<strong>格 ${ovIdx + 1}：</strong>${ds.notes[ovIdx]}`;
+        $("#ovPrev").disabled = ovIdx <= 0;
+        $("#ovNext").disabled = ovIdx >= ds.labels.length - 1;
+        $("#ovNext").textContent = ovIdx >= ds.labels.length - 1 ? "已演完 ✓" : "下一格 →";
+      }
+      $("#ovNext").addEventListener("click", () => { ovIdx += 1; renderOv(); });
+      $("#ovPrev").addEventListener("click", () => { ovIdx -= 1; renderOv(); });
+      $("#ovReset").addEventListener("click", () => { ovIdx = 0; renderOv(); });
+      $("#ovSerial").addEventListener("click", () => {
+        ovMode = "serial"; ovIdx = 0;
+        $("#ovSerial").classList.add("active"); $("#ovPipe").classList.remove("active");
+        renderOv();
+      });
+      $("#ovPipe").addEventListener("click", () => {
+        ovMode = "pipe"; ovIdx = 0;
+        $("#ovPipe").classList.add("active"); $("#ovSerial").classList.remove("active");
+        renderOv();
+      });
+      renderOv();
+      /* ---------- 09 · Ledger calculator (交互⑤) ---------- */
+      const lgLen = $("#lgLen"), lgKv = $("#lgKv"), lgBw = $("#lgBw"), lgTp = $("#lgTp"), lgStor = $("#lgStor");
+      function updateLg() {
+        const L = Number(lgLen.value);
+        const kv = Number(lgKv.value);
+        const bw = Number(lgBw.value);
+        const tp = Number(lgTp.value);
+        const stor = Number(lgStor.value);
+        $("#lgLenOut").textContent = fmtN(L);
+        $("#lgKvOut").textContent = kv.toFixed(2);
+        $("#lgBwOut").textContent = bw;
+        $("#lgTpOut").textContent = tp.toFixed(2);
+        $("#lgStorOut").textContent = stor ? stor.toFixed(1) : "无 L3";
+        const mib = L * kv;
+        const gb = mib * 1048576 / 1e9;
+        const tL2 = gb / bw * 1000;
+        const tRe = L / tp;
+        const tStor = stor > 0 ? gb / stor * 1000 : null;
+        const tL3 = tStor === null ? null : tStor + tL2;
+        $("#lgSize").textContent = mib >= 1024 ? (mib / 1024).toFixed(2) + " GiB" : Math.round(mib) + " MiB";
+        $("#lgRe").textContent = fmtMs(tRe);
+        $("#lgL2").textContent = fmtMs(tL2);
+        $("#lgL3").textContent = tL3 === null ? "未启用 L3" : fmtMs(tL3);
+        const v = $("#lgVerdict");
+        const parts = [];
+        const r2 = tRe / tL2;
+        if (tL2 < tRe) {
+          parts.push(`✅ <b>L2 值得</b>：恢复 ${fmtMs(tL2)} &lt; 重算 ${fmtMs(tRe)}，快约 <b>${r2.toFixed(1)} 倍</b>——被驱逐的前缀降级到 Host，能救回复用。`);
+        } else {
+          parts.push(`❌ <b>L2 都不划算</b>：恢复 ${fmtMs(tL2)} ≥ 重算 ${fmtMs(tRe)}——带宽太挤或 KV 太大，搬回来不如重算，降级只剩“省显存”意义。`);
+        }
+        if (tL3 === null) {
+          parts.push(`L3 未启用：无存储层账。`);
+        } else if (tL3 < tRe) {
+          parts.push(`✅ L3 也有账：读回 ${fmtMs(tStor)} + 搬回 ${fmtMs(tL2)} = ${fmtMs(tL3)} &lt; ${fmtMs(tRe)}——但注意这只是串行账，排队窗口与预取才能把它藏起来（07 节）。`);
+        } else {
+          parts.push(`⚠️ L3 单看延迟不赚：${fmtMs(tStor)} + ${fmtMs(tL2)} = ${fmtMs(tL3)} ≥ ${fmtMs(tRe)}。把它当容量层、配合预取与按层重叠再评估（原文测试题 3 同构：200+30=230ms vs 150ms）。`);
+        }
+        v.className = "verdict " + (tL2 < tRe ? "good" : "bad");
+        v.innerHTML = parts.join("<br>");
+        $("#lgFormula").innerHTML =
+          `体积 = ${fmtN(L)} × ${kv.toFixed(2)}MiB = ${fmt(mib)} MiB = ${gb.toFixed(3)} GB<br>` +
+          `L2 = ${gb.toFixed(3)} ÷ ${bw} = ${fmtMs(tL2)} ｜ L3读 = ${tStor === null ? "—" : gb.toFixed(3) + " ÷ " + stor.toFixed(1) + " = " + fmtMs(tStor)} ｜ 重算 = ${fmtN(L)} ÷ ${tp.toFixed(2)} = ${fmtMs(tRe)}`;
+      }
+      function fmt(x) { return Math.round(x * 10) / 10; }
+      [lgLen, lgKv, lgBw, lgTp, lgStor].forEach((el) => el.addEventListener("input", updateLg));
+      updateLg();
+      /* ---------- 10 · Quiz ---------- */
+      const quizData = [
+        {
+          q: "HiCache 主要解决“前缀缓存 + Paged KV”解决不了的哪个问题？",
+          options: [
+            "让 GPU 单次 Prefill 计算得更快",
+            "被 GPU 驱逐的可复用前缀 KV，仍有机会在 Host/存储保留并搬回复用",
+            "把模型的最大上下文长度提高一个量级",
+            "让 Decode 阶段不再读取历史 KV",
+          ],
+          answer: 1,
+          explain: "原文 §2：分层缓存解决“算过，但没有地方继续保留”。它不改计算速度、不扩上下文上限；且缓存了文档，回答新问题时 Attention 仍要读文档 KV（§4.2）。",
+        },
+        {
+          q: "请求命中 L2（Host 内存）后，参与 GPU 计算前必须做什么？",
+          options: [
+            "什么都不用做，GPU 可以直接把 Host 内存当计算数据读",
+            "把整段前缀重算一遍，确认数据一致",
+            "分配所需 GPU 槽位，把这段 KV 搬回 GPU（load）",
+            "等 L3 写入完成再开始",
+          ],
+          answer: 2,
+          explain: "§3.1 表：L2 命中“先将所需 KV 搬回 GPU”。命中=“有地方可以取”，≠“已在 GPU”；恢复动作由 HiCacheController 的 load 组织。",
+        },
+        {
+          q: "（原文数字）某段前缀重算 150ms、Host 恢复 30ms、从存储读取还需 200ms。不考虑重叠时哪个说法对？",
+          options: [
+            "L2、L3 命中都有延迟收益",
+            "L2 约 30ms < 150ms 有收益；L3 合计约 230ms > 150ms，单看延迟没收益",
+            "L3 收益最大，因为它的容量最大",
+            "两种都没有收益，都不如重算",
+          ],
+          answer: 1,
+          explain: "T_restore ≈ T_stg→Host + T_Host→GPU：30 < 150 值；200 + 30 = 230 > 150 不值（容量大 ≠ 更快）。这正是 09 节计算器的默认题眼。",
+        },
+        {
+          q: "文档前缀共 4 页：页₁页₂ 在 L1、页₃ 哪层都没有副本、页₄ 在 L2。本次请求最多连续复用多少？",
+          options: ["4 页全量", "2 页（到第一个断点截断）", "3 页", "1 页"],
+          answer: 1,
+          explain: "复用的前缀必须从请求开头连续接起来，中间缺一段就不能跳到后面的缓存——页₄ 有副本也接不上（§3.2；04 节“页₃ 缺失”对照图）。",
+        },
+        {
+          q: "存储读完需 300ms、这段前缀重算只要 200ms、请求 B 的排队窗口仅 20ms。三种预取策略里最合理的倾向是？",
+          options: [
+            "wait_complete——命中率越高越好",
+            "best_effort——不等搬运，没就绪的部分直接重算",
+            "把 timeout 上限调到 300ms",
+            "永远等 L3 写完再执行",
+          ],
+          answer: 1,
+          explain: "读取+恢复总时间已超过重算，等待反而拖慢请求——“长前缀重算很贵时多等一会可能更快；存储拥堵时继续等待可能拖慢”，判据是完整请求耗时而非命中率（§5.2）。拖 07 节滑杆到 R=300、W=20 可复现。",
+        },
+        {
+          q: "开启 HiCache 后命中率上升，但 TTFT 的 P99 变差。下列哪项与解释这个现象最不相关？",
+          options: [
+            "恢复排队：请求堵在 Host→GPU 的槽位与传输上",
+            "命中结构变化：命中的多是长前缀，搬运量暴涨",
+            "模型的参数规模",
+            "带宽竞争：备份写入、预取与恢复互相挤占链路",
+          ],
+          answer: 2,
+          explain: "参数规模不随开启 HiCache 改变，解释不了前后差异；其余三项都在“恢复链”上（原文测试题 6 的检查清单）。",
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">${item.options.map((option, oi) => {
+                let cls = "option";
+                if (revealed && oi === item.answer) cls += " correct";
+                if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                if (chosen === oi) cls += " selected";
+                return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}" ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+              }).join("")}</div>
+              ${revealed ? `<p class="feedback"><strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong> ${item.explain}</p>` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      $("#quizList").addEventListener("click", (event) => {
+        const option = event.target.closest(".option");
+        if (!option) return;
+        const qi = Number(option.dataset.quiz);
+        const oi = Number(option.dataset.option);
+        if (quizRevealed[qi]) return;
+        quizAnswers[qi] = oi;
+        quizRevealed[qi] = true;
+        renderQuiz();
+      });
+      $("#quizReset").addEventListener("click", () => {
+        quizAnswers = quizData.map(() => null);
+        quizRevealed = quizData.map(() => false);
+        renderQuiz();
+      });
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .tower-demo, .evdemo, .path-demo, .pf-demo, .tl-demo, .memcalc, .table-wrap, .multi-flow, .pipeline, .formula-card, .code-panel, .quiz-list, .takeaway, figure.course-fig, .concept-map");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .tower-demo, .evdemo, .path-demo, .pf-demo, .tl-demo, .memcalc, .formula-card, .code-panel");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
 </body>
 </html>

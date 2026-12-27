@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 21 章 用 Cookbook 部署 SGLang · 互动精讲</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+      overflow-wrap: anywhere;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .inline-link { color: var(--accent-deep); }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc .wrap { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .logic-note {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 16px 0 0; padding: 14px 16px;
+      border: 1px solid #dfe2e6;
+      border-radius: 14px;
+      background: #fafafb;
+      color: #474e57;
+      font-size: .9rem;
+    }
+    .logic-badge {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .logic-note p { margin: 0; }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--accent-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Takeaway / one-liner ---------- */
+    .takeaway {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+      font-size: .96rem;
+    }
+    .takeaway::before {
+      content: "本节带走一句话";
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .1em;
+    }
+    .takeaway strong { color: var(--accent-deep); }
+    .takeaway-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+    .takeaway-row span {
+      padding: 8px 13px; border: 1px solid #d4d7db; border-radius: 999px;
+      background: #fff; color: #5d6570; font-size: .84rem;
+    }
+    /* ---------- Shared blocks ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .qa-card p + p { margin-top: 8px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .mini-list { margin: 10px 0 0; padding-left: 18px; color: #5e6671; font-size: .88rem; }
+    .mini-list li + li { margin-top: 5px; }
+    .mini-list strong { color: var(--ink); }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px; padding: 16px;
+      border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px; padding: 11px 13px; border-radius: 12px;
+      background: #fff; border: 1px solid #d9dbde;
+      font-size: .82rem; line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    /* ---------- Table ---------- */
+    .table-wrap {
+      overflow-x: auto; max-width: 100%;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px; text-align: left;
+      border-bottom: 1px solid #e1e3e6; font-size: .88rem;
+    }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td code, td .formula-inline { white-space: nowrap; }
+    /* ---------- Controls / badges / chips ---------- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .kpi { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .kpi .kpi-top { color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
+    .kpi .kpi-value { display: block; margin: 6px 0 4px; color: var(--ink); font-family: var(--mono); font-size: 1.16rem; font-weight: 700; overflow-wrap: anywhere; }
+    .kpi .kpi-hint { display: block; color: #6e7580; font-size: .8rem; line-height: 1.55; }
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d8dce2; border-radius: 999px;
+      padding: 5px 10px; background: #fff;
+      color: #5e6671; font-size: .78rem;
+    }
+    .badge.accent { border-color: #c5d1df; background: #eef2f6; color: var(--accent-deep); }
+    .badge.ok { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .badge.warm { border-color: #d9d3c8; background: #f5f3ee; color: #6b6254; }
+    .btn {
+      border: 1px solid #d4d9e0; border-radius: 999px;
+      background: #fff; color: #3f4753;
+      padding: 9px 15px; cursor: pointer; font-size: .86rem;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .22);
+    }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid #ccd0d5; border-radius: 999px; background: #fff;
+      padding: 6px 14px; font-size: .88rem; cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .tab-btn {
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      color: #4e5664; padding: 9px 16px; cursor: pointer; font-size: .88rem;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .interact-guide {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px;
+    }
+    .interact-guide span {
+      border: 1px dashed #c3cad4; border-radius: 999px;
+      padding: 5px 12px; background: #fbfcfd;
+      color: #4d5a6c; font-size: .8rem;
+    }
+    .interact-guide b { color: var(--accent-deep); }
+    .verdict {
+      margin-top: 10px; padding: 8px 11px;
+      border-radius: 10px; background: #f3f6f9;
+      border: 1px solid #d8e0e8; font-size: .78rem; color: #444e5a; line-height: 1.5;
+    }
+    .verdict strong { color: var(--ink); }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-src { font-family: var(--mono); }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel .code-tag.src-orig { border-color: rgba(159, 184, 207, .5); color: #b7cadd; }
+    .code-panel .code-tag.src-demo { border-color: rgba(190, 178, 140, .5); color: #cfc4a3; }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; transition: background .25s ease, color .25s ease; }
+    .code-panel .cl.hl { background: rgba(143, 168, 195, .24); box-shadow: inset 3px 0 0 #9fb8cf; color: #fff; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+    .code-panel .cl .st { color: #a9c4a5; }
+    .code-note { margin: -8px 0 18px; color: var(--muted); font-size: .8rem; }
+    /* ---------- Figures ---------- */
+    figure.plate {
+      margin: 24px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    figure.plate img {
+      display: block; width: 100%; max-width: 860px; height: auto;
+      margin: 0 auto; border-radius: 12px; background: #f3f4f5;
+    }
+    figure.plate figcaption {
+      margin-top: 12px; color: var(--muted); font-size: .82rem; line-height: 1.65;
+    }
+    figure.plate figcaption b { color: #4c525b; }
+    figure.plate figcaption a { color: var(--accent-deep); }
+    figure.plate .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.plate.img-missing img { display: none; }
+    figure.plate.img-missing .img-fallback { display: block; }
+    /* ---------- Wizard (决策五连问) ---------- */
+    .wizard { margin: 20px 0; padding: clamp(16px, 3vw, 26px); border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .wizard-q { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 0; border-top: 1px dashed #d7dbe1; }
+    .wizard-q:first-of-type { border-top: 0; }
+    .wizard-q .wq-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+    .wizard-q .wq-no { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .74rem; display: inline-flex; align-items: center; justify-content: center; }
+    .wizard-q h3 { margin: 0; font-family: var(--serif); font-size: 1.06rem; }
+    .wizard-q .wq-sub { color: var(--muted); font-size: .8rem; }
+    .wizard-q .wq-body { padding-left: 34px; min-width: 0; }
+    .flag-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .flag-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid #c5d1df; border-radius: 10px; background: #eef2f6;
+      padding: 5px 11px; font-family: var(--mono); font-size: .76rem; color: var(--accent-deep);
+    }
+    .flag-pill.empty { border-style: dashed; border-color: #cfd5dd; background: #f6f7f9; color: #9aa1ab; }
+    /* ---------- Validation pipeline (stepper) ---------- */
+    .vpipe { margin: 20px 0; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; overflow: hidden; }
+    .vpipe-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px; }
+    .vpipe-tab { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 12px; cursor: pointer; text-align: left; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; transition: border-color .25s ease, box-shadow .25s ease, background .25s ease; }
+    .vpipe-tab:hover { border-color: var(--accent); }
+    .vpipe-tab .vt-no { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #e4e7eb; color: #5b6470; font-family: var(--mono); font-weight: 700; font-size: .82rem; }
+    .vpipe-tab .vt-title { font-family: var(--serif); font-size: .98rem; }
+    .vpipe-tab .vt-sub { color: var(--muted); font-size: .74rem; }
+    .vpipe-tab.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 99, 124, .1); background: #fff; }
+    .vpipe-tab.active .vt-no { background: linear-gradient(135deg, #181b20, #485567); color: #fff; }
+    .vpipe-body { padding: 4px 16px 18px; }
+    .vpipe-panel { display: none; animation: fadeUp .28s ease both; }
+    .vpipe-panel.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .vpipe-cell { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px dashed #d7dbe1; }
+    .vpipe-cell:first-child { border-top: 0; }
+    .vpipe-cell .vc-lab { color: var(--accent-deep); font-family: var(--mono); font-size: .76rem; letter-spacing: .02em; line-height: 1.5; }
+    .vpipe-cell .vc-body { min-width: 0; }
+    .vpipe-cell .vc-body p { margin: 0; color: #4f5762; font-size: .9rem; }
+    /* ---------- VRAM panel ---------- */
+    .vram-demo { margin: 12px 0; padding: 16px; border: 1px solid #d3d7dd; border-radius: 16px; background: #fff; }
+    .vram-bar { display: flex; height: 30px; border-radius: 9px; overflow: hidden; border: 1px solid #d9dde2; background: #f3f4f5; }
+    .vram-bar i { display: block; height: 100%; }
+    .vram-bar .w { background: #97a4b4; }
+    .vram-bar .k { background: linear-gradient(90deg, #55606f, var(--accent-deep)); }
+    .vram-bar .rest { background: #e6e8eb; }
+    .vram-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; color: #6c7480; font-size: .76rem; }
+    .vram-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    /* ---------- Path steps (找配方路径) ---------- */
+    .pathmap { margin: 18px 0; border: 1px solid #d3d7dd; border-radius: 18px; background: #f7f8f9; padding: 16px; }
+    .path-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .path-node { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 14px; cursor: pointer; text-align: left; transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+    .path-node:hover { transform: translateY(-2px); }
+    .path-node .pn-no { font-family: var(--mono); font-size: .74rem; color: var(--accent-deep); font-weight: 700; }
+    .path-node h3 { margin: 4px 0 3px; font-family: var(--serif); font-size: 1rem; }
+    .path-node p { margin: 0; color: var(--muted); font-size: .8rem; }
+    .path-node.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 99, 124, .12); }
+    .path-detail { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid #e0e3e7; min-height: 68px; }
+    .path-detail h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.02rem; color: var(--accent-deep); }
+    .path-detail p { margin: 0; color: #4f5762; font-size: .9rem; }
+    .path-detail .field { margin-top: 10px; display: grid; gap: 6px; }
+    .path-detail .field-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; font-size: .84rem; color: #566070; }
+    .path-detail .field-row b { font-family: var(--mono); font-size: .78rem; color: var(--ink); font-weight: 600; }
+    /* ---------- Checklist (常见翻车) ---------- */
+    .checklist { margin: 18px 0; display: grid; gap: 10px; }
+    .check-item { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+    .check-item summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 14px 16px; }
+    .check-item summary::-webkit-details-marker { display: none; }
+    .check-item summary .ck-ico { color: #b7802e; font-weight: 700; font-family: var(--mono); }
+    .check-item summary .ck-title { font-weight: 650; }
+    .check-item summary .ck-tag { font-size: .74rem; color: var(--muted); }
+    .check-item[open] { border-color: var(--accent); }
+    .check-body { padding: 0 16px 15px 52px; }
+    .check-body p { margin: 0 0 8px; color: #525a64; font-size: .88rem; }
+    .check-body .fix { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; margin-top: 6px; }
+    .check-body .fix .fl { font-family: var(--mono); font-size: .72rem; color: var(--accent-deep); font-weight: 700; line-height: 1.7; }
+    .check-body .fix p { margin: 0; font-size: .86rem; color: #4f5762; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%; text-align: left;
+      border: 1px solid #d0d3d8; border-radius: 11px; background: #fff;
+      padding: 10px 12px; cursor: pointer; font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .option.correct.selected { background: #eef3f0; }
+    .feedback {
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; color: #5e6671; font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0; border-radius: 999px; background: #fff;
+      padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answer-key ol { margin: 10px 0 0; padding-left: 1.2em; color: #525a64; font-size: .88rem; }
+    .answer-key li { margin: 8px 0; }
+    .answer-key ol ol { margin-top: 4px; font-size: .84rem; color: #67707b; }
+    .formula-details {
+      margin-top: 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; padding: 0 16px;
+    }
+    .formula-details summary { cursor: pointer; padding: 13px 0; color: #444b56; font-weight: 600; font-size: .9rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-details > :last-child { margin-bottom: 14px; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px; margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px; border-radius: 12px; background: #f5f6f7;
+      border: 1px solid #e0e2e4; font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: var(--muted); font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    /* ---------- Design layer ---------- */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 5px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--mono); font-size: .72rem; color: #eef2f6; }
+    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .qa-card, .concept-card, .kpi, .wizard, .vpipe, .pathmap, .vram-demo, .drill-level, figure.plate { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid rgba(77, 99, 124, .35); outline-offset: 2px; border-radius: 6px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (max-width: 860px) {
+      .qa-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .path-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .vpipe-tab { grid-template-columns: 30px minmax(0, 1fr); padding: 10px; }
+      .vpipe-cell { grid-template-columns: 1fr; gap: 5px; }
+      .vpipe-cell .vc-lab { font-size: .72rem; }
+      .toc .wrap { padding: 9px 0; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+      .wizard-q .wq-body { padding-left: 0; }
+      .check-body { padding-left: 16px; }
+      .check-body .fix { grid-template-columns: 1fr; gap: 2px; }
+      .ctree .ctfull { display: none; }
+      .ctree summary { gap: 4px; }
+      .ctree details details { margin-left: 10px; padding-left: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part IV · 第 1 章（本章为第 21 章）互动精讲</div>
+        <h1>用 Cookbook 部署 SGLang，<br><span>把学过的一切接成一条能跑的启动命令</span></h1>
+        <p class="lead">
+          Part III 看完了 SGLang 内部的优化——并行、量化、前缀缓存各自解决了什么。
+          这一章开始，我们学会<strong>把它用起来</strong>：从官方 Cookbook 挑一份配方，
+          把并行、精度、缓存这些选择填进一条 <code>launch_server</code> 命令，
+          再用请求、日志、benchmark 三步确认服务真的能跑。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#bridge">叙事桥</a>
+          <a class="hero-tag" href="#what">Cookbook 是什么</a>
+          <a class="hero-tag" href="#path">找配方路径</a>
+          <a class="hero-tag" href="#decide">启动要做的决定</a>
+          <a class="hero-tag" href="#params">参数还原</a>
+          <a class="hero-tag" href="#verify">三步验证</a>
+          <a class="hero-tag" href="#pitfalls">常见翻车</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">部署控制台 · Qwen3 recipe</span>
+          </span>
+          <span class="hc-live"><i></i>就绪</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">选配方</span>
+            <div class="hc-blocks">
+              <span class="hc-block">Cookbook</span><span class="hc-block">→ Qwen3</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">填决定</span>
+            <div class="hc-blocks">
+              <span class="hc-block">--model-path</span><span class="hc-block">--tp-size</span><span class="hc-block">--dtype</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">验证</span>
+            <div class="hc-blocks">
+              <span class="hc-block">① 请求</span><span class="hc-block">② 日志显存</span><span class="hc-block">③ benchmark</span>
+            </div>
+          </div>
+        </div>
+        <div class="hc-foot">
+          <span><strong>TTFT</strong> 首 token</span>
+          <span><strong>TPOT</strong> 每 token</span>
+          <span><strong>吞吐</strong> token/s</span>
+        </div>
+        <p class="hc-takeaway">一条命令背后是五个决定；跑起来之后，再用同样的条件测一次，才叫部署完成。</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">起点</span>
+      <a href="#bridge"><span class="num">01</span>为什么从这里开始</a>
+      <a href="#what"><span class="num">02</span>Cookbook 是什么</a>
+      <span class="toc-group">启动</span>
+      <a href="#path"><span class="num">03</span>找配方路径</a>
+      <a href="#decide"><span class="num">04</span>决策五连问</a>
+      <a href="#params"><span class="num">05</span>参数还原</a>
+      <span class="toc-group">验证</span>
+      <a href="#verify"><span class="num">06</span>三步验证</a>
+      <a href="#pitfalls"><span class="num">07</span>常见翻车</a>
+      <span class="toc-group">检验</span>
+      <a href="#summary"><span class="num">08</span>本章总结</a>
+      <a href="#quiz"><span class="num">09</span>自测</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定：</strong>本页内容依据课程原文
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC1%E7%AB%A0_%E7%94%A8Cookbook%E9%83%A8%E7%BD%B2SGLang.md" target="_blank" rel="noreferrer">《第 1 章 用 Cookbook 部署 SGLang》</a>（上游 Part IV 第 1 章，即本系列第 21 章）。
+      页中标 <strong>「原文」</strong> 的代码块逐字照录上游原文，未作改动；标 <strong>「示意」</strong> 的启动命令与数字是本页教学构造，与上游无关，实际以 <a class="inline-link" href="https://docs.sglang.io/cookbook/intro" target="_blank" rel="noreferrer">官方 Cookbook</a> 页生成的为准。
+      <br><strong>示意声明：</strong>交互式「决策五连问」合成的命令、显存面板里的字节数、benchmark 报告中的 TTFT/TPOT/吞吐数字，均为构造示意，用来演示字段如何联动，不代表任何一次真实实测；三套示意彼此独立。
+      <br><strong>回链约定：</strong>tp/dp 见 <a class="inline-link" href="chapter-19-scaling-out.html">第 19 章 多机横向扩展</a>；量化见 <a class="inline-link" href="chapter-17-quantization.html">第 17 章 量化</a>；HTTP/curl 见 <a class="inline-link" href="chapter-10-http-service.html">第 10 章 HTTP 服务与并发</a>；TTFT/吞吐见 <a class="inline-link" href="chapter-2-inference-intro.html">第 2 章 推理入门</a> 与 <a class="inline-link" href="chapter-5-benchmark.html">第 5 章 Benchmark 入门</a>；PD 分离见 <a class="inline-link" href="chapter-20-pd-disaggregation.html">第 20 章 Prefill/Decode 分离</a>。
+    </div>
+    <div class="note">
+      <strong>阅读地图（选配方 → 下决定 → 验证）：</strong>
+      <br><strong>起点 01–02</strong>：Part III 到 Part IV 的衔接，以及 Cookbook 到底是什么、为什么要先照它跑。
+      <br><strong>启动 03–05</strong>：从入口走到某个模型 recipe（三步骤点亮）→ 一条启动命令背后要做的五个决定（决策向导）→ 把每个旗标还原成前面学过的概念（参数表）。
+      <br><strong>验证 06–07</strong>：发请求 → 看日志显存 → 跑 benchmark 的三步流水线；以及第一次部署最容易翻的三个车。
+      <br><strong>检验 08–09</strong>：一句话总结 + 自测（概念层级树、6 道题、原文 §5.2 两道测试题参考答案、术语小抄）。
+      <br>赶时间可只看每节顶部的灰色高亮结论框；每节末尾都有「本节带走一句话」。
+    </div>
+
+    <!-- ==================== 01 · 叙事桥 ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From internals to usage</div>
+        <h2>从「看懂内部」到「把它用起来」</h2>
+        <p class="lead-copy">
+          到这里，SGLang 里能拆的模块基本拆完了：Prefill 怎么攒批、KV Cache 怎么分页复用、多卡怎么并行、权重怎么量化、请求怎么从一个 socket 变成一串 token。
+          这些是「引擎为什么快」。但工程上还差临门一脚——<strong>真到要部署一个模型时，这些概念会同时出现在一条启动命令里</strong>，你得先把它们对上号、挑对值，再确认服务能用。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>Part III 教你读懂引擎内部怎么优化；Part IV 教你把引擎用起来。</strong>
+        本章是 Part IV 的第一章，也是最贴近日常操作的一章：从官方 Cookbook 选一份经过实践的配置，把服务立起来，然后用请求、日志、benchmark 三步验证它真的能用。
+      </div>
+
+      <p class="lead-copy">
+        原文开篇抛的问题就是这一章要回答的：「真正部署时，如何设置用哪个模型、几张卡、什么精度呢？」答案不是背参数，而是——
+        先找到<strong>适合你模型和硬件的 Cookbook 配置</strong>，
+        再把启动命令里的关键参数<strong>对应回前面学过的概念</strong>，
+        最后<strong>用数字描述一次配置调整</strong>是否真的有用。这三问正是本章的三个学习目标：
+      </p>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>目标 1 · 找配置</h3>
+          <p>怎样找到适合自己模型和硬件的 Cookbook 配置？→ 见 <a class="inline-link" href="#path">03</a>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>目标 2 · 对概念</h3>
+          <p>启动命令里几个关键参数，分别对应前面学过的什么概念？→ 见 <a class="inline-link" href="#decide">04</a>、<a class="inline-link" href="#params">05</a>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>目标 3 · 会验证</h3>
+          <p>服务启动后怎样验证它，并用数字描述一次配置调整？→ 见 <a class="inline-link" href="#verify">06</a>、<a class="inline-link" href="#pitfalls">07</a>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>不做什么</h3>
+          <p>本章不重新讲透每个优化原理——那些在 Part II / Part III 各章。这里只讲「怎么把它们接起来、跑起来、测一次」。</p>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        这一章的主线只有一条：<strong>选配方 → 下五个决定 → 三步验证</strong>；跑通 ≠ 跑好，验证用的数字要能复现。
+      </div>
+    </section>
+
+    <!-- ==================== 02 · Cookbook 是什么 ==================== -->
+    <section class="lesson" id="what">
+      <div class="section-head">
+        <div class="section-index">02 · What is a Cookbook</div>
+        <h2>Cookbook 是什么，为什么要先照它跑</h2>
+        <p class="lead-copy">
+          <strong>Cookbook（官方部署配方库）</strong>是 SGLang 官方文档里的一组<strong>部署 recipe</strong>。
+          recipe 直译「菜谱」，这里指<strong>一份照着就能跑通的部署配方</strong>：给定某种硬件，怎样把某个模型跑起来。
+          它由社区共同维护，围绕一个具体问题组织，而不是按 API 字母序罗列。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        先照着 recipe 跑，是为了<strong>少花试错时间</strong>；但 recipe 有适用条件，<strong>复制前先核对四件事</strong>：模型版本、GPU 型号与数量、权重精度、recipe 要求的 SGLang 版本。
+      </div>
+
+      <p class="lead-copy">
+        一个模型页面通常会给出四类信息。把它们认全，后面「找配方」时就知道自己在看什么字段：
+      </p>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>安装入口</h3>
+          <p>这个模型该用什么方式装、依赖哪类运行环境——对应上游 Part 0 的「部署你的第一个 SGLang 服务」与官方安装文档。</p>
+        </div>
+        <div class="concept-card">
+          <h3>推荐配置</h3>
+          <p>官方给出的启动参数组合：用哪种精度、几张卡、开哪些可选 feature。这就是本章要「还原成决定」的对象。</p>
+        </div>
+        <div class="concept-card">
+          <h3>调用方法</h3>
+          <p>服务起来后怎么发请求（HTTP 接口、示例 payload）——见 <a class="inline-link" href="chapter-10-http-service.html">第 10 章 HTTP 服务与并发</a>。</p>
+        </div>
+        <div class="concept-card">
+          <h3>调优建议</h3>
+          <p>在不同硬件/负载下该往哪个方向调，以及每次调完要用什么条件复测——这是本章后半段。</p>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <img src="images/21-1-%E4%BB%8ECookbook%E5%88%B0%E5%8F%AF%E7%94%A8%E7%9A%84%E6%9C%8D%E5%8A%A1.png" alt="核对模型、硬件和版本后启动服务，再通过请求、日志和性能测试验证；每次只调整一个配置" loading="lazy">
+        <div class="img-fallback">图缺失：本页未随离线包提供该图时显示。原图为上游 part4/images 中的「从 Cookbook 到可用的服务」流程图。</div>
+        <figcaption>
+          <b>图 1 · 从 Cookbook 到可用的服务。</b>核对模型、硬件和版本后启动服务，再通过请求、日志和性能测试验证；每次只调整一个配置。
+          上游原链：<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/1-1-%E4%BB%8ECookbook%E5%88%B0%E5%8F%AF%E7%94%A8%E7%9A%84%E6%9C%8D%E5%8A%A1.png" target="_blank" rel="noreferrer">part4/images/1-1-从Cookbook到可用的服务.png</a>。
+        </figcaption>
+      </figure>
+
+      <div class="logic-note">
+        <span class="logic-badge">为什么不能盲抄</span>
+        <p>同一个 recipe，换了 GPU 型号、换了权重精度（BF16 与 FP8 的显存占用不同）、换了 SGLang 版本，命令里该写的旗标就会变。所以本页把 recipe 拆成「可替换的决定」（04 节），而不是让你整段复制。</p>
+      </div>
+
+      <div class="takeaway">
+        Cookbook 不是命令大全，而是「这个模型 + 这种硬件」的实践起点；<strong>先跑通，再核对模型 / 硬件 / 精度 / 版本四件事</strong>。
+      </div>
+    </section>
+
+    <!-- ==================== 03 · 找配方路径 ==================== -->
+    <section class="lesson" id="path">
+      <div class="section-head">
+        <div class="section-index">03 · Find the recipe</div>
+        <h2>找一份配方的三步路径：入口 → 模型目录 → 配置选择器</h2>
+        <p class="lead-copy">
+          打开 Cookbook 网页后，从「一堆链接」走到「一份能用的命令」，其实是一条固定的三步路径。
+          下面把这三步做成可点亮的流程：<strong>依次点 ①②③</strong>，每一步告诉你「此时应该在看哪个字段、在核对什么」。
+          以本章使用的 <a class="inline-link" href="https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3" target="_blank" rel="noreferrer">Qwen3 recipe</a> 为例。
+        </p>
+      </div>
+
+      <div class="interact-guide">
+        <span><b>怎么玩：</b>点下面三个节点，逐个点亮</span>
+        <span>每步说明「在看什么字段」</span>
+        <span>对应右侧两张官方实页截图</span>
+      </div>
+
+      <div class="pathmap">
+        <div class="path-row">
+          <button class="path-node active" type="button" data-path="0">
+            <span class="pn-no">STEP 01</span>
+            <h3>Cookbook 入口</h3>
+            <p>从 <code>docs.sglang.io/cookbook/intro</code> 进入部署配方首页</p>
+          </button>
+          <button class="path-node" type="button" data-path="1">
+            <span class="pn-no">STEP 02</span>
+            <h3>模型目录</h3>
+            <p>左侧展开 <code>Autoregressive Models → Qwen → Qwen3</code></p>
+          </button>
+          <button class="path-node" type="button" data-path="2">
+            <span class="pn-no">STEP 03</span>
+            <h3>配置选择器</h3>
+            <p>页面里的 <code>Interactive Command Generator</code></p>
+          </button>
+        </div>
+        <div class="path-detail" id="pathDetail">
+          <h3 id="pdTitle">STEP 01 · Cookbook 入口：确认「这是给推理用的官方文档」</h3>
+          <p id="pdBody">进入 Cookbook 首页后，你要看的是<strong>左侧按模型分类的目录树</strong>，而不是散落的教程。它把「部署某个模型」这件事按 <code>Autoregressive Models</code>（自回归模型，逐 token 生成那一类）等分组，帮你从模型名直接跳到它的 recipe。</p>
+          <div class="field">
+            <div class="field-row"><b>在看什么</b><span>目录分组是否包含你要跑的模型家族（Qwen / Llama / DeepSeek…）。</span></div>
+            <div class="field-row"><b>在核对什么</b><span>这是官方 docs 域名，而非第三方搬运——版本口径以此为准。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <img src="images/21-2-Cookbook%E5%85%A5%E5%8F%A3%E4%B8%8E%E6%A8%A1%E5%9E%8B%E7%9B%AE%E5%BD%95%E5%AE%9E%E9%A1%B5.png" alt="官方 Cookbook 网页实截图：顶部 Cookbook 入口，以及左侧展开的 Qwen 模型目录与 Qwen3 链接" loading="lazy">
+        <div class="img-fallback">图缺失：本页未随离线包提供该图时显示。原图为上游 part4/images 中的「Cookbook 入口与模型目录实页」截图。</div>
+        <figcaption>
+          <b>图 2 · Cookbook 入口与模型目录实页（对应 STEP 01 → STEP 02）。</b>顶部是 Cookbook 入口，左侧展开 <code>Autoregressive Models → Qwen</code>，选中 <code>Qwen3</code> 即进入本章 recipe。来源：<a href="https://docs.sglang.io/cookbook/intro" target="_blank" rel="noreferrer">SGLang Cookbook</a>，上游截图于 2026-11-07；网页内容会随版本更新。
+          上游原链：<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/1-2-Cookbook%E5%85%A5%E5%8F%A3%E4%B8%8E%E6%A8%A1%E5%9E%8B%E7%9B%AE%E5%BD%95%E5%AE%9E%E9%A1%B5.png" target="_blank" rel="noreferrer">part4/images/1-2-Cookbook入口与模型目录实页.png</a>。
+        </figcaption>
+      </figure>
+
+      <figure class="plate">
+        <img src="images/21-3-Qwen3%E9%85%8D%E7%BD%AE%E9%80%89%E6%8B%A9%E5%99%A8%E5%AE%9E%E9%A1%B5.png" alt="Qwen3 官方页面实截图：H100、8B、BF16 已选中，Reasoning Parser 和 Tool Call Parser 均为 Disabled，下方生成 Qwen/Qwen3-8B 的启动命令" loading="lazy">
+        <div class="img-fallback">图缺失：本页未随离线包提供该图时显示。原图为上游 part4/images 中的「Qwen3 配置选择器实页」截图。</div>
+        <figcaption>
+          <b>图 3 · Qwen3 配置选择器实页（对应 STEP 03）。</b>H100、8B、BF16 已选中，<code>Reasoning Parser</code> 与 <code>Tool Call Parser</code> 均为 <code>Disabled</code>，下方生成 <code>Qwen/Qwen3-8B</code> 的启动命令；选项一变，底部 <code>Run this Command</code> 会更新。来源：<a href="https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen3#3-1-basic-configuration" target="_blank" rel="noreferrer">Qwen3 配置选择器</a>，上游截图于 2026-11-07。
+          <br><b>提示（照录原文）：</b>截图中的 <code>--model</code> 与下文的 <code>--model-path</code> 是同一参数的两种写法。
+          上游原链：<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/1-3-Qwen3%E9%85%8D%E7%BD%AE%E9%80%89%E6%8B%A9%E5%99%A8%E5%AE%9E%E9%A1%B5.png" target="_blank" rel="noreferrer">part4/images/1-3-Qwen3配置选择器实页.png</a>。
+        </figcaption>
+      </figure>
+
+      <div class="logic-note">
+        <span class="logic-badge">原文照录</span>
+        <p>原文给的入口动线是：「打开 Cookbook 后，在左侧展开 <code>Autoregressive Models → Qwen</code>，选择 <code>Qwen3</code>，就能进入本章使用的 recipe」；随后在 <code>Interactive Command Generator</code> 中选择 <strong>H100、8B、BF16</strong>，把可选的 <code>Reasoning Parser</code> 和 <code>Tool Call Parser</code> 设为 <code>Disabled</code>。</p>
+      </div>
+
+      <div class="takeaway">
+        找配方就三步：<strong>进 Cookbook 首页 → 在左侧模型目录点到目标模型 → 在配置选择器里选硬件/尺寸/精度</strong>；每一步都在核对「这个 recipe 是不是给我的模型和硬件的」。
+      </div>
+    </section>
+
+    <!-- ==================== 04 · 决策五连问 ==================== -->
+    <section class="lesson" id="decide">
+      <div class="section-head">
+        <div class="section-index">04 · Five decisions</div>
+        <h2>启动一个服务要做哪些决定：决策五连问向导</h2>
+        <p class="lead-copy">
+          配置选择器每选一次，底层其实在改一条命令里的旗标。把原文那条命令拆开，一次部署要回答五个问题：<strong>跑哪个模型、几张卡、开多长上下文、扛多大并发、带哪些特性</strong>。
+          下面这个向导让你<strong>亲手点这五个决定</strong>，右侧实时汇总「会写进命令的旗标」，并合成一条<strong>示意</strong>启动命令。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        五个决定里，模型 / 卡数（tp）/ 精度是<strong>原文命令里显式写出的</strong>；上下文预算、并发上限、量化/解析器是 Cookbook 常见的<strong>可选旗标</strong>，本页放进向导是为了演示「字段怎么联动」，具体写法以官方生成器为准。
+      </div>
+
+      <div class="interact-guide">
+        <span><b>怎么玩：</b>每一行选一个值</span>
+        <span>看下方旗标 pills 实时变化</span>
+        <span>合成命令标注为「示意」</span>
+        <span>想回到上游默认：点「重置为原文」</span>
+      </div>
+
+      <div class="wizard" id="wizard">
+        <div class="wizard-q">
+          <div class="wq-head">
+            <span class="wq-no">1</span>
+            <h3>跑哪个模型？</h3>
+            <span class="wq-sub">决定权重从哪加载、首次是否要下载</span>
+          </div>
+          <div class="wq-body">
+            <div class="chip-row" data-group="model">
+              <button class="chip active" type="button" data-val="Qwen/Qwen3-8B">Qwen3-8B</button>
+              <button class="chip" type="button" data-val="Qwen/Qwen3-32B">Qwen3-32B</button>
+              <button class="chip" type="button" data-val="自定义模型 ID">自定义模型 ID</button>
+            </div>
+          </div>
+        </div>
+        <div class="wizard-q">
+          <div class="wq-head">
+            <span class="wq-no">2</span>
+            <h3>几张卡一起计算？（tp）</h3>
+            <span class="wq-sub">tp = tensor parallel，张量并行：把一层的矩阵横切到多张卡上；回链第 19 章</span>
+          </div>
+          <div class="wq-body">
+            <div class="chip-row" data-group="tp">
+              <button class="chip active" type="button" data-val="1">1 卡（--tp-size 1）</button>
+              <button class="chip" type="button" data-val="2">2 卡</button>
+              <button class="chip" type="button" data-val="4">4 卡</button>
+              <button class="chip" type="button" data-val="8">8 卡</button>
+            </div>
+          </div>
+        </div>
+        <div class="wizard-q">
+          <div class="wq-head">
+            <span class="wq-no">3</span>
+            <h3>精度用什么？（dtype / 量化）</h3>
+            <span class="wq-sub">权重以什么数值格式驻留显存；量化回链第 17 章</span>
+          </div>
+          <div class="wq-body">
+            <div class="chip-row" data-group="dtype">
+              <button class="chip active" type="button" data-val="bfloat16">BF16（--dtype bfloat16）</button>
+              <button class="chip" type="button" data-val="fp8">FP8（需权重/硬件/后端匹配）</button>
+            </div>
+          </div>
+        </div>
+        <div class="wizard-q">
+          <div class="wq-head">
+            <span class="wq-no">4</span>
+            <h3>上下文与缓存预算？</h3>
+            <span class="wq-sub">max-total-tokens：一次能同时在显存里装多少 token 的 KV Cache 预算</span>
+          </div>
+          <div class="wq-body">
+            <div class="chip-row" data-group="ctx">
+              <button class="chip active" type="button" data-val="default">默认（让引擎按显存自动定）</button>
+              <button class="chip" type="button" data-val="cap">手动设上限（示意 --max-total-tokens）</button>
+            </div>
+          </div>
+        </div>
+        <div class="wizard-q">
+          <div class="wq-head">
+            <span class="wq-no">5</span>
+            <h3>带哪些特性？</h3>
+            <span class="wq-sub">前缀缓存 / 推理解析 / 工具调用解析；前缀缓存回链 Part II 的 RadixAttention</span>
+          </div>
+          <div class="wq-body">
+            <div class="chip-row" data-group="feat">
+              <button class="chip active" type="button" data-val="minimal">只留默认（对齐原文 recipe）</button>
+              <button class="chip" type="button" data-val="cache-off">关闭跨请求前缀复用</button>
+              <button class="chip" type="button" data-val="parsers">启用 Reasoning / Tool Call Parser</button>
+            </div>
+          </div>
+        </div>
+        <div class="flag-summary" id="flagSummary"></div>
+        <div class="verdict" id="wizardVerdict"></div>
+        <div class="preset-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <button class="btn" type="button" id="wizardReset">重置为原文（单卡 H100 80GB · BF16 · 默认）</button>
+        </div>
+      </div>
+
+      <div class="code-panel" id="cmdPanel">
+        <div class="code-head">
+          <span class="code-src">合成启动命令（示意 · 以 Cookbook 官方页为准）</span>
+          <span class="code-tag src-demo">教学构造</span>
+        </div>
+        <pre><code id="cmdBody"></code></pre>
+      </div>
+      <p class="code-note">上面的命令由向导旗标拼装，<strong>是示意</strong>：真实部署请复制官方配置选择器底部 <code>Run this Command</code> 生成的那条。</p>
+
+      <h3 class="section-subhead">对照：原文那条单卡启动命令</h3>
+      <p class="lead-copy">
+        原文假设你有一张可用的 <strong>H100 80GB</strong>，已按 Part 0 环境准备和官方安装文档装好适配版本，命令在 GPU 机器上执行。
+        它保留单卡部署，并<strong>显式写出模型精度、卡数和本机监听地址</strong>方便对照：
+      </p>
+      <div class="code-panel">
+        <div class="code-head">
+          <span class="code-src">原文 §3 · 单卡部署</span>
+          <span class="code-tag src-orig">原文照录</span>
+        </div>
+        <pre><code><span class="cl">python3 -m sglang.launch_server \</span><span class="cl">  <span class="kw">--model-path</span> Qwen/Qwen3-8B \</span><span class="cl">  <span class="kw">--dtype</span> bfloat16 \</span><span class="cl">  <span class="kw">--tp-size</span> 1 \</span><span class="cl">  <span class="kw">--host</span> 127.0.0.1 \</span><span class="cl">  <span class="kw">--port</span> 30000</span></code></pre>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">逐字核对</span>
+        <p>此块与上游 <code>python3 -m sglang.launch_server …</code> 命令逐字一致（含换行续行符 <code>\</code>）。把向导切回「重置为原文」，合成命令会与此块旗标对齐（端口/地址等固定项按本页约定补上）。</p>
+      </div>
+
+      <div class="takeaway">
+        一条启动命令 = 五个决定：<strong>模型、卡数(tp)、精度(dtype)、缓存预算(max-total-tokens)、特性开关</strong>；先照 recipe 选，再逐个理解它在改什么。
+      </div>
+    </section>
+
+    <!-- ==================== 05 · 参数还原 ==================== -->
+    <section class="lesson" id="params">
+      <div class="section-head">
+        <div class="section-index">05 · Flags back to concepts</div>
+        <h2>把参数还原成前面学过的概念</h2>
+        <p class="lead-copy">
+          读这条命令时，最好的练习是把每个旗标<strong>对应回 Part II / Part III 学过的一个概念</strong>。原文给了这张联系表，本页在其上加了「回链」列，方便你跳回去复习。
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>决定</th><th>对应配置</th><th>与前面课程的联系（原文）</th><th>本页回链</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>跑哪个模型</td>
+              <td><code>--model-path</code></td>
+              <td>确定要加载的权重；首次使用可能需要下载</td>
+              <td><a class="inline-link" href="#what">02 · 安装入口</a></td>
+            </tr>
+            <tr>
+              <td>几张卡一起计算</td>
+              <td><code>--tp-size 1</code></td>
+              <td>本例不切分；改成多卡 TP 后，要考虑每卡显存与卡间通信</td>
+              <td><a class="inline-link" href="chapter-19-scaling-out.html">第 19 章 并行/多机</a> · <a class="inline-link" href="chapter-20-pd-disaggregation.html">第 20 章 PD 分离</a></td>
+            </tr>
+            <tr>
+              <td>用什么精度</td>
+              <td><code>--dtype bfloat16</code></td>
+              <td>本例使用 BF16；量化需要匹配权重格式、硬件和后端，见 Part III 第 2 章</td>
+              <td><a class="inline-link" href="chapter-17-quantization.html">第 17 章 量化</a></td>
+            </tr>
+            <tr>
+              <td>是否复用前缀</td>
+              <td>本例保留默认前缀缓存</td>
+              <td>对应 Part II 的 RadixAttention；<code>--disable-radix-cache</code> 可关闭跨请求的前缀复用</td>
+              <td><a class="inline-link" href="chapter-13-radix-attention.html">第 13 章 RadixAttention</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="code-note">前三列与原文表格逐条对应（含「见 Part III 第 2 章」的上游编号口径）；第四列「本页回链」是课件补充。</p>
+
+      <div class="big-idea">
+        <strong>术语补充</strong>：命令里没写、但 recipe 常提的 <code>max-total-tokens</code> 是<strong>KV Cache 的显存预算</strong>（一次能同时装下多少 token 的历史）；<code>tp</code>（tensor parallel，张量并行）与 <code>dp</code>（data parallel，数据并行）是两种多卡切法——本例用单卡 <code>tp-size 1</code> 不切分，多卡方案见第 19 章。
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>tp 还是 dp？</h3>
+          <p><code>tp</code>（张量并行）把<strong>单层权重横切</strong>到多卡，适合「一层的显存放不下一张卡」；<code>dp</code>（数据并行）复制整份模型、各卡处理不同请求。选哪种、几比几，见 <a class="inline-link" href="chapter-19-scaling-out.html">第 19 章</a>。</p>
+        </div>
+        <div class="qa-card">
+          <h3>为什么要显式写 host / port？</h3>
+          <p>本例用 <code>--host 127.0.0.1 --port 30000</code> 把服务绑到本机回环地址。这样后面 curl 与 benchmark 才知道往哪打；端口换掉，请求端要一起改（见 <a class="inline-link" href="chapter-10-http-service.html">第 10 章</a>）。</p>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        看懂命令的标志，是<strong>每个旗标都能答出「它对应哪一章的哪个概念」</strong>；答不上来，就顺着回链跳回去。
+      </div>
+    </section>
+
+    <!-- ==================== 06 · 三步验证流水线 ==================== -->
+    <section class="lesson" id="verify">
+      <div class="section-head">
+        <div class="section-index">06 · Verify in three steps</div>
+        <h2>验证一次部署：发请求 → 看日志显存 → 跑 benchmark</h2>
+        <p class="lead-copy">
+          服务起来不等于部署完成。原文用三步把它坐实：<strong>先发一条请求</strong>确认能出回答，<strong>再看日志和显存</strong>确认加载正确、显存合理，<strong>最后跑一次简单 benchmark</strong> 用数字描述表现。
+          下面做成一条三站流水线：<strong>依次点 ①②③</strong>，每站给「输入什么命令 → 预期输出长什么样 → 说明什么」。三条命令逐字照录原文，标「原文」。
+        </p>
+      </div>
+
+      <div class="interact-guide">
+        <span><b>怎么玩：</b>点站点切换面板</span>
+        <span>命令块标「原文」= 逐字照录</span>
+        <span>显存面板 / benchmark 数字 = 示意</span>
+      </div>
+
+      <div class="vpipe" id="vpipe">
+        <div class="vpipe-nav">
+          <button class="vpipe-tab active" type="button" data-vp="0">
+            <span class="vt-no">①</span>
+            <span><span class="vt-title">发一条请求</span><br><span class="vt-sub">curl · /v1/chat/completions</span></span>
+          </button>
+          <button class="vpipe-tab" type="button" data-vp="1">
+            <span class="vt-no">②</span>
+            <span><span class="vt-title">看日志和显存</span><br><span class="vt-sub">服务终端 + nvidia-smi</span></span>
+          </button>
+          <button class="vpipe-tab" type="button" data-vp="2">
+            <span class="vt-no">③</span>
+            <span><span class="vt-title">跑一次 benchmark</span><br><span class="vt-sub">sglang.benchmark.serving</span></span>
+          </button>
+        </div>
+
+        <div class="vpipe-body">
+          <!-- STATION 1 -->
+          <div class="vpipe-panel active" data-vpanel="0">
+            <div class="vpipe-cell">
+              <div class="vc-lab">输入什么<br>命令</div>
+              <div class="vc-body">
+                <p>等服务完成权重加载和初始化后，在<strong>同一台机器的另一个终端</strong>发出请求。原文用 Qwen3 的 non-thinking（非思考）模式，让第一次验证的回答短一些：</p>
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-src">原文 §4.1 · 发一条请求</span>
+                    <span class="code-tag src-orig">原文照录</span>
+                  </div>
+                  <pre><code><span class="cl"><span class="kw">curl</span> --fail-with-body http://127.0.0.1:30000/v1/chat/completions \</span><span class="cl">  -H <span class="st">'Content-Type: application/json'</span> \</span><span class="cl">  -d <span class="st">'{</span></span><span class="cl"><span class="st">    "model": "Qwen/Qwen3-8B",</span></span><span class="cl"><span class="st">    "messages": [{"role": "user", "content": "用一句话解释什么是 KV Cache。"}],</span></span><span class="cl"><span class="st">    "max_tokens": 128,</span></span><span class="cl"><span class="st">    "chat_template_kwargs": {"enable_thinking": false}</span></span><span class="cl"><span class="st">  }'</span></span></code></pre>
+                </div>
+                <p class="code-note"><code>curl</code> = command line URL，命令行里发 HTTP 请求的工具；<code>HTTP</code> = HyperText Transfer Protocol，超文本传输协议，这里用它打到服务监听的 <code>127.0.0.1:30000</code>（见 <a class="inline-link" href="chapter-10-http-service.html">第 10 章</a>）。</p>
+              </div>
+            </div>
+            <div class="vpipe-cell">
+              <div class="vc-lab">预期输出<br>长什么样</div>
+              <div class="vc-body">
+                <p>返回一段 JSON。你只需看 <code>choices[0].message.content</code> 里有没有<strong>一段正常的中文回答</strong>（示意）：</p>
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-src">返回片段（示意 · 非真实实测）</span>
+                    <span class="code-tag src-demo">教学构造</span>
+                  </div>
+                  <pre><code><span class="cl">{</span><span class="cl">  "choices": [{ "message": { "role": "assistant",</span><span class="cl">    "content": "KV Cache 是把历史 token 的 K/V 张量缓存下来，避免每步重算。" } }],</span><span class="cl">  "usage": { "completion_tokens": 34 }</span><span class="cl">}</span></code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="vpipe-cell">
+              <div class="vc-lab">说明<br>什么</div>
+              <div class="vc-body">
+                <div class="verdict"><strong>接口能返回回答 = 请求确实走过了模型推理。</strong>但它<strong>还不能证明</strong>高并发下的性能或模型精度达标——那是第 ②③ 站的事。</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATION 2 -->
+          <div class="vpipe-panel" data-vpanel="1">
+            <div class="vpipe-cell">
+              <div class="vc-lab">输入什么<br>命令</div>
+              <div class="vc-body">
+                <p>回到<strong>服务终端</strong>，确认加载的是预期模型、初始化过程中没有异常；再用 <code>nvidia-smi</code> 看进程和显存占用。</p>
+                <p class="code-note"><code>nvidia-smi</code> = NVIDIA System Management Interface，NVIDIA 显卡命令行管理工具，用来看每张卡的显存占用与正在跑的进程。</p>
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-src">终端查看（示意输出 · 非真实实测）</span>
+                    <span class="code-tag src-demo">教学构造</span>
+                  </div>
+                  <pre><code><span class="cl"><span class="kw">nvidia-smi</span></span><span class="cl">| GPU  Name   Memory-Usage   ...   Pat proc |</span><span class="cl">|  0   H100    61234MiB / 81559MiB   ...   python3 |</span></code></pre>
+                </div>
+                <div class="vram-demo">
+                  <p style="margin:0 0 8px;color:#566070;font-size:.84rem;">显存去哪了？除了权重，SGLang 还会为 <strong>KV Cache 等数据预留空间</strong>——所以「显存占用高」不等于「内存泄漏」（示意比例）：</p>
+                  <div class="vram-bar" aria-hidden="true">
+                    <i class="w" style="width:24%"></i>
+                    <i class="k" style="width:62%"></i>
+                    <i class="rest" style="width:14%"></i>
+                  </div>
+                  <div class="vram-legend">
+                    <span><i class="w"></i>模型权重 BF16 ≈ 16GB（示意）</span>
+                    <span><i class="k"></i>KV Cache 预算 ≈ 40GB（示意）</span>
+                    <span><i class="rest"></i>其余/空闲 ≈ 24GB（示意）</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vpipe-cell">
+              <div class="vc-lab">预期输出<br>长什么样</div>
+              <div class="vc-body">
+                <p>日志里能看到权重加载完成、服务监听 <code>127.0.0.1:30000</code> 且无异常堆栈；显存占用稳定在一个高位（不是随请求无限增长）。字节数都是示意，别对号入座真实卡。</p>
+              </div>
+            </div>
+            <div class="vpipe-cell">
+              <div class="vc-lab">说明<br>什么</div>
+              <div class="vc-body">
+                <div class="verdict"><strong>首条请求可能包含额外初始化开销</strong>，后续测试要保持一致的 warmup（预热）方式。原文提醒：显存占用高≠泄漏，因为 KV Cache 本就要占大头。</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATION 3 -->
+          <div class="vpipe-panel" data-vpanel="2">
+            <div class="vpipe-cell">
+              <div class="vc-lab">输入什么<br>命令</div>
+              <div class="vc-body">
+                <p>服务保持运行，在<strong>同一个 Python 环境</strong>中执行官方 serving benchmark（服务性能压测）工具：</p>
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-src">原文 §4.3 · 简单 benchmark</span>
+                    <span class="code-tag src-orig">原文照录</span>
+                  </div>
+                  <pre><code><span class="cl">python3 -m sglang.benchmark.serving \</span><span class="cl">  <span class="kw">--backend</span> sglang \</span><span class="cl">  <span class="kw">--host</span> 127.0.0.1 --port 30000 \</span><span class="cl">  <span class="kw">--model</span> Qwen/Qwen3-8B \</span><span class="cl">  <span class="kw">--dataset-name</span> random \</span><span class="cl">  <span class="kw">--random-input-len</span> 256 --random-output-len 64 \</span><span class="cl">  <span class="kw">--random-range-ratio</span> 1 \</span><span class="cl">  <span class="kw">--num-prompts</span> 80 --max-concurrency 4 \</span><span class="cl">  <span class="kw">--seed</span> 42</span></code></pre>
+                </div>
+                <p class="code-note">原文口径：随机输入长度 <code>256</code>、目标输出长度 <code>64</code>、共 <code>80</code> 条请求、最多同时执行 <code>4</code> 条、随机范围比 <code>1</code>、随机种子 <code>42</code>。<strong>旧版 SGLang 可能使用 <code>sglang.bench_serving</code> 入口；请按安装版本的文档和 <code>--help</code> 核对。</strong></p>
+              </div>
+            </div>
+            <div class="vpipe-cell">
+              <div class="vc-lab">预期输出<br>长什么样</div>
+              <div class="vc-body">
+                <p>一份报告：先看<strong>成功请求数</strong>是不是 80/80，再看下面三个指标（数字全部示意，非实测）：</p>
+                <div class="kpi-grid">
+                  <div class="kpi">
+                    <div class="kpi-top">成功请求数（示意）</div>
+                    <span class="kpi-value">80 / 80</span>
+                    <span class="kpi-hint">先确认全部成功，再看性能；有失败先回第 ②站排查。</span>
+                  </div>
+                  <div class="kpi">
+                    <div class="kpi-top">TTFT · 首 token 时间（示意）</div>
+                    <span class="kpi-value">~0.18 s</span>
+                    <span class="kpi-hint">Time To First Token，从发出到拿到第一个 token 的等待，见 <a class="inline-link" href="chapter-2-inference-intro.html">第 2 章</a>。</span>
+                  </div>
+                  <div class="kpi">
+                    <div class="kpi-top">TPOT · 每输出 token 时间（示意）</div>
+                    <span class="kpi-value">~0.012 s</span>
+                    <span class="kpi-hint">Time Per Output Token，平均每个后续 token 的耗时。</span>
+                  </div>
+                  <div class="kpi">
+                    <div class="kpi-top">输出吞吐（示意）</div>
+                    <span class="kpi-value">~210 tok/s</span>
+                    <span class="kpi-hint">单位时间产出的输出 token 数；指标含义与选工具见 <a class="inline-link" href="chapter-5-benchmark.html">第 5 章 Benchmark 入门</a>。</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vpipe-cell">
+              <div class="vc-lab">说明<br>什么</div>
+              <div class="vc-body">
+                <div class="verdict"><strong>这是一次小规模连通性与性能练习。</strong>原文强调：<strong>随机文本测试不能用来判断回答质量</strong>，这点在切换量化配置时尤其要注意（回答对不对要看内容，不能只看这几个数字）。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        三步验证各管一段：<strong>请求证明「能推理」，日志显存证明「加载对、显存合理」，benchmark 证明「小规模负载下的表现」</strong>；换配置后要回到第 ③步、用相同条件复测。
+      </div>
+    </section>
+
+    <!-- ==================== 07 · 常见翻车 checklist ==================== -->
+    <section class="lesson" id="pitfalls">
+      <div class="section-head">
+        <div class="section-index">07 · Common pitfalls</div>
+        <h2>第一次部署最容易翻的三个车</h2>
+        <p class="lead-copy">
+          原文 §4.2 结尾点出「第一次部署常见的问题有三个」：<strong>显存不足、下载失败、端口占用</strong>。下面照录原文口径，并各补一条本页「教学补充」的自查动作，点开看「现象 → 怎么办」。
+        </p>
+      </div>
+
+      <div class="interact-guide">
+        <span><b>怎么玩：</b>逐条点开</span>
+        <span>标「原文」= 上游 §4.2 已写</span>
+        <span>标「教学补充」= 本页追加、非上游原文</span>
+      </div>
+
+      <div class="checklist">
+        <details class="check-item" open>
+          <summary><span class="ck-ico">✗</span><span><span class="ck-title">显存不够（OOM）</span> <span class="ck-tag">· 原文</span></span></summary>
+          <div class="check-body">
+            <p><strong>原文口径：</strong>显存不足时，先看是<strong>权重加载</strong>还是<strong>运行阶段</strong>报错，再考虑小模型、受支持的量化、或调整缓存预算。</p>
+            <div class="fix">
+              <span class="fl">先分清</span>
+              <p>加载就报 OOM（Out Of Memory，显存/内存耗尽）通常是权重太大放不进；跑起来才报，多半是 KV Cache 预算或并发把它顶爆了。</p>
+            </div>
+            <div class="fix">
+              <span class="fl">三条路</span>
+              <p>换更小的模型、用<strong>受支持的量化</strong>（<a class="inline-link" href="chapter-17-quantization.html">第 17 章</a>）、或调低缓存预算（示意里的 <code>--max-total-tokens</code>）。</p>
+            </div>
+          </div>
+        </details>
+        <details class="check-item">
+          <summary><span class="ck-ico">✗</span><span><span class="ck-title">下载失败</span> <span class="ck-tag">· 原文</span></span></summary>
+          <div class="check-body">
+            <p><strong>原文口径：</strong>下载失败时检查<strong>网络</strong>、<strong>模型访问权限</strong>和<strong>磁盘空间</strong>。</p>
+            <div class="fix">
+              <span class="fl">对照</span>
+              <p>这里说的「模型 ID / Hugging Face 仓库」指 <code>--model-path</code> 填的名字——它要么是本地目录，要么指向 Hugging Face（一个公开模型权重托管仓库）上的一个 repo。权限受限的模型要先登录、接受许可。</p>
+            </div>
+          </div>
+        </details>
+        <details class="check-item">
+          <summary><span class="ck-ico">✗</span><span><span class="ck-title">端口占用</span> <span class="ck-tag">· 原文</span></span></summary>
+          <div class="check-body">
+            <p><strong>原文口径：</strong>端口占用时更换 <code>--port</code>，<strong>请求端也要一起改</strong>。</p>
+            <div class="fix">
+              <span class="fl">别忘</span>
+              <p>把 <code>--port 30000</code> 改成别的端口后，curl 里的 <code>:30000</code> 和 benchmark 里的 <code>--port</code> 都要同步改，否则打的是旧地址。</p>
+            </div>
+          </div>
+        </details>
+        <details class="check-item">
+          <summary><span class="ck-ico">＋</span><span><span class="ck-title">模型名写错 / recipe 与硬件不符</span> <span class="ck-tag">· 教学补充</span></span></summary>
+          <div class="check-body">
+            <p><strong>本页补充，非上游原文。</strong>原文 §2 强调「复制前先核对模型版本、GPU 型号与数量、权重精度、recipe 要求的 SGLang 版本」；把它落成一条自查：<code>--model-path</code> 的名字是否与选中的 recipe 一致、选的硬件是否真是你手上这块卡、SGLang 版本是否满足 recipe 要求。</p>
+            <div class="fix">
+              <span class="fl">动作</span>
+              <p>先在配置选择器（03 节 STEP 03）核对生成命令里的 <code>--model</code> 与你的 <code>--model-path</code>、以及卡片数量与你实际可用卡数一致，再启动。</p>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="note">
+        <strong>诚实标注：</strong>「显存不足 / 下载失败 / 端口占用」三条连同其处置口径均来自上游 §4.2；第四条「模型名写错 / recipe 与硬件不符」是把 §2 的核对要求<strong>改写成的自查动作，属教学补充</strong>，原文并无单独的第四条翻车清单。
+      </div>
+
+      <div class="takeaway">
+        翻车先看<strong>报错发生在哪一步</strong>：加载阶段查模型/显存，启动阶段查端口/版本，请求不通查地址端口是否一致——别一上来就乱改参数。
+      </div>
+    </section>
+
+    <!-- ==================== 08 · 本章总结 ==================== -->
+    <section class="lesson" id="summary">
+      <div class="section-head">
+        <div class="section-index">08 · Summary</div>
+        <h2>本章总结</h2>
+        <p class="lead-copy">照录原文 §5.1 的结论，再补一句「怎么把它接上下章」。</p>
+      </div>
+
+      <div class="big-idea">
+        Cookbook 提供了经过实践的起点。部署时先让<strong>模型、硬件和版本对上</strong>，再理解<strong>并行、精度和缓存</strong>的选择；服务启动后，依次确认<strong>请求返回、日志与显存、简单负载下的表现</strong>，才算完成这次练习。
+      </div>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>选配方</h3>
+          <p>进 Cookbook → 模型目录 → 配置选择器（03 节）；核对模型版本、GPU 型号数量、权重精度、SGLang 版本。</p>
+        </div>
+        <div class="qa-card">
+          <h3>下决定</h3>
+          <p>一条命令＝五个决定：模型 / tp / dtype / 缓存预算 / 特性（04–05 节），每个都能对应回前面章节。</p>
+        </div>
+        <div class="qa-card">
+          <h3>验证</h3>
+          <p>发请求 → 看日志显存 → 跑 benchmark（06 节）；随机文本只测连通性与性能，不测回答质量。</p>
+        </div>
+        <div class="qa-card">
+          <h3>调一次</h3>
+          <p><strong>只改一个配置</strong>、用相同输入/并发/warmup 复测，用数字说明变化；也接受「没有明显收益」的结论（07 节 & §5.2）。</p>
+        </div>
+      </div>
+
+      <p class="lead-copy">
+        接下去：本章把服务立起来并测了一次，下一章（<a class="inline-link" href="chapter-22-profiling-trace.html">第 22 章 Profiling 与 Trace 分析</a>）教你在服务变慢时，用剖面与调用链定位<strong>到底是哪一段在拖后腿</strong>。
+      </p>
+
+      <div class="takeaway">
+        部署不是「命令抄对就完事」，而是<strong>跑通 → 核对 → 三步验证 → 一次可控的对比测试</strong>的闭环。
+      </div>
+    </section>
+
+    <!-- ==================== 09 · 自测 ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>自测：先理顺层级，再做 6 道题</h2>
+        <p class="lead-copy">先展开下方概念层级树确认「谁对应谁」，再做题。答错没关系，反馈会指出该回哪一节重看。做完看参考答案（含原文 §5.2 两道测试题）与术语小抄。</p>
+      </div>
+
+      <div class="concept-map">
+        <h3 class="section-subhead">概念层级总览：一条部署命令里，谁对应什么</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起每个节点。<span class="ctag ct-incl">包含/落到</span>=命令里这一步拆出的东西，<span class="ctag ct-isa">一族/口径</span>=同类选项，<span class="ctag ct-map">回链到</span>=这个旗标对应前面哪一章。</p>
+        <div class="ctree">
+          <details open>
+            <summary><span class="cterma">一次部署</span><span class="ctfull">从 Cookbook 到可用服务</span><span class="cdesc">选配方 → 下五个决定 → 三步验证</span></summary>
+            <div class="ckids">
+              <details>
+                <summary><span class="ctag ct-incl">步骤一</span><span class="cterma">找配方</span><span class="ctfull">Cookbook 官方部署配方库</span><span class="cdesc">入口 → 模型目录 → 配置选择器（03 节）</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="cterma">核对四件事</span><span class="ctfull">模型版本 / GPU / 精度 / SGLang 版本</span><span class="cdesc">复制前先确认 recipe 适用你的环境</span></div>
+                </div>
+              </details>
+              <details>
+                <summary><span class="ctag ct-incl">步骤二</span><span class="cterma">五个决定</span><span class="ctfull">launch_server 的旗标</span><span class="cdesc">每个旗标对应一个概念</span></summary>
+                <div class="ckids">
+                  <details><summary><span class="cterma">跑哪个模型</span><span class="ctfull">--model-path</span><span class="cdesc">指向权重或 Hugging Face 仓库的模型 ID</span></summary></details>
+                  <details><summary><span class="ctag ct-map">回链到</span><span class="cterma">几张卡(tp/dp)</span><span class="ctfull">--tp-size</span><span class="cdesc">张量并行/数据并行，见第 19 章</span></summary></details>
+                  <details><summary><span class="ctag ct-map">回链到</span><span class="cterma">什么精度</span><span class="ctfull">--dtype / 量化</span><span class="cdesc">BF16/FP8，量化见第 17 章</span></summary></details>
+                  <details><summary><span class="cterma">缓存预算</span><span class="ctfull">max-total-tokens</span><span class="cdesc">KV Cache 能装多少 token 的历史</span></summary></details>
+                  <details><summary><span class="ctag ct-map">回链到</span><span class="cterma">是否复用前缀</span><span class="ctfull">默认开 / --disable-radix-cache</span><span class="cdesc">RadixAttention，见第 13 章</span></summary></details>
+                </div>
+              </details>
+              <details>
+                <summary><span class="ctag ct-incl">步骤三</span><span class="cterma">三步验证</span><span class="ctfull">请求 / 日志显存 / benchmark</span><span class="cdesc">06 节流水线</span></summary>
+                <div class="ckids">
+                  <div class="ctleaf"><span class="cterma">发请求</span><span class="ctfull">curl /v1/chat/completions</span><span class="cdesc">证明走过推理，见第 10 章</span></div>
+                  <div class="ctleaf"><span class="cterma">看日志显存</span><span class="ctfull">nvidia-smi</span><span class="cdesc">加载对、显存合理；占用高≠泄漏</span></div>
+                  <div class="ctleaf"><span class="cterma">跑 benchmark</span><span class="ctfull">TTFT / TPOT / 吞吐</span><span class="cdesc">随机文本测连通与性能，不测回答质量，见第 5 章</span></div>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <p class="ct-note"><strong>一条主线不要混：</strong>「选配方 → 下决定 → 验证」是<strong>操作顺序</strong>；每个旗标背后是<strong>Part II / Part III 的概念</strong>（靠「回链到」对接）。数字（80/4、256/64）来自原文 recipe 与示意，勿当成通用最优值。</p>
+      </div>
+
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+
+      <details class="formula-details answer-key">
+        <summary>原文 §5.2 两道测试题 · 逐题参考答案（含更结构化的展开）</summary>
+        <ol>
+          <li>
+            <strong>使用课程提供的 GPU，选择一份适合它的 recipe，完成启动、请求和 benchmark。记录 recipe 链接、GPU、SGLang 版本、完整命令，以及成功请求数、TTFT、TPOT 和输出吞吐。</strong>
+            <ol>
+              <li><strong>这是一道动手题，没有唯一答案</strong>；本页提供的是<strong>可提交清单的模板</strong>：recipe 链接、GPU 型号与数量、SGLang 版本、完整启动命令、以及 benchmark 报告里的成功请求数 / TTFT / TPOT / 输出吞吐六项。</li>
+              <li><strong>找 recipe</strong>：进 Cookbook → 模型目录点到你的模型 → 配置选择器按你的 GPU 选硬件/尺寸/精度（03 节）；核对原文要求的四件事（模型版本、GPU、精度、SGLang 版本）。</li>
+              <li><strong>启动</strong>：用生成的 <code>python3 -m sglang.launch_server …</code>（结构见 04 节原文块）。</li>
+              <li><strong>请求</strong>：curl 打 <code>/v1/chat/completions</code>，看 <code>choices[0].message.content</code> 有正常回答（06 节站①）。</li>
+              <li><strong>日志显存</strong>：确认加载的是预期模型、无异常，<code>nvidia-smi</code> 看占用稳定（06 节站②）。</li>
+              <li><strong>benchmark</strong>：跑 <code>sglang.benchmark.serving</code>，记录成功数、TTFT、TPOT、输出吞吐（06 节站③）；这些是本次实测，应自己填，不要用本页示意数字。</li>
+            </ol>
+          </li>
+          <li>
+            <strong>只改变一个配置，再用相同输入、并发数和 warmup 方式测试。例如在硬件支持时比较 BF16 与 recipe 中的 FP8 权重，或开关前缀缓存。测试前先停止旧服务；测缓存时使用有共同长前缀的请求，并让两组从相同的缓存状态开始。重复几次，用数字说明变化，也可以得到「没有明显收益」的结论。</strong>
+            <ol>
+              <li><strong>一次只改一个变量</strong>（BF16 vs FP8，或前缀缓存开 vs 关），其余输入长度、并发数、warmup 方式完全相同——否则无法归因。</li>
+              <li><strong>测前先停旧服务</strong>：避免两个服务抢同一张卡/端口，导致数字失真。</li>
+              <li><strong>测缓存要构造共同长前缀</strong>：前缀缓存（RadixAttention，第 13 章）只在请求间<strong>有可复用前缀</strong>时才起作用；且两组都要从<strong>相同缓存状态</strong>（如都冷启动）开始，才公平。</li>
+              <li><strong>量化对比要匹配条件</strong>（第 17 章）：FP8 需要权重格式、硬件、后端都支持，否则报错或结果无意义。</li>
+              <li><strong>重复几次、用数字说变化</strong>：看 TTFT/TPOT/吞吐的差值与波动；允许「没有明显收益」这一结论——它也是有效结果，说明该配置对你的负载不值得改。</li>
+            </ol>
+          </li>
+        </ol>
+      </details>
+
+      <div class="takeaway-row">
+        <span>选配方：入口→目录→选择器</span>
+        <span>一条命令＝五个决定</span>
+        <span>tp=张量并行·回链19</span>
+        <span>量化=匹配权重/硬件/后端·回链17</span>
+        <span>验证三步：请求/日志/bench</span>
+        <span>改一个·同条件·复测</span>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>Cookbook</dt><dd>官方部署配方库：SGLang 文档中由社区维护的一组部署 recipe，回答「某种硬件上怎么跑起某个模型」。</dd></div>
+          <div class="glossary-item"><dt>recipe</dt><dd>「菜谱」义：一份照着就能跑通的部署配方，含安装入口、推荐配置、调用方法、调优建议。</dd></div>
+          <div class="glossary-item"><dt>CLI</dt><dd>Command-Line Interface，命令行界面：靠敲命令而非点按钮操作程序；本页的启动/请求/压测都在终端里做。</dd></div>
+          <div class="glossary-item"><dt>launch_server</dt><dd>SGLang 启动服务的入口：<code>python3 -m sglang.launch_server --… </code>。</dd></div>
+          <div class="glossary-item"><dt>模型 ID / Hugging Face 仓库</dt><dd>模型 ID 如 <code>Qwen/Qwen3-8B</code>，指向 Hugging Face（公开模型权重托管平台）上的一个 repo；也可填本地目录路径。</dd></div>
+          <div class="glossary-item"><dt>tp（张量并行）</dt><dd>Tensor Parallel：把一层权重横切到多张卡上一起算；本例 <code>--tp-size 1</code> 即不切分。详见第 19 章。</dd></div>
+          <div class="glossary-item"><dt>dp（数据并行）</dt><dd>Data Parallel：复制整份模型，各副本处理不同请求。与 tp 是两种多卡切法，见第 19 章。</dd></div>
+          <div class="glossary-item"><dt>dtype / BF16 / FP8</dt><dd>数据格式：BF16（bfloat16，第 3 章讲过=1 位符号+8 位指数+7 位尾数）、FP8（8 位浮点）。选哪个影响显存与速度。</dd></div>
+          <div class="glossary-item"><dt>量化（quantization）</dt><dd>把权重用更低比特表示以省显存/提速；需匹配权重格式、硬件、后端。详见第 17 章。</dd></div>
+          <div class="glossary-item"><dt>max-total-tokens</dt><dd>KV Cache 的显存预算：引擎一次能在显存里装下多少 token 的历史，决定并发与长上下文上限。</dd></div>
+          <div class="glossary-item"><dt>RadixAttention / 前缀缓存</dt><dd>跨请求复用相同前缀的 KV（第 13 章）；<code>--disable-radix-cache</code> 关闭该复用。</dd></div>
+          <div class="glossary-item"><dt>curl / HTTP</dt><dd>curl：命令行发 HTTP 请求的工具；HTTP=HyperText Transfer Protocol 超文本传输协议。见第 10 章。</dd></div>
+          <div class="glossary-item"><dt>host / port / 127.0.0.1</dt><dd>监听地址与端口：本例 <code>--host 127.0.0.1 --port 30000</code> 绑本机回环地址；换端口后请求端要一起改。</dd></div>
+          <div class="glossary-item"><dt>nvidia-smi</dt><dd>NVIDIA System Management Interface：命令行看每张卡显存占用与正在跑的进程。</dd></div>
+          <div class="glossary-item"><dt>日志（log）</dt><dd>服务运行时打印的过程记录：加载了哪个模型、有没有异常堆栈、是否成功监听端口。</dd></div>
+          <div class="glossary-item"><dt>warmup（预热）</dt><dd>正式计数前先跑几步让缓存/内核就绪；首条请求常含额外初始化开销，故对比测试要统一 warmup 方式。</dd></div>
+          <div class="glossary-item"><dt>端到端（end-to-end）</dt><dd>从发出请求到拿到完整回答的整条链路；验证要覆盖端到端，而非只测单点。</dd></div>
+          <div class="glossary-item"><dt>benchmark（基准测试）</dt><dd>用固定负载压测服务、产出可比数字。含义与工具选择见第 5 章；本页命令来自官方 serving benchmark 工具。</dd></div>
+          <div class="glossary-item"><dt>TTFT / TPOT / 输出吞吐</dt><dd>Time To First Token 首 token 时间 / Time Per Output Token 每输出 token 时间 / 单位时间产出的输出 token 数。定义见第 2 章。</dd></div>
+          <div class="glossary-item"><dt>OOM</dt><dd>Out Of Memory，显存/内存耗尽。先分清是权重加载阶段还是运行阶段触发（07 节）。</dd></div>
+          <div class="glossary-item"><dt>Reasoning / Tool Call Parser</dt><dd>可选解析器：把模型输出的思考过程 / 工具调用结构化解析。本章 recipe 示例把两者设为 Disabled。</dd></div>
+          <div class="glossary-item"><dt>PD 分离（Prefill/Decode 解耦）</dt><dd>把预填充与解码拆到不同服务/卡上的部署方式，属第 20 章主题；本章先单卡跑通再谈。</dd></div>
+        </dl>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part IV 第 1 章（第 21 章互动精讲）</span>
+      <span class="footer-links">
+        <a href="chapter-20-pd-disaggregation.html">上一章：Prefill/Decode 分离</a>
+        ·
+        <a href="chapter-22-profiling-trace.html">下一章：Profiling 与 Trace 分析</a>
+        ·
+        <a href="index.html">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC1%E7%AB%A0_%E7%94%A8Cookbook%E9%83%A8%E7%BD%B2SGLang.md" target="_blank" rel="noreferrer">本章原文</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+      const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      /* ---------- Image fallback ---------- */
+      $$("figure.plate img").forEach((img) => {
+        const mark = () => { const f = img.closest("figure"); if (f) f.classList.add("img-missing"); };
+        if (img.complete && img.naturalWidth === 0) mark();
+        img.addEventListener("error", mark, { once: true });
+      });
+
+      /* ---------- 04 · Decision wizard ---------- */
+      const wizard = $("#wizard");
+      if (wizard) {
+        const state = { model: "Qwen/Qwen3-8B", tp: "1", dtype: "bfloat16", ctx: "default", feat: "minimal" };
+        const defaultState = Object.assign({}, state);
+        const cmdBody = $("#cmdBody");
+        const summary = $("#flagSummary");
+        const verdict = $("#wizardVerdict");
+        function renderWizard() {
+          // chips active
+          $$(".chip-row", wizard).forEach((row) => {
+            const g = row.dataset.group;
+            $$(".chip", row).forEach((c) => c.classList.toggle("active", c.dataset.val === state[g]));
+          });
+          // flags list
+          const pills = [];
+          const lines = [];
+          lines.push("python3 -m sglang.launch_server \\");
+          lines.push("  --model-path " + state.model + " \\");
+          pills.push("--model-path " + state.model);
+          lines.push("  --tp-size " + state.tp + " \\");
+          pills.push("--tp-size " + state.tp);
+          if (state.dtype === "bfloat16") {
+            lines.push("  --dtype bfloat16 \\");
+            pills.push("--dtype bfloat16");
+          } else {
+            lines.push("  # FP8 需匹配权重格式/硬件/后端，见第 17 章 \\");
+            pills.push("--dtype fp8（需支持）");
+          }
+          if (state.ctx === "cap") {
+            lines.push("  --max-total-tokens 32000 \\");
+            pills.push("--max-total-tokens 32000（示意）");
+          } else {
+            pills.push("缓存预算：默认自动（示意）");
+          }
+          if (state.feat === "cache-off") {
+            lines.push("  --disable-radix-cache \\");
+            pills.push("--disable-radix-cache");
+          } else if (state.feat === "parsers") {
+            lines.push("  # Reasoning / Tool Call Parser 启用（见官方生成器）\\");
+            pills.push("解析器：启用（示意）");
+          } else {
+            pills.push("前缀缓存：默认开启（示意）");
+          }
+          lines.push("  --host 127.0.0.1 \\");
+          pills.push("--host 127.0.0.1");
+          lines.push("  --port 30000");
+          pills.push("--port 30000");
+          if (cmdBody) cmdBody.innerHTML = lines.map((l, i) => '<span class="cl">' + esc(l) + "</span>").join("");
+          if (summary) summary.innerHTML = pills.map((p) => {
+            const empty = p.indexOf("--") !== 0;
+            return '<span class="flag-pill' + (empty ? " empty" : "") + '">' + esc(p) + "</span>";
+          }).join("");
+          if (verdict) {
+            let msg = "当前组合：模型 <strong>" + esc(state.model) + "</strong>、tp <strong>" + state.tp + "</strong>、精度 <strong>" + (state.dtype === "bfloat16" ? "BF16" : "FP8") + "</strong>。";
+            if (state.tp !== "1") msg += " 多卡 tp 要留意每卡显存与卡间通信（第 19 章）。";
+            if (state.dtype === "fp8") msg += " FP8 需权重/硬件/后端三者都支持（第 17 章）。";
+            if (state.ctx === "cap") msg += " 手动设 max-total-tokens 是在给 KV Cache 预算定上限。";
+            msg += " <em>命令为示意，最终以 Cookbook 官方生成器为准。</em>";
+            verdict.innerHTML = msg;
+          }
+        }
+        wizard.addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const row = chip.closest(".chip-row");
+          if (row) state[row.dataset.group] = chip.dataset.val;
+          renderWizard();
+        });
+        const reset = $("#wizardReset");
+        if (reset) reset.addEventListener("click", () => { Object.assign(state, defaultState); renderWizard(); });
+        renderWizard();
+      }
+
+      /* ---------- 06 · Validation pipeline stepper ---------- */
+      const vpipe = $("#vpipe");
+      if (vpipe) {
+        const tabs = $$(".vpipe-tab", vpipe);
+        const panels = $$(".vpipe-panel", vpipe);
+        tabs.forEach((t) => t.addEventListener("click", () => {
+          const i = t.dataset.vp;
+          tabs.forEach((x) => x.classList.toggle("active", x === t));
+          panels.forEach((p) => p.classList.toggle("active", p.dataset.vpanel === i));
+        }));
+      }
+
+      /* ---------- 03 · Path map light-up ---------- */
+      const pathData = [
+        {
+          t: "STEP 01 · Cookbook 入口：确认「这是给推理用的官方文档」",
+          b: "进入 Cookbook 首页后，你要看的是<strong>左侧按模型分类的目录树</strong>，而不是散落的教程。它把「部署某个模型」按 <code>Autoregressive Models</code>（自回归模型，逐 token 生成那一类）等分组，帮你从模型名直接跳到它的 recipe。",
+          f: [["在看什么", "目录分组是否包含你要跑的模型家族（Qwen / Llama / DeepSeek…）。"], ["在核对什么", "这是官方 docs 域名，版本口径以此为准。"]]
+        },
+        {
+          t: "STEP 02 · 模型目录：展开 Autoregressive Models → Qwen → Qwen3",
+          b: "在左侧目录里<strong>一级级点开</strong>，直到看到目标模型（这里是 Qwen3）。这一步把「你要跑的模型」和「官方为它写的 recipe」对上；对应右侧图 2。",
+          f: [["在看什么", "模型家族节点是否展开，链接是否指向该模型的部署 recipe。"], ["在核对什么", "你选的模型尺寸（8B / 32B…）是不是你手上 GPU 放得下的那个。"]]
+        },
+        {
+          t: "STEP 03 · 配置选择器：Interactive Command Generator",
+          b: "recipe 页里的交互式命令生成器：选硬件（H100）、尺寸（8B）、精度（BF16），并把可选的 <code>Reasoning Parser</code> / <code>Tool Call Parser</code> 设为 <code>Disabled</code>，底部 <code>Run this Command</code> 随之更新；对应右侧图 3。",
+          f: [["在看什么", "底部生成的启动命令里 --model、--tp 等旗标是否随选项改变。"], ["在核对什么", "生成命令里的 --model 与你实际要用的 --model-path 是同一参数的两种写法（原文提示）。"]]
+        }
+      ];
+      const pnodes = $$(".path-node");
+      if (pnodes.length) {
+        const pdTitle = $("#pdTitle");
+        const pdBody = $("#pdBody");
+        const detail = $("#pathDetail");
+        function paintPath(i) {
+          pnodes.forEach((n, k) => n.classList.toggle("active", k === i));
+          const d = pathData[i];
+          if (!d) return;
+          pdTitle.textContent = d.t;
+          pdBody.innerHTML = d.b;
+          const old = detail.querySelector(".field");
+          if (old) old.remove();
+          const field = document.createElement("div");
+          field.className = "field";
+          field.innerHTML = d.f.map((r) => '<div class="field-row"><b>' + esc(r[0]) + "</b><span>" + r[1] + "</span></div>").join("");
+          detail.appendChild(field);
+        }
+        pnodes.forEach((n) => n.addEventListener("click", () => paintPath(Number(n.dataset.path))));
+      }
+
+      /* ---------- Quiz ---------- */
+      const quizData = [
+        {
+          q: "关于 Cookbook，下列哪句最贴合原文定义？",
+          options: [
+            "它是所有启动参数的字母序 API 手册",
+            "它是官方文档中围绕「某种硬件上怎么把某模型跑起来」组织的一组部署 recipe，由社区维护",
+            "它是第三方博主总结的经验帖，可直接照抄不必核对版本",
+            "它是训练模型的教程，与推理部署无关"
+          ],
+          answer: 1,
+          explain: "见 02 节：Cookbook（官方部署配方库）按具体问题组织，给安装入口/推荐配置/调用方法/调优建议；且复制前需核对模型版本、GPU、精度、SGLang 版本。"
+        },
+        {
+          q: "原文单卡启动命令里 --tp-size 1 的含义是？",
+          options: [
+            "只用 1 张卡，不做张量并行切分",
+            "把数据切成 1 份给 1 个副本",
+            "首 token 延迟固定为 1 秒",
+            "并发上限设为 1"
+          ],
+          answer: 0,
+          explain: "见 04–05 节：tp = tensor parallel（张量并行），--tp-size 1 表示本例不把一层权重切到多卡。多卡切分要算每卡显存与卡间通信（回链第 19 章）。"
+        },
+        {
+          q: "从 Cookbook 首页到拿到一条命令，正确动线是？",
+          options: [
+            "首页 → 直接搜命令 → 复制",
+            "入口 → 左侧模型目录（Autoregressive Models → Qwen → Qwen3）→ 配置选择器 Interactive Command Generator",
+            "只能靠问维护者拿命令",
+            "必须先跑 benchmark 才能选配置"
+          ],
+          answer: 1,
+          explain: "见 03 节路径点亮：入口 → 模型目录 → 配置选择器；对应图 2 与图 3。选择器里选 H100/8B/BF16、把两个 Parser 设 Disabled。"
+        },
+        {
+          q: "第一次部署发现显存占用很高，最符合原文的判断是？",
+          options: [
+            "一定发生了内存泄漏，立刻重启",
+            "显存高不等于泄漏：除权重外 SGLang 还为 KV Cache 等预留空间",
+            "说明模型精度设错了",
+            "说明端口被占用"
+          ],
+          answer: 1,
+          explain: "见 06 节站②：权重之外，KV Cache 等也要占显存，占用高≠泄漏。真报错要先分清是权重加载还是运行阶段（07 节）。"
+        },
+        {
+          q: "原文 §4.3 那条 benchmark 命令（--num-prompts 80 --max-concurrency 4）能说明什么、不能说明什么？",
+          options: [
+            "能证明模型回答质量达标",
+            "是一次小规模连通性与性能练习，可看成功数/TTFT/TPOT/吞吐；但随机文本不能判断回答质量",
+            "能替代生产容量规划的全部测试",
+            "能证明一定没有 OOM 风险"
+          ],
+          answer: 1,
+          explain: "见 06 节站③：先确认请求全部成功，再看 TTFT、TPOT、输出吞吐；随机文本测试不能用来判断回答质量，切量化时尤其注意（回链第 5 章）。"
+        },
+        {
+          q: "按原文 §5.2 第 2 题，做「只改一个配置」的对比测试，下列哪项是要求的做法？",
+          options: [
+            "同时改精度和并发，看总效果即可",
+            "只改一个配置，用相同输入/并发/warmup 复测；测前先停旧服务，测缓存时让两组从相同缓存状态开始，允许「没有明显收益」的结论",
+            "换台机器测就行，输入长度无所谓",
+            "测缓存用完全随机、无前缀重叠的请求即可"
+          ],
+          answer: 1,
+          explain: "见 09 节参考答案：控制变量、相同条件、停旧服务、共同长前缀+相同缓存起点、重复几次用数字说明，且接受无收益结论。"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return '<article class="quiz-item">' +
+            '<p class="question">' + (qi + 1) + ". " + item.q + "</p>" +
+            '<div class="options">' +
+            item.options.map((opt, oi) => {
+              let cls = "option";
+              if (revealed && oi === item.answer) cls += " correct";
+              if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+              if (chosen === oi) cls += " selected";
+              return '<button class="' + cls + '" type="button" data-quiz="' + qi + '" data-option="' + oi + '"' + (revealed ? " disabled" : "") + ">" + String.fromCharCode(65 + oi) + ". " + opt + "</button>";
+            }).join("") +
+            "</div>" +
+            (revealed ? '<p class="feedback"><strong>' + (chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。") + "</strong>" + item.explain + "</p>" : "") +
+            "</article>";
+        }).join("");
+        const correct = quizData.reduce((s, item, i) => s + (quizRevealed[i] && quizAnswers[i] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) score.textContent = answered === quizData.length ? "答对 " + correct + " / " + quizData.length : "已答 " + answered + " / " + quizData.length + " · 答对 " + correct;
+      }
+      const quizList = $("#quizList");
+      if (quizList) quizList.addEventListener("click", (e) => {
+        const opt = e.target.closest(".option");
+        if (!opt) return;
+        const qi = Number(opt.dataset.quiz);
+        const oi = Number(opt.dataset.option);
+        if (quizRevealed[qi]) return;
+        quizAnswers[qi] = oi;
+        quizRevealed[qi] = true;
+        renderQuiz();
+      });
+      const quizReset = $("#quizReset");
+      if (quizReset) quizReset.addEventListener("click", () => { quizAnswers = quizData.map(() => null); quizRevealed = quizData.map(() => false); renderQuiz(); });
+      renderQuiz();
+
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a").map((link) => ({ link, section: $(link.getAttribute("href")) })).filter((it) => it.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((it) => {
+          const top = it.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = it;
+        });
+        tocItems.forEach((it) => {
+          const active = it === current;
+          it.link.classList.toggle("active", active);
+          it.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => { tocRaf = 0; updateTocActive(); });
+      }, { passive: true });
+      updateTocActive();
+
+      /* ---------- Design layer ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => { if (raf) return; raf = window.requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .wizard, .vpipe, .pathmap, .vram-demo, .checklist, .table-wrap, .multi-flow, .quiz-list, .takeaway-row, .concept-map, figure.plate");
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) el.classList.add("in-view");
+        });
+        if ("IntersectionObserver" in window) {
+          const obs = new IntersectionObserver((entries, o) => {
+            entries.forEach((en) => { if (!en.isIntersecting) return; en.target.classList.add("in-view"); o.unobserve(en.target); });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => { if (!el.classList.contains("in-view")) obs.observe(el); });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .wizard, .vpipe, .pathmap, .vram-demo, figure.plate");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") return;
+          const t = e.target.closest(".spotlight");
+          if (!t) return;
+          const r = t.getBoundingClientRect();
+          t.style.setProperty("--mx", (e.clientX - r.left) + "px");
+          t.style.setProperty("--my", (e.clientY - r.top) + "px");
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>

@@ -1,182 +1,1790 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="第 20 章 Prefill-Decode 分离 互动精讲">
-<title>第 20 章 Prefill-Decode 分离 · 互动精讲</title>
-<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:#f5f6f7;color:#1c2229;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#365775;text-underline-offset:3px}a:hover{color:#173b5c}header{padding:64px 0 48px;background:linear-gradient(135deg,#edf1f4,#fafbfc);border-bottom:1px solid #dce2e8}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}.crumb{font-size:.88rem;color:#687888}.crumb a{text-decoration:none}.eyebrow{margin-top:34px;color:#55708c;font:600 .8rem ui-monospace,monospace;letter-spacing:.11em}.hero h1{margin:8px 0;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.12;letter-spacing:-.04em}.english{color:#718196;font-size:.87rem;letter-spacing:.12em}.lead{max-width:800px;color:#4c5967;font-size:1.14rem}.tags,.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tags span{padding:5px 11px;border:1px solid #d3dce4;border-radius:99px;background:#fff;color:#526477;font-size:.85rem}.toc{position:sticky;top:0;z-index:4;background:#f7f8f9ed;border-bottom:1px solid #dce2e8;backdrop-filter:blur(12px)}.toc .wrap{display:flex;gap:6px;overflow:auto;padding:9px 0;scrollbar-width:thin}.toc a{white-space:nowrap;padding:6px 11px;text-decoration:none;color:#596877;border-radius:8px;font-size:.9rem}.toc a:hover{background:#e4e9ee}main{padding:24px 0 60px}.card{margin:18px 0;padding:clamp(22px,4vw,42px);background:white;border:1px solid #e0e5e9;border-radius:20px;box-shadow:0 14px 38px #1b29350a;scroll-margin-top:70px}.card h2{margin:0 0 14px;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3}.card h3{margin:22px 0 8px;font-size:1.12rem}.card p{margin:10px 0}.grid{display:grid;gap:14px;margin:18px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:17px;border:1px solid #e4e8ec;border-radius:14px;background:#fafbfc}.grid article h3{margin:0 0 5px}.grid article p{margin:0;color:#56616d}.formula{margin:18px auto;padding:16px;text-align:center;border-radius:12px;background:#f0f3f5;color:#20364a;font:1.25rem ui-monospace,monospace}.formula.inline{display:inline;margin:0;padding:2px 6px;font-size:.95em}.callout{margin:16px 0;padding:14px 18px;border-left:4px solid #66809b;background:#f1f4f6;border-radius:0 10px 10px 0}figure{margin:22px 0;text-align:center}figure img{display:block;max-width:min(100%,900px);max-height:600px;object-fit:contain;margin:auto;border:1px solid #e7eaed;border-radius:10px}figcaption{margin:7px auto 0;max-width:900px;color:#697580;font-size:.9rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:nowrap;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px 12px;border-bottom:1px solid #e6e9ec;text-align:left;vertical-align:top}th{background:#f5f7f8;color:#394a5a}.demo{margin:24px 0;padding:20px;border:1px solid #ced8e1;border-radius:16px;background:#f6f8fa}.demo h3{margin:0 0 10px}.demo label{display:inline-flex;gap:7px;align-items:center;margin:7px 12px 7px 0;color:#394b5d}.demo input,.demo select{padding:7px 9px;border:1px solid #bbc8d3;border-radius:8px;background:white;color:#18232d}.demo input{width:110px}.demo button{padding:8px 14px;border:0;border-radius:8px;background:#385b7b;color:#fff;cursor:pointer}.demo button:hover{background:#284764}.demo p{padding:10px 12px;background:#fff;border-radius:9px}.muted{color:#677481;font-size:.92rem}.chips code{padding:5px 8px;border:1px solid #dbe1e6;border-radius:7px;background:#f5f7f8;font: .8rem ui-monospace,monospace}.tree{padding:16px 18px;background:#f8f9fa;border:1px solid #e2e7eb;border-radius:14px}.tree ul{padding-left:24px;margin:6px}.tree li{padding:3px}.tree strong{color:#304c67}.questions>details,.source-list>details{margin:10px 0;border:1px solid #e0e5e9;border-radius:12px;background:#fff;overflow:hidden}.questions summary,.source-list summary{cursor:pointer;padding:13px 15px;font-weight:600}.questions details p{margin:0;padding:0 16px 16px;color:#43505d}.sources{font-size:.92rem}.sources li{margin:6px 0}.page-nav{display:flex;justify-content:space-between;gap:12px;margin:24px 0}.page-nav a{flex:1;padding:14px;border:1px solid #dce3e9;border-radius:12px;background:#fff;text-decoration:none}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:#74808c}footer{padding:30px 0 52px;color:#71808d;font-size:.88rem}.objectives{padding-left:21px}.objectives li{margin:5px 0}@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}.card{padding:22px 18px}.page-nav{flex-direction:column}.page-nav a:last-child{text-align:left}table{font-size:.86rem}th,td{padding:8px}.lead{font-size:1.03rem}}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第 20 章 Prefill-Decode 分离 · 互动精讲：混批与分离对照、请求路径、KV 搬迁账本、双池配比、场景评估与自测">
+  <title>第 20 章 Prefill-Decode 分离 · 互动精讲</title>
+  <style>
+    :root { --bg: #f6f6f7; --card: #ffffff; --ink: #17181c; --muted: #666c76; --line: #e3e5e9; --accent: #4b6178; --accent-deep: #33475d; --blue: #4b6178; --blue-soft: #eef1f5; --green: #5f746a; --green-soft: #eef2f0; --amber: #85827a; --violet: #6b6a73; --navy: #15171c; --shadow: 0 20px 45px rgba(17, 18, 22, .06); --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , "Noto Sans CJK SC" , system-ui, sans-serif; --serif: "Avenir Next" , "SF Pro Display" , "PingFang SC" , "Hiragino Sans GB" , "Microsoft YaHei" , ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body { margin: 0; background: radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%), radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%), var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    .inline-link { text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .85em; background: #eaebed; border: 1px solid #dadcde; border-radius: 6px; padding: 1px 5px; }
+    .math { font-family: "Times New Roman" , "STIX Two Text" , Georgia, serif; font-style: italic; white-space: nowrap; }
+    .math sub, .math sup { font-style: italic; font-size: .72em; line-height: 0; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
+    @keyframes gradientShift {
+      to { background-position: 200% center; }
+    }
+    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    /* ---------- TOC ---------- */
+    .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; color: #606874; font-size: .88rem; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group { flex: 0 0 auto; display: inline-flex; align-items: center; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: #9aa1ab; white-space: nowrap; text-transform: uppercase; }
+    .toc .toc-group:not(:first-child) { border-left: 1px solid var(--line); padding-left: 14px; margin-left: 4px; }
+    .toc a.active { background: linear-gradient(135deg, #181b20, #485567); color: #fff; box-shadow: 0 6px 16px rgba(17, 18, 22, .16); }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson { margin: 20px 0; padding: clamp(22px, 4.4vw, 52px); background: linear-gradient(180deg, #ffffff, #fdfdfe) padding-box, linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box; border: 1px solid transparent; border-radius: 26px; box-shadow: var(--shadow); scroll-margin-top: 82px; }
+    .section-head { margin-bottom: 28px; }
+    .section-index { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+    .section-index::before { content: ""; width: 28px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #596a81); }
+    h2 { margin: 9px 0 10px; font-family: var(--serif); font-size: clamp(1.65rem, 3.4vw, 2.45rem); line-height: 1.3; letter-spacing: -.01em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea { margin: 24px 0; padding: 20px 22px; border-left: 4px solid var(--accent); background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%); border-radius: 0 16px 16px 0; font-size: 1.05rem; }
+    .big-idea strong { color: var(--accent-deep); }
+    .takeaway { margin: 22px 0 0; padding: 13px 16px; border: 1px dashed #c4ccd6; border-radius: 14px; background: #f7f9fb; font-size: .92rem; color: #47526a; }
+    .takeaway strong { color: var(--accent-deep); }
+    .logic-note { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 0; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fafafb; color: #474e57; font-size: .9rem; }
+    .logic-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+    .logic-note p { margin: 0; }
+    .note { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #dadcde; border-radius: 14px; background: #f3f4f5; color: #5e6671; font-size: .92rem; }
+    .note strong { color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 16px; }
+    .control-label { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .hint { color: #8a919c; font-size: .8rem; }
+    .btn { border: 1px solid #c5cad0; background: #fff; border-radius: 999px; padding: 8px 15px; cursor: pointer; color: #4d545e; font-size: .88rem; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent-deep), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 8px 18px rgba(77, 99, 124, .22); }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #ccd0d5; border-radius: 999px; background: #fff; padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .chip:hover { border-color: #abadb0; }
+    .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    select.mini { border: 1px solid #ccd0d5; border-radius: 10px; background: #fff; padding: 6px 9px; font-size: .86rem; color: #454c57; }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e1e3e6; font-size: .88rem; }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #edeff1; color: var(--accent-deep); font-size: .72rem; vertical-align: middle; }
+    .calc-line { margin: 8px 0 0; padding: 10px 12px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: nowrap; }
+    .calc-line .dim { color: #9aa1ab; }
+    /* ---------- Formula ---------- */
+    .formula-card { margin-top: 22px; padding: 20px; border-radius: 18px; background: var(--navy); color: #f1f2f4; }
+    .formula-card .formula-label { color: #adb2b8; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .formula { font-family: "Times New Roman" , Georgia, serif; font-size: clamp(1.2rem, 2.4vw, 1.7rem); line-height: 1.5; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .formula sup, .formula sub { font-size: .58em; }
+    .formula .f-mut { color: #9aa3ae; }
+    .annotation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .annotation { padding: 11px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d1d4d9; font-size: .8rem; line-height: 1.55; }
+    .annotation b { display: block; color: #fff; margin-bottom: 2px; font-family: var(--mono); font-weight: 600; }
+    .formula-details { margin: 18px 0 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .formula-details summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .formula-details[open] summary { border-bottom: 1px solid var(--line); }
+    .formula-mini { margin: 10px 0; padding: 11px 13px; border-radius: 10px; background: #fff; border: 1px solid #d9dbdf; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-x: auto; white-space: normal; line-height: 1.65; }
+    /* ---------- Cards ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .multi-flow { display: flex; align-items: stretch; gap: 8px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; overflow-x: auto; }
+    .flow-step { flex: 1 0 140px; padding: 11px 13px; border-radius: 12px; background: #fff; border: 1px solid #d9dbde; font-size: .82rem; line-height: 1.5; }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    .pipeline { display: grid; gap: 8px; margin: 22px 0 26px; }
+    .pipeline-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pipeline-step .step-no { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .85rem; }
+    .pipeline-step h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 1.18rem; }
+    .pipeline-step p { margin: 0; color: #5e6671; font-size: .92rem; }
+    .pipeline-arrow { text-align: center; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    /* ---------- Figures ---------- */
+    figure.course-fig { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #fbfbfc; }
+    figure.course-fig img { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; }
+    figure.course-fig figcaption { margin-top: 12px; color: #6a7280; font-size: .85rem; text-align: center; }
+    figure.course-fig .img-fallback { display: none; padding: 26px 16px; text-align: center; border: 1px dashed #ccd2da; border-radius: 12px; background: #f4f6f8; color: #6c7683; font-size: .86rem; line-height: 1.7; }
+    figure.course-fig.img-missing img { display: none; }
+    figure.course-fig.img-missing .img-fallback { display: block; }
+    /* ---------- Timeline / board ---------- */
+    .tl-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .tl-mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .tl-board { overflow-x: auto; padding: 4px 0 6px; }
+    .tl-board svg { display: block; width: 100%; min-width: 640px; height: auto; }
+    .tl-note { min-height: 3.2em; margin: 10px 0 0; padding: 11px 13px; border-left: 3px solid var(--accent); background: #fff; border-radius: 0 11px 11px 0; color: #465262; font-size: .88rem; }
+    .tl-note strong { color: var(--accent-deep); }
+    .tl-kpi { margin-top: 10px; color: #5a6470; font-size: .82rem; }
+    .tl-kpi b { font-family: var(--mono); color: var(--accent-deep); }
+    .tl-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; color: #6c7480; font-size: .76rem; }
+    .tl-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    /* ---------- Calculator shell (ledger & pool) ---------- */
+    .memcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
+    .calc-controls { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 13px; }
+    .slider-row label { display: flex; justify-content: space-between; align-items: baseline; color: #525a64; font-size: .85rem; margin-bottom: 4px; }
+    .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
+    .slider-row input[type= "range" ] { width: 100%; margin-inline: 0; accent-color: var(--accent); }
+    .calc-out { display: grid; gap: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0; }
+    .kpi .k-label { color: #797f89; font-size: .74rem; }
+    .kpi .k-value { font-family: var(--mono); font-size: 1.14rem; color: var(--accent-deep); font-weight: 600; margin-top: 2px; }
+    .kpi .k-sub { color: #8b929c; font-size: .72rem; margin-top: 2px; }
+    .kpi .k-bar { height: 6px; border-radius: 999px; background: #e7eaee; margin-top: 7px; overflow: hidden; }
+    .kpi .k-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #33475d); transition: width .3s ease; }
+    .kpi .k-bar.hot > span { background: linear-gradient(90deg, #c79a68, #9c5f36); }
+    .verdict { margin-top: 4px; padding: 11px 13px; border-radius: 12px; background: #f1f5f9; border: 1px solid #d5dee9; color: #41506a; font-size: .85rem; line-height: 1.6; }
+    .verdict strong { color: var(--accent-deep); }
+    .verdict.bad { background: #f8f1ef; border-color: #e0c4bf; color: #6b4a44; }
+    .verdict.good { background: #eff4f0; border-color: #c2d2c8; color: #40584a; }
+    /* ---------- Path stations (03) ---------- */
+    .path-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: linear-gradient(180deg, #fafbfc, #f4f5f7); }
+    .pf-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .pf-track { display: flex; align-items: stretch; gap: 6px; min-width: 780px; }
+    .pf-node { flex: 1 1 0; min-width: 0; padding: 12px 13px; border: 1px solid #d9dbde; border-radius: 14px; background: #fff; cursor: pointer; text-align: left; font-size: .82rem; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+    .pf-node .pf-no { font-family: var(--mono); font-size: .68rem; color: #8a919c; letter-spacing: .06em; }
+    .pf-node .pf-name { display: block; margin: 2px 0 4px; font-weight: 700; font-size: .92rem; color: #2c333c; }
+    .pf-node .pf-mini { color: #69727e; font-size: .76rem; line-height: 1.5; }
+    .pf-node:hover { border-color: var(--accent); }
+    .pf-node.on { border-color: var(--accent); background: #f2f5f8; box-shadow: 0 0 0 2px rgba(75, 97, 120, .28); }
+    .pf-node.on .pf-no { color: var(--accent-deep); }
+    .pf-node.passed { background: #f7f9fa; }
+    .pf-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.05rem; flex: 0 0 auto; }
+    .pf-arrow.lit { color: var(--accent-deep); font-weight: 700; }
+    .pf-detail { margin-top: 14px; padding: 14px 16px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fff; }
+    .pf-detail h4 { margin: 0 0 6px; font-size: 1rem; }
+    .pf-io { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+    .pf-io div { padding: 9px 11px; border-radius: 11px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .78rem; color: #55606d; line-height: 1.55; }
+    .pf-io b { display: block; color: var(--accent-deep); font-size: .72rem; letter-spacing: .04em; margin-bottom: 2px; }
+    /* ---------- Spike strip (02) ---------- */
+    .spike-wrap { margin-top: 14px; padding: 14px 16px 10px; border: 1px solid #dfe2e6; border-radius: 14px; background: #fff; }
+    .spike-title { color: #5b6572; font-size: .8rem; margin: 0 0 8px; }
+    .spike-row { display: flex; align-items: flex-end; gap: 4px; height: 96px; }
+    .spike-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .spike-bar { width: 100%; max-width: 54px; border-radius: 5px 5px 0 0; background: #7f93a9; transition: height .35s ease; }
+    .spike-bar.hot { background: linear-gradient(180deg, #c07a52, #9c5f36); }
+    .spike-bar.mid { background: linear-gradient(180deg, #c9a26a, #a8834c); }
+    .spike-v { font-family: var(--mono); font-size: .66rem; color: #6b7480; margin-top: 3px; white-space: nowrap; }
+    .spike-x { display: flex; gap: 4px; margin-top: 4px; }
+    .spike-x span { flex: 1 1 0; min-width: 0; text-align: center; font-family: var(--mono); font-size: .64rem; color: #98a0aa; overflow: hidden; }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option { width: 100%; text-align: left; border: 1px solid #d0d3d8; border-radius: 11px; background: #fff; padding: 10px 12px; cursor: pointer; font-size: .9rem; transition: border-color .2s ease, background .2s ease; }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem; }
+    .quiz-score { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; color: #5e6671; font-size: .9rem; }
+    .reset-btn { border: 1px solid #c5cad0; border-radius: 999px; background: #fff; padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem; }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 14px; }
+    .glossary-item { padding: 11px 13px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e2e4; font-size: .85rem; }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    /* ---------- Responsive ---------- */
+    .annotation-grid { grid-template-columns: repeat(2, 1fr); }
+    .qa-grid, .concept-grid { grid-template-columns: 1fr; }
+    .calc-layout { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .pf-io { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kpi-row, .kpi-row.three { grid-template-columns: 1fr; }
+      .toc .wrap { padding: 9px 0; }
+      .spike-bar { max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
+    .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
+    .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    .hero-tag { text-decoration: none; cursor: pointer; transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
+    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
+    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
+    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-lane + .hc-lane { margin-top: 10px; }
+    .hc-lane .hc-key { margin: 0; }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
+    .hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
+    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
+    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
+    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+    .hc-prob .hc-key { margin: 0; }
+    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
+    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
+    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    @keyframes heroCopyIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes heroConsoleIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes consoleShift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
+      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
+    }
+    @keyframes hcProb {
+      from { width: 34%; }
+      to { width: 74%; }
+    }
+    @keyframes hcPrefillPulse {
+      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
+      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
+    }
+    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
+    }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .annotation, .ans-body code, .pf-io div, .spike-v { overflow-wrap: anywhere; }
+    @media (max-width: 600px) { .annotation-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body data-chapter="20">
-<header>
-<div class="wrap">
-<div class="crumb">
-<a href="index.html">课程目录</a>　/　<a href="index.html#part3">Part III</a>　/　第 20 章</div>
-<div class="eyebrow">PART III · 第 20 章</div>
-<h1>Prefill-Decode 分离</h1>
-<div class="english">PREFILL–DECODE DISAGGREGATION</div>
-<p class="lead">Prefill 与 Decode 的工作特性不同。将它们交给不同 GPU 组能减少长输入对流式输出的干扰，但需要传 KV 并部署模型副本。</p>
-<div class="tags">
-<span>Prefill / Decode</span>
-<span>KV transfer</span>
-<span>TTFT / ITL / TPOT</span>
-</div>
-</div>
-</header>
-<nav class="toc">
-<div class="wrap">
-<a href="#interference">阶段干扰</a>
-<a href="#handoff">P 到 D</a>
-<a href="#cost">传输代价</a>
-<a href="#fit">评测配合</a>
-<a href="#quiz">原文习题</a>
-</div>
-</nav>
-<main class="wrap">
-<section class="card">
-<h2>本章学习目标</h2>
-<p>解释长 Prefill 对 Decode 的干扰；追踪 P→D 的 KV 交接；估算传输成本；判断适用负载并设计对照评测。</p>
-<p class="muted">对应 <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_Prefill-Decode%20%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">Datawhale 上游原章材料 ↗</a>。正文按本地互动课件顺序组织，章末保留原章全部测试题及参考答案。</p>
-</section>
-<section class="card" id="interference">
-<h2>长 Prefill 为什么会卡住 Decode</h2>
-<p>Prefill 一次处理许多输入位置，常形成较大的矩阵计算，较容易受算力约束；小 batch Decode 每轮处理少量新位置，却要反复读模型权重与长 KV，常受带宽约束。两者共用一组 GPU 时，长文档 Prefill 可能占住计算与调度，让已有流式请求等候。</p>
-<figure>
-<img src="images/20-1-长Prefill与Decode等待.png" alt="长文档 Prefill 插入 Decode 轮次之间造成请求输出停顿" loading="lazy">
-<figcaption>观察相邻 token 间隔 ITL 可以看见局部停顿；平均 TPOT 可能将它摊薄。</figcaption>
-</figure>
-<p>Chunked Prefill 把输入切成小块，缩短单次占用时间，让 Decode 有机会穿插执行；两类工作依旧共享 GPU。PD 分离则把 P 和 D 放到不同设备组。</p>
-</section>
-<section class="card" id="handoff">
-<h2>请求如何从 P 交给 D</h2>
-<p>P 负责整段输入的 Prefill，计算各层 KV 并采样出第一个 token。接着将所需 KV、首 token 和请求信息交给 D；D 使用收到的历史状态计算第二个 token，再继续逐 token 生成。P 和 D 各有模型完整层的副本，可以分别在各自设备组内部采用 TP、EP 或 PP。</p>
-<figure>
-<img src="images/20-2-请求经过P与D.png" alt="P 计算输入 KV 和首 token，传给拥有完整模型副本的 D 继续生成" loading="lazy">
-<figcaption>PD 按阶段分工；PP 才是把模型层分段部署。</figcaption>
-</figure>
-<p>这让 P 可以集中处理输入，让 D 按生成请求负载调节调度。D 上请求过多时，输出仍会排队；所以拆开需要合适的资源配比。</p>
-</section>
-<section class="card" id="cost">
-<h2>传输、显存与资源比例</h2>
-<p>KV 传输时间的粗略下限为 T ≈ 数据量 ÷ 有效带宽。2 GiB KV 在 10 GiB/s 下约 200 ms；带宽降到一半，时间约翻倍到 400 ms。多请求会共享链路，排队和协议开销还会提高真实耗时。</p>
-<figure>
-<img src="images/20-3-KV传输量与带宽.png" alt="传输相同 KV 在不同有效带宽下所需时间不同" loading="lazy">
-<figcaption>估算忽略传输排队、启动延迟和其他开销。</figcaption>
-</figure>
-<div class="demo" id="demo">
-<h3>估算 KV 交接时间</h3>
-<label>数据量 GiB <input id="size" type="number" min="0" step="0.5" value="2">
-</label>
-<label>有效带宽 GiB/s <input id="bandwidth" type="number" min="0.1" step="0.5" value="10">
-</label>
-<p id="demo-output" aria-live="polite">约 200 ms，尚未计入协议和排队开销。</p>
-</div>
-<p>P、D 两端都要保存模型权重和 KV/中间状态；传输期间 KV 可能短暂在两端同时占空间。按队列位置分资源：P 排队而 D 空闲时检查输入算力，D 堆积而 P 空闲时增加 D 容量，KV 传输处堵塞则检查网络。短输入短回答、负载很低时，分离会增加搬运成本而收益有限。</p>
-</section>
-<section class="card" id="fit">
-<h2>评测、缓存配合与归因</h2>
-<table>
-<thead>
-<tr>
-<th>负载</th>
-<th>优先判断</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>长文档持续到达，流式输出经常停顿</td>
-<td>可能适合 PD；先核验网络和可分配资源</td>
-</tr>
-<tr>
-<td>少量短问短答，GPU 闲置</td>
-<td>通常收益小，交接成本可能占比高</td>
-</tr>
-<tr>
-<td>长回答不断到达，D 已饱和而 P 空闲</td>
-<td>问题在 Decode 容量，应给 D 更多资源</td>
-</tr>
-</tbody>
-</table>
-<p>评测前固定模型版本、并行度、batch、输入输出长度分布、KV dtype 和硬件。观察 ITL/TPOT、TTFT、队列时延、吞吐和传输耗时。课程引用的 96×H100 部署报告分别测试 Prefill 与 Decode：Prefill 阶段 4 节点、EP32、输入 2K 报告 54,543 input token/s；Decode 阶段 9 节点、EP72、输入 2K 报告 22,282 output token/s。两阶段是在另一端资源充足的假设下分测，Decode 对 TP16 基线最高约 5.2×，同时用了 EP 和更大 batch，不能把全部加速归给 PD。</p>
-<p>P 可以用 HiCache 命中前缀，减少重复 Prefill；若 D 没有这份前缀，P 仍须把 D 后续使用的 KV 传过去。要进一步少传，需要 D 有兼容缓存副本，并且协议能识别和跳过已有部分。</p>
-<figure>
-<img src="images/20-4-前缀复用与KV传输.png" alt="P 命中前缀节省重算，D 也有兼容副本且协议支持时才可能减少 KV 传输" loading="lazy">
-<figcaption>前缀计算复用和跨节点 KV 传输优化是两件事。</figcaption>
-</figure>
-</section>
-<section class="card" id="concepts">
-<h2>概念层级树</h2>
-<p>先确认概念之间的包含关系，再做题。</p>
-<div class="tree">
-<strong>Prefill → P 计算输入 KV 与首 token；传输 → KV/请求交接；Decode → D 生成后续 token；收益 → 降低阶段干扰；代价 → 副本、带宽与队列。</strong>
-</div>
-</section>
-<section class="card" id="quiz">
-<h2>原文测试题参考答案</h2>
-<p>每道题对应上游本章测试题。先自己作答，再展开核对。</p>
-<div class="questions">
-<details>
-<summary>1. 长文档让已有对话明显停顿但平均 TPOT 变化不大，看什么指标？Chunked Prefill 与 PD 怎样缓解？</summary>
-<p>看相邻 token 间隔 ITL 及尾部分布。Chunked Prefill 缩短单块 Prefill 时间，让 Decode 穿插；PD 将 P 与 D 放到不同 GPU 组隔离阶段，代价是 KV 交接。</p>
-</details>
-<details>
-<summary>2. 描述请求从 P 到 D 生成第二个 token 的过程。首 token 在哪产生？两端是否各负责模型一半？</summary>
-<p>P 完成输入 Prefill、计算 KV 并采样首 token；传输 KV、首 token 和请求信息到 D；D 用这些状态计算第二 token。P 与 D 各有完整模型层，不是各跑半层。</p>
-</details>
-<details>
-<summary>3. 传输 2 GiB KV，带宽 10 GiB/s，约多久？带宽减半呢？</summary>
-<p>忽略其他开销约 2/10 秒，即 200 ms；带宽变成 5 GiB/s 后约 400 ms。</p>
-</details>
-<details>
-<summary>4. 判断三个负载是否适合优先尝试 PD。</summary>
-<p>持续长文档且流式停顿明显：可尝试，核验网络、资源和阶段队列。少量短问短答且 GPU 空闲：收益可能很小。长回答让 D 饱和、P 空闲：瓶颈在 D，应增加 D 资源并看网络，而不是只增加 P。</p>
-</details>
-<details>
-<summary>5. 公开结果同时使用 PD、EP 和更大 batch，能否将全部加速归于 PD？要怎样单独评估？</summary>
-<p>不能。做控制变量对照，固定模型、设备、EP/TP、batch、请求分布、KV dtype 和服务配置，只切换 PD，并分别报告输入/输出阶段、延迟、吞吐和传输数据。</p>
-</details>
-<details>
-<summary>6. P 从 HiCache 恢复前缀但 D 没有该前缀，省下什么？还能少传吗？</summary>
-<p>P 省下重新 Prefill 已缓存前缀的计算；D 仍需得到后续 Decode 所需 KV，因此通常仍要传相关状态。只有 D 也有兼容前缀且协议支持跳过匹配数据，才有机会少传。</p>
-</details>
-</div>
-</section>
-<section class="card sources">
-<h2>继续阅读</h2>
-<ul>
-<li>
-<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_Prefill-Decode%20%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">Datawhale Part III 第 5 章原文</a>
-</li>
-<li>
-<a href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation" target="_blank" rel="noreferrer">SGLang PD Disaggregation 文档</a>
-</li>
-<li>
-<a href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noreferrer">SGLang KV Cache 量化文档</a>
-</li>
-<li>
-<a href="../ROADMAP.md">学习进度与待办</a>
-</li>
-</ul>
-</section>
-<nav class="page-nav">
-<a href="chapter-19-scaling-out.html">
-<small>上一章</small>横向扩展</a>
-<a href="index.html#part3">
-<small>下一步</small>返回 Part III 目录</a>
-</nav>
-</main>
-<footer>
-<div class="wrap">第 20 章 · Part III 深入真实 SGLang · <a href="index.html">返回课程目录</a>
-</div>
-</footer>
-<script>
-const ch=document.body.dataset.chapter;
-const out=document.querySelector('#demo-output');
-if(ch==='16') document.querySelector('#match')?.addEventListener('click',()=>{const s=document.querySelector('#stage').value,a=document.querySelector('#arch').value;out.textContent=a==='mla'?'先核对 MLA 专用支持，如 FlashMLA；不要假定通用 MHA kernel 可直接兼容。再按 Prefill/Decode 和 GPU 条件查支持表。':s==='decode'?'关注 KV 布局、上下文长度和分页请求。FlashInfer 的服务形状与 SplitKV 可作为候选方向；仍须按设备/版本验证。':'关注输入长度、Prefill 计算形状和硬件。可将支持该模型布局的 Triton/FlashAttention 类实现纳入对照；先查兼容矩阵，再实测。'});
-if(ch==='17'){const update=()=>{const p=Number(document.querySelector('#params').value)||0,b=Number(document.querySelector('#bits').value)||16;out.textContent=`理想裸权重约 ${(p*1e9*b/8/1e9).toFixed(2)} GB。未计入保留张量、scale、对齐和文件开销。`;};document.querySelectorAll('#params,#bits').forEach(x=>x.addEventListener('input',update));update();}
-if(ch==='18') document.querySelector('#level')?.addEventListener('change',e=>{out.textContent={l1:'直接从 GPU 复用前缀，新增部分继续计算。',l2:'先把命中的 Host KV 恢复到 GPU，再处理未命中部分。',l3:'从可选存储读到 Host，再恢复到 GPU；是否比重算快要看总恢复时间。',miss:'没有可用连续前缀，重新计算缺失部分并建立 KV。'}[e.target.value]});
-if(ch==='19') document.querySelector('#bottleneck')?.addEventListener('change',e=>{out.textContent={matrix:'TP 可切分层内矩阵；先核算节省的计算是否覆盖层内通信。',kv:'DP Attention 可按请求分配 KV，先确认原方案确有可消除的重复缓存。',experts:'EP 可分散专家权重；一起检查 dispatch/combine 通信与专家热点。',layers:'PP 可把连续模型层放进不同 stage；评估气泡、阶段均衡和跨段传输。'}[e.target.value]});
-if(ch==='20'){const update=()=>{const s=Math.max(0,Number(document.querySelector('#size').value)||0),b=Number(document.querySelector('#bandwidth').value)||0;out.textContent=b>0?`约 ${(s/b*1000).toFixed(0)} ms，尚未计入协议和排队开销。`:'带宽需大于 0 才能估算。'};document.querySelectorAll('#size,#bandwidth').forEach(x=>x.addEventListener('input',update));update();}
-</script>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part III · 第 20 章互动精讲</div>
+        <h1>Prefill-Decode 分离，<br><span>让两阶段各住各的</span></h1>
+        <p class="lead">
+          第 11 章的调度器每轮都在做一个高难度动作：让“吃算力的 Prefill”和“吃带宽的 Decode”挤在同一组 GPU 里互不耽误。
+          分块 Prefill 削短了干扰，却没有消除干扰。本章把两阶段<strong>彻底拆开</strong>：
+          Prefill-Decode 分离（Prefill-Decode Disaggregation，简称 PD 分离：把两个推理阶段放到不同的实例组上跑）——
+          P 池专算输入、D 池专生成，中间隔着一条 KV 传输通道。收益、代价、配比、判据，做成可以动手推的账。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#interference">混批 vs 分离动画</a>
+          <a class="hero-tag" href="#path">请求路径图</a>
+          <a class="hero-tag" href="#cost">KV 搬迁账本</a>
+          <a class="hero-tag" href="#ratio">双池配比器</a>
+          <a class="hero-tag" href="#fit">场景与归因</a>
+          <a class="hero-tag" href="#recap">Part III 收官</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">PD 分离 · 一条新请求 B 到来</span>
+          </span>
+          <span class="hc-live"><i></i>两池并行</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane hc-prefill">
+            <span class="hc-key">P 池</span>
+            <div class="hc-blocks">
+              <span class="hc-block">Prefill[B]</span>
+              <span class="hc-lane-tag">整段输入 + 首个 token</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">交接</span>
+            <div class="hc-blocks">
+              <span class="hc-block">KV + t₁ + 请求信息</span>
+              <span class="hc-lane-tag">→ 传输通道 →</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">D 池</span>
+            <div class="hc-blocks">
+              <span class="hc-block">A:D₃</span>
+              <span class="hc-block">A:D₄</span>
+              <span class="hc-block">A:D₅</span>
+              <span class="hc-lane-tag">A 的生成不受 B 影响</span>
+            </div>
+          </div>
+          <div class="hc-prob">
+            <span class="hc-key">A 的 ITL</span>
+            <span class="hc-prob-track"><span></span></span>
+            <b>平稳 · 无尖峰</b>
+          </div>
+          <p class="hc-lane-note">
+            混批时 B 的 Prefill 会插进 A 的两步之间；分离后 A 照常吐 token，B 的代价是首 token 前多等一次 KV 搬运。
+          </p>
+        </div>
+        <div class="hc-foot">
+          <span><strong>得到</strong> 阶段隔离</span>
+          <span><strong>付出</strong> KV 传输 + 模型副本</span>
+        </div>
+        <p class="hc-takeaway">
+          场景对应原文 §2.2 与图 1（A 正在输出、B 携长文档到达）；时间数字为示意设定，不是服务日志。
+        </p>
+      </aside>
+    </div>
+  </header>
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">动机</span>
+      <a href="#bridge"><span class="num">01</span>这章解决什么</a>
+      <a href="#interference"><span class="num">02</span>混批 vs 分离</a>
+      <span class="toc-group">机制</span>
+      <a href="#path"><span class="num">03</span>请求从 P 到 D</a>
+      <span class="toc-group">算账</span>
+      <a href="#cost"><span class="num">04</span>KV 搬迁账本</a>
+      <a href="#ratio"><span class="num">05</span>双池配比器</a>
+      <span class="toc-group">评估</span>
+      <a href="#fit"><span class="num">06</span>场景·实测·归因</a>
+      <a href="#tradeoff"><span class="num">07</span>得到与付出</a>
+      <span class="toc-group">收官</span>
+      <a href="#recap"><span class="num">08</span>Part III 合上</a>
+      <a href="#quiz"><span class="num">09</span>自测与答案</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定。</strong>
+      本页依据 DataWhale zero-to-sglang Part III
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_PrefillDecode%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">第 5 章原文</a>
+      改编：概念、示例数字、四张插图（本章编号 20-1～20-4）、测试题全部保留，出处随文标注。三条约定：
+      ① <strong>数字属性</strong>——标“原文”的是课程给定值；标“示意”的是本页为演示构造的数据，各处示意模型相互独立、互不通用，构造公式一律在组件内或紧邻处披露；
+      ② <strong>口径</strong>——DeepSeek-V3 吞吐数字是原文引用的公开实测（96×H100 集群、2025-05 博客），其余传输时间、尖峰毫秒、配比曲线都是教学构造，不能当性能承诺；
+      ③ <strong>交互与插图</strong>——前三个交互（对照动画 / 路径图 / 账本）分别把图 20-1、20-2、20-3 做成可操作版本，第四个交互对应原文 §4.3 的排队诊断，原图仍随文保留。
+    </div>
+    <div class="note">
+      <strong>阅读地图（一条追问链）：</strong>
+      <br><strong>01</strong> 承接前面：第 2、3 章解释了 Prefill 吃算力、Decode 吃带宽（分离的动机从哪来），第 11 章展示了混批调度里 P/D 互相干扰（分离要解的痛）。
+      <br><strong>02</strong> 干扰长什么样：混批 / 分块 / 分离三张时间线对照 + A 的 ITL 尖峰条（核心交互，图 20-1）。
+      <br><strong>03</strong> 拆开之后一条请求怎么走：入口路由 → P 池 → 交接 → D 池 → 输出，逐站输入/输出/瓶颈（图 20-2）；顺带分清 PD 与 PP、同构与异构。
+      <br><strong>04</strong> 第一笔代价：KV 搬迁账本——按第 4 章公式算传输量，除以通道带宽得时间，判据卡给结论（图 20-3）。
+      <br><strong>05</strong> 第二笔代价与第二个收益：P:D 配比跷跷板（构造模型 + 页内公式披露）+ 按排队位置诊断的运维表（原文 §4.3）。
+      <br><strong>06</strong> 什么场景值得上：原文三场景表、96×H100 实测怎么读、归因陷阱、与前缀缓存/分层缓存的配合（图 20-4）、三条传输优化方向。
+      <br><strong>07</strong> 一张 trade-off 清单：得到什么、付出什么，六张卡收拢全章。
+      <br><strong>08</strong> Part III 合上：五章各解决了 SGLang 的哪一块。
+      <br><strong>09</strong> 概念树 + 6 道交互选择题 + 原文 §6.2 测试题全录（含参考答案）+ 术语小抄。
+      <br>赶时间可只读每节的“一句话带走”。
+    </div>
+    <!-- ==================== 01 · bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · Why split</div>
+        <h2>服务越忙，两种活挤一张桌子越别扭</h2>
+        <p class="lead-copy">
+          Part I 第 2 章 <a class="inline-link" href="chapter-2-inference-intro.html#lifecycle">一次请求的生命周期</a>把生成分成两个阶段：
+          <strong>Prefill（预填充：把整段输入并行喂给模型、算出各层 KV Cache 并采样出第一个 token 的阶段）</strong>负责“读题”，
+          <strong>Decode（解码：拿着已有 KV、每轮只处理一个新位置、逐 token 写答案的阶段）</strong>负责“写答案”。
+          第 3 章 <a class="inline-link" href="chapter-3-gpu-intro.html#inference">把它们落在 GPU 上</a>：Prefill 是“矩阵×矩阵”的 GEMM（GEneral Matrix-Matrix multiply，通用矩阵乘，算力密集）、
+          Decode 更接近“矩阵×向量”的 GEMV（GEneral Matrix-Vector multiply，通用矩阵向量乘，每算一点都要从 HBM——High Bandwidth Memory，高带宽显存——搬大量权重和 KV）。
+          一个吃算力、一个吃带宽，<em>这本账是本章一切动机的地基</em>。
+        </p>
+        <p class="lead-copy" style="margin-top:10px">
+          第 11 章让调度器把两种活轮流排上同一组 GPU，用连续批处理和分块 Prefill 尽量兼顾。但兼顾有天花板：
+          <strong>调度耦合（scheduling coupling：两类负载共用一组设备与一套调度决策，一方的执行必然占用另一方的等待时间）</strong>——
+          一条长文档的 Prefill 不管切多小，都在抢别人的轮次。
+          本章的解法釜底抽薪：<strong>Prefill-Decode 分离（Prefill-Decode Disaggregation，PD 分离：把两阶段放到不同实例组上跑）</strong>。
+          这里说的<strong>实例（instance：一个独立对外干活的引擎进程或机器组）与副本（replica：同一份模型的一份独立拷贝）</strong>——P 组和 D 组各自都要持有一份完整模型的副本，这是第一笔要算的账。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>PD 分离 = 不再让调度器在“先算谁的 Prefill、还是先推谁的 Decode”里做取舍，
+        而是直接分成两个池子：P 只管把输入算成 KV，D 只管把 KV 长成回答；换来阶段隔离，付出一次跨机搬运和一套双份部署。
+      </div>
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li>为什么一个新请求的 Prefill，会让其他请求的输出停顿？</li>
+        <li>P 和 D 分别做什么，它们之间需要传哪些数据？</li>
+        <li>搬运 KV Cache 要花多少时间，P 和 D 各需要多少 GPU？</li>
+        <li>什么场景适合 PD 分离，怎样判断分离后是否更快？</li>
+        <li>PD 分离怎样与前缀缓存、分层缓存配合？</li>
+      </ol>
+      <div class="multi-flow" aria-label="本章学习路径">
+        <div class="flow-step"><strong>干扰</strong>长 Prefill 插进 Decode 轮次之间（02 节动画）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>分工</strong>P 算 KV、D 续生成，Router 牵线（03 节路径图）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>算账</strong>搬迁延迟 = KV 量 ÷ 有效带宽（04 节账本）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>配比</strong>P:D 各分几张卡（05 节配比器）</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>判断</strong>场景、实测、归因、缓存配合（06–07 节）</div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>PD 分离不是新算子，是新的“分工”——第 2、3 章说清了两种活的脾气不同，第 11 章展示了挤一起的代价，这一章把桌子分成两张并算清搬桌子的运费。</div>
+    </section>
+    <!-- ==================== 02 · interference ==================== -->
+    <section class="lesson" id="interference">
+      <div class="section-head">
+        <div class="section-index">02 · Co-locate vs split</div>
+        <h2>混批为什么卡人：一条时间轴看懂三种做法</h2>
+        <p class="lead-copy">
+          原文 §2.1 的本质判断：<strong>Prefill 和 Decode 的工作负载特性完全不同</strong>。
+          Prefill 一次处理整段输入的许多位置，形成大矩阵乘法，通常更容易受<strong>算力</strong>限制；
+          Decode 每轮只处理一个新位置，单轮计算量小，却要反复读模型权重和历史 KV，小 batch 时更容易受<strong>显存带宽</strong>限制。
+          两种活挤在同一组 GPU 上（原文称之为<strong>混批 / co-locate，co-located batching：两阶段共用同一组设备与调度器的部署方式</strong>），冲突随时在发生：
+          请求 A 已经在流式输出，请求 B 带着长文档到达——轮到 B 的 Prefill 时，<strong>A 的下一轮 Decode 只能干等</strong>。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>同组 GPU 上，Prefill 与 Decode 抢的是同一个“一次只能跑一个前向”的产能——分块只能把长占用切短，
+        PD 分离才是让两类前向各走各的流水线；代价从“A 的停顿”转成了“B 多等一次 KV 搬运（搬迁延迟：KV 从 P 搬到 D 的传输与排队时间）+ 全系统的传输带宽账”。
+      </div>
+      <h3 class="section-subhead">核心交互：同一条请求，三种安排的对照动画</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        场景（把图 20-1 做成动画）：A 正在逐 token 输出，每步 Decode 约 <strong>40ms</strong>；B 带 4K token 长文档到达，
+        在共享池上做一次完整 Prefill 约 <strong>1000ms</strong>（分块则切成 4 段 × <strong>250ms</strong>，块间插一步别人的 Decode）；
+        分离后 P 池同样花 1000ms 算 B 的 Prefill，再花约 <strong>28ms</strong> 把 KV 搬给 D 池（通道与数字口径见 04 节）。
+        时间轴与尖峰条中所有毫秒数均为<strong>示意</strong>，本套示意与后续账本、配比器的示意相互独立：
+      </p>
+      <div class="tl-demo" id="coDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:10px">
+          <button class="btn" type="button" id="coPrev">← 回退</button>
+          <button class="btn primary" type="button" id="coPlay">▶ 播放时间线</button>
+          <button class="btn" type="button" id="coReset">重新开始</button>
+          <span class="stepno" id="coStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">t = 0 ms</span>
+        </div>
+        <div class="tl-mode-row">
+          <span class="control-label">安排方式：</span>
+          <button class="chip active" type="button" data-mode="co">混批不切块</button>
+          <button class="chip" type="button" data-mode="chunk">混批分块</button>
+          <button class="chip" type="button" data-mode="pd">PD 分离</button>
+          <span class="hint">同一批活、同一时间轴，只换安排方式——切一下看 A 的尖峰条</span>
+        </div>
+        <div class="tl-board" role="img" aria-label="混批、分块与 PD 分离的请求时间线对照"></div>
+        <div class="spike-wrap">
+          <p class="spike-title"><strong>A 的相邻 token 间隔（ITL，Inter-Token Latency：相邻两个输出 token 之间的间隔）</strong>——条越高，A 停得越久</p>
+          <div class="spike-row" id="spikeRow"></div>
+          <div class="spike-x" id="spikeX"></div>
+        </div>
+        <p class="tl-note" id="coNote"></p>
+        <div class="tl-legend">
+          <span><i style="background:#5b7794"></i>A 的 Decode 步（每步约 40ms）</span>
+          <span><i style="background:#b8c9dc"></i>B 的 Prefill 占用（蓝色长条）</span>
+          <span><i style="background:repeating-linear-gradient(135deg,#f0e3d4,#f0e3d4 4px,#e5d2bd 4px,#e5d2bd 8px)"></i>KV 传输（示意）</span>
+          <span><i style="background:linear-gradient(180deg,#c07a52,#9c5f36)"></i>A 被卡的间隔（尖峰）</span>
+        </div>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">为什么要看 ITL 而不是 TPOT</span>
+        <p>
+          原文 §2.2 的提醒：A 的这次停顿体现在<strong>相邻 token 间隔 ITL</strong> 上——前两个 token 正常吐，第三个迟迟不来；
+          而 <strong>TPOT（Time Per Output Token：整条请求每输出一个 token 的平均时间）是平均值</strong>，一次 1040ms 的尖峰摊进几十个 token 就被平均掉了。
+          两个指标的口径与陷阱，Part I 第 5 章 <a class="inline-link" href="chapter-5-benchmark.html#timeline">时间轴指标</a>讲过，均值骗人的实验在
+          <a class="inline-link" href="chapter-5-benchmark.html#percentile">分位数实验室</a>——“平均没问题、用户骂不停”正是这个形状。
+        </p>
+      </div>
+      <figure class="course-fig">
+        <img src="images/20-1-%E9%95%BFPrefill%E4%B8%8EDecode%E7%AD%89%E5%BE%85.png" alt="长文档 Prefill 插入 Decode 轮次之间造成请求输出停顿；分开执行后两组设备各干各的" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/20-1-长Prefill与Decode等待.png</code> 有原图。要点：上方“同一组 GPU”里 B 的 Prefill 把 A:D₃ 挤后（A 等待）；下方 P 组 / D 组各自连续推进。</div>
+        <figcaption>图 20-1 · 同组执行时 B 的 Prefill 插入 A 的 Decode 轮次之间；分开执行后两组设备互不干扰（时间为示意）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_PrefillDecode%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">原文 §2.2 图 1</a>。本页上方时间线交互即此图的动画版。</figcaption>
+      </figure>
+      <h3 class="section-subhead">分块 Prefill：治了一半，为什么不算替代品</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        第 11 章的 <a class="inline-link" href="chapter-11-continuous-batching.html#chunk">分块 prefill</a>把 B 的长输入切成小块、块间给 A 留缝——上面的“混批分块”档演的就是它。
+        原文 §2.3 点出它的两面：块切小了，B 需要更多轮才处理完输入（B 自己的 TTFT——Time To First Token，提交请求到看见第一个输出 token 的等待时间——变长）；块切大了，A 又要等得更久；
+        而且<strong>两种工作仍然共用 GPU</strong>，请求持续到达时这种相互影响会反复出现。
+        PD 分离则是换一个维度解题：既然两类前向脾气不同（01 节的 GEMM/GEMV 账），干脆让它们在不同设备上<strong>同时</strong>跑——
+        B 在一组卡上算 Prefill 的同时，A 在另一组卡上照常一步一 token。
+      </p>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>分离之后，A 的账就干净了吗？</h3>
+          <p>
+            大体上：A 的 ITL 只受 D 池自身负载影响（D 上并发的 decode 请求多了，单流速度仍会慢——原文 §3.3 明确提醒）。
+            但 B 的账变重了：它的 TTFT 里多了一段<strong>搬迁延迟（transfer latency：KV 从 P 搬到 D 的传输与排队时间）</strong>，
+            这正是 04 节要立账本的原因。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>吞吐收益从哪来？</h3>
+          <p>
+            两类活各按各的脾气组批：P 可以集中处理较大的输入 batch 把算力喂饱，D 按在线生成请求数控制每轮耗时把带宽用足——
+            原文 §3.3 称之为“两端分别调优”的空间。这就是 PD 分离的<strong>吞吐收益（同量硬件每秒完成更多有效 token）</strong>的来源，
+            05 节用配比器把它显式画出来。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>混批的痛是“一次 Prefill，全员卡壳”——分块只能把卡壳切碎，分离才是让 P 和 D 各自连跑；代价从别人的尖峰，变成自己的搬运。</div>
+    </section>
+    <!-- ==================== 03 · path ==================== -->
+    <section class="lesson" id="path">
+      <div class="section-head">
+        <div class="section-index">03 · The journey</div>
+        <h2>一条请求从 P 走到 D：五个站点，三样行李</h2>
+        <p class="lead-copy">
+          分离后，负责 Prefill 的一端称为 <strong>P（Prefill 实例组）</strong>，负责 Decode 的一端称为 <strong>D（Decode 实例组）</strong>。
+          原文 §3.1–3.2：每一端可以是一张 GPU，也可以是一组 GPU；服务入口还有一个
+          <strong>Router（路由层：决定新请求交给哪个 P、哪个 D 的调度组件）</strong>先做配对。
+          一条请求从此要走五个站点。点下面的站点逐个点亮，每站看清“输入是什么、输出是什么、瓶颈在哪”：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>交接时搬的是“输入对应的历史状态 + 首个 token + 请求信息”三样行李；
+        之后 D 每生成一步把新 KV 写进<strong>自己的</strong>缓存——生成阶段的后续增长全部发生在 D，不再回 P。
+      </div>
+      <div class="path-demo" id="pathDemo">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:12px">
+          <button class="btn" type="button" id="pathPrev">← 上一站</button>
+          <button class="btn primary" type="button" id="pathNext">下一站 →</button>
+          <button class="btn" type="button" id="pathReset">回到入口</button>
+          <span class="stepno" id="pathStepNo" style="font-family:var(--mono); font-size:.8rem; color:var(--accent-deep); background:#fff; border:1px solid #d5dade; border-radius:999px; padding:4px 12px">站点 1 / 5</span>
+        </div>
+        <div class="pf-scroll">
+          <div class="pf-track" id="pfTrack"></div>
+        </div>
+        <div class="pf-detail" id="pfDetail"></div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/20-2-%E8%AF%B7%E6%B1%82%E7%BB%8F%E8%BF%87P%E4%B8%8ED.png" alt="P 计算输入 KV 和首个 token，交接给 D 后继续逐 token 生成；两端各自部署完整模型" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/20-2-请求经过P与D.png</code> 有原图。要点：① Prefill（P 组处理输入，得到 KV 和首个 token）→ ② KV 传输（输入的 KV 打包过去）→ ③ Decode（D 组读取 KV 继续生成后续 token）；两端各自持有完整模型，下方 t₁→t₂→t₃→t₄ 为 token 链。</div>
+        <figcaption>图 20-2 · P 算好输入的 KV 和首个 token，D 接收后继续生成；两端各自运行完整模型。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_PrefillDecode%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">原文 §3.2 图 2</a>。本页站点图即此图的交互版。</figcaption>
+      </figure>
+      <h3 class="section-subhead">两个容易混淆的分法：PD 不是 PP，也不是半层对半层</h3>
+      <div class="grid-2">
+        <div class="concept-card">
+          <h3>PD 分的是“阶段”，PP 分的是“层”</h3>
+          <p>
+            上一章（<a class="inline-link" href="chapter-19-scaling-out.html#compose">横向扩展</a>）里的 PP（Pipeline Parallelism，流水线并行：把模型的连续层段切给不同设备）沿<strong>深度</strong>切模型；
+            PD 分离沿<strong>时间</strong>切流程——P 和 D 都要经过模型的全部层，所以<strong>各自需要一份完整的模型权重副本</strong>。
+            两者可以嵌套：各自的 GPU 组内部照旧可以用 TP、EP 或 PP 把模型摆进多卡。
+          </p>
+        </div>
+        <div class="concept-card">
+          <h3>同构与异构</h3>
+          <p>
+            两端甚至可以用不同类型的加速卡——原文 §3.1 提到 P 用一种卡、D 用另一种（如 NPU），只要做相应适配，技术上称
+            <strong>异构 PD 分离</strong>。思路与第 2 章的分工一致：让算力型的活去算力便宜的设备，带宽型的活去带宽富裕的设备。
+            本页与示例仍按同构 GPU 部署讲解。
+          </p>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>首 token 到底在哪产生？</h3>
+          <p>
+            在 P。原文 §3.2 步骤 1：P 处理输入、计算各层 KV，并<strong>采样出第一个 token</strong>；D 收到后用 KV + 首 token 计算<strong>第二个</strong> token。
+            所以用户“看到第一个字”的时刻 ≈ Router 排队 + Prefill + 搬迁，而不是等到 D 开工——这也是 04 节把搬迁延迟记在 TTFT 头上的原因。
+            SGLang 的实现见原文引用的 <a class="inline-link" href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation" target="_blank" rel="noreferrer">PD 文档</a>与
+            <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/0c2e211930c10117beb4c52591bffe237525afdf/python/sglang/srt/disaggregation/prefill.py" target="_blank" rel="noreferrer">Prefill 实现</a>。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>Router 凭什么挑这一对？</h3>
+          <p>
+            Router 为请求选一对（P，D）：P 侧看输入排队和 KV 空间，D 侧看正在生成的请求数与可写的缓存余量。
+            选得不好，分离的两个队列会互相等——原文 §3.3 提醒 D 接收太多时输出照样变慢；05 节的排队诊断表就是给这一步兜底的。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>记住三样行李（KV、首个 token、请求信息）和一个位置（首 token 在 P 采样、第二个 token 起在 D 长出来）——PD 是按阶段分工，不是按模型层分家。</div>
+    </section>
+    <!-- ==================== 04 · cost ==================== -->
+    <section class="lesson" id="cost">
+      <div class="section-head">
+        <div class="section-index">04 · The KV ledger</div>
+        <h2>KV 搬迁账本：搬多少、多久、什么时候值得</h2>
+        <p class="lead-copy">
+          原来两阶段同组，算好的 KV 留在显存里继续使用；分开以后，这些数据要从 P <strong>搬到</strong> D——
+          这就是<strong>KV 传输（把 Prefill 算出的 KV 搬到 Decode 实例的交接过程）</strong>。
+          原文 §4.1 给的估算法则只有一行：<strong>数据量除以有效带宽</strong>。
+          而“数据量”我们在 Part I 第 4 章 <a class="inline-link" href="chapter-4-kv-cache.html#ledger">显存账本</a>已经会算了：
+          KV<sub>bytes</sub> = B×T×L×2×n<sub>kv</sub>×d<sub>h</sub>×s——PD 传输取 B=1（单条请求），T 取输入长度（03 节：搬的是输入对应的历史状态）。
+        </p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">原文 §4.1 · 传输时间估算</div>
+        <div class="formula">T<sub>transfer</sub> ≈ S<sub>transfer</sub> ÷ B<sub>effective</sub></div>
+        <div class="annotation-grid">
+          <div class="annotation"><b>S_transfer</b>要搬的 KV 数据量。按第 4 章公式 = 输入 token 数 × L × 2 × n_kv × d_h × s（不含权重；请求信息只有 KB 级，忽略）。</div>
+          <div class="annotation"><b>B_effective</b>链路的<strong>有效带宽</strong>：真正能用的速率，已扣除协议与拥塞折损。原文示例取 20 GiB/s 与 5 GiB/s 两个教学假设值。</div>
+          <div class="annotation"><b>下限性质</b>这是最乐观估计：未计排队、启动延迟、多请求共享链路。P 算得快但搬不动时，请求会堵在中间（原文 §4.1）。</div>
+          <div class="annotation"><b>原文锚点</b>1 GiB KV：20 GiB/s 下约 50ms；降到 5 GiB/s 约 200ms。下方账本的“原文口径”预设与之完全一致，可当场复算。</div>
+        </div>
+      </div>
+      <h3 class="section-subhead">交互账本：模型 × 输入长度 × 传输通道</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        通道选项里，20 与 5 GiB/s 是<strong>原文口径的教学假设</strong>；其余档位（普通以太网 / 高速 RDMA / 同节点 NVLink）是按量级标注的<strong>示意</strong>值，不是任何硬件实测。
+        RDMA（Remote Direct Memory Access，远程直接内存访问：绕过对方 CPU、让网卡直接读写远端内存的技术）与
+        NVLink（第 3 章 <a class="inline-link" href="chapter-3-gpu-intro.html#a100">A100 板边的那组 GPU↔GPU 高带宽直连接口</a>）是本节的两条回链。
+        模型按第 4 章账本的三个预设取参数；Prefill 时长对照用“4B 级模型、约 150 TFLOP/s 有效算力”的示意口径：
+      </p>
+      <div class="memcalc" id="ledgerCalc">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:14px">
+          <strong>搬迁账本</strong>
+          <button class="chip active" type="button" id="ldPreset">原文口径 · 1 GiB @ 20 GiB/s → 50ms</button>
+          <span class="hint">数字为示意（公式见上方卡片与下方明细）</span>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row">
+              <label for="ldModel"><span>模型（沿用第 4 章账本预设）</span></label>
+              <select class="mini" id="ldModel" style="width:100%">
+                <option value="qwen3-4b" selected>Qwen3-4B-Thinking-2507（L=36, n_kv=8, d_h=128）</option>
+                <option value="qwen25-1.5b">Qwen2.5-1.5B（L=28, n_kv=2, d_h=128）</option>
+                <option value="llama-7b">LLaMA-7B（L=32, n_kv=32, d_h=128，MHA）</option>
+                <option value="custom">自定义：每 token KV = 128 KiB</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <label><span>输入长度 T（token）</span><output id="ldTokOut">32768</output></label>
+              <input type="range" id="ldTok" min="0" max="7" step="1" value="5">
+            </div>
+            <div class="slider-row">
+              <label for="ldChan"><span>传输通道（有效带宽，示意）</span></label>
+              <select class="mini" id="ldChan" style="width:100%">
+                <option value="1">普通以太网 ≈ 1 GiB/s（示意）</option>
+                <option value="5">原文口径 · 拥塞链路 5 GiB/s（原文）</option>
+                <option value="10">100GbE RDMA ≈ 10 GiB/s（示意）</option>
+                <option value="20" selected>原文口径 · 良好 RDMA 20 GiB/s（原文）</option>
+                <option value="50">同节点 NVLink 类 ≈ 50 GiB/s（示意）</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-out">
+            <div class="kpi-row three">
+              <div class="kpi"><div class="k-label">要搬的 KV 量</div><div class="k-value" id="ldSize">—</div><div class="k-sub">T × 每 token 字节数</div></div>
+              <div class="kpi"><div class="k-label">搬迁时间（下限）</div><div class="k-value" id="ldTime">—</div><div class="k-sub">KV ÷ 有效带宽</div></div>
+              <div class="kpi"><div class="k-label">对照：这段输入的 Prefill</div><div class="k-value" id="ldPf">—</div><div class="k-sub">示意口径 ≈ 53µs/token</div></div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">搬迁 ÷ Prefill</div><div class="k-value" id="ldRatio">—</div><div class="k-sub">新请求 TTFT 的额外税负</div></div>
+              <div class="kpi"><div class="k-label">每 1K token 的 KV</div><div class="k-value" id="ldPerK">—</div><div class="k-sub">第 4 章公式取 B=1, s=2（bf16）</div></div>
+            </div>
+            <div class="verdict" id="ldVerdict">—</div>
+          </div>
+        </div>
+        <details class="formula-details">
+          <summary>账本怎么算的（点击展开，含全部换算）</summary>
+          <div class="formula-mini">
+            每 token KV = L × 2 × n_kv × d_h × s（第 4 章口径，s=2 字节 bf16）<br>
+            Qwen3-4B：36×2×8×128×2 = 147,456 B = 144 KiB/token；Qwen2.5-1.5B：28 KiB/token；LLaMA-7B（MHA）：512 KiB/token<br>
+            KV 量 = T × 每 token KV；搬迁时间 = KV 量 ÷ 有效带宽（下限，未计排队/协议/多请求共享）<br>
+            Prefill 对照（示意）：FLOPs ≈ 2 × 4×10⁹ 参数 × T，÷ 150×10¹² FLOP/s ≈ 53µs × T —— 换模型或换卡此列失真，仅用来给搬迁一个参照系<br>
+            输入长度档位：1K / 2K / 4K / 8K / 16K / 32K / 64K / 128K（token，2 的幂）
+          </div>
+        </details>
+      </div>
+      <div class="calc-line"><span class="dim">复算锚点（python 核对）：</span>Qwen3-4B × 32768 token = 4.5 GiB；4.5 ÷ 20 = 225ms；4.5 ÷ 5 = 900ms；原文锚点 1 ÷ 20 = 50ms、1 ÷ 5 = 200ms ✓</div>
+      <figure class="course-fig">
+        <img src="images/20-3-KV%E4%BC%A0%E8%BE%93%E9%87%8F%E4%B8%8E%E5%B8%A6%E5%AE%BD.png" alt="传输相同的 1GiB KV，在有效带宽 20GiB/s 与 5GiB/s 下估算时间分别为 50ms 和 200ms" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/20-3-KV传输量与带宽.png</code> 有原图。要点：同样 1 GiB KV，带宽差 4 倍时间差 4 倍；传输时间 ≈ KV 大小 ÷ 有效带宽。</div>
+        <figcaption>图 20-3 · 同样传输 1 GiB KV，有效带宽相差四倍，传输时间也相差四倍（数字为教学假设，未计排队等开销）。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_PrefillDecode%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">原文 §4.1 图 3</a>。上方账本的“原文口径”预设与这张图对得上。</figcaption>
+      </figure>
+      <h3 class="section-subhead">判据卡：什么时候这笔运费付得起</h3>
+      <div class="table-wrap">
+        <table aria-label="KV 搬迁是否划算的判据（示意口径）">
+          <thead><tr><th>观察量</th><th>怎么算</th><th>倾向分离</th><th>倾向不分离</th></tr></thead>
+          <tbody>
+            <tr><td>搬迁占 TTFT 的税负</td><td>搬迁时间 ÷ Prefill 时间（两者都≈线性于输入长度，比值由带宽档位决定）</td><td>良好 RDMA 档：约 13% 以下（示意）</td><td>普通以太网档：可达 50% 以上（示意）</td></tr>
+            <tr><td>被保护的一方</td><td>混批时正在生成的请求数 × 每次 Prefill 的尖峰时长</td><td>持续有流式用户在输出（ITL 值钱）</td><td>几乎没人同时在线（02 节的尖峰打不出来）</td></tr>
+            <tr><td>链路并发</td><td>多条 KV 同时传输会分享带宽，有效带宽随之下降（原文 §4.1）</td><td>请求错峰、搬运可流水化</td><td>请求洪峰叠加，KV 堵在中间</td></tr>
+            <tr><td>显存余量</td><td>传输期间同一份 KV 可能两端同时存在（原文 §4.2）</td><td>模型 + KV 有余量，再放一份副本也装得下</td><td>“勉强放进现有设备”——原文点名难再划一组卡</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">一个有用的推论</span>
+        <p>
+          传输量与 Prefill 计算量都随输入长度线性增长，所以“搬迁 ÷ Prefill”的比值几乎与长度无关，
+          而由<strong>通道带宽档位</strong>说了算（账本里切通道看比值即可验证：示意口径下约 1 GiB/s→130%、5→52%、10→26%、20→13%、50→5%）。
+          结论：决定要不要分离，先问“两池之间跑在什么互联上”，再问“多长文档”——这正呼应原文“PD 分离需要较好的互联”的提醒。
+        </p>
+      </div>
+      <div class="note">
+        <strong>三条少搬/快搬的方向（原文 §5.3）：</strong>
+        ① <strong>量化优化，少传一些</strong>——两端都支持时用更低精度的 KV（如 fp8/int4，见第 17 章<a class="inline-link" href="chapter-17-quantization.html">量化</a>与
+        <a class="inline-link" href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noreferrer">KV Cache 量化文档</a>），账本里把 s 从 2 降到 1 就是砍半；
+        ② <strong>增加传输带宽</strong>——用适合设备拓扑的传输方式（RDMA、减少中转）；
+        ③ <strong>重叠计算与传输</strong>——P 算好一部分 KV 就先发，继续算后面的，让搬运藏在计算背后（见 <a class="inline-link" href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation" target="_blank" rel="noreferrer">PD 文档</a>）。
+        三条分别对应账本的分子、分母和“别把总账压到最后”。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>搬迁时间就是 KV 量除以有效带宽的下限账；比值由带宽档位定、税负记在新请求 TTFT 头上——互联差、显存紧、没人被卡，三条里占两条就别急着分。</div>
+    </section>
+    <!-- ==================== 05 · ratio ==================== -->
+    <section class="lesson" id="ratio">
+      <div class="section-head">
+        <div class="section-index">05 · P:D balance</div>
+        <h2>双池配比器：卡就这么多，P 和 D 怎么分</h2>
+        <p class="lead-copy">
+          原文 §4.3：两端不一定要分到相同数量的 GPU。文档问答输入长、回答短，P 的活多；长文生成输入不长、D 却要连续跑很多轮。
+          拆成两池后，“给谁多一张卡”成了新的调度问题——这里借第 5 章 <a class="inline-link" href="chapter-5-benchmark.html#goodput">并发跷跷板</a>的做法，
+          把固定总卡数下 P:D 配比对 <strong>TTFT（首 token 延迟）与 ITL（token 间延迟）的此消彼长</strong>做成滑杆。
+          <strong>本交互是构造模型</strong>：常数与公式全部在下方披露，只用于建立“配比失衡时先疼哪一头”的手感，不代表任何真实集群。
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>P 池的饱和度决定 TTFT，D 池的饱和度决定 ITL，传输通道另有一本带宽账——
+        三条饱和度任何一条顶到 1，对应的那头就开始雪崩；配比就是给两条曲线同时留余量。
+      </div>
+      <div class="memcalc" id="poolCalc">
+        <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:14px">
+          <strong>P:D 配比器</strong>
+          <span class="chip-row" style="gap:8px">
+            <button class="chip active" type="button" data-wl="w1">长文档问答</button>
+            <button class="chip" type="button" data-wl="w2">长回答生成</button>
+            <button class="chip" type="button" data-wl="w3">短问短答</button>
+          </span>
+          <span class="hint">切负载、拖滑杆（全部数字为示意，模型独立于 02/04 节）</span>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="slider-row">
+              <label><span>分给 P 池的 GPU（D 池 = 8 − P）</span><output id="poolOut">4 : 4</output></label>
+              <input type="range" id="poolNp" min="1" max="7" step="1" value="4">
+            </div>
+            <div class="calc-line" id="poolDemand"><span class="dim">负载需求：</span>—</div>
+            <div class="kpi">
+              <div class="k-label">P 池饱和度 ρ_P</div>
+              <div class="k-bar"><span id="poolBarP" style="width:0%"></span></div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">D 池饱和度 ρ_D</div>
+              <div class="k-bar"><span id="poolBarD" style="width:0%"></span></div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">传输通道占用 ρ_net</div>
+              <div class="k-bar"><span id="poolBarN" style="width:0%"></span></div>
+            </div>
+          </div>
+          <div class="calc-out">
+            <div class="kpi-row three">
+              <div class="kpi"><div class="k-label">TTFT</div><div class="k-value" id="poolTtft">—</div><div class="k-sub">排队 + Prefill + 搬迁</div></div>
+              <div class="kpi"><div class="k-label">ITL</div><div class="k-value" id="poolItl">—</div><div class="k-sub">单流 token 间隔（劣化因子）</div></div>
+              <div class="kpi"><div class="k-label">有效吞吐</div><div class="k-value" id="poolGood">—</div><div class="k-sub">output token/s（可达需求份额）</div></div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="k-label">对照：混批同负载</div><div class="k-value" id="poolCo" style="font-size:.86rem; line-height:1.5">—</div><div class="k-sub">不分离时 A 的 ITL 尖峰（示意）</div></div>
+              <div class="kpi"><div class="k-label">建议</div><div class="k-value" id="poolHint" style="font-size:.86rem; line-height:1.5">—</div><div class="k-sub">只根据三条饱和度</div></div>
+            </div>
+            <div class="verdict" id="poolVerdict">—</div>
+          </div>
+        </div>
+        <details class="formula-details">
+          <summary>构造模型全部公式与常数（点击展开）</summary>
+          <div class="formula-mini">
+            总卡数 N=8（示意）。每 P 实例产能 R_P=4,096 input tok/s；每 D 实例产能 R_D=1,600 output tok/s；传输共享通道 B_net=20 GiB/s（原文口径）；单条 KV=144 KiB/token（04 节 Qwen3-4B 口径，仅此处复用）。<br>
+            ρ_P = λ·T_in ÷ (n_P·R_P)；ρ_D = λ·T_out ÷ (n_D·R_D)；ρ_net = λ·T_in·144KiB ÷ B_net<br>
+            TTFT = (T_in÷R_P) ÷ (1−ρ_P) + 搬迁时间 ÷ (1−min(ρ_net,0.9))（ρ_P≥1 记为发散；排队项借 M/M/1 形状做示意）<br>
+            ITL = 20ms × (1 + ρ_D⁴ ÷ (1−min(ρ_D,0.95)))（20ms 为 D 池不忙时的单流示意底线；ρ_D≥1 记为发散）<br>
+            有效吞吐 = λ·T_out × min(1, 1/ρ_P, 1/ρ_D, 1/ρ_net)<br>
+            混批对照（同 8 卡、不分池）：A 的 ITL 尖峰 ≈ 一次完整 Prefill 占用 T_in÷R_P（无分块）；PD 不消除排队，只把排队从“别人的尖峰”变成“自己的队”。<br>
+            三档负载：W1 长文档问答 λ=2, 输入 4096, 输出 512；W2 长回答生成 λ=2, 输入 1024, 输出 4096；W3 短问短答 λ=1, 输入 1024, 输出 256。
+          </div>
+        </details>
+      </div>
+      <h3 class="section-subhead">配比诊断表：卡不够时看排队位置（原文 §4.3）</h3>
+      <div class="table-wrap">
+        <table aria-label="按排队位置诊断 P/D 资源">
+          <thead><tr><th>观察到的现象</th><th>说明什么</th><th>原文建议的动作</th></tr></thead>
+          <tbody>
+            <tr><td>P 前排长队，D 还有空余</td><td>输入处理跟不上（配比器里 ρ_P 先顶）</td><td>给 P 加资源，或先确认是不是前缀缓存没生效</td></tr>
+            <tr><td>P 已算完，D 上积累大量正在生成的请求</td><td>生成容量不足（ρ_D 先顶）</td><td>给 D 加资源，而不是继续堆 P</td></tr>
+            <tr><td>请求都在等 KV 传输</td><td>通道成为瓶颈（ρ_net 先顶）</td><td>先检查网络，再谈加卡（04 节三条方向）</td></tr>
+            <tr><td>同一份长文档被反复提问</td><td>前缀命中让 P 的工作量远小于表面输入（06 节图 20-4）</td><td>重新校准配比：P 可能没你想的那么忙</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>与前缀缓存的联动（原文 §4.3 末）：</strong>同一份长文档被反复使用时，P 只需计算新问题，工作量比每次重算整篇文档小得多——
+        第 13 章 <a class="inline-link" href="chapter-13-radix-attention.html">RadixAttention</a> 的前缀复用在这里换了个角色：它不再只是“少算”，还会改变 P:D 的合理配比。配比器里的输入长度，实际应按“未命中前缀的那部分”计。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>配比不是 P:D 对半开的仪式——盯住三条饱和度（输入算力、生成带宽、传输通道），哪条先顶到 1 就先补哪头；两边都空闲的负载，不值得分。</div>
+    </section>
+    <!-- ==================== 06 · fit ==================== -->
+    <section class="lesson" id="fit">
+      <div class="section-head">
+        <div class="section-index">06 · When &amp; how to judge</div>
+        <h2>什么场景值得上，公开数字该怎么读</h2>
+        <p class="lead-copy">
+          原文 §5.1 给了一个场景判断的框架：PD 分离面向的是<strong>持续有请求进入、两阶段工作量差异明显</strong>的服务。
+          反过来，“请求很少，一边 GPU 空闲、另一边却在排队，分开反而可能降低设备利用率”。先背下这张三场景表：
+        </p>
+      </div>
+      <div class="big-idea">
+        <strong>一句话：</strong>判断 PD 分离值不值，三段论——有没有“正在输出的人被卡”（动机）、搬运税付不付得起（04 节账本）、两池能否各喂饱（05 节配比）；公开榜单的加速数字，先拆配置再归因。
+      </div>
+      <div class="table-wrap">
+        <table aria-label="三种常见请求与 PD 分离（原文表格）">
+          <thead><tr><th>场景</th><th>主要问题</th><th>PD 分离能做什么</th></tr></thead>
+          <tbody>
+            <tr><td>长文档问答</td><td>新文档的 Prefill 影响已有回答的输出</td><td>将输入处理放到 P，让 D 继续生成；留意长文档 KV 的传输量</td></tr>
+            <tr><td>长回答生成</td><td>请求长时间留在 Decode，D 越来越忙</td><td>给 D 分配更多资源，P 使用较少资源处理输入</td></tr>
+            <tr><td>少量短问短答</td><td>GPU 原本就没有太多工作</td><td>分离的收益可能很小，还会增加一次 KV 传输</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="section-subhead">公开实测：DeepSeek-V3 × 96 H100（原文 §5.2 转述）</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        SGLang 团队在
+        <a class="inline-link" href="https://www.lmsys.org/blog/2025-05-05-large-scale-ep/" target="_blank" rel="noreferrer">2025 年 5 月的大规模部署文章</a>中报告了 DeepSeek-V3 的结果，
+        每节点 8 张 H100、节点间用 InfiniBand（HPC 集群常用的高速互联网络）：
+      </p>
+      <div class="table-wrap">
+        <table aria-label="DeepSeek-V3 分阶段吞吐（原文引用）">
+          <thead><tr><th>测试阶段</th><th>测试配置</th><th>每节点吞吐</th></tr></thead>
+          <tbody>
+            <tr><td>Prefill</td><td>4 个节点，EP32，输入长度 2K</td><td>54,543 input token/s</td></tr>
+            <tr><td>Decode</td><td>9 个节点，EP72，输入长度 2K</td><td>22,282 output token/s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="logic-note">
+        <span class="logic-badge">原文的两句提醒</span>
+        <p>
+          ① 两阶段是<strong>分别测试</strong>的，测时假设另一端有足够资源——所以这两行不能相加成一个“端到端吞吐”。
+          ② 原文中 Decode 相对 TP16 基线最高提高约 5.2 倍，但这个结果<strong>同时使用了 EP、更大的 batch 等优化</strong>，
+          展示的是整套部署方案的收益，不能把全部提升都归给 PD 分离。归因要控制变量——方法就是第 5 章
+          <a class="inline-link" href="chapter-5-benchmark.html#design">设计一次 benchmark</a>那套：固定其余条件，只切换 PD。
+        </p>
+      </div>
+      <h3 class="section-subhead">与前缀缓存、分层缓存配合（原文 §5.3）</h3>
+      <p style="color:#5e6671; font-size:.94rem">
+        第 13 章的 RadixAttention 让相同前缀<strong>少算</strong>，第 18 章的
+        <a class="inline-link" href="chapter-18-hierarchical-cache.html">分层缓存（HiCache）</a>把缓存层级铺到 CPU 内存乃至远端存储——
+        它们与 PD 分离是正交又咬合的关系。图 20-4 的两种情况务必分清：
+      </p>
+      <div class="grid-2">
+        <div class="concept-card">
+          <h3>P 命中、D 没有 → 少算，但不少传</h3>
+          <p>
+            P 从自己的缓存（或 HiCache 恢复到 P）拿到文档前缀 KV，第二次提问不用重算整篇——Prefill 省下；
+            但 D 后续生成要用这份 KV，P 还是得把它<strong>全部传过去</strong>。省的是计算，不是搬运。
+          </p>
+        </div>
+        <div class="concept-card">
+          <h3>P 命中、D 也有兼容前缀 → 可能少算又少传</h3>
+          <p>
+            若 D 已保留同样的前缀，且<strong>交接协议支持识别并跳过已有部分</strong>，才只需传缺失的新增 KV。
+            “D 有没有”“协议认不认”是两个独立条件，缺一不可——这也是原文把图 4 画成上下两栏的原因。
+          </p>
+        </div>
+      </div>
+      <figure class="course-fig">
+        <img src="images/20-4-%E5%89%8D%E7%BC%80%E5%A4%8D%E7%94%A8%E4%B8%8EKV%E4%BC%A0%E8%BE%93.png" alt="P 端命中缓存但 D 没有副本时仍需传输前缀；D 已有兼容前缀且协议支持时可以只传缺失部分" loading="lazy">
+        <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/20-4-前缀复用与KV传输.png</code> 有原图。要点：上栏“D 没有前缀”→ 全部传输；下栏“D 已有前缀”→ 只传新增。</div>
+        <figcaption>图 20-4 · P 命中缓存可以少算；D 也有可复用前缀、且传输过程支持时，才能进一步少传。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_PrefillDecode%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">原文 §5.3 图 4</a>。HiCache 让 P 有机会保留、恢复更多文档前缀，减少重复 Prefill；D 则专门负责后续生成。</figcaption>
+      </figure>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>评测时该看哪些数（原文 §5 + 第 5 章工具）</h3>
+          <p>
+            固定模型版本、并行度、batch、输入输出长度分布、KV dtype 与硬件后，同时看：
+            <strong>ITL / TPOT 的尾部分布</strong>（停顿有没有消失）、<strong>TTFT</strong>（搬迁税加了多少）、
+            <strong>整体吞吐</strong>（两池是否各喂饱）、<strong>队列位置</strong>（P 前、D 前还是传输上堵）与<strong>实际传输耗时</strong>。
+            只看一个都可能得出反的结论——第 5 章 <a class="inline-link" href="chapter-5-benchmark.html#read">9 大误区</a>的老话题。
+          </p>
+        </div>
+        <div class="qa-card">
+          <h3>与前作互认</h3>
+          <p>
+            第 18 章 <a class="inline-link" href="chapter-18-hierarchical-cache.html">分层缓存</a>：命中层级决定“少算多少”；
+            第 19 章 <a class="inline-link" href="chapter-19-scaling-out.html">横向扩展</a>：TP/EP/PP 决定“一组卡怎么摆”，PD 决定“流程怎么拆段”——
+            两章的机制都在 P 组内部、D 组内部继续生效；第 11 章 <a class="inline-link" href="chapter-11-continuous-batching.html#policy">调度策略</a>：P 优先还是 D 优先的老取舍，在两池里各自重演一遍。
+          </p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>持续有长输入进来、持续有人在等输出、互联和显存撑得起搬运——三条齐了再上 PD；读别人的战报时，把 EP、batch、拓扑一并从功劳簿上摘出去。</div>
+    </section>
+    <!-- ==================== 07 · tradeoff ==================== -->
+    <section class="lesson" id="tradeoff">
+      <div class="section-head">
+        <div class="section-index">07 · Trade-off list</div>
+        <h2>把账摊平：分离得到什么、付出什么</h2>
+        <p class="lead-copy">六张清单卡，把 02–06 节收拢成一页。前三张是“得到”，后三张是“付出”——每一条都能回指一个交互。</p>
+      </div>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>✅ 得到：阶段隔离</h3>
+          <p>长 Prefill 不再插进别人的 Decode 轮次之间，运行中请求的 ITL 尖峰消失（02 节动画第一、三档对照）。这是原文立项的初衷，也是对流式体验最直接的改善。</p>
+        </div>
+        <div class="concept-card">
+          <h3>✅ 得到：两端分别调优</h3>
+          <p>P 按算力脾气组大输入 batch，D 按生成负载控制每轮耗时（原文 §3.3）；并行策略、缓存层级、甚至卡的型号（异构 PD）都可以在两池独立选型。</p>
+        </div>
+        <div class="concept-card">
+          <h3>✅ 得到：可预期的排队位置</h3>
+          <p>混批系统里“谁被谁卡”要扒 kernel 时间线才看得清；分离后问题被拆成三个可独立观察的队列——P 前、传输上、D 前（05 节诊断表），运维动作因此明确。</p>
+        </div>
+        <div class="concept-card">
+          <h3>⚠️ 付出：多一跳 KV 传输</h3>
+          <p>搬迁延迟直接加在新请求的 TTFT 上，且是排队、协议、多请求共享之外的<strong>下限</strong>（04 节账本）。互联差时这一跳能吃掉分离的全部好处。</p>
+        </div>
+        <div class="concept-card">
+          <h3>⚠️ 付出：双份模型副本与显存</h3>
+          <p>P、D 各存一份完整权重、各留 KV 与中间结果；交接期间同一份 KV 短暂在两端同时存在（原文 §4.2）。模型勉强放得下的部署，连第二份都开不出来。</p>
+        </div>
+        <div class="concept-card">
+          <h3>⚠️ 付出：部署复杂度与资源碎片</h3>
+          <p>Router、交接协议、两套扩缩容与配比维护（05 节）；固定池切分意味着任何一侧的空闲卡都帮不上另一侧的忙——低负载时“一边闲、一边堵”反而比混批更浪费（原文 §5.1）。</p>
+        </div>
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>PD 分离用“一跳传输 + 一套双份部署”买“阶段隔离 + 分池调优”；买的从来不是更快的单次前向，而是更可预期的排队结构。</div>
+    </section>
+    <!-- ==================== 08 · recap ==================== -->
+    <section class="lesson" id="recap">
+      <div class="section-head">
+        <div class="section-index">08 · Part III wrap-up</div>
+        <h2>Part III 合上：五章各解决了 SGLang 的哪一块</h2>
+        <p class="lead-copy">
+          横向扩展解决“一组卡怎么摆”，PD 分离解决“流程怎么拆段”——至此，上游 Part III 的五章都翻完了。
+          把五章放回同一张引擎剖面图上，各自主攻的一块如下：
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Part III 五章小结">
+          <thead><tr><th>章</th><th>主题</th><th>解决 SGLang 的哪一块</th><th>一句话回顾</th></tr></thead>
+          <tbody>
+            <tr><td>16</td><td><a class="inline-link" href="chapter-16-attention-backends.html">注意力后端</a></td><td>算子层：注意力怎么在特定 GPU 上算得快</td><td>后端与模型布局、阶段形状匹配，支持表要逐条核对。</td></tr>
+            <tr><td>17</td><td><a class="inline-link" href="chapter-17-quantization.html">量化与低精度推理</a></td><td>数据层：权重与 KV 用什么精度存和算</td><td>位宽换显存与带宽，也要付精度与兼容性成本。</td></tr>
+            <tr><td>18</td><td><a class="inline-link" href="chapter-18-hierarchical-cache.html">分层缓存</a></td><td>存储层：KV 放在 GPU / 内存 / 远端哪一层</td><td>命中率与恢复耗时共同决定“缓存 vs 重算”谁赢。</td></tr>
+            <tr><td>19</td><td><a class="inline-link" href="chapter-19-scaling-out.html">横向扩展</a></td><td>拓扑层：模型怎么切给一组卡（TP/DP Attention/EP/PP）</td><td>先定位瓶颈是矩阵、KV、专家还是层，再选并行方式。</td></tr>
+            <tr><td>20</td><td>PD 分离（本章）</td><td>流程层：两个推理阶段要不要拆到不同实例组</td><td>阶段隔离换搬运税，判据在互联、负载形状与排队位置。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>五章合起来的一句话：</strong>算子（16）与精度（17）决定一步前向多快，缓存（18）决定多少前缀不用重算，并行（19）决定一层怎么摊到多卡，
+        部署形态（20）决定两阶段在哪个池子里跑——Part III 把“单机调度”之外的四个维度各自拧紧了一遍。
+        Part IV 从下一章 <a class="inline-link" href="chapter-21-cookbook-deploy.html">Cookbook：部署实战</a>开始，把这些选择组装成可运行的生产方案。
+      </div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>Part III 的五个问题——怎么算、存什么精度、放哪一层、怎么摊卡、要不要拆阶段——每一章都是部署清单上的一个独立开关。</div>
+    </section>
+    <!-- ==================== 09 · quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">09 · Check yourself</div>
+        <h2>6 道选择题 + 原文测试题全录</h2>
+        <p class="lead-copy">
+          先做交互选择题，再看<strong>原文 §6.2 六道测试题全录</strong>（参考答案展开前务必先自己作答）；附本章概念树与术语小抄。
+        </p>
+      </div>
+      <div class="concept-map" id="conceptmap">
+        <h3 class="section-subhead">概念层级总览：PD 分离的家族树</h3>
+        <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">一族/是一种</span>=分类，<span class="ctag ct-map">落到</span>=概念落到实物/机制。</p>
+        <div class="ctree">
+          <details open><summary><span class="cterma">PD 分离</span><span class="ctfull">Prefill-Decode Disaggregation</span><span class="cdesc">把两阶段放到不同实例组跑</span></summary>
+            <details><summary><span class="ctag ct-incl">动机</span><span class="cterma">两阶段脾气不同</span><span class="ctfull">GEMM 算力 vs GEMV 带宽</span><span class="cdesc">回链第 2、3 章；混批因此调度耦合（01 节）</span></summary>
+              <div class="ctleaf"><span class="cterma">长 Prefill 尖峰</span><span class="ctfull">ITL spike</span><span class="cdesc">TPOT 平均值会摊掉它（02 节，回链第 5 章）</span></div>
+              <div class="ctleaf"><span class="ctag ct-isa">缓解谱系</span><span class="cterma">Chunked Prefill → PD 分离</span><span class="ctfull">切短 vs 拆开</span><span class="cdesc">分块治单次时长，分离治共处本身（02 节动画三档）</span></div>
+            </details>
+            <details><summary><span class="ctag ct-incl">机制</span><span class="cterma">一条请求的旅程</span><span class="ctfull">Router → P → 交接 → D</span><span class="cdesc">03 节路径图五站点</span></summary>
+              <div class="ctleaf"><span class="cterma">交接三样行李</span><span class="ctfull">KV + 首 token + 请求信息</span><span class="cdesc">首 token 在 P 采样；后续 KV 在 D 增长</span></div>
+              <div class="ctleaf"><span class="cterma">完整副本</span><span class="ctfull">两端各跑全部层</span><span class="cdesc">≠ PP 切层；组内仍可 TP/EP/PP（回链第 19 章）</span></div>
+              <div class="ctleaf"><span class="cterma">异构 PD</span><span class="ctfull">不同型号设备分任 P/D</span><span class="cdesc">需适配；同构是默认口径</span></div>
+            </details>
+            <details><summary><span class="ctag ct-incl">代价</span><span class="cterma">两笔账</span><span class="ctfull">传输 + 副本</span><span class="cdesc">04–05 节两个计算器</span></summary>
+              <div class="ctleaf"><span class="cterma">搬迁延迟</span><span class="ctfull">T ≈ S ÷ B_eff</span><span class="cdesc">S 按第 4 章 KV 公式；下限账，未计排队（图 20-3）</span></div>
+              <div class="ctleaf"><span class="cterma">通道</span><span class="ctfull">RDMA · NVLink · 以太网</span><span class="cdesc">带宽档位定“税负”比例（04 节判据卡）</span></div>
+              <div class="ctleaf"><span class="cterma">P:D 配比</span><span class="ctfull">三条饱和度</span><span class="cdesc">ρ_P→TTFT、ρ_D→ITL、ρ_net→排队（05 节配比器）</span></div>
+            </details>
+            <details><summary><span class="ctag ct-incl">配合</span><span class="cterma">与缓存互相咬合</span><span class="ctfull">前缀复用 / HiCache</span><span class="cdesc">少算 ≠ 少传，D 有副本且协议支持才少传（图 20-4）</span></summary>
+              <div class="ctleaf"><span class="cterma">三条优化方向</span><span class="ctfull">量化 KV · 加带宽 · 算传重叠</span><span class="cdesc">分别压分子、分母、错峰（原文 §5.3）</span></div>
+            </details>
+            <details><summary><span class="ctag ct-isa">判断</span><span class="cterma">场景与归因</span><span class="ctfull">值不值 · 快没快</span><span class="cdesc">三场景表 + 控制变量（06 节）</span></summary>
+              <div class="ctleaf"><span class="cterma">96×H100 实测</span><span class="ctfull">54,543 / 22,282 tok/s/节点</span><span class="cdesc">分阶段测得、叠加了 EP 与更大 batch，不可全归 PD</span></div>
+            </details>
+          </details>
+        </div>
+        <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，用一句话说清它与父节点的关系（例如“搬迁延迟是 KV 量除以有效带宽的下限账，记在新请求 TTFT 头上”）；答不出就回对应小节。</p>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore" aria-live="polite">答对 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做一遍</button>
+      </div>
+      <h3 class="section-subhead">原文 §6.2 测试题 · 六道全录（参考答案）</h3>
+      <div class="answers">
+        <details>
+          <summary>第 1 题 · 一条长文档请求到来后，已有对话出现一次明显停顿，但整条请求的平均 TPOT 变化不大。应该查看什么指标？Chunked Prefill 与 PD 分离分别怎样缓解这个问题？</summary>
+          <div class="ans-body">
+            <p><strong>看 ITL 及其尾部分布。</strong>停顿发生在相邻 token 之间（02 节尖峰条），TPOT 是整条请求的平均值，一次 1040ms 级的尖峰会被大量正常间隔摊平（原文 §2.2；指标口径见第 5 章<a class="inline-link" href="chapter-5-benchmark.html#timeline">时间轴</a>）。</p>
+            <ul>
+              <li><strong>Chunked Prefill</strong>：把长输入切成块，每块 ≤ 预算，块间让别人的 Decode 有机会穿插——缩短<strong>单次</strong>占用，但两类工作仍共用 GPU，切小则新请求更多轮、切大则老请求等更久（原文 §2.3）。</li>
+              <li><strong>PD 分离</strong>：让长 Prefill 根本不进 D 池的调度轮次——尖峰从源头消失，代价转移到 B 自己的 TTFT（搬迁）与全系统的传输带宽账。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>第 2 题 · 描述一条请求从进入 P 到在 D 上生成第二个 token 的过程。首个 token 在哪里产生？两端是否分别负责模型的一半层？</summary>
+          <div class="ans-body">
+            <p><strong>过程（原文 §3.2 三步）</strong>：① Router 选好一对 P/D；② P 处理输入，计算各层 KV <strong>并采样出第一个 token</strong>；③ D 准备好接收空间，P 把所需 KV、首个 token 和请求信息交给 D；④ D 用收到的 KV 和首 token 计算第二个 token，此后每生成一步把新 KV 写入自己的缓存，继续逐步生成。</p>
+            <p><strong>首 token 在 P 产生</strong>；<strong>两端不是各负责一半层</strong>——P 与 D 都要跑完模型的全部层，各自持有完整权重副本。按层分家是 PP 的事（第 19 章），PD 分的是阶段。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 3 题 · 某请求需要传输 2 GiB KV，有效带宽为 10 GiB/s。忽略其他开销，传输约需多久？若有效带宽因竞争降为一半，会发生什么？</summary>
+          <div class="ans-body">
+            <p><strong>2 ÷ 10 = 0.2 s，约 200 ms</strong>（在 D 拿到 KV 之前该请求不能继续生成，这段等待记入其 TTFT）。</p>
+            <p><strong>带宽降到 5 GiB/s</strong>：同样数据量翻倍到约 <strong>400 ms</strong>（04 节账本切通道可复算）。多请求共享链路时“竞争降半”不是最坏情况——搬迁还会排队，请求可能堵在 P 与 D 中间（原文 §4.1），此时应先查网络而不是先加卡（05 节诊断表）。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 4 题 · 分别判断以下场景是否值得优先尝试 PD 分离，并说明还需要确认哪些条件：</summary>
+          <div class="ans-body">
+            <ul>
+              <li><strong>长文档问答请求持续到达，已有用户的流式输出经常停顿</strong>——最值得优先尝试（动机、形状、持续性三样全中，原文 §5.1 第一行）。还需确认：两池互联的有效带宽与搬迁占 TTFT 的比例（04 节账本）、显存放得下双份副本与交接期冗余（原文 §4.2）、P:D 配比按排队位置校准（原文 §4.3）。</li>
+              <li><strong>少量短问短答，单组 GPU 大部分时间空闲</strong>——不值得。GPU 本来没多少活，分离收益小，还凭空多一次 KV 传输和一套双份部署（原文 §5.1 第三行、§5.1 末段“一边空闲一边排队反而降利用率”）。</li>
+              <li><strong>服务持续生成长回答，D 已经排满，P 仍有大量空闲</strong>——问题不在“要不要分”，而在<strong>配比</strong>：瓶颈是 Decode 容量，应把资源（乃至新卡）挪给 D，并核对是否 KV/带宽受限（原文 §4.3、§5.1 第二行）。若服务本就是混批，这说明它缺的是分池调优，PD 可以上但解药是给 D 扩容。</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>第 5 题 · 公开结果同时使用了 PD、EP 和更大的 batch。能否把相对 TP 基线的全部加速归因于 PD？如果要单独判断 PD 的收益，应固定哪些条件？</summary>
+          <div class="ans-body">
+            <p><strong>不能。</strong>原文 §5.2 明说：约 5.2× 的 Decode 提升同时叠加了 EP、更大 batch 等优化，展示的是<strong>整套部署方案</strong>的收益；且 Prefill/Decode 两阶段是分别测的（假设另一端资源充足），不能合并成端到端结论。</p>
+            <p><strong>控制变量做法</strong>（第 5 章 <a class="inline-link" href="chapter-5-benchmark.html#design">benchmark 设计</a>口径）：固定模型版本、硬件与拓扑、TP/EP 并行度、batch/预算参数、输入输出长度分布、采样参数与 KV dtype、服务配置，<strong>只切换 PD 开/关</strong>；分别报告 TTFT、ITL 尾部分布、吞吐、排队位置与传输耗时，才能把“PD 的那一份”单独称出来。</p>
+          </div>
+        </details>
+        <details>
+          <summary>第 6 题 · P 从 HiCache 恢复了某份文档的前缀 KV，而 D 没有该前缀。省下了什么，哪些数据仍需搬运？若想进一步少传 KV，还需要什么支持？</summary>
+          <div class="ans-body">
+            <p><strong>省下的是 P 的重算</strong>：这份前缀不必再走一遍 Prefill，输入越长省得越多（图 20-4 上栏：P 有前缀 KV + 新增 KV，但箭头仍是“全部传输”）。</p>
+            <p><strong>仍需搬运</strong>：D 后续生成要用完整历史状态，所以这份前缀 KV（连同新增 KV）还得从 P 传给 D——少算不等于少传。</p>
+            <p><strong>进一步少传需要两个条件同时成立</strong>（图 20-4 下栏）：① D 端已保留兼容的同源前缀（层级、dtype、布局一致）；② 交接协议支持识别并跳过匹配部分，只传缺失的新增。工程上还可叠加：更低精度的 KV（量化、减小分子）、更强互联（提高分母）、算传重叠（原文 §5.3 三方向）。</p>
+          </div>
+        </details>
+      </div>
+      <details class="glossary">
+        <summary>术语小抄（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>PD 分离</dt><dd>Prefill-Decode Disaggregation：把 Prefill 与 Decode 两个推理阶段放到不同实例组（P 池 / D 池）上跑的部署形态。本章主题。</dd></div>
+          <div class="glossary-item"><dt>混批 / co-locate</dt><dd>co-located batching：两阶段共用同一组 GPU 与同一套调度器的常规部署。PD 分离的对照组。</dd></div>
+          <div class="glossary-item"><dt>实例 / 副本</dt><dd>实例（instance）：一个独立干活的引擎进程或机器组；副本（replica）：同一份模型的一份独立拷贝。PD 分离要求 P、D 各持完整模型副本。</dd></div>
+          <div class="glossary-item"><dt>Prefill / Decode</dt><dd>预填充：整段输入并行计算、建 KV、采样首 token；解码：每轮一个新位置逐 token 生成。回链第 2 章生命周期、第 3 章 GEMM/GEMV 落点。</dd></div>
+          <div class="glossary-item"><dt>KV 传输（交接）</dt><dd>把 Prefill 算出的 KV（连同首个 token 与请求信息）从 P 搬到 D 的过程，本章的“行李交接”。</dd></div>
+          <div class="glossary-item"><dt>搬迁延迟</dt><dd>transfer latency：KV 搬运本身加上下发、排队造成的等待；估算下限 = 数据量 ÷ 有效带宽，记入新请求 TTFT。</dd></div>
+          <div class="glossary-item"><dt>RDMA</dt><dd>Remote Direct Memory Access，远程直接内存访问：绕过对方 CPU、由网卡直接读写远端内存的机器间传输技术，PD 分离的关键互联选项。</dd></div>
+          <div class="glossary-item"><dt>NVLink</dt><dd>节点内 GPU↔GPU 的高带宽直连接口（第 3 章 A100 板边三组桥）；同节点 P/D 可用它减少中转。</dd></div>
+          <div class="glossary-item"><dt>有效带宽</dt><dd>B_effective：扣除协议、拥塞、多请求共享后实际可用来搬 KV 的速率，恒低于标称带宽。</dd></div>
+          <div class="glossary-item"><dt>InfiniBand</dt><dd>高性能计算集群常用的高速互联网络（含 RDMA 语义）；原文 96×H100 测试的节点间通道。</dd></div>
+          <div class="glossary-item"><dt>Router</dt><dd>路由层：为每条请求挑选 P 实例与 D 实例的组件，决定两侧排队深度。</dd></div>
+          <div class="glossary-item"><dt>TTFT 代价</dt><dd>Time To First Token 的增加项：分离后 = 排队 + Prefill + 搬迁。搬运输出的正是这项。</dd></div>
+          <div class="glossary-item"><dt>ITL / TPOT</dt><dd>相邻 token 间隔 / 每输出 token 平均时间。混批的停顿显于 ITL，常被 TPOT 平均掩盖（第 5 章口径）。</dd></div>
+          <div class="glossary-item"><dt>吞吐收益</dt><dd>两池按各自脾气组批后，单位时间完成的有效 token 增多；不等于单流变快。</dd></div>
+          <div class="glossary-item"><dt>调度耦合</dt><dd>两类负载共享设备与调度决策时互相占用轮次的现象；PD 分离要拆开的正是它。</dd></div>
+          <div class="glossary-item"><dt>Chunked Prefill</dt><dd>分块 prefill：长 prompt 按预算切块分轮处理（第 11 章）。缓解尖峰的“轻解”，与 PD 分离互为谱系两档。</dd></div>
+          <div class="glossary-item"><dt>异构 PD 分离</dt><dd>P、D 使用不同类型加速卡（如 GPU + NPU）的变体，需相应适配（原文 §3.1 括注）。</dd></div>
+          <div class="glossary-item"><dt>资源碎片</dt><dd>固定分池导致闲置卡不能跨池借用：一侧空闲、另一侧排队的浪费形态，低负载时比混批更明显。</dd></div>
+          <div class="glossary-item"><dt>HiCache / 前缀缓存</dt><dd>分层缓存与 RadixAttention 前缀复用（第 18、13 章）：P 命中则少算，D 也有兼容副本且协议支持才少传（图 20-4）。</dd></div>
+          <div class="glossary-item"><dt>KV 量化传输</dt><dd>用更低精度（fp8/int4 等）存放并搬运 KV，把账本分子直接缩小；两端都需支持（第 17 章相关）。</dd></div>
+        </dl>
+      </details>
+      <div class="note">
+        <strong>本章小结（原文 §6.1）：</strong>
+        本章介绍了按推理阶段分工的方法：P 处理输入，算好 KV Cache 后交给 D，由 D 继续生成。这样可以减少长 Prefill 对已有请求的干扰，也让两端分别选择合适的计算和调度配置。
+        代价是两端需要各自保存模型，并增加 KV 传输。实际部署时，要根据输入、输出的工作量分配 P 和 D，再结合传输带宽判断是否划算；
+        前缀缓存与分层缓存（RadixCache 和 HiCache）可以减少重复计算，配合 PD 时还要区分“少算”与“少传”。
+        Part IV 从下一章 <a class="inline-link" href="chapter-21-cookbook-deploy.html">Cookbook：部署实战</a>开始，把本章的判断落成可执行的部署步骤。
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part III 第 5 章（第 20 章互动精讲）· Part III 收官</span>
+      <span class="footer-links">
+        <a href="chapter-19-scaling-out.html">上一章：横向扩展</a>
+        ·
+        <a href="chapter-21-cookbook-deploy.html">下一章：Cookbook 部署实战（Part IV）</a>
+        ·
+        <a href="index.html#part3">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part3/%E7%AC%AC5%E7%AB%A0_PrefillDecode%E5%88%86%E7%A6%BB.md" target="_blank" rel="noreferrer">本章原文</a>
+      </span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const fmt = (n) => n.toLocaleString("en-US");
+      /* ---------- 02 · co-locate vs split timeline (示意数据，独立模型) ---------- */
+      const CO_TOTAL = 1300;
+      const CO_MODES = {
+        co: {
+          lanes: [
+            { lab: "同一组 GPU", rows: [
+              { s: 0, d: 40, t: "dec", lab: "A:D₁" },
+              { s: 40, d: 40, t: "dec", lab: "A:D₂" },
+              { s: 80, d: 1000, t: "pre", lab: "B: Prefill ≈1000ms（整段不切）" },
+              { s: 1080, d: 40, t: "dec", lab: "A:D₃" },
+              { s: 1120, d: 40, t: "dec", lab: "A:D₄" },
+            ] },
+            { lab: "A 的输出", events: [40, 80, 1120, 1160] },
+          ],
+          spikes: [40, 1040, 40],
+          spikeLabs: ["D₁→D₂", "D₂→D₃", "D₃→D₄"],
+          notes: [
+            [0, "0–80ms：A 正常吐 token（每步约 40ms）。80ms 时 B 带着 4K token 长文档到达，轮到它的 Prefill。"],
+            [80, "80–1080ms：B 的 Prefill 独占整组 GPU 约 1000ms——A 的第三步卡在这里，ITL 从 40ms 跳到约 1040ms。这就是混批的尖峰。"],
+            [1080, "1080ms 后：B 采出首 token，GPU 交还 A 继续 Decode。B 的 TTFT≈1000ms 尚可，但同机所有流式用户都陪它停了 1 秒。"],
+            [1160, "请求持续到达时，这种“一次 Prefill、全员卡壳”会反复出现——原文 §2.3 说的正是这个循环。"],
+          ],
+        },
+        chunk: {
+          lanes: [
+            { lab: "同一组 GPU", rows: [
+              { s: 0, d: 40, t: "dec", lab: "A:D₁" },
+              { s: 40, d: 40, t: "dec", lab: "A:D₂" },
+              { s: 80, d: 250, t: "pre", lab: "B:P₁" },
+              { s: 330, d: 40, t: "dec", lab: "A:D₃" },
+              { s: 370, d: 250, t: "pre", lab: "B:P₂" },
+              { s: 620, d: 40, t: "dec", lab: "A:D₄" },
+              { s: 660, d: 250, t: "pre", lab: "B:P₃" },
+              { s: 910, d: 40, t: "dec", lab: "A:D₅" },
+              { s: 950, d: 250, t: "pre", lab: "B:P₄" },
+              { s: 1200, d: 40, t: "dec", lab: "A:D₆" },
+            ] },
+            { lab: "A 的输出", events: [40, 80, 370, 660, 950, 1240] },
+          ],
+          spikes: [40, 290, 290, 290, 290],
+          spikeLabs: ["D₁→D₂", "D₂→D₃", "D₃→D₄", "D₄→D₅"],
+          notes: [
+            [0, "同样的活，换成块 prefill：B 的输入切成 4 块×250ms，每块之间给 A 插一步 Decode。"],
+            [80, "尖峰从 1040ms 降到约 290ms——单次卡顿短了，但 A 每一步都在“等一块”，等待次数变多。"],
+            [1200, "B 在 1200ms 才采出首 token：分块救老请求的同时，把新请求自己的 TTFT 拖长了（原文 §2.3 的两难）。"],
+            [1240, "两类工作仍然共用 GPU：块间“插不插别人的 Decode”取决于策略（第 11 章）。想彻底断开，只剩换设备一条路。"],
+          ],
+        },
+        pd: {
+          lanes: [
+            { lab: "P 池", rows: [
+              { s: 80, d: 1000, t: "pre", lab: "B: Prefill ≈1000ms → 采出首 token" },
+              { s: 1080, d: 28, t: "xfer", lab: "KV 交接 ≈28ms（图放大可见）" },
+            ] },
+            { lab: "D 池", rows: [
+              { s: 0, d: 40, t: "dec", lab: "A:D₁" },
+              { s: 40, d: 40, t: "dec", lab: "A:D₂" },
+              { s: 80, d: 40, t: "dec", lab: "A:D₃" },
+              { s: 120, d: 40, t: "dec", lab: "A:D₄" },
+              { s: 160, d: 40, t: "dec", lab: "A:D₅" },
+              { s: 200, d: 40, t: "dec", lab: "A:D₆" },
+              { s: 1108, d: 40, t: "dec2", lab: "B:D₂ 起，B 落户 D 池" },
+            ] },
+            { lab: "A 的输出", events: [40, 80, 120, 160, 200, 240] },
+          ],
+          spikes: [40, 40, 40, 40],
+          spikeLabs: ["D₁→D₂", "D₂→D₃", "D₃→D₄", "D₄→D₅"],
+          notes: [
+            [0, "PD 分离：A 常驻 D 池，每步 40ms 连跑，没有任何 B 的 Prefill 能插进来。"],
+            [80, "B 到达后由 Router 交给 P 池整段计算——与 A 的生成完全并行（这正是两类活脾气不同才做得到的并行）。"],
+            [1080, "P 采出 B 的首 token 后，把 KV + 首 token + 请求信息经传输通道交给 D（约 28ms，账本见 04 节）。"],
+            [1108, "B 在 D 池继续生成。对比三档：A 的尖峰=0；B 的 TTFT≈1108ms 与分块混批几乎持平——运费由 B 付，不再摊给所有人。"],
+          ],
+        },
+      };
+      const coBoard = $("#coDemo .tl-board");
+      let coMode = "co";
+      let coT = CO_TOTAL;
+      let coTimer = 0;
+      function coNoteFor(ds, t) {
+        let txt = ds.notes[0][1];
+        ds.notes.forEach(([th, s]) => { if (t >= th) txt = s; });
+        return txt;
+      }
+      function coRender() {
+        const ds = CO_MODES[coMode];
+        const X0 = 96, X1 = 848, px = (ms) => X0 + (ms / CO_TOTAL) * (X1 - X0);
+        const laneCount = ds.lanes.length;
+        const laneH = coMode === "pd" ? 64 : 78;
+        const top = 26;
+        let H = top + laneCount * (laneH + 12) + 66;
+        let svg = `<svg viewBox="0 0 860 ${H}" role="img" aria-label="时间线">`;
+        for (let ms = 0; ms <= CO_TOTAL; ms += 200) {
+          svg += `<line x1="${px(ms)}" y1="${top - 10}" x2="${px(ms)}" y2="${H - 54}" stroke="#eef0f2"/>`;
+          svg += `<text x="${px(ms)}" y="${H - 40}" text-anchor="middle" font-size="10.5" fill="#98a0aa" font-family="var(--mono)">${ms}</text>`;
+        }
+        svg += `<text x="${(X0 + X1) / 2}" y="${H - 20}" text-anchor="middle" font-size="11" fill="#6b727d">时间 →（ms，示意刻度）</text>`;
+        ds.lanes.forEach((lane, li) => {
+          const y = top + li * (laneH + 12);
+          svg += `<text x="${X0 - 10}" y="${y + laneH / 2 + 4}" text-anchor="end" font-size="11.5" fill="#5b6572" font-weight="700">${lane.lab}</text>`;
+          svg += `<rect x="${X0}" y="${y}" width="${X1 - X0}" height="${laneH}" rx="12" fill="#fff" stroke="#e0e3e7"/>`;
+          if (lane.rows) {
+            lane.rows.forEach((r) => {
+              const vis = Math.max(0, Math.min(r.d, coT - r.s));
+              if (vis <= 0) return;
+              const rx = px(r.s), rw = Math.max(2, px(r.s + vis) - px(r.s));
+              let fill = "#b8c9dc", stroke = "#8fa5bd", tcolor = "#33475d";
+              if (r.t === "dec") { fill = "#dfe9e1"; stroke = "#a9bfae"; tcolor = "#3f5548"; }
+              if (r.t === "dec2") { fill = "#e8efe6"; stroke = "#9db89f"; tcolor = "#3f5548"; }
+              if (r.t === "xfer") { fill = "url(#coHatch)"; stroke = "#cbb59b"; tcolor = "#6b5540"; }
+              svg += `<rect x="${rx.toFixed(1)}" y="${y + 8}" width="${rw.toFixed(1)}" height="${laneH - 16}" rx="8" fill="${fill}" stroke="${stroke}"/>`;
+              if (rw > 56) {
+                svg += `<text x="${(rx + rw / 2).toFixed(1)}" y="${y + laneH / 2 + 4}" text-anchor="middle" font-size="10.5" fill="${tcolor}" font-family="var(--mono)">${r.lab.length * 6.4 > rw ? r.lab.slice(0, Math.max(3, Math.floor(rw / 6.8))) + "…" : r.lab}</text>`;
+              }
+            });
+          }
+          if (lane.events) {
+            lane.events.forEach((e, ei) => {
+              if (e > coT) return;
+              svg += `<circle cx="${px(e).toFixed(1)}" cy="${y + laneH / 2}" r="6.5" fill="#5b7794" stroke="#fff" stroke-width="1.6"/>`;
+              svg += `<text x="${px(e).toFixed(1)}" y="${y + laneH / 2 + 18}" text-anchor="middle" font-size="9" fill="#6b7480" font-family="var(--mono)">D${ei + 1}</text>`;
+            });
+          }
+        });
+        svg += `<defs><pattern id="coHatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#f6efe6"/><line x1="0" y1="0" x2="0" y2="7" stroke="#dfcbb0" stroke-width="2.4"/></pattern></defs>`;
+        svg += "</svg>";
+        coBoard.innerHTML = svg;
+        const maxv = Math.max(...ds.spikes);
+        $("#spikeRow").innerHTML = ds.spikes.map((v) => {
+          const h = 14 + 74 * Math.sqrt(v / maxv);
+          const cls = v >= maxv * 0.8 ? "spike-bar hot" : (v >= 100 ? "spike-bar mid" : "spike-bar");
+          return `<div class="spike-cell"><div class="${cls}" style="height:${h.toFixed(0)}px"></div><span class="spike-v">${v}ms</span></div>`;
+        }).join("");
+        $("#spikeX").innerHTML = ds.spikeLabs.map((l) => `<span>${l}</span>`).join("");
+        $("#coNote").innerHTML = `<strong>${{ co: "混批不切块", chunk: "混批分块", pd: "PD 分离" }[coMode]}</strong>　${coNoteFor(ds, coT)}`;
+        $("#coStepNo").textContent = `t = ${coT} ms`;
+        $("#coPrev").disabled = coT <= 0;
+        $("#coPlay").textContent = coTimer ? "⏸ 暂停" : (coT >= CO_TOTAL ? "▶ 重播时间线" : "▶ 播放时间线");
+      }
+      function coStop() { if (coTimer) { window.clearInterval(coTimer); coTimer = 0; } coRender(); }
+      $("#coPlay").addEventListener("click", () => {
+        if (coTimer) { coStop(); return; }
+        if (coT >= CO_TOTAL) coT = 0;
+        $("#coPlay").textContent = "⏸ 暂停";
+        coTimer = window.setInterval(() => {
+          coT += 40;
+          if (coT >= CO_TOTAL) { coT = CO_TOTAL; window.clearInterval(coTimer); coTimer = 0; }
+          coRender();
+        }, 60);
+      });
+      $("#coPrev").addEventListener("click", () => { coStop(); coT = Math.max(0, coT - 40); });
+      $("#coReset").addEventListener("click", () => { coStop(); coT = 0; });
+      $$("#coDemo .chip[data-mode]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          $$("#coDemo .chip[data-mode]").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          coMode = chip.dataset.mode;
+          if (coTimer) window.clearInterval(coTimer);
+          coTimer = 0;
+          coT = CO_TOTAL;
+          coRender();
+        });
+      });
+      coRender();
+      /* ---------- 03 · path stations ---------- */
+      const STATIONS = [
+        {
+          name: "① 入口 · Router",
+          mini: "接请求，选一对 P/D",
+          io: [
+            ["输入", "HTTP 请求：文本 token 流、采样参数、max_tokens。"],
+            ["输出", "一个 (P 实例, D 实例) 的配对决定 + 请求登记。"],
+            ["瓶颈", "路由判断本身很便宜；判不准才会贵——选到排长队的池，后面全在等。"],
+          ],
+          note: "原文 §3.2：“从请求进来，Router 为它选好 P 和 D 后”才进入三步流程。Router 要同时看见两侧的排队与 KV 空间余量——这是混批部署不存在的新职责。",
+        },
+        {
+          name: "② P 池 · Prefill",
+          mini: "整段输入 → 各层 KV + 首 token",
+          io: [
+            ["输入", "整段 prompt（4K 文档、RAG 上下文……）。"],
+            ["输出", "各层 KV Cache + 采样出的第一个 token + 请求元信息。"],
+            ["瓶颈", "算力（GEMM）：batch 内输入越长越吃 FLOPs；回链第 2、3 章的账。"],
+          ],
+          note: "P 跑完整模型的全部层（图 20-2 左侧“完整模型”）。算完这一单，P 立刻去接下一条请求——它对 D 池的生成节奏零参与。",
+        },
+        {
+          name: "③ 交接 · KV 传输",
+          mini: "三样行李过通道",
+          io: [
+            ["输入", "P 侧就绪的 KV、首 token、请求信息；D 侧已备好的接收空间。"],
+            ["输出", "同样的 KV 落进 D 的缓存池（期间两端短暂各存一份）。"],
+            ["瓶颈", "有效带宽：RDMA / NVLink / 以太网档位定“税负”；多请求并发传输还要分享链路（04 节）。"],
+          ],
+          note: "D 先准备好接收空间，P 再把所需 KV、首个 token 和请求信息交过去（原文 §3.2 步骤 2）。交接完成前，这条请求不能在 D 上继续——搬迁延迟记在它的 TTFT 头上。",
+        },
+        {
+          name: "④ D 池 · 第二个 token 起",
+          mini: "KV + 首 token → t₂",
+          io: [
+            ["输入", "收到的历史 KV 与首 token。"],
+            ["输出", "第二个 token，以及后续每一步的新 token。"],
+            ["瓶颈", "显存带宽（GEMV 脾气）+ 在线生成请求数：D 收太多，输出照样变慢（原文 §3.3）。"],
+          ],
+          note: "从第二个 token 起，这条请求的一生都在 D 度过：每生成一步，新 KV 写进 D 自己的缓存（原文 §3.2 末段），不再回 P。",
+        },
+        {
+          name: "⑤ 交付 · 流式与回收",
+          mini: "逐 token 返回，KV 留在 D",
+          io: [
+            ["输入", "D 池每轮 decode 的增量输出。"],
+            ["输出", "流式 token 给用户的 SSE 通道；结束时请求槽位回收。"],
+            ["瓶颈", "与混批相同的收尾账：EOS / 上限 / 取消的判定（第 11 章），外加 D 侧 KV 的释放或保留。"],
+          ],
+          note: "若这条请求的文档前缀还有复用价值，D（或回到 P 的缓存层）会保留它——与第 18 章分层缓存衔接（06 节图 20-4：留在谁那里，决定下一次“少算还是少传”）。",
+        },
+      ];
+      let pathIdx = 0;
+      function pathRender() {
+        $("#pfTrack").innerHTML = STATIONS.map((s, i) => {
+          const cls = i === pathIdx ? "pf-node on" : (i < pathIdx ? "pf-node passed" : "pf-node");
+          const arrow = i < STATIONS.length - 1 ? `<span class="pf-arrow${i < pathIdx ? " lit" : ""}">→</span>` : "";
+          return `<button type="button" class="${cls}" data-st="${i}"><span class="pf-no">站点 ${i + 1} / ${STATIONS.length}</span><span class="pf-name">${s.name}</span><span class="pf-mini">${s.mini}</span></button>${arrow}`;
+        }).join("");
+        const s = STATIONS[pathIdx];
+        $("#pfDetail").innerHTML = `<h4>${s.name}</h4><div class="pf-io">${s.io.map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join("")}</div><p style="margin:8px 0 0; color:#465262; font-size:.86rem">${s.note}</p>`;
+        $("#pfTrack").querySelectorAll(".pf-node").forEach((b) => b.addEventListener("click", () => { pathIdx = Number(b.dataset.st); pathRender(); }));
+        $("#pathStepNo").textContent = `站点 ${pathIdx + 1} / ${STATIONS.length}`;
+        $("#pathPrev").disabled = pathIdx <= 0;
+        $("#pathNext").disabled = pathIdx >= STATIONS.length - 1;
+        $("#pathNext").textContent = pathIdx >= STATIONS.length - 1 ? "已到终点 ✓" : "下一站 →";
+      }
+      $("#pathNext").addEventListener("click", () => { pathIdx = Math.min(pathIdx + 1, STATIONS.length - 1); pathRender(); });
+      $("#pathPrev").addEventListener("click", () => { pathIdx = Math.max(pathIdx - 1, 0); pathRender(); });
+      $("#pathReset").addEventListener("click", () => { pathIdx = 0; pathRender(); });
+      pathRender();
+      /* ---------- 04 · KV ledger calculator（示意，独立模型） ---------- */
+      const GiB = 1024 ** 3;
+      const LD_MODELS = {
+        "qwen3-4b": { kv: 36 * 2 * 8 * 128 * 2, lab: "Qwen3-4B：144 KiB/token" },
+        "qwen25-1.5b": { kv: 28 * 2 * 2 * 128 * 2, lab: "Qwen2.5-1.5B：28 KiB/token" },
+        "llama-7b": { kv: 32 * 2 * 32 * 128 * 2, lab: "LLaMA-7B（MHA）：512 KiB/token" },
+        "custom": { kv: 128 * 1024, lab: "自定义：128 KiB/token（凑原文 1 GiB 锚点）" },
+      };
+      const LD_TOKS = [1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072];
+      const ldModel = $("#ldModel"), ldTok = $("#ldTok"), ldChan = $("#ldChan");
+      function ldTime(ms) { return ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms < 10 ? ms.toFixed(1) : ms.toFixed(0)} ms`; }
+      function updateLedger() {
+        const kv = LD_MODELS[ldModel.value].kv;
+        const T = LD_TOKS[Number(ldTok.value)];
+        const B = Number(ldChan.value);
+        $("#ldTokOut").textContent = fmt(T);
+        const bytes = T * kv;
+        const sizeGiB = bytes / GiB;
+        const timeMs = sizeGiB / B * 1000;
+        const pfMs = T * 2 * 4e9 / 1.5e14 * 1000;
+        const ratio = timeMs / pfMs * 100;
+        $("#ldSize").textContent = sizeGiB >= 1 ? `${sizeGiB.toFixed(2)} GiB` : `${(sizeGiB * 1024).toFixed(0)} MiB`;
+        $("#ldTime").textContent = ldTime(timeMs);
+        $("#ldPf").textContent = ldTime(pfMs);
+        $("#ldRatio").textContent = `${ratio.toFixed(1)}%`;
+        $("#ldPerK").textContent = `${(kv * 1024 / (1024 * 1024)).toFixed(0)} MiB/1K`;
+        const v = $("#ldVerdict");
+        let head, cls = "", extra = "";
+        if (ratio <= 10) { head = "运费很轻：搬迁只占这段 Prefill 的两成以下的一个零头，瓶颈几乎全在算——网络不是分离的障碍。"; cls = "good"; }
+        else if (ratio <= 25) { head = "运费可接受：每 1ms 的 Prefill 另加零点几 ms 搬运；若被保护的是大量流式用户（02 节尖峰），这笔钱通常值得付。"; }
+        else if (ratio <= 60) { head = "运费偏贵：TTFT 明显变胖。先换更强的互联档位（分母），或用低精度 KV 把量搬小（分子）——04 节三条方向。"; cls = "bad"; }
+        else { head = "运费吃掉大部分收益：这个通道档位下，KV 在路上了比在算上用的时间还多。别急着拆池，先把网络问题当网络问题修（原文 §4.1“PD 分离需要较好的互联”）。"; cls = "bad"; }
+        if (sizeGiB >= 2) extra = "<br>本行 KV 已达 GiB 级：多条请求同时搬运会分享链路，上方只是<strong>单条独占</strong>的下限估计。";
+        v.className = `verdict ${cls}`;
+        v.innerHTML = `<strong>判据：</strong>${head}${extra}<br><span style="color:#8b929c; font-size:.78rem">${LD_MODELS[ldModel.value].lab} · ${fmt(T)} token × ${B} GiB/s 档通道 · 全部为教学估算。</span>`;
+      }
+      [ldModel, ldTok, ldChan].forEach((el) => el.addEventListener("input", () => { $("#ldPreset").classList.remove("active"); updateLedger(); }));
+      $("#ldPreset").addEventListener("click", () => {
+        ldModel.value = "custom";
+        ldTok.value = "3"; // 8192 × 128 KiB = 1 GiB
+        ldChan.value = "20";
+        $("#ldPreset").classList.add("active");
+        updateLedger();
+      });
+      updateLedger();
+      /* ---------- 05 · pool ratio seesaw（示意构造模型，公式已在页内披露） ---------- */
+      const POOL = {
+        N: 8, R_P: 4096, R_D: 1600, B_NET: 20, KV: 147456, ITL_FLOOR: 20,
+        WLS: {
+          w1: { name: "长文档问答", lam: 2, Lin: 4096, Lout: 512 },
+          w2: { name: "长回答生成", lam: 2, Lin: 1024, Lout: 4096 },
+          w3: { name: "短问短答", lam: 1, Lin: 1024, Lout: 256 },
+        },
+      };
+      let poolWl = "w1";
+      const poolNp = $("#poolNp");
+      function poolCompute() {
+        const w = POOL.WLS[poolWl];
+        const nP = Number(poolNp.value);
+        const nD = POOL.N - nP;
+        const rhoP = (w.lam * w.Lin) / (nP * POOL.R_P);
+        const rhoD = (w.lam * w.Lout) / (nD * POOL.R_D);
+        const txMs = (w.Lin * POOL.KV) / (POOL.B_NET * GiB) * 1000;
+        const rhoNet = (w.lam * w.Lin * POOL.KV) / (POOL.B_NET * GiB);
+        const sp = w.Lin / POOL.R_P;
+        const ttft = rhoP >= 1 ? Infinity : (sp / (1 - rhoP) + (txMs / 1000) / (1 - Math.min(rhoNet, 0.9)) * 1) * 1000;
+        const itl = rhoD >= 1 ? Infinity : POOL.ITL_FLOOR * (1 + Math.pow(rhoD, 4) / (1 - Math.min(rhoD, 0.95)));
+        const good = w.lam * w.Lout * Math.min(1, 1 / rhoP, 1 / rhoD, 1 / rhoNet);
+        const coSpike = (w.Lin / POOL.R_P) * 1000 + 40;
+        return { w, nP, nD, rhoP, rhoD, rhoNet, ttft, itl, good, coSpike };
+      }
+      function fmtTtft(v) { return v === Infinity ? "发散" : v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${v.toFixed(0)} ms`; }
+      function fmtItl(v) { return v === Infinity ? "发散" : v >= 100 ? `${v.toFixed(0)} ms` : `${v.toFixed(1)} ms`; }
+      function barFill(el, rho) {
+        el.style.width = `${Math.min(100, rho * 100).toFixed(1)}%`;
+        el.parentElement.classList.toggle("hot", rho >= 0.85);
+      }
+      function updatePool() {
+        const c = poolCompute();
+        $("#poolOut").textContent = `${c.nP} : ${c.nD}`;
+        $("#poolDemand").innerHTML = `<span class="dim">负载需求（${c.w.name}）：</span>λ=${c.w.lam}/s · 输入 ${fmt(c.w.Lin)} · 输出 ${fmt(c.w.Lout)} → 需 ${fmt(c.w.lam * c.w.Lin)} in tok/s、${fmt(c.w.lam * c.w.Lout)} out tok/s`;
+        barFill($("#poolBarP"), c.rhoP);
+        barFill($("#poolBarD"), c.rhoD);
+        barFill($("#poolBarN"), c.rhoNet);
+        $("#poolTtft").textContent = fmtTtft(c.ttft);
+        $("#poolItl").textContent = fmtItl(c.itl);
+        $("#poolGood").textContent = `${fmt(Math.round(c.good))} tok/s`;
+        $("#poolCo").textContent = `A 的 ITL 尖峰 ≈ ${Math.round(c.coSpike)}ms · 全组陪停`;
+        $("#poolHint").textContent = c.w.name === "长文档问答" ? "prefill 活重 → 卡多给 P" : (c.w.name === "长回答生成" ? "生成活重 → 卡多给 D" : "配比不敏感 → 先问值不值得分");
+        const v = $("#poolVerdict");
+        let msg, cls = "";
+        if (c.rhoP >= 1 && c.rhoD >= 1) { msg = "两头都吃不消：这个负载 × 这个总卡数，怎么分都顶满——先降并发或加卡，分离救不了饥饿的池。"; cls = "bad"; }
+        else if (c.rhoP >= 1) { msg = "<strong>P 池饿死</strong>（ρ_P≥1）：新请求的 TTFT 发散，等待队列无限长——把滑杆推向 P（原文 §4.3：P 前排长队、D 有空余 = 输入处理跟不上）。"; cls = "bad"; }
+        else if (c.rhoD >= 1) { msg = "<strong>D 池积压</strong>（ρ_D≥1）：已开始的回答排队雪崩，ITL 发散——把滑杆推向 D（原文 §4.3：P 已算完而 D 堆积 = 生成容量不足）。"; cls = "bad"; }
+        else if (c.rhoNet >= 0.9) { msg = "传输通道接近饱和：先检查网络（04 节三条方向），再谈动配比（原文 §4.3 第三行）。"; cls = "bad"; }
+        else if (c.rhoP > 0.85 || c.rhoD > 0.85) { msg = `一侧已进入悬崖区（${c.rhoP > 0.85 ? "P" : "D"} 侧饱和度 ${c.rhoP > 0.85 ? c.rhoP.toFixed(2) : c.rhoD.toFixed(2)}）：TTFT/ITL 对每张卡都极其敏感，微调滑杆看拐点。`; }
+        else if (c.rhoP < 0.3 && c.rhoD < 0.3) { msg = "两池都闲：负载本身不满（W3 短问短答的形状）——分离的运费白付、资源碎片反而伤利用率（原文 §5.1 末段）。混批或缩容更合适。"; }
+        else { msg = `健康区：ρ_P=${c.rhoP.toFixed(2)}、ρ_D=${c.rhoD.toFixed(2)}、ρ_net=${c.rhoNet.toFixed(2)}，三条饱和度都留有余量；与混批对照，A 的 ${Math.round(c.coSpike)}ms 尖峰换成了 B 的 ${fmtTtft(c.ttft)} 首包——谁付账一目了然。`; cls = "good"; }
+        v.className = `verdict ${cls}`;
+        v.innerHTML = msg;
+      }
+      poolNp.addEventListener("input", updatePool);
+      $$("#poolCalc .chip[data-wl]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          $$("#poolCalc .chip[data-wl]").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          poolWl = chip.dataset.wl;
+          poolNp.value = poolWl === "w2" ? "2" : "4";
+          updatePool();
+        });
+      });
+      updatePool();
+      /* ---------- 09 · quiz ---------- */
+      const quizData = [
+        {
+          q: "PD 分离的“分”，分的是什么？",
+          options: [
+            "把模型的层切成两半，P 跑前半 D 跑后半",
+            "把 Prefill 与 Decode 两个阶段放到不同的实例组上跑，两端各存完整模型副本",
+            "把用户切成两组，一组只用 P 一组只用 D",
+            "把 KV Cache 按层分到两台机器轮流用"
+          ],
+          answer: 1,
+          explain: "原文 §3.1：PP 划分的是模型层，PD 划分的是“输入处理”与“后续生成”两个阶段；两端都要经过全部层，各自需要完整权重副本。首 token 在 P 采样（03 节站点②）。"
+        },
+        {
+          q: "请求 A 正在流式输出，B 带长文档到达。混批部署下最直接的受害指标是？",
+          options: [
+            "A 的 TPOT 一定大幅上升，因为平均值被重写",
+            "A 的相邻 token 间隔 ITL 出现一次尖峰；TPOT 作为平均值可能几乎不动",
+            "A 的 KV Cache 被 B 覆盖",
+            "服务整体吞吐降为零"
+          ],
+          answer: 1,
+          explain: "原文 §2.2：停顿用 ITL 观察，TPOT 是整条请求的平均值、可能把一次长等待摊掉（02 节尖峰条；第 5 章分位数实验室同款陷阱）。"
+        },
+        {
+          q: "传输 2 GiB KV，有效带宽 10 GiB/s，忽略其他开销约需多久？若带宽因竞争降为一半？",
+          options: ["200ms；400ms（时间翻倍）", "100ms；50ms", "2s；1s", "与带宽无关，只取决于 KV 量"],
+          answer: 0,
+          explain: "T≈S÷B：2÷10=0.2s。带宽减半时间翻倍——原文图 3 的“带宽差 4 倍时间差 4 倍”是同一公式；04 节账本把通道从 20 切到 5 即可复算。"
+        },
+        {
+          q: "分块 Prefill 与 PD 分离的关系，哪种说法最贴近原文 §2.3？",
+          options: [
+            "分块 Prefill 已足够，PD 分离只是它的别名",
+            "分块缩短了单次占用但仍共用 GPU；分离让两类前向进不同设备，是换一个维度解题",
+            "分块会加快新请求自己的 Prefill，分离只会拖慢所有请求",
+            "两者互相冲突，用了分块就不能用 PD 分离"
+          ],
+          answer: 1,
+          explain: "分块的两难：块小 B 要更多轮、块大 A 等更久，且请求持续到达时干扰反复出现；另一条路是让它们用不同的 GPU（原文 §2.3）。两者可共存：D 池内部照样可以调度分块。"
+        },
+        {
+          q: "以下哪项不是 PD 分离要付的代价？",
+          options: [
+            "P、D 各自保存一份完整模型副本，显存占用翻倍起步",
+            "每条请求多一次 KV 搬运，交接期间同一份 KV 可能两端同时存在",
+            "第二个 token 的生成速度因缺少权重而变慢",
+            "P:D 配比失衡时一侧饿死、另一侧空闲的资源碎片"
+          ],
+          answer: 2,
+          explain: "D 持有完整模型，第二步生成与权重无关的“缺斤短两”不存在。真正的代价清单是原文 §4：副本与显存、传输时间与带宽、配比与运维复杂度（07 节后三张卡）。"
+        },
+        {
+          q: "某部署报告称 Decode 吞吐相对 TP16 基线提升约 5.2×，配置里同时有 PD、EP 和更大 batch。正确读法是？",
+          options: [
+            "5.2× 全部记入 PD 分离的功劳",
+            "这是整套部署方案的收益；要单独称出 PD 的贡献，需固定其余条件只切换 PD 再测",
+            "数字来自真实集群，必然包含 PD 的全部效果",
+            "只要换了 EP 基线，PD 的收益就等于 0"
+          ],
+          answer: 1,
+          explain: "原文 §5.2 明确：5.2× 同时用了 EP、更大 batch 等优化，且两阶段是假设对端资源充足分开测的。控制变量（第 5 章 benchmark 设计）才能归因——06 节归因卡。"
+        },
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      $("#quizList").addEventListener("click", (event) => {
+        const option = event.target.closest(".option");
+        if (!option) return;
+        const qi = Number(option.dataset.quiz);
+        const oi = Number(option.dataset.option);
+        if (quizRevealed[qi]) return;
+        quizAnswers[qi] = oi;
+        quizRevealed[qi] = true;
+        renderQuiz();
+      });
+      $("#quizReset").addEventListener("click", () => {
+        quizAnswers = quizData.map(() => null);
+        quizRevealed = quizData.map(() => false);
+        renderQuiz();
+      });
+      renderQuiz();
+      /* ---------- Figure fallback ---------- */
+      $$("figure.course-fig img").forEach((img) => {
+        const missing = () => {
+          const fig = img.closest("figure");
+          if (fig) fig.classList.add("img-missing");
+        };
+        img.addEventListener("error", missing);
+        if (img.complete && img.naturalWidth === 0) missing();
+      });
+      /* ---------- Scrollspy ---------- */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => {
+            raf = 0;
+            update();
+          });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .tl-demo, .path-demo, .memcalc, .table-wrap, .multi-flow, .pipeline, .formula-card, .quiz-list, .takeaway, figure.course-fig, .concept-map");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) {
+            el.classList.add("in-view");
+            return;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .tl-demo, .path-demo, .memcalc, .formula-card");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
 </body>
 </html>

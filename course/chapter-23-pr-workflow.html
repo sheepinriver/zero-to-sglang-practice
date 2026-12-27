@@ -1,0 +1,2178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 23 章 SGLang PR 工作流 · 互动精讲</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --ink: #17181c;
+      --muted: #666c76;
+      --line: #e3e5e9;
+      --accent: #4b6178;
+      --accent-deep: #33475d;
+      --blue: #4b6178;
+      --blue-soft: #eef1f5;
+      --green: #5f746a;
+      --green-soft: #eef2f0;
+      --amber: #85827a;
+      --violet: #6b6a73;
+      --navy: #15171c;
+      --shadow: 0 20px 45px rgba(17, 18, 22, .06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --serif: "Avenir Next", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3 { text-wrap: balance; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, .85), transparent 28%),
+        radial-gradient(circle at 94% 6%, rgba(238, 240, 243, .7), transparent 26%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent-deep); }
+    code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: #eaebed;
+      border: 1px solid #dadcde;
+      border-radius: 6px;
+      padding: 1px 5px;
+    }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .inline-link { color: var(--accent-deep); }
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #f7f7f8;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 72px 0 64px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      background:
+        radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
+        radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
+      animation: aurora 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px; top: 90px;
+      width: 360px; height: 360px;
+      border: 1px solid rgba(17, 18, 22, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 90px rgba(77, 99, 124, .08);
+      animation: floatRing 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .hero .wrap { position: relative; z-index: 2; }
+    @keyframes aurora {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
+    }
+    @keyframes floatRing {
+      from { transform: translate3d(0, -8px, 0) scale(1); }
+      to { transform: translate3d(0, 10px, 0) scale(1.03); }
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--accent);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .hero h1 {
+      max-width: 850px;
+      margin: 16px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .hero h1 span {
+      color: #33475d;
+      background: linear-gradient(90deg, #17181c, #4b6178, #17181c);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: #555c68;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-tag {
+      border: 1px solid #d9dce2;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(255,255,255,.65);
+      color: #454c57;
+      font-size: .86rem;
+    }
+    a.hero-tag { text-decoration: none; cursor: pointer; }
+    /* ---------- TOC ---------- */
+    .toc {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(247, 247, 248, .90);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .toc .wrap {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 11px 0;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent);
+      mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent);
+    }
+    .toc .wrap::-webkit-scrollbar { display: none; }
+    .toc a {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: #606874;
+      font-size: .88rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .toc a .num { font-family: var(--mono); font-size: .75rem; color: #858a90; }
+    .toc a:hover { background: #e2e4e6; color: var(--ink); }
+    .toc .toc-group {
+      flex: 0 0 auto; display: inline-flex; align-items: center;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .16em;
+      color: #9aa1ab; white-space: nowrap; text-transform: uppercase;
+    }
+    .toc .toc-group:not(:first-child) {
+      border-left: 1px solid var(--line);
+      padding-left: 14px; margin-left: 4px;
+    }
+    .toc a.active {
+      background: linear-gradient(135deg, #181b20, #485567);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(17, 18, 22, .16);
+    }
+    .toc a.active .num { color: #cdd0d4; }
+    /* ---------- Lesson shell ---------- */
+    main { padding: 18px 0 48px; }
+    .lesson {
+      margin: 20px 0;
+      padding: clamp(22px, 4.4vw, 52px);
+      background:
+        linear-gradient(180deg, #ffffff, #fdfdfe) padding-box,
+        linear-gradient(135deg, rgba(77, 99, 124, .22), rgba(77, 99, 124, .14), rgba(255, 255, 255, 0)) border-box;
+      border: 1px solid transparent;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+    .section-head { margin-bottom: 28px; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-index::before {
+      content: ""; width: 28px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #596a81);
+    }
+    h2 {
+      margin: 9px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.45; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 850px; }
+    .lead-copy { font-size: 1.08rem; }
+    .big-idea {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(90deg, #f3f4f5, #fbfbfc 80%);
+      border-radius: 0 16px 16px 0;
+      font-size: 1.05rem;
+    }
+    .big-idea strong { color: var(--accent-deep); }
+    .note {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dadcde;
+      border-radius: 14px;
+      background: #f3f4f5;
+      color: #5e6671;
+      font-size: .92rem;
+    }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--accent-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-2 > * { min-width: 0; }
+    /* ---------- Takeaway ---------- */
+    .takeaway {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #f3f4f6;
+      border: 1px solid #d8dce1;
+      color: #434e5e;
+      font-size: .96rem;
+    }
+    .takeaway::before {
+      content: "本节带走一句话";
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-deep);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .1em;
+    }
+    .takeaway strong { color: var(--accent-deep); }
+    /* ---------- Shared blocks ---------- */
+    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .qa-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7; }
+    .qa-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.18rem; }
+    .qa-card p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .qa-card p + p { margin-top: 8px; }
+    .component-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .component-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; min-width: 0; }
+    .component-grid > * { min-width: 0; }
+    .component-card pre { overflow-x: auto; }
+    .component-card code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .component-card .tag {
+      display: inline-block; margin-bottom: 9px; border-radius: 999px;
+      padding: 4px 10px; background: #e4e6e8; color: #55585d;
+      font-family: var(--mono); font-size: .72rem;
+    }
+    .component-card h3 { margin: 0 0 7px; font-family: var(--serif); font-size: 1.2rem; }
+    .component-card p { margin: 0 0 9px; color: #5e6671; font-size: .9rem; }
+    .component-card p:last-child { margin-bottom: 0; }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .concept-card { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept-card h3 { margin: 0 0 5px; font-size: .98rem; }
+    .concept-card p { margin: 0; color: #69727e; font-size: .86rem; }
+    .section-subhead { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.35rem; }
+    .def-list { margin: 12px 0; padding-left: 1.15em; color: #5e6671; }
+    .def-list li { margin: 7px 0; }
+    .mini-list { margin: 10px 0 0; padding-left: 18px; color: #5e6671; font-size: .88rem; }
+    .mini-list li + li { margin-top: 5px; }
+    .mini-list strong { color: var(--ink); }
+    .multi-flow {
+      display: flex; align-items: stretch; gap: 8px;
+      margin-top: 20px; padding: 16px;
+      border: 1px solid var(--line); border-radius: 16px; background: #f5f6f7;
+      overflow-x: auto;
+    }
+    .flow-step {
+      flex: 1 0 150px; padding: 11px 13px; border-radius: 12px;
+      background: #fff; border: 1px solid #d9dbde;
+      font-size: .82rem; line-height: 1.5;
+    }
+    .flow-step strong { display: block; margin-bottom: 3px; font-size: .88rem; }
+    .flow-arrow { display: flex; align-items: center; color: #85898f; font-size: 1.1rem; }
+    /* ---------- Table ---------- */
+    .table-wrap {
+      overflow-x: auto; max-width: 100%;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+    }
+    table { width: 100%; min-width: 660px; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px; text-align: left;
+      border-bottom: 1px solid #e1e3e6; font-size: .88rem;
+      vertical-align: top;
+    }
+    th { background: #eff0f2; color: #5b5f64; font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td .small-tag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px;
+      border-radius: 999px; background: #edeff1; color: var(--accent-deep);
+      font-size: .72rem; vertical-align: middle;
+    }
+    /* ---------- Controls / badges / buttons ---------- */
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1px solid #d8dce2; border-radius: 999px;
+      padding: 5px 10px; background: #fff;
+      color: #5e6671; font-size: .78rem;
+    }
+    .badge.accent { border-color: #c5d1df; background: #eef2f6; color: var(--accent-deep); }
+    .badge.ok { border-color: #c8d2ca; background: #eef3ef; color: #4f675d; }
+    .badge.warm { border-color: #d9d3c8; background: #f5f3ee; color: #6b6254; }
+    .badge.bad { border-color: #d8b9b5; background: #f6efee; color: #7a4f48; }
+    .btn {
+      border: 1px solid #d4d9e0; border-radius: 999px;
+      background: #fff; color: #3f4753;
+      padding: 9px 15px; cursor: pointer; font-size: .86rem;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-1px); }
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(77, 99, 124, .22);
+    }
+    .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.03); }
+    .btn:disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .preset {
+      border: 1px solid #d6dae0; border-radius: 999px; background: #fafafa;
+      padding: 6px 10px; color: #59616d; font-size: .76rem; cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .preset:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .tab-btn {
+      border: 1px solid var(--line); border-radius: 999px; background: #fff;
+      color: #4e5664; padding: 9px 16px; cursor: pointer; font-size: .88rem;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .tab-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .interact-guide { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    .interact-guide span {
+      border: 1px dashed #c3cad4; border-radius: 999px;
+      padding: 5px 12px; background: #fbfcfd;
+      color: #4d5a6c; font-size: .8rem;
+    }
+    .interact-guide b { color: var(--accent-deep); }
+    .mode-text { color: #5c5f64; font-size: .86rem; }
+    /* ---------- Code panel ---------- */
+    .code-panel { margin: 20px 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; background: var(--navy); overflow: hidden; box-shadow: 0 18px 40px rgba(17, 18, 22, .16); }
+    .code-panel .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .04); color: #9aa3ae; font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; }
+    .code-panel .code-head .code-tag { padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .62); }
+    .code-panel pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dce2; }
+    .code-panel pre code { display: block; background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+    .code-panel .cl { display: block; padding: 0 10px; margin: 0 -10px; border-radius: 7px; white-space: pre; }
+    .code-panel .cl .cm { color: #77828e; }
+    .code-panel .cl .kw { color: #9fb8cf; }
+    /* ---------- Figures ---------- */
+    figure.plate {
+      margin: 24px 0; padding: 18px;
+      border: 1px solid var(--line); border-radius: 18px; background: #fff;
+    }
+    figure.plate img {
+      display: block; width: 100%; max-width: 860px; height: auto;
+      margin: 0 auto; border-radius: 12px; background: #f3f4f5;
+    }
+    figure.plate figcaption {
+      margin-top: 12px; color: var(--muted); font-size: .82rem; line-height: 1.65;
+    }
+    figure.plate figcaption b { color: #4c525b; }
+    figure.plate figcaption a { color: var(--accent-deep); }
+    /* ---------- Guess card ---------- */
+    .guess-card {
+      margin: 20px 0; padding: 22px;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9);
+    }
+    .guess-card h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.2rem; }
+    .guess-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .guess-answer { display: none; margin-top: 12px; }
+    .guess-card.revealed .guess-answer { display: block; animation: fadeUp .3s ease both; }
+    .guess-card.revealed .guess-opts .btn { opacity: .55; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    /* ---------- 03 PR lifecycle track ---------- */
+    .trk {
+      margin: 20px 0; padding: 20px;
+      border: 1px solid #d3d7dd; border-radius: 20px;
+      background: linear-gradient(180deg, #fafbfc, #f4f5f7);
+    }
+    .trk-rail { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: thin; }
+    .trk-node {
+      flex: 1 0 auto; min-width: 96px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: 0; cursor: pointer; padding: 4px 6px;
+      color: #6b7480; font-size: .78rem;
+    }
+    .trk-node .trk-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #c9cfd7; background: #fff;
+      font-family: var(--mono); font-size: .8rem; font-weight: 700; color: #5b6572;
+      transition: background .25s ease, border-color .25s ease, color .25s ease, transform .25s ease;
+    }
+    .trk-node:hover .trk-dot { border-color: var(--accent); color: var(--accent-deep); transform: translateY(-2px); }
+    .trk-node.done .trk-dot { background: #dfe5ec; border-color: #b9c4d1; color: var(--accent-deep); }
+    .trk-node.cur .trk-dot { background: linear-gradient(135deg, #181b20, #485567); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(17,18,22,.22); }
+    .trk-node .trk-lab { white-space: nowrap; transition: color .2s ease; }
+    .trk-node.cur .trk-lab { color: var(--ink); font-weight: 700; }
+    .trk-link { flex: 0 1 auto; min-width: 14px; height: 2px; background: #cdd3da; margin-top: 20px; border-radius: 999px; }
+    .trk-loop { text-align: center; color: #8a6d3b; font-size: .72rem; margin-top: 2px; }
+    .trk-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .trk-ctl .stepno { font-family: var(--mono); font-size: .8rem; color: var(--accent-deep); background: #fff; border: 1px solid #d5dade; border-radius: 999px; padding: 4px 12px; }
+    .trk-ctl .trk-status { color: var(--muted); font-size: .8rem; margin-left: auto; }
+    .trk-card {
+      margin-top: 14px; padding: 18px;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff;
+      animation: fadeUp .3s ease both;
+    }
+    .trk-card h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.22rem; }
+    .trk-card .trk-sub { color: var(--muted); font-size: .84rem; margin: 0 0 12px; }
+    .trk-block { padding: 12px 14px; border-radius: 12px; border: 1px solid #e0e3e8; background: #fbfbfc; margin-top: 10px; }
+    .trk-block h4 { margin: 0 0 5px; font-size: .8rem; letter-spacing: .06em; font-family: var(--mono); }
+    .trk-block.b-what h4 { color: #4f675d; }
+    .trk-block.b-what { background: var(--green-soft); border-color: #c2d2c8; }
+    .trk-block.b-die h4 { color: #7a4f48; }
+    .trk-block.b-die { background: #f8f2f0; border-color: #e0cbc6; }
+    .trk-block.b-src h4 { color: var(--accent-deep); }
+    .trk-block.b-src { background: var(--blue-soft); border-color: #c9d5e2; }
+    .trk-block p, .trk-block li { margin: 0; font-size: .88rem; color: #4d5661; line-height: 1.65; }
+    .trk-block ul { margin: 4px 0 0; padding-left: 18px; }
+    .trk-block li + li { margin-top: 4px; }
+    .trk-quote { display: block; margin-top: 6px; color: #5c6673; font-size: .84rem; border-left: 3px solid #b9c4d1; padding-left: 10px; }
+    .trk-jump { display: inline-block; margin-top: 8px; font-size: .78rem; color: var(--accent-deep); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0; }
+    /* ---------- 04 PR description compare ---------- */
+    .prc { margin: 20px 0; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .prc-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .prc-card { min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+    .prc-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: .84rem; font-weight: 700; }
+    .prc-card.vague .prc-card-head { background: #f5f3ee; color: #6b6254; }
+    .prc-card.good .prc-card-head { background: var(--green-soft); color: #4f675d; }
+    .prc-card-body { padding: 14px; font-size: .86rem; color: #4d5661; }
+    .prc-card-body .prc-title { font-family: var(--mono); font-size: .8rem; background: #f1f2f4; border: 1px solid #dde0e5; border-radius: 8px; padding: 6px 9px; margin-bottom: 10px; color: #404853; overflow-wrap: anywhere; }
+    .prc-p { margin: 8px 0; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; transition: background .25s ease, border-color .25s ease, opacity .25s ease; }
+    .prc-p b { color: #404853; }
+    .prc-p.hl { background: #eef2f6; border-color: #b9c8d9; box-shadow: inset 3px 0 0 var(--accent); }
+    .prc-p.dim { opacity: .42; }
+    .prc-note {
+      margin-top: 12px; min-height: 3.4em; padding: 12px 14px;
+      border-left: 3px solid var(--accent); background: #fff;
+      border-radius: 0 12px 12px 0; color: #465262; font-size: .88rem; line-height: 1.65;
+    }
+    .prc-note strong { color: var(--accent-deep); }
+    /* ---------- 05 CI tree ---------- */
+    .cit { margin: 20px 0; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
+    .cit-root {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 13px 15px; border-radius: 14px;
+      background: var(--navy); color: #e7ebf0; font-size: .92rem;
+    }
+    .cit-root .cit-light { width: 12px; height: 12px; border-radius: 50%; background: #b46b62; box-shadow: 0 0 0 4px rgba(180,107,98,.22); flex: 0 0 auto; }
+    .cit-root strong { color: #fff; }
+    .cit-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .cit-chip {
+      text-align: left; border: 1px solid #d0d6de; border-radius: 14px; background: #fff;
+      padding: 12px 14px; cursor: pointer; font-size: .86rem; color: #4d5661;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .cit-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .cit-chip.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77, 99, 124, .12); background: #fbfcfd; }
+    .cit-chip b { display: block; color: var(--ink); margin-bottom: 3px; font-size: .9rem; }
+    .cit-chip .cit-hint { color: #7c838e; font-size: .78rem; }
+    .cit-result {
+      margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid #d8e0e8; background: #f3f6f9; color: #41506a; font-size: .88rem; line-height: 1.7;
+      min-height: 3.4em; animation: fadeUp .25s ease both;
+    }
+    .cit-result strong { color: var(--accent-deep); }
+    .cit-result ul { margin: 6px 0 0; padding-left: 18px; }
+    .cit-result li + li { margin-top: 4px; }
+    .cit-quote { display: block; margin-top: 8px; color: #5c6673; font-size: .82rem; border-left: 3px solid #b9c4d1; padding-left: 10px; }
+    /* ---------- 06 review sim ---------- */
+    .rvs { margin: 20px 0; display: grid; gap: 14px; }
+    .rv-card { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 16px; }
+    .rv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .rv-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #485567, #181b20); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: .72rem; flex: 0 0 auto;
+    }
+    .rv-who { font-size: .84rem; color: #5b6572; font-weight: 600; }
+    .rv-kind { margin-left: auto; }
+    .rv-comment { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: #f5f6f7; border: 1px solid #e0e3e8; color: #404853; font-size: .9rem; }
+    .rv-opts { display: grid; gap: 8px; }
+    .rv-opt {
+      width: 100%; text-align: left;
+      border: 1px solid #d0d3d8; border-radius: 11px; background: #fff;
+      padding: 10px 12px; cursor: pointer; font-size: .88rem; color: #4d5661;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .rv-opt:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .rv-opt:disabled { cursor: default; opacity: .88; }
+    .rv-opt.pick-ok { background: #eef3f0; border-color: #a9b9ae; }
+    .rv-opt.pick-bad { background: #f6efee; border-color: #d8b9b5; }
+    .rv-opt.pick-mid { background: #f5f3ee; border-color: #d9d3c8; }
+    .rv-feedback { display: none; margin: 10px 0 0; padding: 11px 13px; border-radius: 11px; background: #fbfbfc; border: 1px solid #e0e3e7; color: #4d5661; font-size: .86rem; line-height: 1.7; }
+    .rv-card.answered .rv-feedback { display: block; animation: fadeUp .25s ease both; }
+    .rv-feedback strong { color: var(--accent-deep); }
+    .rv-fix { display: block; margin-top: 6px; color: #4f675d; }
+    .rv-reset { margin-top: 10px; }
+    /* ---------- 07 contribution map ---------- */
+    .map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+    .map-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .map-card .map-tag {
+      display: inline-block; margin-bottom: 8px; border-radius: 999px;
+      padding: 3px 10px; background: var(--blue-soft); color: var(--accent-deep);
+      font-family: var(--mono); font-size: .7rem;
+    }
+    .map-card h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.08rem; }
+    .map-card h3 a { color: var(--ink); text-decoration: none; border-bottom: 1px dashed #b9c4d1; }
+    .map-card h3 a:hover { color: var(--accent-deep); }
+    .map-card p { margin: 0 0 8px; color: #5e6671; font-size: .86rem; }
+    .map-ways { margin: 0; padding-left: 16px; color: #5b6470; font-size: .82rem; }
+    .map-ways li + li { margin-top: 4px; }
+    .map-ways strong { color: #404853; }
+    .ladder { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+    .ladder li {
+      display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: start;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    }
+    .ladder .rung {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--ink); color: #fff; font-family: var(--mono); font-size: .78rem;
+    }
+    .ladder b { display: block; font-size: .95rem; color: var(--ink); }
+    .ladder p { margin: 3px 0 0; color: #5e6671; font-size: .87rem; }
+    /* ---------- 09 recap ---------- */
+    .recap-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 10px; margin: 18px 0; }
+    .recap-svg { display: block; width: 100%; min-width: 780px; height: auto; }
+    .recap-svg text { font-family: var(--sans); }
+    .timeline { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .timeline li {
+      display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .timeline li:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(17,18,22,.06); }
+    .timeline .year { color: var(--accent-deep); font-family: var(--mono); font-weight: 700; font-size: .82rem; }
+    .timeline p { margin: 0; color: #5e6671; font-size: .9rem; }
+    .timeline p strong { color: var(--ink); }
+    .timeline a { color: var(--accent-deep); }
+    /* ---------- Quiz ---------- */
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-item { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f6f6f7; }
+    .quiz-item .question { margin: 0 0 12px; font-weight: 600; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%; text-align: left;
+      border: 1px solid #d0d3d8; border-radius: 11px; background: #fff;
+      padding: 10px 12px; cursor: pointer; font-size: .9rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .option:hover:not(:disabled) { border-color: var(--accent); background: #f8f9fa; }
+    .option:disabled { cursor: default; opacity: .88; }
+    .option.selected { border-color: var(--accent); }
+    .option.correct { background: #eef3f0; border-color: #a9b9ae; }
+    .option.wrong { background: #f6efee; border-color: #d8b9b5; }
+    .feedback {
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: #fff; border: 1px solid #d4d7db; color: #5d6570; font-size: .86rem;
+    }
+    .quiz-score {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; color: #5e6671; font-size: .9rem;
+    }
+    .reset-btn {
+      border: 1px solid #c5cad0; border-radius: 999px; background: #fff;
+      padding: 7px 13px; cursor: pointer; color: #5d6570; font-size: .86rem;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .answers details { margin-top: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfbfc; }
+    .answers summary { cursor: pointer; padding: 12px 0; color: #505761; font-weight: 600; font-size: .92rem; }
+    .answers[open] summary { border-bottom: 1px solid var(--line); }
+    .answers .ans-body { padding: 12px 0 16px; color: #565e6a; font-size: .9rem; }
+    .answers .ans-body p { margin: 0 0 10px; }
+    .answers .ans-body ol, .answers .ans-body ul { padding-left: 1.2em; margin: 6px 0 12px; }
+    .answers .ans-body li { margin: 5px 0; }
+    /* ---------- Glossary & footer ---------- */
+    .glossary { margin-top: 20px; }
+    .glossary summary { cursor: pointer; color: #505761; font-weight: 600; }
+    .glossary-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px; margin-top: 14px;
+    }
+    .glossary-item {
+      padding: 11px 13px; border-radius: 12px; background: #f5f6f7;
+      border: 1px solid #e0e2e4; font-size: .85rem;
+    }
+    .glossary-item dt { font-weight: 700; color: #4c525b; margin-bottom: 2px; }
+    .glossary-item dd { margin: 0; color: #697380; }
+    footer { padding: 10px 0 40px; color: #797d83; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    footer a { color: #6c7684; }
+    .footer-links a { color: var(--accent-deep); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    /* ---------- Concept map (hierarchy tree) ---------- */
+    .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
+    .concept-map > .mode-text { margin: 0; }
+    .ctree { margin-top: 12px; }
+    .ctree details { margin: 2px 0; }
+    .ctree details details { margin-left: 13px; padding-left: 11px; border-left: 1px dashed #c9d2dd; }
+    .ctree summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 5px 7px; border-radius: 9px; }
+    .ctree summary:hover { background: #eef1f5; }
+    .ctree summary::-webkit-details-marker { display: none; }
+    .ctree summary::before { content: "▸"; color: #6b7480; font-size: .82rem; flex: 0 0 auto; }
+    .ctree details[open] > summary::before { content: "▾"; }
+    .ctree .cterma { font-weight: 650; color: var(--ink); font-size: .9rem; }
+    .ctree .ctfull { color: #666f7c; font-size: .74rem; font-family: var(--mono); }
+    .ctree .cdesc { color: #5c6673; font-size: .8rem; line-height: 1.6; flex: 1 1 230px; min-width: 0; }
+    .ctree .ctleaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; padding: 4px 7px 4px 21px; border-radius: 9px; }
+    .ctree .ctleaf:hover { background: #eef1f5; }
+    .ctree .ctleaf .cterma { font-weight: 600; font-size: .87rem; color: #3d4552; }
+    .ctag { flex: 0 0 auto; font-size: .66rem; padding: 1px 8px; border-radius: 999px; }
+    .ct-incl { background: rgba(75, 97, 120, .26); border: 1px solid rgba(75, 97, 120, .42); color: var(--accent-deep); }
+    .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
+    .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
+    .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
+    /* ---------- Design layer ---------- */
+    .scroll-progress {
+      position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
+      background: rgba(17, 18, 22, .05); pointer-events: none;
+    }
+    .scroll-progress > span {
+      display: block; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4);
+      transform: scaleX(0); transform-origin: left center;
+      box-shadow: 0 0 14px rgba(75, 97, 120, .35);
+      will-change: transform;
+    }
+    .hero {
+      background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
+      background-size: 26px 26px;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4.4vw, 58px);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
+    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
+      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero-copy > .kicker { animation-delay: .05s; }
+    .hero-copy > h1 { animation-delay: .14s; }
+    .hero-copy > .lead { animation-delay: .26s; }
+    .hero-copy > .hero-tags { animation-delay: .38s; }
+    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
+    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
+    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
+    .hero-console {
+      --mx: 50%; --my: 40%;
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
+        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
+        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
+      background-size: 170% 170%;
+      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
+      color: #ecf0f4;
+      overflow: hidden;
+      isolation: isolate;
+      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
+    }
+    .hero-console > * { position: relative; z-index: 2; }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
+    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
+    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
+    .hc-label {
+      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: rgba(255, 255, 255, .48);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
+    .hc-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
+      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
+    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
+    .hc-key {
+      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
+      text-transform: uppercase;
+    }
+    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+    .hc-block {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 22px; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
+    }
+    .hc-block.pass { border-color: rgba(122, 162, 134, .5); background: rgba(122, 162, 134, .18); color: #cfe0d4; }
+    .hc-block.wait {
+      border-color: rgba(196, 168, 118, .5); background: rgba(196, 168, 118, .16); color: #e6d9bd;
+      animation: hcWaitPulse 3.6s ease-in-out infinite;
+    }
+    @keyframes hcWaitPulse {
+      0%, 100% { background: rgba(196, 168, 118, .12); }
+      50% { background: rgba(196, 168, 118, .3); }
+    }
+    .hc-lane { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      color: rgba(255, 255, 255, .42); font-size: .68rem;
+    }
+    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
+    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
+    .reveal { opacity: 1; }
+    .js-ready .reveal {
+      opacity: 0; transform: translateY(18px) scale(.992);
+      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
+      will-change: opacity, transform;
+    }
+    .js-ready .reveal.in-view { opacity: 1; transform: none; }
+    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
+    .spotlight::after {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
+      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
+    }
+    .spotlight:hover::after { opacity: 1; }
+    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
+    .js-ready .section-head .section-index::before {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
+    }
+    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .qa-card, .component-card, .concept-card, .guess-card, .trk, .prc, .cit, .rv-card, .map-card, .trk-card, figure.plate {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    ::selection { background: rgba(77, 99, 124, .18); }
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-console { display: block; margin-top: 26px; }
+    }
+    @media (max-width: 860px) {
+      .qa-grid, .component-grid, .concept-grid, .grid-2 { grid-template-columns: 1fr; }
+      .prc-cards { grid-template-columns: 1fr; }
+      .cit-branches { grid-template-columns: 1fr; }
+      .map-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .toc .wrap { padding: 9px 0; }
+      .trk-node { min-width: 82px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 26px, 1120px); }
+      .hero { padding: 52px 0 44px; }
+      .lesson { border-radius: 20px; margin: 14px 0; }
+      .timeline li { grid-template-columns: 62px minmax(0, 1fr); }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .kicker { font-size: .76rem; letter-spacing: .04em; line-height: 1.55; }
+      .ladder li { grid-template-columns: 48px minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .ctree .ctfull { display: none; }
+      .ctree summary { gap: 4px; }
+      .ctree details details { margin-left: 10px; padding-left: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
+      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="kicker">zero-to-sglang · Part IV · 第 23 章互动精讲 · 全书末章</div>
+        <h1>SGLang PR 工作流，<br><span>把 22 章的理解变成一次可提交的改动</span></h1>
+        <p class="lead">
+          上一章我们用 <a class="inline-link" href="chapter-22-profiling-trace.html">Profiling 与 trace</a> 拿到了「时间花在哪」的数据证据；
+          这一章走最后一步：把发现的<strong>过期命令、复现出的 bug、量出来的性能差异</strong>，做成一个
+          <strong>PR（Pull Request，拉取请求：向开源仓库提交改动申请的标准机制——你把改动放在自己的分支上，
+          请求项目维护者把它「拉」进去评审、合并）</strong>，走完从提交到合并的完整流程。
+        </p>
+        <div class="hero-tags">
+          <a class="hero-tag" href="#bridge">叙事桥</a>
+          <a class="hero-tag" href="#collab">开源协作</a>
+          <a class="hero-tag" href="#lifecycle">生命周期轨道</a>
+          <a class="hero-tag" href="#describe">PR 描述对照</a>
+          <a class="hero-tag" href="#ci">CI 排查树</a>
+          <a class="hero-tag" href="#review">Review 往返</a>
+          <a class="hero-tag" href="#contribute">贡献方向</a>
+          <a class="hero-tag" href="#quiz">自测</a>
+          <a class="hero-tag" href="#recap">全书回顾</a>
+        </div>
+      </div>
+      <aside class="hero-console" aria-hidden="true">
+        <div class="hc-top">
+          <span class="hc-left">
+            <span class="hc-dots"><i></i><i></i><i></i></span>
+            <span class="hc-label">sglang · Pull Request #0000（示意）</span>
+          </span>
+          <span class="hc-live"><i></i>进行中</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-lane">
+            <span class="hc-key">标题</span>
+            <div class="hc-blocks"><span class="hc-block">docs(cookbook): fix outdated launch cmd</span></div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">改动</span>
+            <div class="hc-blocks"><span class="hc-block">1 个文件</span><span class="hc-block">+2 −2 行</span></div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">CI 检查</span>
+            <div class="hc-blocks">
+              <span class="hc-block pass">format ✓</span>
+              <span class="hc-block pass">docs build ✓</span>
+              <span class="hc-block wait">GPU tests · 等 run-ci</span>
+            </div>
+          </div>
+          <div class="hc-lane">
+            <span class="hc-key">讨论</span>
+            <div class="hc-blocks">
+              <span class="hc-block">评论 2</span>
+              <span class="hc-block">补充提交 1</span>
+              <span class="hc-block">审批 1/2</span>
+            </div>
+          </div>
+        </div>
+        <div class="hc-foot">
+          <span><strong>scope</strong> 一个 PR 一个问题</span>
+          <span><strong>证据</strong> 启动成功 + 返回回答</span>
+        </div>
+        <p class="hc-takeaway">面板为教学示意（PR 号、数字均构造）。真实仓库的操作口径以 SGLang 贡献指南与 CONTRIBUTING.md 为准。</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="课程导航">
+    <div class="wrap">
+      <span class="toc-group">缘起</span>
+      <a href="#bridge"><span class="num">01</span>从会看到能参与</a>
+      <a href="#collab"><span class="num">02</span>开源协作三件事</a>
+      <span class="toc-group">生命周期</span>
+      <a href="#lifecycle"><span class="num">03</span>PR 轨道</a>
+      <a href="#describe"><span class="num">04</span>让人看懂</a>
+      <span class="toc-group">往返</span>
+      <a href="#ci"><span class="num">05</span>CI 排查树</a>
+      <a href="#review"><span class="num">06</span>Review 往返</a>
+      <span class="toc-group">上手</span>
+      <a href="#contribute"><span class="num">07</span>贡献方向地图</a>
+      <span class="toc-group">检验</span>
+      <a href="#quiz"><span class="num">08</span>自测</a>
+      <a href="#recap"><span class="num">09</span>全书回顾</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>来源与约定：</strong>本页内容依据课程原文
+      <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC3%E7%AB%A0_SGLangPR%E5%B7%A5%E4%BD%9C%E6%B5%81.md" target="_blank" rel="noreferrer">《第 3 章 SGLang PR 工作流》</a>
+      （上游 Part IV 第 3 章，本课程编号第 23 章，全书末章），标注「原文 §x」处均可回该文件核对；
+      外部口径引自
+      <a class="inline-link" href="https://docs.sglang.io/docs/developer_guide/contribution_guide" target="_blank" rel="noreferrer">SGLang Contribution Guide</a>、
+      <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/main/docs/CONTRIBUTING.md" target="_blank" rel="noreferrer">SGLang docs/CONTRIBUTING.md</a>、
+      <a class="inline-link" href="https://github.com/sgl-project/sglang/issues" target="_blank" rel="noreferrer">SGLang issue 列表</a>。
+      <br><strong>示意声明：</strong>本页的 PR 文案、Reviewer 评论与回复选项是<strong>按原文口径构造的教学模拟</strong>（标注「示意」），不对应任何真实 PR；上面深色面板里的数字与其他示意彼此独立。真实命令、标题规则、测试目录请以贡献指南当时的版本为准。
+      <br><strong>术语约定：</strong>GitHub 概念首次出现给「中文 + 英文原词 + 白话解释」，之后沿用；主线示例沿用原文——<strong>修正 Cookbook 里一条过期的启动命令</strong>（Cookbook 指 SGLang 主仓库 <code>docs/cookbook/</code> 下的模型启动配方集，部署实操见<a class="inline-link" href="chapter-21-cookbook-deploy.html">第 21 章</a>）。
+    </div>
+    <div class="note">
+      <strong>阅读地图（总 → 分 → 合）：</strong>
+      <br><strong>缘起 01–02</strong>：这门课为什么以「提一个 PR」收尾（01 叙事桥 + 学习目标 + 概念树）→ 动手前先记住的三条协作原则（02，原文 §2）。
+      <br><strong>生命周期 03–04</strong>：在交互轨道上走一遍从选题到合并（03，原文 §3 的六个站点拆成八站），再学怎么写一份让人一眼看懂的 PR 描述（04，原文 §3.1）。
+      <br><strong>往返 05–06</strong>：CI 红灯怎么排查、没启动怎么办（05，原文 §3.2 前半）→ Reviewer 提意见后怎么回（06，原文 §3.2 后半）。
+      <br><strong>上手 07</strong>：从你学过的第 16–20 章出发，找到第一个可下手的模块（原文 §4 四级阶梯）。
+      <br><strong>检验 08–09</strong>：自测 6 题 + 原章测试题逐题参考答案 + 术语小抄（08）→ 全书收束路线，从「月亮像什么」走到你的第一个 PR（09）。
+      <br>赶时间可只看每节的灰色高亮结论框；每节末尾有「本节带走一句话」。
+    </div>
+
+    <!-- ==================== 01 · Bridge ==================== -->
+    <section class="lesson" id="bridge">
+      <div class="section-head">
+        <div class="section-index">01 · From users to contributors</div>
+        <h2>叙事桥：从「会跑、会用、会看」到「能参与」</h2>
+        <p class="lead-copy">
+          第 1 章我们从「月亮像什么？」学起，看清了大模型逐 token 生成文字；第 2、5 章学会了算瓶颈、做基准；
+          第 6 章起你亲手搭了一个 mini-sglang（<a class="inline-link" href="chapter-6-engine-architecture.html">推理引擎的整体架构</a>），所以今天打开真实的
+          SGLang 源码不再陌生；第 16–20 章看清了生产引擎的各项优化；第 22 章
+          <a class="inline-link" href="chapter-22-profiling-trace.html">用 Profiling 拿到了数据证据</a>。
+          原文开篇给的答案很朴素：<strong>「你可能已经遇到过一个文档里的过期命令，或者发现某种配置下的推理比预期慢。
+          把问题描述清楚，补上修改和验证，就可以成为一次开源贡献的起点。」</strong>（原文导语）
+          这一章教你走完剩下的路——本章介绍一个 PR 从提出到合并的过程，讲清每一步为什么存在，以及怎样让维护者看懂、验证并接手你的修改（原文导语段）。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>本章主线：</strong>开源协作不是「大神专属」，是一套可学习的流程（02）→ 流程有明确的站点：fork、分支、提交、CI、Review、合并（03）→
+        卡点通常不在 Git 命令，在「别人能不能看懂、验证你的改动」（04–06）→ 你的第一站可以从最熟的模块开始（07）。
+      </div>
+
+      <h3 class="section-subhead">本章学习目标（原文 §1）</h3>
+      <ol class="def-list">
+        <li>提问或修改之前，应该先准备哪些信息？</li>
+        <li>Fork、分支、CI 和 Review 分别解决什么问题？</li>
+        <li>怎样选一个范围合适的任务，完成自己的第一次贡献？</li>
+      </ol>
+      <p class="mode-text">这三个问题分别对应本页的 02 节、03–06 节、07 节；08 节自测会逐条检验。</p>
+
+      <div class="guess-card" id="guessCard">
+        <h3>热身：先猜一步</h3>
+        <p class="mode-text">
+          <strong>点什么：</strong>凭直觉选一个；<strong>看什么：</strong>揭示后的原文口径；
+          <strong>得出什么：</strong>本章最容易被忽略的一条流程细节——CI 不是你想跑就能立刻跑的。
+        </p>
+        <p>对一个来自普通用户的 PR，SGLang 的 GPU 测试默认会怎样？（提示：跑一次 GPU 测试要占用真实显卡和排队资源）</p>
+        <div class="guess-opts">
+          <button class="btn" type="button" data-guess="0">A. 和单元测试一样，开 PR 后自动全跑</button>
+          <button class="btn" type="button" data-guess="1">B. 有资源与权限限制，部分流程需要 <code>run-ci</code> 标签、由有权限的人触发</button>
+          <button class="btn" type="button" data-guess="2">C. 项目不做 GPU 测试，全靠用户自觉</button>
+        </div>
+        <div class="guess-answer">
+          <p><span class="badge accent">答案</span> <strong>B</strong>（原文 §3.2 逐字依据：「SGLang 的 GPU 测试有资源与权限限制，部分流程需要 <code>run-ci</code> 标签及有权限的人触发。没有启动时，按贡献指南请维护者协助」）。</p>
+          <p>这条规则背后是本张网的核心逻辑：开源项目的<strong>检查资源和维护者时间都是公共的</strong>——所以流程的每一步（03）、每一份证据（04）、每一次往返（05–06），都是在替公共成本着想。接下来 02 节的三条原则就是它的展开。</p>
+        </div>
+      </div>
+
+      <details class="concept-map" open>
+        <summary style="cursor:pointer;color:#505761;font-weight:600;">本章概念树：PR 工作流全景（点开各分支可再展开）</summary>
+        <p class="mode-text" style="margin-top:8px">读法：根节点是本章；四个一级分支对应原文 §2、§3、§3.2、§4；标签是所在小节锚点。</p>
+        <div class="ctree">
+          <details open>
+            <summary><span class="cterma">SGLang PR 工作流</span><span class="cdesc">一个可描述、可复现的问题 → 一个小范围的改动 → 一份匹配的验证 → 走流程进主线</span></summary>
+            <details open>
+              <summary><span class="cterma">协作心法</span><span class="ctfull">原文 §2</span><span class="ctag ct-incl"><a href="#collab" style="color:inherit;text-decoration:none">02</a></span></summary>
+              <div class="ctleaf"><span class="cterma">定义明确的问题</span><span class="cdesc">先说解决什么，再给证据：性能前后 profiling / bug 最小复现六件套</span></div>
+              <div class="ctleaf"><span class="cterma">较大改动先讨论</span><span class="cdesc">RFC / issue 定方向；错别字与小修复可直接开 PR</span></div>
+              <div class="ctleaf"><span class="cterma">有限的 scope</span><span class="cdesc">一个 PR 一个问题；拒绝 agent slop 与批量低质量提交</span></div>
+            </details>
+            <details>
+              <summary><span class="cterma">流程站点</span><span class="ctfull">原文 §3 / §3.1</span><span class="ctag ct-isa"><a href="#lifecycle" style="color:inherit;text-decoration:none">03</a></span><span class="ctag ct-isa"><a href="#describe" style="color:inherit;text-decoration:none">04</a></span></summary>
+              <div class="ctleaf"><span class="cterma">fork → 分支 → 提交并开 PR</span><span class="cdesc">没有写权限也能提出修改；改动与主线、与其他工作隔离</span></div>
+              <div class="ctleaf"><span class="cterma">描述三问</span><span class="cdesc">原来有什么问题 / 改完会怎样 / 凭什么认为改对了</span></div>
+              <div class="ctleaf"><span class="cterma">标题与模板</span><span class="cdesc">用仓库当前模板；规则见贡献指南</span></div>
+            </details>
+            <details>
+              <summary><span class="cterma">CI 与 Review 往返</span><span class="ctfull">原文 §3.2</span><span class="ctag ct-incl"><a href="#ci" style="color:inherit;text-decoration:none">05</a></span><span class="ctag ct-incl"><a href="#review" style="color:inherit;text-decoration:none">06</a></span></summary>
+              <div class="ctleaf"><span class="cterma">run-ci 与权限</span><span class="cdesc">GPU 测试等资源受限，没启动就按指南请维护者协助</span></div>
+              <div class="ctleaf"><span class="cterma">红灯先读日志</span><span class="cdesc">分清代码错误与环境问题，不反复重跑碰运气</span></div>
+              <div class="ctleaf"><span class="cterma">原分支继续 push</span><span class="cdesc">原 PR 自动更新；新提交要重新验证；绿 ≠ 自动合并</span></div>
+            </details>
+            <details>
+              <summary><span class="cterma">从哪下手</span><span class="ctfull">原文 §4</span><span class="ctag ct-map"><a href="#contribute" style="color:inherit;text-decoration:none">07</a></span></summary>
+              <div class="ctleaf"><span class="cterma">四级阶梯</span><span class="cdesc">修文档 → 补 Cookbook → 复现与定位 → 修小 bug</span></div>
+              <div class="ctleaf"><span class="cterma">任务入口</span><span class="cdesc">issue 列表 / CONTRIBUTING.md / docs/cookbook/</span></div>
+              <div class="ctleaf"><span class="cterma">课程地图</span><span class="cdesc">ch16–20 每章都有对应的可下手模块</span></div>
+            </details>
+          </details>
+        </div>
+        <p class="ct-note">叶子节点里的每个术语（fork、CI、review…）都会在其首次出现的小节给白话全称解释，也可查 08 节末尾的「术语小抄」。</p>
+      </details>
+
+      <p class="takeaway"><strong>本章在整门课里的位置：</strong>前 22 章教你「看懂一台推理引擎如何工作」，本章教你「把看懂的东西变成公共仓库里一次可验证的改动」——起点可以小到一条过期命令。</p>
+    </section>
+
+    <!-- ==================== 02 · Collab ==================== -->
+    <section class="lesson" id="collab">
+      <div class="section-head">
+        <div class="section-index">02 · Open source etiquette</div>
+        <h2>如何做好开源协作：动手前的三件小事</h2>
+        <p class="lead-copy">
+          原文把 Part 0 <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part0/Part0-%E7%BC%96%E7%A0%81%E4%BC%A6%E7%90%86%E4%B8%8E%E5%BC%80%E6%BA%90%E7%B2%BE%E7%A5%9E.md" target="_blank" rel="noreferrer">编码伦理与开源精神</a>里「对代码负责」的原则，落到协作中的三件小事（原文 §2）。
+          它们决定维护者愿不愿意认真看你的改动——比 Git 命令先学更划算。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>先定义清楚问题（有证据）、大改动先讨论（别白干）、scope 保持有限（别顺手动别的）——
+        三件事的共同底色是：开源维护者的 review 时间和 CI 资源是公共品，别浪费它们。
+      </div>
+
+      <div class="component-grid">
+        <div class="component-card">
+          <span class="tag">原文 §2 · 第 1 件</span>
+          <h3>定义明确的问题</h3>
+          <p>「先说清楚要解决什么，再给出证据。」两类改动各有各的证据清单：</p>
+          <ul class="mini-list">
+            <li><strong>性能优化：</strong>在<strong>相同硬件、模型和负载</strong>下做修改前后的 profiling（性能剖析：把时间花在哪一层测出来），说明瓶颈在哪、改动带来什么变化——这正是<a class="inline-link" href="chapter-22-profiling-trace.html">第 22 章</a>练过的功夫。</li>
+            <li><strong>bug：</strong>提供<strong>最小复现步骤</strong>（去掉一切无关因素后还能触发的最短路径）、相关 log、模型、GPU、SGLang 版本或 commit、启动命令，并说明<strong>预期行为和实际结果</strong>。</li>
+          </ul>
+          <p><strong>为什么：</strong>维护者手上没有你的环境。证据齐了，问题从「你的困扰」变成「大家能一起看的对象」，回复才有意义。这也呼应<a class="inline-link" href="chapter-5-benchmark.html">第 5 章</a>：复现与对照条件是讨论性能问题的共同语言。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">原文 §2 · 第 2 件</span>
+          <h3>较大的改动，先讨论</h3>
+          <p>新功能、接口调整或较大的性能优化，先通过 <strong>RFC（Request for Comments，提案讨论帖：把设计想法写出来公开征求意见）</strong>或 <strong>issue（仓库里的问题/讨论帖，相当于向全体维护者公开的工单）</strong>
+          说明<strong>使用场景、改动范围和方案</strong>，与维护者讨论方向，再开始实现。</p>
+          <p><strong>为什么：</strong>方向错了，代码写得再漂亮也要推倒重来；先讨论还把「一个人的实现」变成「多人共建的设计」。</p>
+          <p><strong>但别过度：</strong>「错别字或明确的小修复通常可以直接开 PR，不必为流程额外造一个 issue。」（原文 §2）流程是为协作服务的，不是仪式。</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">原文 §2 · 第 3 件</span>
+          <h3>让 PR 保持有限的 scope</h3>
+          <p><strong>scope（改动范围：这个 PR 到底动了哪些文件、哪些模块、覆盖多大面积）</strong>。一个 PR 解决一个问题——原文的例子：「修调度 bug 时，不要顺手重排整个文件。」</p>
+          <p><strong>AI 辅助的红线：</strong>「使用 AI 辅助时，author 也必须自己读懂代码、实际验证，并如实说明没有测试的部分。」不负责任地提交 <strong>agent slop（AI 代打生成的低质量代码/文案：作者本人没读懂、没验证就交上去）</strong>，或批量制造低质量 issue 和 PR，会形成 <strong>DDoS 式的负担</strong>（像分布式拒绝服务攻击一样，用海量提交淹没维护者的 review 时间和 CI 资源）。（原文 §2）</p>
+        </div>
+        <div class="component-card">
+          <span class="tag">教学构造 · 示意</span>
+          <h3>一条合格的 bug 证据清单长什么样</h3>
+          <p>把「定义明确的问题」拆成可复制的模板（字段按原文 §2 列出，内容为本页构造示意）：</p>
+          <div class="code-panel">
+            <div class="code-head"><span>issue 正文（示意）</span><span class="code-tag">按原文 §2 字段构造</span></div>
+            <pre><code><span class="cl"><span class="cm"># 现象：A100 上指定该参数组合后服务启动失败</span></span><span class="cl"><span class="kw">最小复现</span>  python -m sglang.launch_server --model Qwen3-8B \</span><span class="cl">    --tp 2 --attention-backend 某后端   <span class="cm">（示意参数）</span></span><span class="cl"><span class="kw">模型 / GPU</span>  Qwen3-8B / 2 × A100 40GB PCIe</span><span class="cl"><span class="kw">版本</span>        sglang 主仓库某 commit（示意：填写你 checkout 的哈希）</span><span class="cl"><span class="kw">预期</span>        服务正常启动并返回回答</span><span class="cl"><span class="kw">实际</span>        启动中断，附最后 20 行 log（示意，实际贴到附件）</span></code></pre>
+          </div>
+          <p class="mode-text">对照原文：模型、GPU、版本或 commit、启动命令、预期 vs 实际、相关 log——六项齐了才算「可复现」。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:20px">
+        <table>
+          <thead><tr><th>三件小事</th><th>保护的对象</th><th>跳过它的典型后果</th></tr></thead>
+          <tbody>
+            <tr><td>定义明确的问题</td><td>维护者的时间、你自己的信誉</td><td>issue 挂着没人能复现，PR 被要求补证据后石沉大海</td></tr>
+            <tr><td>较大改动先讨论</td><td>你的沉没成本、项目的设计一致性</td><td>写完 2000 行被告知方向不合，整 PR 作废</td></tr>
+            <tr><td>有限的 scope</td><td>review 的可读性、回滚的安全性</td><td>diff 里混入无关重排，评审者只能整体拒绝或无限拖延</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>出处说明：</strong>表左两列出自原文 §2 的表述（「这一步在保护什么」沿用 §3 表格的思路），第三列为教学构造的常见情形，非原文逐字。</p>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>开源协作的第一课不是 Git 命令，是「带着证据、限定范围、先商量」地把问题交出去——让接手的维护者能看懂、能验证、敢合并。</p>
+    </section>
+
+    <!-- ==================== 03 · Lifecycle track ==================== -->
+    <section class="lesson" id="lifecycle">
+      <div class="section-head">
+        <div class="section-index">03 · Lifecycle</div>
+        <h2>一个 PR 的生命周期：八个站点走一遍</h2>
+        <p class="lead-copy">
+          原文用一个贯穿全章的例子：<strong>「假设你发现 Cookbook 的一条启动命令已经过期，准备修正它」</strong>（原文 §3 开头）。
+          原文 §3 的表格给出六个站点（Fork、分支、提交并开 PR、CI 检查、Review、合并），每个站点还注明「这一步在保护什么」。
+          下面把生命周期铺成一条可点击的轨道：在原文六站之前加了「选题」，把「改动」与「自测证据」从提交步骤里拆细——
+          拆法依据原文 §2 与 §3.1，合并回原文口径即那张六行表。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>生命周期是一串关卡——选题（值得修吗）→ fork/分支（放对地方）→ 改动（够小吗）→ 证据（验证了吗）→
+        提交 PR（写清了吗）→ CI（机器筛过吗）→ Review（人接得住吗）→ 合并（审批齐了吗）。每关都在替公共成本省一件事。
+      </div>
+
+      <figure class="plate">
+        <img loading="lazy"
+          src="images/23-1-%E4%B8%80%E4%B8%AAPR%E6%80%8E%E6%A0%B7%E8%B5%B0%E5%88%B0%E5%90%88%E5%B9%B6.png"
+          alt="图 23-1：Fork → Branch → Commit / PR → CI → Review → Merge 的流程框图，Review 之后有一条标注「补充 Commit」的回环箭头指回 Commit / PR">
+        <figcaption><b>图 23-1 · 一个 PR 怎样走到合并。</b>对应上游原文图 <code>course-material/ch/part4/images/3-1-一个PR怎样走到合并.png</code>
+          （<a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/images/3-1-%E4%B8%80%E4%B8%AAPR%E6%80%8E%E6%A0%B7%E8%B5%B0%E5%88%B0%E5%90%88%E5%B9%B6.png" target="_blank" rel="noreferrer">原链</a>），本地文件已重命名为 <code>23-1</code>。
+          原文图注：「提交让改动可追踪，CI 和 Review 检查它能否进入主线；收到意见后继续在原分支修改。」注意那条「补充 Commit」回环——
+          Review 之后不是重开一个 PR，而是回到同一条分支继续提交（05、06 节展开）。</figcaption>
+      </figure>
+
+      <div class="trk" id="prTrack">
+        <div class="interact-guide">
+          <span><b>点什么：</b>轨道上任一站点，或「上一站/下一站」</span>
+          <span><b>看什么：</b>该站的「做什么 / 常见死法 / 原文要点」</span>
+          <span><b>得出什么：</b>一张背得下来的生命周期地图</span>
+        </div>
+        <div class="trk-rail" id="trkRail" role="tablist" aria-label="PR 生命周期站点"></div>
+        <div class="trk-ctl">
+          <button class="btn" type="button" id="trkPrev">← 上一站</button>
+          <button class="btn" type="button" id="trkNext">下一站 →</button>
+          <button class="btn primary" type="button" id="trkPlay" aria-pressed="false">▶ 自动播放</button>
+          <span class="stepno" id="trkStepNo">站点 1 / 8</span>
+          <span class="trk-status" id="trkStatus"></span>
+        </div>
+        <article class="trk-card" id="trkCard" aria-live="polite"></article>
+      </div>
+
+      <h3 class="section-subhead">原文 §3 对照表（逐字）</h3>
+      <p class="mode-text">轨道是教学展开，这张表才是原文骨架：六步各「做什么」「保护什么」。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>步骤</th><th>做什么</th><th>这一步在保护什么</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Fork</strong></td><td>在自己的 GitHub 账号下建立仓库副本</td><td>没有上游写权限，也能提出修改</td></tr>
+            <tr><td><strong>分支</strong></td><td>从上游最新主线建立任务分支</td><td>让这次修改与其他工作分开</td></tr>
+            <tr><td><strong>提交并开 PR</strong></td><td>检查 diff，提交到自己的分支，再向上游 <code>main</code> 发起 PR</td><td>留下改了什么、为什么改、怎样验证的记录</td></tr>
+            <tr><td><strong>CI 检查</strong></td><td>运行格式、测试等自动检查，阅读失败日志</td><td>尽早发现可自动检查的错误与回归</td></tr>
+            <tr><td><strong>Review</strong></td><td>回答问题、补充证据，在同一分支继续提交</td><td>检查正确性、设计取舍和长期维护成本</td></tr>
+            <tr><td><strong>合并</strong></td><td>按项目要求取得审批，由维护者完成合并</td><td>把经过 Review 的修改纳入共同维护的主线</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <strong>动手命令去哪查：</strong>原文 §3 表格后注明——具体开发环境和检查命令见
+        <a class="inline-link" href="https://docs.sglang.io/docs/developer_guide/contribution_guide" target="_blank" rel="noreferrer">SGLang Contribution Guide</a>；
+        「已有本地仓库就直接使用它；先检查工作区，再更新上游引用、建立分支，避免覆盖自己的其他修改。」本页不复制具体命令，以指南当时版本为准。
+        名词白话：<strong>branch（分支：从主线分出去的一条独立提交线）</strong>、<strong>main（主线：仓库所有人共同维护的那条主干分支）</strong>、
+        <strong>commit（提交：一次带说明的改动快照，Git 记录的最小单位）</strong>、<strong>diff（两份代码的逐行差异，review 时看的就是它）</strong>。
+      </p>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>生命周期的每一步都在为「公共检查资源 + 维护者信任」省成本：fork 让你没权限也能提，分支让改动隔离，CI 先机器筛，Review 后人来看，合并才进主线。</p>
+    </section>
+
+    <!-- ==================== 04 · Describe ==================== -->
+    <section class="lesson" id="describe">
+      <div class="section-head">
+        <div class="section-index">04 · Make it reviewable</div>
+        <h2>让别人看懂你的 PR：含糊版 vs 结构化版</h2>
+        <p class="lead-copy">
+          原文 §3.1 的总纲：<strong>「PR 描述不需要长，但要回答三个问题：原来有什么问题，改完会怎样，凭什么认为改对了。」</strong>
+          下面把同一个 Cookbook 命令修复写成两份描述——左边是把三问全漏掉的写法（教学构造示意），右边是按原文逐段展开的写法
+          （骨架来自原文 §3.1 的例子句，字段内容为本页示意构造）。点下方四个切面，看维护者视角的差别出在哪一段。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>「易过」的 PR 描述不是写得漂亮，是把原文三问——原来有什么问题、改完会怎样、凭什么认为改对了——各写成一段<strong>可核对</strong>的证据，
+        外加一段 scope 承诺；维护者从「考古提问」变成「逐段打勾」。
+      </div>
+
+      <div class="prc" id="prCompare">
+        <div class="interact-guide">
+          <span><b>点什么：</b>动机 / 改动 / 验证数据 / 风险 四个切面按钮</span>
+          <span><b>看什么：</b>两份文本里对应段落同步高亮</span>
+          <span><b>得出什么：</b>「易过」不靠文笔，靠让每段可核对</span>
+        </div>
+        <div class="tab-row" role="group" aria-label="PR 描述切面">
+          <button class="tab-btn" type="button" data-aspect="motive">动机</button>
+          <button class="tab-btn" type="button" data-aspect="change">改动</button>
+          <button class="tab-btn" type="button" data-aspect="verify">验证数据</button>
+          <button class="tab-btn" type="button" data-aspect="risk">风险与边界</button>
+          <button class="tab-btn active" type="button" data-aspect="all">全部段落</button>
+        </div>
+        <div class="prc-cards">
+          <div class="prc-card vague">
+            <div class="prc-card-head"><span>含糊版（示意：反例）</span><span class="badge warm">维护者要猜</span></div>
+            <div class="prc-card-body">
+              <div class="prc-title">fix bugs</div>
+              <p class="prc-p" data-aspect="motive"><b>动机：</b>「命令过期了，不好使。」</p>
+              <p class="prc-p" data-aspect="change"><b>改动：</b>「改了改，顺便把别的地方也整理了一下。」</p>
+              <p class="prc-p" data-aspect="verify"><b>验证：</b>「文档构建通过，应该没问题。」</p>
+              <p class="prc-p" data-aspect="risk"><b>风险：</b>（未提及）</p>
+            </div>
+          </div>
+          <div class="prc-card good">
+            <div class="prc-card-head"><span>结构化版（示意：按原文 §3.1 展开）</span><span class="badge ok">维护者能核对</span></div>
+            <div class="prc-card-body">
+              <div class="prc-title">docs(cookbook): 修正 X 模型在 Y 硬件上的启动命令（标题规则以贡献指南为准）</div>
+              <p class="prc-p" data-aspect="motive"><b>原来有什么问题：</b>「<strong>哪个模型、哪种硬件</strong>上的命令失效：照 X 页命令启动报错 Z；<code>--旧参数</code> 已改名。」</p>
+              <p class="prc-p" data-aspect="change"><b>改完会怎样：</b>「仅改该页 1 条命令的 1 个参数；<strong>更新了哪个参数</strong>写在 diff 里，无其他文件改动。」</p>
+              <p class="prc-p" data-aspect="verify"><b>凭什么认为改对了：</b>「改后命令<strong>真的启动并返回了回答</strong>（附 log 片段）；页面构建通过。<strong>本次为文档改动，无 GPU 性能实测数据</strong>——如实说明。」</p>
+              <p class="prc-p" data-aspect="risk"><b>风险与边界：</b>「只影响该页；其他页面的同类旧参数如存在，已在相关 issue 里另记，本 PR 不顺手改。」</p>
+            </div>
+          </div>
+        </div>
+        <p class="prc-note" id="compareNote"><strong>先选一个切面。</strong>四段分别对应原文 §3.1 的一句要求：写出哪个模型哪种硬件的失效 / 更新了哪个参数 / 新命令是否真的启动并返回了回答 / 一个 PR 一个问题（§2 的 scope 原则）。</p>
+      </div>
+
+      <h3 class="section-subhead">为什么后者「易过」：三问 → 三段可核对的证据</h3>
+      <div class="qa-grid">
+        <div class="qa-card">
+          <h3>把 review 从「考古」变成「核对」</h3>
+          <p>含糊版迫使 reviewer 用评论来提问（「哪个命令？你验证了吗？」），每问一轮就多一次往返（见 06 节）；结构化版让 reviewer 只需逐段打勾：失效场景✓ 改动内容✓ 验证证据✓ 边界✓。</p>
+          <p>这就是原文说的「PR 描述不需要长」——长度不是成本，<strong>不可核对</strong>才是成本。</p>
+        </div>
+        <div class="qa-card">
+          <h3>证据的档位要诚实</h3>
+          <p>原文 §3.1：<strong>「没有 GPU 实测就直接说明，不把『文档构建通过』写成『部署验证通过』。」</strong>验证手段分档：页面构建通过 &lt; 命令真的启动并返回回答 &lt; 相同条件下前后数据（性能）&lt; 精度检查（影响模型输出时）。写到哪一档、没做到哪一档，都要如实。</p>
+          <p>各档怎么做出来，前章都练过：返回回答见<a class="inline-link" href="chapter-21-cookbook-deploy.html">第 21 章</a>，前后数据口径见<a class="inline-link" href="chapter-5-benchmark.html">第 5 章</a>，时间花在哪儿见<a class="inline-link" href="chapter-22-profiling-trace.html">第 22 章</a>。</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>开 PR 前的三个动作（原文 §3.1 逐字）：</strong>① 先跑<strong>相关测试和项目要求的格式检查</strong>——
+        <strong>pre-commit（提交前钩子：项目配置的一组自动检查脚本，在 commit 前或 CI 里跑格式、lint（代码风格检查）等）</strong>；
+        ② 再看一遍<strong>最终 diff</strong>；③ 标题与描述使用<strong>仓库当前模板</strong>——SGLang 的标题规则、测试目录和运行方式都可以从<a class="inline-link" href="https://docs.sglang.io/docs/developer_guide/contribution_guide" target="_blank" rel="noreferrer">贡献指南</a>查到。「测试范围应跟着改动走」——改文档不必跑 GPU 矩阵，改调度器则按指南跑对应测试目录（<a class="inline-link" href="chapter-6-engine-architecture.html">第 6 章</a>你手搓过 mini-sglang，知道调度器牵一发动全身）。
+      </div>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>PR 描述只需回答三问——原来有什么问题、改完会怎样、凭什么认为改对了；每一问都落成维护者能亲手核对的证据，做不到哪档就直说。</p>
+    </section>
+
+    <!-- ==================== 05 · CI tree ==================== -->
+    <section class="lesson" id="ci">
+      <div class="section-head">
+        <div class="section-index">05 · CI round trip</div>
+        <h2>CI 红灯排查树：先读日志，再分情况走</h2>
+        <p class="lead-copy">
+          <strong>CI（Continuous Integration，持续集成：每次提交后，由机器在服务器上自动跑格式检查、编译、测试等一整套流水线，第一时间发现问题）</strong>。
+          原文 §3.2 给了三条硬规矩：① 不是所有检查都会开 PR 后立即运行（GPU 测试要 <code>run-ci</code> 标签）；
+          ② 失败先读日志，分清代码错误与环境问题，<strong>不要反复重跑来碰运气</strong>；③ 新增提交可能触发重新测试。
+          下面把这棵树做成可点的：遇到红灯，从根节点往下选一个分支持续动。
+        </p>
+      </div>
+
+      <div class="cit" id="ciTree">
+        <div class="interact-guide">
+          <span><b>点什么：</b>四个分支之一（模拟你读日志后的判断）</span>
+          <span><b>看什么：</b>对应处理路径与原文依据</span>
+          <span><b>得出什么：</b>红灯 ≠ 天塌，先分类再动手</span>
+        </div>
+        <div class="cit-root">
+          <span class="cit-light" aria-hidden="true"></span>
+          <span><strong>现场：</strong>CI 显示红灯（某项检查失败），或者 GPU 检查根本没启动。</span>
+          <span class="badge accent" style="margin-left:auto;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:#cdd7e2">第一动作：点开失败项，读日志最后几十行</span>
+        </div>
+        <div class="cit-branches" role="group" aria-label="CI 失败类型分支">
+          <button class="cit-chip" type="button" data-ci="notrun">
+            <b>① 检查压根没启动</b>
+            <span class="cit-hint">GPU 测试一直显示 pending / waiting，没有开始跑</span>
+          </button>
+          <button class="cit-chip" type="button" data-ci="flaky">
+            <b>② 环境抖动 / 与改动无关</b>
+            <span class="cit-hint">日志是网络下载失败、机器超时、用例本身偶发（flaky）</span>
+          </button>
+          <button class="cit-chip" type="button" data-ci="bug">
+            <b>③ 真 bug：和改动相关</b>
+            <span class="cit-hint">失败断言落在你动过的代码路径上，本地也能复现</span>
+          </button>
+          <button class="cit-chip" type="button" data-ci="docs">
+            <b>④ 格式 / 文档类检查失败</b>
+            <span class="cit-hint">lint、链接失效、文档构建报错（示意：原文称「格式、测试等自动检查」）</span>
+          </button>
+        </div>
+        <div class="cit-result" id="ciResult" aria-live="polite"><strong>点一个分支。</strong>提醒：判断之前必须先读日志——「失败时先读日志，分清代码错误与环境问题，不要反复重跑来碰运气」（原文 §3.2）。</div>
+      </div>
+
+      <div class="big-idea">
+        <strong>三条通用的树外规则（原文 §3.2）：</strong>CI 通过<strong>也不代表自动合并</strong>——测试覆盖不到的设计和维护问题仍需人判断；
+        取得项目要求的审批后，由维护者安排合并。新 push 的提交可能需要重新测试和 Review，<strong>「先前的绿色检查不能代替对新版本的验证」</strong>。
+        名词白话：<strong>merge（合并：把你的分支正式并入 main 主线）</strong>、<strong>rebase / squash（若维护者要求：rebase 是把你的提交重放到最新主线之上；squash 是把你的多个提交压缩成一个，让历史干净——具体是否要求以项目为准）</strong>。
+      </div>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>红灯先读日志分三类——没启动就按指南求助，环境抖动别碰运气重跑刷屏，真 bug 就在原分支修掉再 push；而且绿了也只是过机器关，人关（review + 审批）还在后面。</p>
+    </section>
+
+    <!-- ==================== 06 · Review sim ==================== -->
+    <section class="lesson" id="review">
+      <div class="section-head">
+        <div class="section-index">06 · Review round trip</div>
+        <h2>Review 往返模拟：维护者的话，你接得住吗</h2>
+        <p class="lead-copy">
+          <strong>Review（代码评审：维护者逐行读你的 diff，提问、指出问题、给出修改要求；提意见的人叫 Reviewer）</strong>。
+          原文 §3.2：「Reviewer 提出意见后，说明你改了哪里、补了什么验证；如果不同意，也可以给出代码或数据解释取舍。继续向原分支 push，原 PR 就会更新，
+          无需为同一轮修改再开一个 PR。」下面 3 条典型评论是<strong>按原文口径构造的教学示意</strong>——每条选一个你的回复，即时看反馈与改法。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>一句话：</strong>review 往返只有一条标准动线——<strong>改哪里 + 补了什么验证 + 同一分支 push</strong>；
+        分歧用代码或数据谈，所有修改都长在原 PR 上，讨论历史才不断裂。
+      </div>
+
+      <div class="interact-guide">
+        <span><b>点什么：</b>每张卡里选一条「你的回复」</span>
+        <span><b>看什么：</b>反馈判定 ✓ 接得住 / ◐ 部分对 / ✗ 会翻车，及推荐改法</span>
+        <span><b>得出什么：</b>往返的标准动作 = 改哪里 + 补了什么验证 + 用证据说话</span>
+      </div>
+
+      <div class="rvs" id="rvSims">
+        <!-- 评论 1 -->
+        <article class="rv-card" data-rv="1">
+          <div class="rv-head">
+            <span class="rv-avatar" aria-hidden="true">R1</span>
+            <span class="rv-who">Reviewer（示意）· 评论在 scheduler.py 的 diff 上</span>
+            <span class="badge warm rv-kind">范围大</span>
+          </div>
+          <p class="rv-comment">「这个 PR 标题写的是修复调度器的一处空指针，但 diff 里还重排了 <code>scheduler.py</code> 里三个无关函数的参数顺序、改了 40 处格式。为什么？」</p>
+          <div class="rv-opts">
+            <button class="rv-opt" type="button" data-verdict="bad"
+              data-fb="✗ 这正是原文 §2 点名禁止的『顺手重排整个文件』：一个 PR 只该解决一个问题。格式改动混进逻辑修复，review 面积暴涨，回滚也牵连无关改动。">「那段代码本来就该整理，一起改了省得再开 PR。」</button>
+            <button class="rv-opt" type="button" data-verdict="ok"
+              data-fb="✓ 标准动作：承认超出 scope，回到原分支把无关改动撤掉、push 更新——原 PR 自动刷新，不用重开（原文 §3.2）。真觉得格式该改，另开一个纯格式 PR 或在 issue 里提。">「有道理，格式重排超出了本 PR 范围。我把无关改动 revert 掉，只保留修复，push 到同一分支后请再看 diff。」</button>
+            <button class="rv-opt" type="button" data-verdict="bad"
+              data-fb="✗ 把责任推给工具。原文 §2：使用 AI 辅助时 author 也必须自己读懂代码、实际验证；agent 顺手做的改动，责任仍在提交者。">「是 AI 工具自动格式化生成的，我还没细看，应该没影响吧？」</button>
+          </div>
+          <p class="rv-feedback"></p>
+          <button class="reset-btn rv-reset" type="button">重做这题</button>
+        </article>
+
+        <!-- 评论 2 -->
+        <article class="rv-card" data-rv="2">
+          <div class="rv-head">
+            <span class="rv-avatar" aria-hidden="true">R2</span>
+            <span class="rv-who">Reviewer（示意）· 评论在 PR 描述区</span>
+            <span class="badge warm rv-kind">缺数据</span>
+          </div>
+          <p class="rv-comment">「描述里说这个改动让 decode 快了约一倍——前后数据呢？硬件、模型、输入长度、并发都一样吗？」</p>
+          <div class="rv-opts">
+            <button class="rv-opt" type="button" data-verdict="bad"
+              data-fb="✗ 无证据的性能主张过不了 §3.1 的第三问『凭什么认为改对了』，而且消耗维护者信任——这正是 §2 要求的『相同硬件、模型和负载下的前后 profiling』缺席。">「体感快了一倍，改动很小应该没问题。」</button>
+            <button class="rv-opt" type="button" data-verdict="ok"
+              data-fb="✓ 正面回答三件事：相同条件（同卡同模型同输入输出长度同并发，第 5 章的对照口径）、前后数据表、瓶颈定位（第 22 章的 profiling 方法）。数据可复核，review 就能推进。">「补上：同一 A100 40GB、Qwen3-8B（示意），输入/输出 1k/128、并发 32，改动前后各跑 3 次的吞吐与 TPOT 对照表；profiling 显示热点从 A 变为 B，明细在附件。」</button>
+            <button class="rv-opt" type="button" data-verdict="mid"
+              data-fb="◐ 诚实承认没实测是对的（原文 §3.1 就要求『没有 GPU 实测就直接说明』），但既然 PR 主张了性能收益，只认不补数据会让 PR 停滞。改法：要么补齐相同条件下的前后数据，要么把描述改写为『修正逻辑正确性』、撤下性能主张，并在评论里说明原因。">「啊……我没有 GPU 环境，没测过，那我把 PR 挂着等别人测吧。」</button>
+          </div>
+          <p class="rv-feedback"></p>
+          <button class="reset-btn rv-reset" type="button">重做这题</button>
+        </article>
+
+        <!-- 评论 3 -->
+        <article class="rv-card" data-rv="3">
+          <div class="rv-head">
+            <span class="rv-avatar" aria-hidden="true">R3</span>
+            <span class="rv-who">Reviewer（示意）· 评论在测试文件上</span>
+            <span class="badge warm rv-kind">风格与规范</span>
+          </div>
+          <p class="rv-comment">「新增的回归测试请放到 <code>test/</code> 下对应目录、按仓库命名规则改名（贡献指南里有）；另外这次改动影响了输出，补一个精度检查。」</p>
+          <div class="rv-opts">
+            <button class="rv-opt" type="button" data-verdict="bad"
+              data-fb="✗ 个人习惯让位于仓库规范：原文 §3.1 明确『标题与描述使用仓库当前模板；测试目录和运行方式都可以从贡献指南查到』。在公共项目里坚持私有风格，只会拉长往返。">「我的目录和命名更清晰，不想改，功能能跑就行。」</button>
+            <button class="rv-opt" type="button" data-verdict="ok"
+              data-fb="✓ 规范部分照改；精度部分给出可核对的证据——原文 §3.1：『如果影响模型输出，还要补相应的精度检查』。push 后记得新提交会触发重新测试，先前的绿色不能代替新版本（§3.2）。">「已按指南移到 test/ 对应目录并改名；另附固定 prompt 集合上改动前后的输出对比，几条关键样例逐字一致。新 commit 已 push，等 CI 重跑。」</button>
+            <button class="rv-opt" type="button" data-verdict="mid"
+              data-fb="◐ 求助没错，但顺序反了：§3.1 要求『开 PR 前先跑相关测试和项目要求的格式检查』——贡献指南写明本地运行方式，先自己跑通再回复，效率与观感都好得多。实在跑不动（比如缺硬件）再在 PR 里如实说明并求助。">「这些测试我怎么在本地跑？先在 PR 里问维护者吧。」</button>
+          </div>
+          <p class="rv-feedback"></p>
+          <button class="reset-btn rv-reset" type="button">重做这题</button>
+        </article>
+      </div>
+
+      <div class="note">
+        <strong>意见不一致怎么办（原文 §3.2）：</strong>「如果不同意，也可以给出<strong>代码或数据</strong>解释取舍。」
+        review 不是单方审判，是带证据的讨论——但拿不出代码或数据时，默认按维护者的项目经验走。
+        所有往返都发生在<strong>同一个 PR、同一条分支</strong>：修复 → push → PR 自动更新 → 重新验证 → 下一轮。
+      </div>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>回复 review 的标准句式是三件事——我改了哪里、补了什么验证、不同意之处用什么证据支撑；改完 push 到原分支，别开第二个 PR。</p>
+    </section>
+
+    <!-- ==================== 07 · Contribute map ==================== -->
+    <section class="lesson" id="contribute">
+      <div class="section-head">
+        <div class="section-index">07 · Where to start</div>
+        <h2>贡献方向地图：从你学过的章节里长出第一个 PR</h2>
+        <p class="lead-copy">
+          原文 §4 的建议是「按自己已经掌握的内容，逐步扩大贡献范围」，并给了一张四级阶梯表。
+          下面先给原文阶梯（逐字），再把第 16–20 章每个主题映射成「可下手的模块」——右列的下手点是
+          <strong>按 §4 四种类型展开的教学构造（示意）</strong>，真实任务以仓库当时的 issue 与
+          <a class="inline-link" href="https://github.com/sgl-project/sglang/blob/main/docs/CONTRIBUTING.md" target="_blank" rel="noreferrer">CONTRIBUTING.md（仓库自带的贡献者说明文件：写着怎么建环境、跑测试、提 PR）</a>为准。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>四级阶梯（原文 §4，逐字）：</strong>修文档 → 补 Cookbook → 复现与定位问题 → 修小 bug。
+        每级的「做到什么程度就有价值」见下表——注意第 3 级明确说「即使暂时没有修复」也有价值。
+      </div>
+
+      <ul class="ladder">
+        <li>
+          <span class="rung">L1</span>
+          <div><b>修文档</b><p>「修正自己读到的错字、失效链接或过期命令，检查修改后的页面。」——你读完 23 章课件去翻 SGLang 文档，看到的第一处过期命令就是它。</p></div>
+        </li>
+        <li>
+          <span class="rung">L2</span>
+          <div><b>补 Cookbook</b><p>「记录真实跑过的模型、GPU、版本和配置，让下一位读者能复现。」——把你第 21 章部署实操的环境原样写下来，就是一条合格的记录口径。</p></div>
+        </li>
+        <li>
+          <span class="rung">L3</span>
+          <div><b>复现与定位问题</b><p>「给出最小复现，用日志或 Profiling 结果缩小问题范围，即使暂时没有修复。」——第 5 章的复现方法 + 第 22 章的 profiling 直接上岗。</p></div>
+        </li>
+        <li>
+          <span class="rung">L4</span>
+          <div><b>修小 bug</b><p>「解释原因，提供集中修改，并补一个能区分修复前后的回归测试（回归测试：专门防止同一个 bug 再犯回来的测试）。」——第 6–15 章手搓 mini-sglang 时踩过的坑，多半能在真源码里认出同款。</p></div>
+        </li>
+      </ul>
+
+      <h3 class="section-subhead">第 16–20 章 → 可下手模块（示意展开）</h3>
+      <div class="map-grid" id="mapGrid">
+        <div class="map-card">
+          <span class="map-tag">第 16 章 · 对应 §4 的 L1 / L3</span>
+          <h3><a href="chapter-16-attention-backends.html">Attention 后端</a></h3>
+          <p>你清楚每个后端的适用条件与回退逻辑——这正是文档最容易过期的部分。</p>
+          <ul class="map-ways">
+            <li><strong>文档（L1）：</strong>后端选择表的参数说明：哪个后端要求哪类硬件/精度组合，不支持时如何回退——文档没写清的就是素材。</li>
+            <li><strong>测试（L4 的前置）：</strong>用第 16 章的小模型对比脚本思路，补「多后端输出一致性」的小回归测试。</li>
+            <li><strong>复现（L3）：</strong>某参数组合启动报错时，给最小复现 + 报错前后的检查点说明。</li>
+          </ul>
+        </div>
+        <div class="map-card">
+          <span class="map-tag">第 17 章 · 对应 §4 的 L1 / L2</span>
+          <h3><a href="chapter-17-quantization.html">量化与低精度推理</a></h3>
+          <p>量化是「支持矩阵」变化最快的领域：方法 × 硬件 × 精度，哪些组合真能跑，跑过的人最有发言权。</p>
+          <ul class="map-ways">
+            <li><strong>文档（L1）：</strong>标注某量化方案需要的 GPU 架构/最低版本；失效的下载链接与模型名。</li>
+            <li><strong>Cookbook（L2）：</strong>记录真实跑过的「模型 + 量化格式 + 显卡」组合与精度感受，让下一位可复现。</li>
+            <li><strong>测试（L4 的前置）：</strong>小量化模型在固定 prompt 集上的精度检查样例——原文 §3.1 说影响输出要补精度检查，这就是素材。</li>
+          </ul>
+        </div>
+        <div class="map-card">
+          <span class="map-tag">第 18 章 · 对应 §4 的 L2 / L3</span>
+          <h3><a href="chapter-18-hierarchical-cache.html">分层缓存</a></h3>
+          <p>缓存类功能「看起来开了、实际没命中」是经典坑，你能用命中率数据把话说实。</p>
+          <ul class="map-ways">
+            <li><strong>复现（L3）：</strong>命中率低于预期时：给出负载构造、日志与 profiling 里读写路径的证据，缩小到配置/容量/淘汰策略哪一环。</li>
+            <li><strong>Cookbook（L2）：</strong>一组真实跑过的分层缓存配置 + 适用场景说明（内存多大、什么负载受益）。</li>
+            <li><strong>文档（L1）：</strong>配置项默认值与行为说明过期的修订。</li>
+          </ul>
+        </div>
+        <div class="map-card">
+          <span class="map-tag">第 19 章 · 对应 §4 的 L1 / L3</span>
+          <h3><a href="chapter-19-scaling-out.html">DP Attention / EP / PP 横向扩展</a></h3>
+          <p>多进程与多卡话题的痛点在「门槛说明」：参数互斥关系、拓扑假设、版本要求最容易缺。</p>
+          <ul class="map-ways">
+            <li><strong>文档（L1）：</strong>并行策略参数（dp/ep/pp 相关）的适用场景与互斥组合；启动示例里没写清的前提条件。</li>
+            <li><strong>复现（L3）：</strong>某并行配置起不来或吞吐反常时：最小拓扑 + 日志，把问题缩小到通信/绑定/配置哪一层。</li>
+            <li><strong>小修复（L4）：</strong>启动前的配置检查报错更具体——把「断言失败」变成「X 参数与 Y 拓扑不兼容」，配一个断言级回归测试。</li>
+          </ul>
+        </div>
+        <div class="map-card">
+          <span class="map-tag">第 20 章 · 对应 §4 的 L1 / L2 / L3</span>
+          <h3><a href="chapter-20-pd-disaggregation.html">Prefill-Decode 分离</a></h3>
+          <p>跨组件部署是「文档最难跟上代码」的领域：角色划分、版本匹配、组网要求全靠写。</p>
+          <ul class="map-ways">
+            <li><strong>文档（L1）：</strong>PD 分离部署对各组件版本/网络的要求；教程里过期的启动参数（正是本章主线场景）。</li>
+            <li><strong>Cookbook（L2）：</strong>记录一套真实跑通的 PD 分离配置：模型、显卡、角色划分、启动命令、结果。</li>
+            <li><strong>复现（L3）：</strong>传输或调度异常时给出最小复现与 trace/日志，用第 22 章方法缩小范围——即使没有修复，定位本身就是贡献。</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note"><strong>右列均为示意：</strong>举例依据 = 原文 §4 四种起点类型 × 各章课件里的知识点；不保证这些缺口在今天的 SGLang 仓库仍然存在——恰恰相反，动手前先搜 issue，可能已有人修了（§4：「找任务时，先看 SGLang 的 issue，再读对应模块和贡献指南」）。选不准时，「可以在相关 issue 中说明自己复现到哪一步，请维护者指向合适的入口」（原文 §4）。</p>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>第一个 PR 不必惊天动地：修一条过期命令、补一次真实跑过的 Cookbook 记录、交一份带最小复现的 issue——每一级都在「让下一位使用者少踩一个坑」。</p>
+    </section>
+
+    <!-- ==================== 08 · Quiz ==================== -->
+    <section class="lesson" id="quiz">
+      <div class="section-head">
+        <div class="section-index">08 · Check yourself</div>
+        <h2>自测：6 道选择题 + 原章测试题逐题参考答案 + 术语小抄</h2>
+        <p class="lead-copy">
+          前 6 题覆盖本章要点（答案解析都指回原文小节）；随后是原文 §5.2 两道测试题的逐题参考答案；最后有一份随时可查的术语小抄。
+        </p>
+      </div>
+
+      <div class="big-idea">
+        <strong>用法建议：</strong>先凭记忆答 6 道选择；再对照 §5.2 原题自己写一遍答案，展开参考答案核对「证据、scope、验证」是否都落在纸上；
+        答错的题按解析指回的小节重读，别直接跳下一题。
+      </div>
+
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score">
+        <span id="quizScore">已答 0 / 6</span>
+        <button class="reset-btn" type="button" id="quizReset">重做全部</button>
+      </div>
+
+      <div class="answers">
+        <details>
+          <summary>原文 §5.2 测试题 · 逐题全录与参考答案（点开）</summary>
+          <div class="ans-body">
+            <p><strong>原题 1（逐字）：</strong>「找一个真实的小问题，搜索已有讨论，准备一份说明问题、scope 和验证方式的 PR 草稿。可以先留在本地自查，不必为了完成作业提交没有实际价值的改动。」</p>
+            <p><strong>参考答案（实践题，给出合格草稿的样子）：</strong>这是一道动手题，没有唯一答案；合格的流程与草稿应包含——</p>
+            <ol>
+              <li><strong>找问题：</strong>从自己真实读过的页面/跑过的命令出发（原文导语：过期命令、比预期慢的配置），别凭空造。</li>
+              <li><strong>搜索已有讨论：</strong>先查 <a href="https://github.com/sgl-project/sglang/issues" target="_blank" rel="noreferrer">issue 列表</a>与已有 PR，避免重复劳动（原文 §4；若已有 issue 在推进，可在其下补充你的复现信息，这也是贡献）。</li>
+              <li><strong>草稿四要素：</strong>问题说明（哪个页面/命令、什么现象、最小复现）＋ scope（只动哪些文件、明确不动什么）＋ 验证方式（页面构建 / 命令真的启动并返回回答，对应 §3.1）＋ 如实标注没做到的部分。</li>
+              <li><strong>留在本地自查即可：</strong>按原文口径，本作业不要求真的提交——「不必为了完成作业提交没有实际价值的改动」（§5.2 原题自带）。</li>
+            </ol>
+            <p><strong>原题 2（逐字）：</strong>「一次优化在更换 GPU、缩短输入后快了一倍，这能证明代码改动有效吗？如果 CI 还没有启动，你应该怎样处理？」</p>
+            <p><strong>参考答案：</strong></p>
+            <ol>
+              <li><strong>不能证明。</strong>同时改了三个变量（GPU 换了、输入缩短、代码改动），快一倍可能全来自新硬件或更短的输入。原文 §2 的要求是「在<strong>相同硬件、模型和负载</strong>下做好修改前后的 profiling」，§3.1 进一步要求「相同硬件、模型、输入输出长度和<strong>并发条件</strong>下的前后数据」；正确做法是回到同一台卡、同一模型、同一输入输出长度与并发，只切换「改前/改后」这一个变量重测（第 5 章的对照口径）。</li>
+              <li><strong>CI 没启动：</strong>按贡献指南请维护者协助——原文 §3.2：「部分流程需要 <code>run-ci</code> 标签及有权限的人触发。没有启动时，按贡献指南请维护者协助」；不要反复重跑碰运气，也不要为此乱改代码「逼」CI 动；若失败是环境类问题，先读日志确认，再说明情况请重跑。</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <details class="glossary">
+        <summary>术语小抄：本章出现的 Git / GitHub / 协作词汇速查（点开）</summary>
+        <dl class="glossary-grid">
+          <div class="glossary-item"><dt>PR（Pull Request，拉取请求）</dt><dd>向开源仓库提交改动申请的标准机制：把改动放在自己分支上，请求维护者拉取评审并合并。</dd></div>
+          <div class="glossary-item"><dt>fork（复刻）</dt><dd>在自己 GitHub 账号下建立的仓库副本，让没有写权限的人也能提交改动。</dd></div>
+          <div class="glossary-item"><dt>branch（分支）</dt><dd>从主线分出去的一条独立提交线，让本次修改与其他工作分开。</dd></div>
+          <div class="glossary-item"><dt>main（主线）</dt><dd>仓库所有人共同维护的主干分支，PR 的目标通常是它。</dd></div>
+          <div class="glossary-item"><dt>commit（提交）</dt><dd>Git 记录改动快照的最小单位，带一段说明；「补充 Commit」指在原分支继续提交来更新 PR。</dd></div>
+          <div class="glossary-item"><dt>diff</dt><dd>改动前后的逐行差异，提交前自查与 review 时看的都是它。</dd></div>
+          <div class="glossary-item"><dt>CI（Continuous Integration，持续集成）</dt><dd>每次提交后由机器自动跑的测试与检查流水线，尽早发现可自动检查的错误与回归。</dd></div>
+          <div class="glossary-item"><dt>run-ci 标签</dt><dd>SGLang 里请求运行受资源/权限限制的 GPU 测试的标签，需要有权限的人触发（原文 §3.2）。</dd></div>
+          <div class="glossary-item"><dt>review / Reviewer</dt><dd>代码评审 / 做评审的人：检查正确性、设计取舍和长期维护成本。</dd></div>
+          <div class="glossary-item"><dt>merge（合并）</dt><dd>把经过审批的改动纳入 main 主线，由维护者完成。</dd></div>
+          <div class="glossary-item"><dt>rebase / squash</dt><dd>按维护者要求整理提交历史的手法：rebase 把提交重放到最新主线上；squash 把多个提交压成一个。是否要求以项目为准。</dd></div>
+          <div class="glossary-item"><dt>issue</dt><dd>仓库公开的「问题/讨论工单」：报 bug、提需求、讨论方向的地方。</dd></div>
+          <div class="glossary-item"><dt>RFC（Request for Comments）</dt><dd>提案讨论帖：新功能或大改动先公开写清场景、范围、方案，讨论定方向再实现。</dd></div>
+          <div class="glossary-item"><dt>scope（改动范围）</dt><dd>一个 PR 覆盖的文件与模块面积；原文要求「有限的 scope」——一个 PR 一个问题。</dd></div>
+          <div class="glossary-item"><dt>CONTRIBUTING.md</dt><dd>仓库自带的贡献者说明文件：环境、测试目录、运行方式、标题规则等入口。</dd></div>
+          <div class="glossary-item"><dt>pre-commit / lint</dt><dd>提交前自动跑的格式与风格检查（pre-commit 钩子）；lint 指静态代码风格检查。</dd></div>
+          <div class="glossary-item"><dt>回归测试</dt><dd>能区分「修复前会失败、修复后通过」的测试，防止同一个 bug 再犯（原文 §4 L4）。</dd></div>
+          <div class="glossary-item"><dt>最小复现</dt><dd>去掉一切无关因素后仍能触发问题的最短步骤（原文 §2 bug 证据清单第一项）。</dd></div>
+          <div class="glossary-item"><dt>agent slop</dt><dd>原文 §2 用语：AI 代打生成、作者未读懂未验证就提交的低质量改动；批量制造则成 DDoS 式负担。</dd></div>
+          <div class="glossary-item"><dt>维护者（maintainer）</dt><dd>对项目有写权限、负责 review 与安排合并的人。</dd></div>
+        </dl>
+      </details>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>能答对不是目的——能对着 §5.2 那两道真题，独立写出「证据清单 + scope + 验证方式」才算把这一章变成手上能用出来的东西。</p>
+    </section>
+
+    <!-- ==================== 09 · Recap ==================== -->
+    <section class="lesson" id="recap">
+      <div class="section-head">
+        <div class="section-index">09 · Full-course recap</div>
+        <h2>全书主线回顾：从「月亮像什么」到你的第一个 PR</h2>
+        <p class="lead-copy">
+          这是全书最后一节的收束图。四个部分各回答一个关键问题，一路走到这里；每一段都可以点回对应章节重看。
+          SVG 是路线总览，下面的时间线是可点读的明细。
+        </p>
+      </div>
+
+      <div class="recap-scroll">
+        <svg class="recap-svg" viewBox="0 0 860 560" role="img"
+          aria-label="全书收束路线：第 1 章月亮像什么，经 Part I 算瓶颈、Part II 手搓 mini-sglang、Part III 读真实 SGLang、Part IV 拿数据证据，到达你的第一个 PR">
+          <defs>
+            <marker id="arr23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b6178"></path>
+            </marker>
+            <linearGradient id="cardg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"></stop>
+              <stop offset="1" stop-color="#f2f4f7"></stop>
+            </linearGradient>
+          </defs>
+          <!-- start -->
+          <circle cx="70" cy="80" r="34" fill="#15171c"></circle>
+          <text x="70" y="76" text-anchor="middle" font-size="12" fill="#ffffff">第 1 章</text>
+          <text x="70" y="92" text-anchor="middle" font-size="11" fill="#c9d2dd">月亮像什么</text>
+          <path d="M 112 92 C 150 120, 165 138, 186 150" fill="none" stroke="#4b6178" stroke-width="2" marker-end="url(#arr23)"></path>
+          <!-- Part I -->
+          <rect x="90" y="160" width="250" height="120" rx="18" fill="url(#cardg)" stroke="#d8dce2"></rect>
+          <text x="115" y="192" font-size="16" font-weight="700" fill="#17181c">Part I · 基础概念（1–5 章）</text>
+          <text x="115" y="216" font-size="13" fill="#5e6671">关键问题：一句话的速度瓶颈</text>
+          <text x="115" y="234" font-size="13" fill="#5e6671">卡在算力还是带宽？账怎么算？</text>
+          <text x="115" y="262" font-size="12" fill="#33475d">token · Prefill/Decode · GPU · KV Cache · 基准</text>
+          <path d="M 348 220 L 424 220" fill="none" stroke="#4b6178" stroke-width="2" marker-end="url(#arr23)"></path>
+          <!-- Part II -->
+          <rect x="432" y="160" width="250" height="120" rx="18" fill="url(#cardg)" stroke="#d8dce2"></rect>
+          <text x="457" y="192" font-size="16" font-weight="700" fill="#17181c">Part II · 动手实现（6–15 章）</text>
+          <text x="457" y="216" font-size="13" fill="#5e6671">关键问题：一个请求从进到出，</text>
+          <text x="457" y="234" font-size="13" fill="#5e6671">各步骤由哪个模块负责？</text>
+          <text x="457" y="262" font-size="12" fill="#33475d">手搓 mini-sglang：架构 · 调度 · Paged KV · TP</text>
+          <path d="M 557 288 C 557 328, 520 348, 462 364" fill="none" stroke="#4b6178" stroke-width="2" marker-end="url(#arr23)"></path>
+          <!-- Part III -->
+          <rect x="232" y="372" width="250" height="120" rx="18" fill="url(#cardg)" stroke="#d8dce2"></rect>
+          <text x="257" y="404" font-size="16" font-weight="700" fill="#17181c">Part III · 真实 SGLang（16–20 章）</text>
+          <text x="257" y="428" font-size="13" fill="#5e6671">关键问题：生产引擎把这些</text>
+          <text x="257" y="446" font-size="13" fill="#5e6671">优化做到了什么程度？</text>
+          <text x="257" y="474" font-size="12" fill="#33475d">后端 · 量化 · 分层缓存 · DP/EP/PP · PD 分离</text>
+          <path d="M 226 432 L 202 432" fill="none" stroke="#4b6178" stroke-width="2" marker-end="url(#arr23)"></path>
+          <!-- Part IV (left bottom) -->
+          <rect x="16" y="372" width="180" height="120" rx="18" fill="url(#cardg)" stroke="#d8dce2"></rect>
+          <text x="32" y="404" font-size="15" font-weight="700" fill="#17181c">Part IV · 参与（21–23）</text>
+          <text x="32" y="428" font-size="12.5" fill="#5e6671">关键问题：怎么把看到的</text>
+          <text x="32" y="446" font-size="12.5" fill="#5e6671">变成别人接得住的改动？</text>
+          <text x="32" y="474" font-size="11.5" fill="#33475d">Cookbook 部署 · Profiling 证据 · PR</text>
+          <!-- final -->
+          <circle cx="770" cy="432" r="44" fill="#5f746a"></circle>
+          <text x="770" y="428" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">你的第一个 PR</text>
+          <text x="770" y="446" text-anchor="middle" font-size="11" fill="#dfe8e2">小范围 · 有证据</text>
+          <!-- Part IV -> final, 绕过下方 -->
+          <path d="M 190 480 C 380 528, 620 522, 722 468" fill="none" stroke="#5f746a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr23)"></path>
+          <!-- caption -->
+          <text x="430" y="540" text-anchor="middle" font-size="12" fill="#8a919c">路线示意：从「月亮」出发，四段各一个关键问题，走到「你的第一个 PR」；绿色虚线 = 把流程变成行动。点下方时间线回看各章。</text>
+        </svg>
+      </div>
+
+      <h3 class="section-subhead">分段明细：每段带走的那个关键问题</h3>
+      <ul class="timeline">
+        <li>
+          <span class="year">Part I</span>
+          <p><strong>一句话的速度卡在哪？</strong>从「<a class="inline-link" href="chapter-1-llm-intro.html">月亮像什么？</a>」学会模型是一步步预测下一个词；<a class="inline-link" href="chapter-2-inference-intro.html">第 2 章</a>把推理拆成 Prefill/Decode 并算出 Roofline 拐点；<a class="inline-link" href="chapter-3-gpu-intro.html">第 3 章</a>把账落到 A100 硬件；<a class="inline-link" href="chapter-4-kv-cache.html">第 4 章</a>的 KV Cache 与<a class="inline-link" href="chapter-5-benchmark.html">第 5 章</a>的基准方法，是本章「证据清单」的算账工具。</p>
+        </li>
+        <li>
+          <span class="year">Part II</span>
+          <p><strong>引擎里每一步谁负责？</strong><a class="inline-link" href="chapter-6-engine-architecture.html">第 6 章</a>画出整体架构后，你在 7–15 章一路手搓出 mini-sglang：请求旅程、前向生成、KV 读写、HTTP 并发、<a class="inline-link" href="chapter-11-continuous-batching.html">连续批处理</a>、Paged KV、RadixAttention、多进程 TP、投机解码。所以今天读真源码，你知道<strong>每个模块对应你亲手写过的那块东西</strong>。</p>
+        </li>
+        <li>
+          <span class="year">Part III</span>
+          <p><strong>生产引擎做到了什么程度？</strong><a class="inline-link" href="chapter-16-attention-backends.html">16</a> 后端、<a class="inline-link" href="chapter-17-quantization.html">17</a> 量化、<a class="inline-link" href="chapter-18-hierarchical-cache.html">18</a> 分层缓存、<a class="inline-link" href="chapter-19-scaling-out.html">19</a> 横向扩展、<a class="inline-link" href="chapter-20-pd-disaggregation.html">20</a> PD 分离——每一章都是 07 节地图里可下手的贡献方向。</p>
+        </li>
+        <li>
+          <span class="year">Part IV</span>
+          <p><strong>怎么参与？</strong><a class="inline-link" href="chapter-21-cookbook-deploy.html">第 21 章</a>跑通真实部署（ Cookbook 的素材就是这么攒的）→ <a class="inline-link" href="chapter-22-profiling-trace.html">第 22 章</a>拿到「时间花在哪」的数据证据 → 本章把证据装进 PR，走完 fork → 分支 → 提交 → CI → review → 合并。</p>
+        </li>
+        <li>
+          <span class="year">终点</span>
+          <p><strong>原文 §5.1 课程总结（逐字）：</strong>「一次贡献从可描述、可复现的问题开始。用小范围的修改解决它，提供与改动匹配的验证，再通过 CI 和 Review 把它带入主线。第一步可以很小，能让下一位使用者少踩一个坑，就已经有价值。」</p>
+        </li>
+      </ul>
+
+      <div class="big-idea">
+        <strong>带走最后一句话：</strong>你已经有 mini-sglang 的地基（<a href="chapter-6-engine-architecture.html">第 6 章</a>）、有复现与数据的口径（<a href="chapter-5-benchmark.html">第 5 章</a>、<a href="chapter-22-profiling-trace.html">第 22 章</a>）——
+        从「月亮像什么」到「一个能合并的 PR」，中间隔的从来不是天赋，是一套你已经学完的流程。现在，去翻一条你踩过的过期命令吧。
+      </div>
+
+      <p class="takeaway"><strong>本节带走一句话：</strong>全书四问一气贯通：瓶颈在哪 → 谁负责每步 → 生产做到什么程度 → 我怎么参与；最后一个答案，从你提交第一个 PR 开始生效。</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>配套 DataWhale zero-to-sglang · Part IV 第 3 章（第 23 章互动精讲）· 全书末章</span>
+      <span class="footer-links">
+        <a href="chapter-22-profiling-trace.html">上一章：Profiling 与 trace 分析</a>
+        ·
+        <a href="#recap">下一章：无 —— 全书主线回顾 ↖</a>
+        ·
+        <a href="index.html">课件目录</a>
+        ·
+        <a href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part4/%E7%AC%AC3%E7%AB%A0_SGLangPR%E5%B7%A5%E4%BD%9C%E6%B5%81.md" target="_blank" rel="noreferrer">本章原文</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ==================== 03 · PR lifecycle track ==================== */
+      const STATIONS = [
+        {
+          name: "选题", sub: "先有一个说得清、查过没重复的问题",
+          what: ["从真实困扰出发：读 Cookbook/文档遇到过期命令，或某种配置下推理比预期慢（原文导语给的两类起点）。",
+                 "先搜索已有讨论：查 issue 列表与已开的 PR（原文 §4），避免重复劳动；已有讨论就在其下补你的复现信息。",
+                 "把问题写成证据清单：性能类备「相同硬件、模型、负载」的前后 profiling；bug 类备最小复现、log、模型、GPU、版本或 commit、启动命令、预期 vs 实际（原文 §2）。"],
+          die: ["凭印象选题，写到一半发现有人两周前已提 PR。", "只有结论没有证据——维护者无法复现，讨论无从开始。"],
+          src: "原文导语 + §2「定义明确的问题」+ §4「找任务时，先看 SGLang 的 issue」。",
+          quote: "「把问题描述清楚，补上修改和验证，就可以成为一次开源贡献的起点。」（导语）"
+        },
+        {
+          name: "fork / 分支", sub: "没有写权限，也能开始",
+          what: ["fork（复刻）：在自己的 GitHub 账号下建立仓库副本——这一步保护「没有上游写权限也能提出修改」（原文 §3 表）。",
+                 "从上游最新主线（main）建立任务分支，让这次修改与其他工作分开（原文 §3 表）。",
+                 "已有本地仓库就直接使用它；先检查工作区（git status），再更新上游引用、建立分支，避免覆盖自己的其他修改（原文 §3 表后注）。"],
+          die: ["在旧 fork 的陈年分支上继续改，diff 里混进别人已合并/已废弃的内容。", "直接在 main 上改，几个任务混进一个 PR，scope 失控（§2）。"],
+          src: "原文 §3 表第 1–2 行与表后说明；具体命令见贡献指南（本页不复制）。",
+          quote: "「Fork：在自己的 GitHub 账号下建立仓库副本——没有上游写权限，也能提出修改。」（§3 表）"
+        },
+        {
+          name: "小步改动", sub: "一个 PR 只解决一个问题",
+          what: ["把改动收在最小文件集里：主线示例只动 Cookbook 那一页的一条命令（原文 §3 假设）。",
+                 "顺手想动的地方——重排格式、改无关函数、批量换命名——一律记下，另开 issue 或另开 PR（原文 §2）。",
+                 "使用 AI 辅助时：自己读懂每一行、实际验证，并如实说明没测过的部分（原文 §2）。"],
+          die: ["修调度 bug 顺手重排整个文件——原文 §2 点名的反例；review 面积失控。",
+                 "批量提交 agent slop：像 DDoS 一样消耗维护者 review 时间与 CI 资源（原文 §2）。"],
+          src: "原文 §2「让 PR 保持有限的 scope」+ §3.1 的测试范围原则。",
+          quote: "「一个 PR 解决一个问题，修调度 bug 时，不要顺手重排整个文件。」（§2）"
+        },
+        {
+          name: "自测证据", sub: "改动配套的证据，先跑给自己看",
+          what: ["跑相关测试 + 项目要求的格式检查（pre-commit 钩子/lint），再看一遍最终 diff（原文 §3.1）。",
+                 "文档类：改完真的检查修改后的页面；命令类：真的启动并确认返回回答（原文 §3.1 / §4 L1）。",
+                 "性能类：相同硬件、模型、输入输出长度、并发下的前后数据；需要时用第 22 章的 Profiling 方法说明时间花在哪；影响输出则补精度检查（原文 §3.1）。"],
+          die: ["没 GPU 实测却含糊写「验证通过」——原文点名：不要把「文档构建通过」写成「部署验证通过」。", "测试范围与改动脱节：改核心路径只跑了个单测，或改文档被要求解释为何刷了 GPU 矩阵。"],
+          src: "原文 §3.1 全段；「测试范围应跟着改动走」为逐字引用。",
+          quote: "「开 PR 前先跑相关测试和项目要求的格式检查，再看一遍最终 diff。」（§3.1）"
+        },
+        {
+          name: "提交 PR", sub: "检查 diff → commit → push → 向上游 main 发起",
+          what: ["检查 diff，commit（提交）到自己的分支，再向上游 main 发起 PR（原文 §3 表第 3 行）。",
+                 "标题与描述使用仓库当前模板；SGLang 的标题规则、测试目录和运行方式从贡献指南查（原文 §3.1）。",
+                 "描述回答三问：原来有什么问题、改完会怎样、凭什么认为改对了（原文 §3.1，详见 04 节对照）。"],
+          die: ["描述只写 fix bugs，把三问全部留给 reviewer 猜（04 节左卡）。", "标题不合仓库规范，在格式要求上白白往返一轮。"],
+          src: "原文 §3 表 + §3.1；这一步在保护「改了什么、为什么改、怎样验证的记录」。",
+          quote: "「PR 描述不需要长，但要回答三个问题。」（§3.1）"
+        },
+        {
+          name: "CI 检查", sub: "机器先筛一遍可自动检查的错误",
+          what: ["CI（持续集成）自动跑格式、测试等检查；失败时阅读失败日志（原文 §3 表第 4 行）。",
+                 "注意 GPU 测试受资源与权限限制：部分流程需要 run-ci 标签及有权限的人触发；没启动时按贡献指南请维护者协助（原文 §3.2）。",
+                 "红灯处理走 05 节排查树：先读日志，分清代码错误与环境问题。"],
+          die: ["不看日志反复点 re-run 碰运气——原文禁止项：「不要反复重跑来碰运气」。", "以为 CI 全绿 = 万事大吉：绿只是过机器关（原文 §3.2 末段）。"],
+          src: "原文 §3 表 + §3.2 第 1、3 段。",
+          quote: "「CI 是自动检查，但不是所有检查都会在开 PR 后立即运行。」（§3.2）"
+        },
+        {
+          name: "Review 往返", sub: "回答、补证据、原分支继续提交",
+          what: ["Reviewer 提问后：说明改了哪里、补了什么验证；不同意可用代码或数据解释取舍（原文 §3.2）。",
+                 "修复后继续向原分支 push，原 PR 自动更新——不要为同一轮修改再开一个 PR（原文 §3.2）。",
+                 "新提交可能触发重新测试和 Review：先前的绿色检查不能代替对新版本的验证（原文 §3.2）。"],
+          die: ["每次被要求修改就重开一个 PR，讨论历史碎裂。", "只回「done」不说明改了哪里、补了什么——reviewer 只能重读整个 diff。"],
+          src: "原文 §3 表第 5 行（保护「正确性、设计取舍和长期维护成本」）+ §3.2 第 2 段；回复演练见 06 节。",
+          quote: "「继续向原分支 push，原 PR 就会更新，无需为同一轮修改再开一个 PR。」（§3.2）"
+        },
+        {
+          name: "合并", sub: "过机器关，也过人关",
+          what: ["按项目要求取得审批（approve），由维护者完成合并（merge）（原文 §3 表第 6 行）。",
+                 "测试覆盖不到的设计和维护问题由人判断；合并时机与维护安排也属于人的部分（原文 §3.2 末段）。",
+                 "若维护者要求整理历史：按指示 rebase / squash 后再等审批（术语白话见本节大框与术语小抄）。"],
+          die: ["以为绿了就万事大吉去催合并：审批数没够、维护者没空安排，都是正常状态。", "合并前不重看最终 diff：往返多轮后，描述与实际改动可能已经脱节（描述要随改动更新）。"],
+          src: "原文 §3 表 + §3.2；合并之后，这条改动进入「共同维护的主线」，对下一位读者负责。",
+          quote: "「CI 通过也不代表自动合并。」（§3.2）"
+        }
+      ];
+
+      let trkIdx = 0;
+      let trkTimer = 0;
+      const rail = $("#trkRail");
+      const card = $("#trkCard");
+      const stepNo = $("#trkStepNo");
+      const trkStatus = $("#trkStatus");
+      const playBtn = $("#trkPlay");
+
+      function buildRail() {
+        if (!rail) return;
+        let html = "";
+        STATIONS.forEach((st, i) => {
+          if (i > 0) html += '<span class="trk-link" aria-hidden="true"></span>';
+          html += `<button class="trk-node" type="button" role="tab" id="trkNode${i}" data-station="${i}"
+            aria-selected="false" aria-controls="trkCard">
+            <span class="trk-dot">${i + 1}</span><span class="trk-lab">${st.name}</span></button>`;
+        });
+        rail.innerHTML = html;
+        rail.insertAdjacentHTML("beforeend",
+          '<p class="trk-loop" style="flex:1 1 100%;margin:2px 0 0">↩ 05–06 节的往返都回到「自测证据 → 提交 PR」这两站继续（原文图 1 的「补充 Commit」回环）</p>');
+      }
+
+      function renderStation() {
+        const st = STATIONS[trkIdx];
+        if (!rail || !card) return;
+        $$(".trk-node", rail).forEach((node, i) => {
+          node.classList.toggle("cur", i === trkIdx);
+          node.classList.toggle("done", i < trkIdx);
+          node.setAttribute("aria-selected", i === trkIdx ? "true" : "false");
+        });
+        card.innerHTML = `
+          <h3>${trkIdx + 1} · ${st.name}</h3>
+          <p class="trk-sub">${st.sub}</p>
+          <div class="trk-block b-what"><h4>做什么</h4><ul>${st.what.map(w => `<li>${w}</li>`).join("")}</ul></div>
+          <div class="trk-block b-die"><h4>常见死法</h4><ul>${st.die.map(d => `<li>${d}</li>`).join("")}</ul></div>
+          <div class="trk-block b-src"><h4>原文要点</h4><p>${st.src}</p><span class="trk-quote">${st.quote}</span></div>`;
+        card.style.animation = "none";
+        card.offsetHeight; // reflow, restart fade
+        card.style.animation = "";
+        stepNo.textContent = `站点 ${trkIdx + 1} / ${STATIONS.length}`;
+        trkStatus.textContent = trkIdx === STATIONS.length - 1 ? "已到终点站「合并」——可点自动播放重走" : "";
+        const cur = $(`#trkNode${trkIdx}`);
+        if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center", behavior: prefersReduced ? "auto" : "smooth" });
+      }
+
+      function stopPlay() {
+        if (trkTimer) { window.clearInterval(trkTimer); trkTimer = 0; }
+        if (playBtn) { playBtn.textContent = "▶ 自动播放"; playBtn.setAttribute("aria-pressed", "false"); }
+      }
+
+      buildRail();
+      renderStation();
+      if (rail) {
+        rail.addEventListener("click", (e) => {
+          const node = e.target.closest(".trk-node");
+          if (!node) return;
+          stopPlay();
+          trkIdx = Number(node.dataset.station);
+          renderStation();
+        });
+      }
+      const prevBtn = $("#trkPrev");
+      const nextBtn = $("#trkNext");
+      if (prevBtn) prevBtn.addEventListener("click", () => { stopPlay(); trkIdx = Math.max(0, trkIdx - 1); renderStation(); });
+      if (nextBtn) nextBtn.addEventListener("click", () => { stopPlay(); trkIdx = Math.min(STATIONS.length - 1, trkIdx + 1); renderStation(); });
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          if (trkTimer) { stopPlay(); return; }
+          playBtn.textContent = "⏸ 暂停";
+          playBtn.setAttribute("aria-pressed", "true");
+          trkTimer = window.setInterval(() => {
+            if (trkIdx >= STATIONS.length - 1) { stopPlay(); return; }
+            trkIdx += 1;
+            renderStation();
+          }, 4200);
+        });
+      }
+
+      /* ==================== Guess card (01) ==================== */
+      const guess = $("#guessCard");
+      if (guess) {
+        guess.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-guess]");
+          if (!btn) return;
+          guess.classList.add("revealed");
+          $$("[data-guess]", guess).forEach(b => { b.disabled = true; });
+          btn.style.opacity = "1";
+        });
+      }
+
+      /* ==================== 04 · PR description compare ==================== */
+      const VERDICTS = {
+        motive: "<strong>动机段。</strong>含糊版只说「不好使」，reviewer 得追问：哪个模型？哪种硬件？什么报错？结构化版直接给出<strong>「哪个模型、哪种硬件上的命令失效」</strong>（原文 §3.1）——失效场景可复现、可核对，第一轮就能确认问题存在。每一轮追问都是一次时间成本，都消耗 §2 说的公共 review 资源。",
+        change: "<strong>改动段。</strong>「顺便整理别处」正是 §2 禁止的 scope 膨胀；结构化版写清<strong>「更新了哪个参数」</strong>且 diff 里没有无关文件——reviewer 只需核对一处。原文 §3 表说得直接：这一步在保护「改了什么、为什么改、怎样验证的记录」。",
+        verify: "<strong>验证数据段。</strong>两版最致命的差距在这里：含糊版拿「文档构建通过」暗示一切搞定，原文 §3.1 点名反对——「没有 GPU 实测就直接说明，不把『文档构建通过』写成『部署验证通过』」。结构化版给出<strong>「新命令是否真的启动并返回了回答」</strong>，还如实标注了没有的部分：诚实的验证段比华丽的验证段更容易被接住。",
+        risk: "<strong>风险与边界段。</strong>「其他页面的同类旧参数另记、本 PR 不顺手改」对应 §2「一个 PR 解决一个问题」。写明边界让 reviewer 敢于放心批准：他知道批准这个 PR ≠ 承诺合并那 300 行顺手改动。",
+        all: "<strong>全部段落。</strong>右卡四段正好逐一回答原文 §3.1 的三问：原来有什么问题（动机）、改完会怎样（改动）、凭什么认为改对了（验证），外加 §2 的 scope 承诺（风险）。描述不需要长——需要<strong>每段可核对</strong>。"
+      };
+      const compareNote = $("#compareNote");
+      const defaultNote = compareNote ? compareNote.innerHTML : "";
+      if (compareNote) compareNote.innerHTML = defaultNote;
+      const prc = $("#prCompare");
+      if (prc) {
+        prc.addEventListener("click", (e) => {
+          const tab = e.target.closest(".tab-btn");
+          if (!tab) return;
+          const aspect = tab.dataset.aspect;
+          $$(".tab-btn", prc).forEach(b => b.classList.toggle("active", b === tab));
+          $$(".prc-p", prc).forEach(p => {
+            const match = aspect === "all" || p.dataset.aspect === aspect;
+            p.classList.toggle("hl", aspect !== "all" && match);
+            p.classList.toggle("dim", aspect !== "all" && !match);
+          });
+          compareNote.innerHTML = VERDICTS[aspect] || defaultNote;
+        });
+      }
+
+      /* ==================== 05 · CI tree ==================== */
+      const CI_PATHS = {
+        notrun: {
+          title: "分支①：检查没启动 → 求助，别自己折腾",
+          body: "<ul><li><strong>确认现状：</strong>日志区显示 pending/waiting，说明流程根本没跑（GPU 测试有资源与权限限制）。</li>" +
+                "<li><strong>标准动作：</strong>按贡献指南，在 PR 里礼貌地请有权限的维护者加 <code>run-ci</code> 标签触发（原文 §3.2：「没有启动时，按贡献指南请维护者协助」）。</li>" +
+                "<li><strong>不要做：</strong>为「逼」CI 动起来而乱改代码、或反复开关 PR。</li></ul>" +
+                '<span class="cit-quote">「SGLang 的 GPU 测试有资源与权限限制，部分流程需要 run-ci 标签及有权限的人触发。」（原文 §3.2）</span>'
+        },
+        flaky: {
+          title: "分支②：环境抖动 / 与改动无关 → 读日志定位，说明后请求重跑",
+          body: "<ul><li><strong>取证：</strong>贴出失败日志的关键行（下载超时、机器失联、偶发用例），并说明失败点与你的 diff 无交集。</li>" +
+                "<li><strong>对照：</strong>看同流水线里相关任务在别的提交/别的 PR 上是否同样抖动——是的话基本坐实环境/偶发问题。</li>" +
+                "<li><strong>求助：</strong>请维护者或机器人重跑该任务；<strong>不要自己盲点 re-run 反复碰运气</strong>（原文 §3.2 明令）。</li></ul>" +
+                '<span class="cit-quote">「失败时先读日志，分清代码错误与环境问题，不要反复重跑来碰运气。」（原文 §3.2）</span>'
+        },
+        bug: {
+          title: "分支③：真 bug → 原分支修复 → push → 全部重新验证",
+          body: "<ul><li><strong>本地复现：</strong>用第 5 章的复现口径，先让失败在本地稳定重现，再动手修。</li>" +
+                "<li><strong>集中修改：</strong>修复落在最小范围（§2 的 scope 原则），并补一个能区分修复前后的回归测试（§4 L4）。</li>" +
+                "<li><strong>继续原分支 push：</strong>原 PR 自动更新；<strong>新增提交需要重新测试和 Review</strong>——先前的绿色对新版本不作数（原文 §3.2）。</li></ul>" +
+                '<span class="cit-quote">「先前的绿色检查不能代替对新版本的验证。」（原文 §3.2）</span>'
+        },
+        docs: {
+          title: "分支④：格式 / 文档类检查 → 本地按指南修，跑绿再回复",
+          body: "<ul><li><strong>本地处理：</strong>按贡献指南跑项目要求的格式检查/文档构建（pre-commit 一类钩子），修完再 push。</li>" +
+                "<li><strong>文档类改动通常不需要 GPU 矩阵</strong>（测试范围跟着改动走，原文 §3.1）——但模板要求的检查一项不能少。</li>" +
+                "<li><strong>回复 review 三件套：</strong>改了哪里、跑了什么检查、结果如何（示意构造自原文 §3.2 的标准动作）。</li></ul>" +
+                '<span class="cit-quote">「运行格式、测试等自动检查，阅读失败日志。」（原文 §3 表 · CI 检查行）</span>'
+        }
+      };
+      const ciResult = $("#ciResult");
+      const cit = $("#ciTree");
+      if (cit && ciResult) {
+        cit.addEventListener("click", (e) => {
+          const chip = e.target.closest(".cit-chip");
+          if (!chip) return;
+          $$(".cit-chip", cit).forEach(c => c.classList.toggle("active", c === chip));
+          const path = CI_PATHS[chip.dataset.ci];
+          if (!path) return;
+          ciResult.innerHTML = `<strong>${path.title}</strong>${path.body}`;
+          ciResult.style.animation = "none";
+          ciResult.offsetHeight;
+          ciResult.style.animation = "";
+        });
+      }
+
+      /* ==================== 06 · Review sim ==================== */
+      const rvWrap = $("#rvSims");
+      if (rvWrap) {
+        rvWrap.addEventListener("click", (e) => {
+          const reset = e.target.closest(".rv-reset");
+          if (reset) {
+            const cardEl = reset.closest(".rv-card");
+            cardEl.classList.remove("answered");
+            $$(".rv-opt", cardEl).forEach(o => {
+              o.disabled = false;
+              o.classList.remove("pick-ok", "pick-bad", "pick-mid");
+            });
+            const fb = $(".rv-feedback", cardEl);
+            if (fb) fb.innerHTML = "";
+            return;
+          }
+          const opt = e.target.closest(".rv-opt");
+          if (!opt || opt.disabled) return;
+          const cardEl = opt.closest(".rv-card");
+          const verdict = opt.dataset.verdict;
+          const cls = verdict === "ok" ? "pick-ok" : verdict === "bad" ? "pick-bad" : "pick-mid";
+          $$(".rv-opt", cardEl).forEach(o => { o.disabled = true; });
+          opt.classList.add(cls);
+          const badge = verdict === "ok"
+            ? '<span class="badge ok">✓ 接得住</span> '
+            : verdict === "bad"
+              ? '<span class="badge bad">✗ 这样会翻车</span> '
+              : '<span class="badge warm">◐ 部分正确</span> ';
+          const fb = $(".rv-feedback", cardEl);
+          const fix = verdict === "ok" ? "" : '<span class="rv-fix"><strong>改法：</strong>参照绿色选项那条的标准动作——说明改了哪里、补了什么验证，继续在同一分支 push（原文 §3.2）。</span>';
+          if (fb) fb.innerHTML = `${badge}${opt.dataset.fb}${fix}`;
+          cardEl.classList.add("answered");
+        });
+      }
+
+      /* ==================== 08 · Quiz ==================== */
+      const quizData = [
+        {
+          q: "发现一个需要「改接口 + 加新功能」的较大问题，原文 §2 建议的第一步是？",
+          options: [
+            "直接开写，写完开 PR 让维护者看效果",
+            "先通过 RFC 或 issue 说明使用场景、改动范围和方案，与维护者讨论方向，再开始实现",
+            "先用 AI 批量生成多个候选 PR，挑一个最好的提交",
+            "私下联系某位维护者，得到口头同意后再动手"
+          ],
+          answer: 1,
+          explain: "见 02 节：原文 §2「较大的改动，先讨论」——先定方向再写代码，避免整 PR 作废；同时讨论记录留在公开帖子里。错别字或小修复才可直接开 PR。"
+        },
+        {
+          q: "以下哪种行为符合原文对「scope（改动范围）」的要求？",
+          options: [
+            "修调度 bug 时顺手把整个文件的格式重排，「反正都要跑 CI」",
+            "为一个 typo 额外开一个 issue 讨论流程，再开 PR",
+            "一个 PR 只解决一个问题；无关改进记下另开；AI 辅助的部分作者自己读懂并验证",
+            "把三个不相关的小修复合进一个大 PR，方便维护者一次看完"
+          ],
+          answer: 2,
+          explain: "见 02 节与 03 节「小步改动」站：「一个 PR 解决一个问题，修调度 bug 时，不要顺手重排整个文件」（§2）；反过来，为 typo 造 issue 也不必（§2 明示小修复可直接开 PR）。"
+        },
+        {
+          q: "原文 §3.1 说 PR 描述要回答的「三个问题」是？",
+          options: [
+            "花了多少时间写？用了什么工具？改了几个文件？",
+            "原来有什么问题？改完会怎样？凭什么认为改对了？",
+            "为什么选这个项目？打算贡献多久？谁帮你 review？",
+            "能跑吗？快吗？省显存吗？"
+          ],
+          answer: 1,
+          explain: "见 04 节：「PR 描述不需要长，但要回答三个问题：原来有什么问题，改完会怎样，凭什么认为改对了。」逐字出自原文 §3.1。"
+        },
+        {
+          q: "CI 红灯，日志显示一个与你改动无关的用例偶发超时。按原文 §3.2，正确做法是？",
+          options: [
+            "立刻反复点 re-run，总能碰上绿的",
+            "先读日志确认属环境/偶发问题，在 PR 里贴出依据并说明失败点与 diff 无关，再请求重跑",
+            "不管日志，直接改代码碰碰看是不是自己的问题",
+            "关掉 PR 重开一个干净的"
+          ],
+          answer: 1,
+          explain: "见 05 节分支②：「失败时先读日志，分清代码错误与环境问题，不要反复重跑来碰运气」（§3.2）。重开 PR 会丢失 CI 与讨论记录。"
+        },
+        {
+          q: "你来自普通账号，PR 的 GPU 测试一直没启动。最合适的动作是？",
+          options: [
+            "在 PR 里礼貌说明，并按贡献指南请有权限的维护者用 run-ci 标签触发",
+            "默认项目不测 GPU，直接请维护者凭印象批准",
+            "改代码触发更多检查，让流水线自动带上 GPU 测试",
+            "等一周，什么都做不了"
+          ],
+          answer: 0,
+          explain: "见 01 节热身与 05 节分支①：GPU 测试有资源与权限限制，部分流程需要 run-ci 标签及有权限的人触发；「没有启动时，按贡献指南请维护者协助」（§3.2）。"
+        },
+        {
+          q: "Reviewer 提了意见、你改了一轮之后，按原文流程应该？",
+          options: [
+            "新开一个 PR，把旧 PR 关掉，历史更干净",
+            "继续向原分支 push：原 PR 自动更新；新增提交需重新测试和 Review，先前的绿色不作数",
+            "直接在 PR 里贴修改后的代码片段，让 reviewer 看文本确认，不再 push",
+            "既然 CI 之前绿过，改完小问题就等合并即可"
+          ],
+          answer: 1,
+          explain: "见 03 节「Review 往返」站与 06 节：「继续向原分支 push，原 PR 就会更新，无需为同一轮修改再开一个 PR。新增提交可能需要重新测试和 Review，先前的绿色检查不能代替对新版本的验证。」（§3.2）"
+        }
+      ];
+      let quizAnswers = quizData.map(() => null);
+      let quizRevealed = quizData.map(() => false);
+
+      function renderQuiz() {
+        const list = $("#quizList");
+        if (!list) return;
+        list.innerHTML = quizData.map((item, qi) => {
+          const revealed = quizRevealed[qi];
+          const chosen = quizAnswers[qi];
+          return `
+            <article class="quiz-item">
+              <p class="question">${qi + 1}. ${item.q}</p>
+              <div class="options">
+                ${item.options.map((option, oi) => {
+                  let cls = "option";
+                  if (revealed && oi === item.answer) cls += " correct";
+                  if (revealed && chosen === oi && oi !== item.answer) cls += " wrong";
+                  if (chosen === oi) cls += " selected";
+                  return `<button class="${cls}" type="button" data-quiz="${qi}" data-option="${oi}"
+                    ${revealed ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${option}</button>`;
+                }).join("")}
+              </div>
+              ${revealed ? `
+                <p class="feedback">
+                  <strong>${chosen === item.answer ? "✓ 答对了。" : "✗ 这题没选对。"}</strong>
+                  ${item.explain}
+                </p>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+        const correct = quizData.reduce((sum, item, index) =>
+          sum + (quizRevealed[index] && quizAnswers[index] === item.answer ? 1 : 0), 0);
+        const answered = quizRevealed.filter(Boolean).length;
+        const score = $("#quizScore");
+        if (score) {
+          score.textContent = answered === quizData.length
+            ? `答对 ${correct} / ${quizData.length}`
+            : `已答 ${answered} / ${quizData.length} · 答对 ${correct}`;
+        }
+      }
+      const quizList = $("#quizList");
+      if (quizList) {
+        quizList.addEventListener("click", (event) => {
+          const option = event.target.closest(".option");
+          if (!option) return;
+          const qi = Number(option.dataset.quiz);
+          const oi = Number(option.dataset.option);
+          if (quizRevealed[qi]) return;
+          quizAnswers[qi] = oi;
+          quizRevealed[qi] = true;
+          renderQuiz();
+        });
+      }
+      const quizReset = $("#quizReset");
+      if (quizReset) {
+        quizReset.addEventListener("click", () => {
+          quizAnswers = quizData.map(() => null);
+          quizRevealed = quizData.map(() => false);
+          renderQuiz();
+        });
+      }
+      renderQuiz();
+
+      /* ==================== Scrollspy ==================== */
+      const tocItems = $$(".toc a")
+        .map((link) => ({ link, section: $(link.getAttribute("href")) }))
+        .filter((item) => item.section);
+      function updateTocActive() {
+        if (!tocItems.length) return;
+        const y = window.scrollY + 160;
+        let current = tocItems[0];
+        tocItems.forEach((item) => {
+          const top = item.section.getBoundingClientRect().top + window.scrollY;
+          if (top <= y) current = item;
+        });
+        tocItems.forEach((item) => {
+          const active = item === current;
+          item.link.classList.toggle("active", active);
+          item.link.setAttribute("aria-current", active ? "location" : "false");
+        });
+      }
+      let tocRaf = 0;
+      window.addEventListener("scroll", () => {
+        if (tocRaf) return;
+        tocRaf = window.requestAnimationFrame(() => {
+          tocRaf = 0;
+          updateTocActive();
+        });
+      }, { passive: true });
+      updateTocActive();
+
+      /* ==================== Design layer: progress / reveal / spotlight ==================== */
+      function initScrollProgress() {
+        const bar = $(".scroll-progress > span");
+        if (!bar) return;
+        const update = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        let raf = 0;
+        window.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = window.requestAnimationFrame(() => { raf = 0; update(); });
+        }, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      }
+
+      function initReveal() {
+        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .guess-card, .trk, .prc, .cit, .rv-card, .map-card, .ladder, .table-wrap, .multi-flow, .timeline, .quiz-list, .takeaway, figure.plate, .concept-map");
+        if (!targets.length) return;
+        targets.forEach((el) => {
+          el.classList.add("reveal");
+          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+            el.classList.add("in-view");
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            });
+          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+          targets.forEach((el) => {
+            if (!el.classList.contains("in-view")) observer.observe(el);
+          });
+        } else {
+          targets.forEach((el) => el.classList.add("in-view"));
+        }
+        document.documentElement.classList.add("js-ready");
+      }
+
+      function initSpotlight() {
+        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .guess-card, .trk, .trk-card, .prc, .cit, .rv-card, .map-card, figure.plate");
+        if (!targets.length) return;
+        targets.forEach((el) => el.classList.add("spotlight"));
+        if (!window.matchMedia("(hover: hover)").matches) return;
+        document.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const target = event.target.closest(".spotlight");
+          if (!target) return;
+          const rect = target.getBoundingClientRect();
+          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }, { passive: true });
+      }
+
+      initScrollProgress();
+      initReveal();
+      initSpotlight();
+    })();
+  </script>
+</body>
+</html>
