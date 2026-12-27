@@ -3777,10 +3777,11 @@
     <section class="lesson" id="videos">
       <div class="section-head">
         <div class="section-index">09 · Video companion</div>
-        <h2>视频伴读：你发的三个视频，对应本页哪些节</h2>
+        <h2>视频伴读：3Blue1Brown 三讲 + 中文连载《从零看懂 Transformer》</h2>
         <p class="lead-copy">
-          这三个视频都出自 3Blue1Brown 的 Grant Sanderson（第 3 个是他的一场可视化演讲）。
+          前三张卡片出自 3Blue1Brown 的 Grant Sanderson（第 3 个是他的一场可视化演讲）。
           它们和本页讲的是同一套东西，只是用动画代替文字。建议顺序：先看视频 1 建立整体图景；按本页走一遍后，再看视频 2 把注意力机制逐步重放；视频 3 是同一作者的现场演讲，适合复习。
+          下面另收一条中文连载（阿栗学长《从零看懂 Transformer》，B 站合集），逐集标了对应本页或后续章节的位置，第 10 集是"手撕 Transformer"动手实验。
         </p>
       </div>
       <div class="qa-grid">
@@ -3810,6 +3811,27 @@
             <a class="inline-link" href="https://www.youtube.com/watch?v=KJtZARuO3JY" target="_blank" rel="noreferrer">观看 ↗</a>
           </p>
           <p class="mode-text">对应本页：整体回顾 01–07；若时间有限，看完视频 1、2 即可，这个演讲可当作动画合集。</p>
+        </article>
+      </div>
+      <div class="concept-grid" style="margin-top:18px">
+        <article class="concept-card">
+          <span class="tag-soft">中文连载 · B 站合集「从零看懂 transformer」 · UP：阿栗学长</span>
+          <h3>每集约 10–20 分钟，15 集从生成 loop 一路讲到 MoE；第 10 集动手手撕 Transformer</h3>
+          <p>合集入口：<a class="inline-link" href="https://www.bilibili.com/video/BV1jdpS6tEMQ" target="_blank" rel="noreferrer">第 1 集《按下回车后，AI 为了写出一句话，都干了什么？》↗</a>（合集页可顺延看后续）。中文配音，适合不想开英文字幕时的主线伴读；和本页重合度极高的几集如下（其余集数对应第 2、4 章，列在末两行）：</p>
+          <ul class="mini-list">
+            <li><strong>第 2 集</strong> BPE 分词 → 本页 <a class="inline-link" href="#inputs">02 token</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV18vHV6GE3i" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 3 集</strong> QKV 机制 → 本页 <a class="inline-link" href="#qkv">05 手算</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1UbnZ6cEEN" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 4 集</strong> 多头注意力 → 本页 <a class="inline-link" href="#heads">06 多头</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1YJxw6tEDd" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 5 集</strong> RoPE 旋转位置编码 → 本页 <a class="inline-link" href="#transformer">07 位置编码</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1chxz61E55" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 6 集</strong> FFN 里藏着知识（做了"把每层 FFN 全关掉、只留注意力"的实验）→ 本页 <a class="inline-link" href="#transformer">07 前馈网络</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1CaxX6HELW" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 7 集</strong> 残差与 LayerNorm → 本页 <a class="inline-link" href="#transformer">07 残差/归一化</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1vF4F64Et2" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 9 集</strong> 为什么都是 decoder-only → 本页 <a class="inline-link" href="#more">08 名词地图</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV16xW36tE2F" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 10 集</strong> <strong>手撕 Transformer：从一个空文件到续写唐诗</strong>——本页与 Part II（第 6 章起）动手路线的视频版：<a class="inline-link" href="https://www.bilibili.com/video/BV1uQWV6EExG" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 12 集</strong> KV Cache 省 99% 重复 → <a class="inline-link" href="chapter-4-kv-cache.html">第 4 章</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1xYst6DEpY" target="_blank" rel="noreferrer">观看 ↗</a>；<strong>第 13 集</strong> MQA/GQA/MLA 把缓存缩到 1/24 → 第 4 章：
+              <a class="inline-link" href="https://www.bilibili.com/video/BV1ieynz1E38" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 14 集</strong> FlashAttention 与 1M 长上下文 → 第 4 章、第 9 章（Part II 的 KV 优化）：<a class="inline-link" href="https://www.bilibili.com/video/BV1PTyqzuE8C" target="_blank" rel="noreferrer">观看 ↗</a></li>
+          </ul>
+          <p class="mode-text">使用建议：本页 01–07 读完哪节，就补看对应集数——动画负责"留在脑子里"，本页负责"算得出来"；第 10、11 集（手撕、SFT/RLHF/DPO）适合读完第 1 章后连着看。</p>
         </article>
       </div>
       <p class="note">
