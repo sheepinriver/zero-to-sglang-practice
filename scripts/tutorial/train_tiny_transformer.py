@@ -29,7 +29,7 @@ class TinyTransformer(nn.Module):
         length = ids.size(1)
         positions = torch.arange(length, device=ids.device)
         x = self.token_embedding(ids) + self.position_embedding(positions)
-        # True 表示遮住未来位置。不同注意力 API 的布尔约定可能不同。
+        # True 表示禁止注意（nn.MultiheadAttention 的约定），上三角的未来位置因此被遮住。
         future = torch.triu(torch.ones(length, length, dtype=torch.bool, device=ids.device), diagonal=1)
         x = self.blocks(x, mask=future)
         return self.head(self.final_norm(x))
