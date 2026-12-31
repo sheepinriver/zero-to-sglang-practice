@@ -72,7 +72,7 @@
       background:
         radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
         radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
-      animation: aurora 18s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero::after {
@@ -83,18 +83,11 @@
       border: 1px solid rgba(17, 18, 22, .07);
       border-radius: 50%;
       box-shadow: 0 0 90px rgba(77, 99, 124, .08);
-      animation: floatRing 14s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora {
-      from { transform: translate3d(-2%, -1%, 0) scale(1); }
-      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
-    }
-    @keyframes floatRing {
-      from { transform: translate3d(0, -8px, 0) scale(1); }
-      to { transform: translate3d(0, 10px, 0) scale(1.03); }
-    }
+
     .kicker {
       display: inline-flex; align-items: center; gap: 9px;
       color: var(--accent);
@@ -120,25 +113,15 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientShift 7s linear infinite;
+
     }
-    @keyframes gradientShift { to { background-position: 200% center; } }
+
     .hero .lead {
       max-width: 760px;
       margin: 0;
       color: #555c68;
       font-size: clamp(1rem, 2vw, 1.12rem);
     }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag {
-      border: 1px solid #d9dce2;
-      border-radius: 999px;
-      padding: 6px 13px;
-      background: rgba(255,255,255,.65);
-      color: #454c57;
-      font-size: .86rem;
-    }
-    a.hero-tag { text-decoration: none; cursor: pointer; }
     /* ---------- TOC ---------- */
     .toc {
       position: sticky; top: 0; z-index: 100;
@@ -667,117 +650,11 @@
       background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
       background-size: 26px 26px;
     }
-    .hero .wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-      gap: clamp(28px, 4.4vw, 58px);
-      align-items: center;
-    }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
-      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
-    }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console {
-      --mx: 50%; --my: 40%;
-      position: relative;
-      padding: 18px 18px 16px;
-      border: 1px solid rgba(255, 255, 255, .14);
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
-        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
-        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
-      background-size: 170% 170%;
-      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
-      color: #ecf0f4;
-      overflow: hidden;
-      isolation: isolate;
-      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
-    }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
-    }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label {
-      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
-      text-transform: uppercase; color: rgba(255, 255, 255, .48);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i {
-      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
-      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
-      animation: livePulse 2.4s ease-out infinite;
-    }
-    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
-    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
-    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
-    .hc-key {
-      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
-      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
-      text-transform: uppercase;
-    }
-    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
-    .hc-block {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 22px; padding: 2px 7px; border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
-      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
-    }
-    .hc-block.pass { border-color: rgba(122, 162, 134, .5); background: rgba(122, 162, 134, .18); color: #cfe0d4; }
-    .hc-block.wait {
-      border-color: rgba(196, 168, 118, .5); background: rgba(196, 168, 118, .16); color: #e6d9bd;
-      animation: hcWaitPulse 3.6s ease-in-out infinite;
-    }
-    @keyframes hcWaitPulse {
-      0%, 100% { background: rgba(196, 168, 118, .12); }
-      50% { background: rgba(196, 168, 118, .3); }
-    }
-    .hc-lane { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-top: 12px; margin-top: 2px;
-      border-top: 1px solid rgba(255, 255, 255, .09);
-      color: rgba(255, 255, 255, .42); font-size: .68rem;
-    }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    .reveal { opacity: 1; }
-    .js-ready .reveal {
-      opacity: 0; transform: translateY(18px) scale(.992);
-      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
-      will-change: opacity, transform;
-    }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after {
-      content: "";
-      position: absolute; inset: 0; border-radius: inherit;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
-      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
-    }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-    .js-ready .section-head .section-index::before {
-      transform: scaleX(0); transform-origin: left center;
-      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
-    }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
     .qa-card, .component-card, .concept-card, .guess-card, .trk, .prc, .cit, .rv-card, .map-card, .trk-card, figure.plate {
       transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
     }
@@ -788,10 +665,7 @@
     }
     ::selection { background: rgba(77, 99, 124, .18); }
     /* ---------- Responsive ---------- */
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
+
     @media (max-width: 860px) {
       .qa-grid, .component-grid, .concept-grid, .grid-2 { grid-template-columns: 1fr; }
       .prc-cards { grid-template-columns: 1fr; }
@@ -819,10 +693,21 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
-      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
     }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+      .code-panel :is(.cp-head,.code-head), .code-panel .cp-top { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+      .code-panel :is(.cp-file,.cp-note,.cp-title,.cp-name,.code-file,.code-title) { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -838,58 +723,8 @@
           <strong>PR（Pull Request，拉取请求：向开源仓库提交改动申请的标准机制——你把改动放在自己的分支上，
           请求项目维护者把它「拉」进去评审、合并）</strong>，走完从提交到合并的完整流程。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#bridge">叙事桥</a>
-          <a class="hero-tag" href="#collab">开源协作</a>
-          <a class="hero-tag" href="#lifecycle">生命周期轨道</a>
-          <a class="hero-tag" href="#describe">PR 描述对照</a>
-          <a class="hero-tag" href="#ci">CI 排查树</a>
-          <a class="hero-tag" href="#review">Review 往返</a>
-          <a class="hero-tag" href="#contribute">贡献方向</a>
-          <a class="hero-tag" href="#quiz">自测</a>
-          <a class="hero-tag" href="#recap">全书回顾</a>
-        </div>
+        <a class="try-link" href="#lifecycle">跟着一次代码改动走到合并，看看评审要求修改后要回到哪一步 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">sglang · Pull Request #0000（示意）</span>
-          </span>
-          <span class="hc-live"><i></i>进行中</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane">
-            <span class="hc-key">标题</span>
-            <div class="hc-blocks"><span class="hc-block">docs(cookbook): fix outdated launch cmd</span></div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">改动</span>
-            <div class="hc-blocks"><span class="hc-block">1 个文件</span><span class="hc-block">+2 −2 行</span></div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">CI 检查</span>
-            <div class="hc-blocks">
-              <span class="hc-block pass">format ✓</span>
-              <span class="hc-block pass">docs build ✓</span>
-              <span class="hc-block wait">GPU tests · 等 run-ci</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">讨论</span>
-            <div class="hc-blocks">
-              <span class="hc-block">评论 2</span>
-              <span class="hc-block">补充提交 1</span>
-              <span class="hc-block">审批 1/2</span>
-            </div>
-          </div>
-        </div>
-        <div class="hc-foot">
-          <span><strong>scope</strong> 一个 PR 一个问题</span>
-          <span><strong>证据</strong> 启动成功 + 返回回答</span>
-        </div>
-        <p class="hc-takeaway">面板为教学示意（PR 号、数字均构造）。真实仓库的操作口径以 SGLang 贡献指南与 CONTRIBUTING.md 为准。</p>
-      </aside>
     </div>
   </header>
 
@@ -1073,7 +908,7 @@
       </div>
 
       <div class="table-wrap" style="margin-top:20px">
-        <table>
+        <table data-rows>
           <thead><tr><th>三件小事</th><th>保护的对象</th><th>跳过它的典型后果</th></tr></thead>
           <tbody>
             <tr><td>定义明确的问题</td><td>维护者的时间、你自己的信誉</td><td>issue 挂着没人能复现，PR 被要求补证据后石沉大海</td></tr>
@@ -1135,7 +970,7 @@
       <h3 class="section-subhead">原文 §3 对照表（逐字）</h3>
       <p class="mode-text">轨道是教学展开，这张表才是原文骨架：六步各「做什么」「保护什么」。</p>
       <div class="table-wrap">
-        <table>
+        <table data-rows>
           <thead><tr><th>步骤</th><th>做什么</th><th>这一步在保护什么</th></tr></thead>
           <tbody>
             <tr><td><strong>Fork</strong></td><td>在自己的 GitHub 账号下建立仓库副本</td><td>没有上游写权限，也能提出修改</td></tr>
@@ -2126,52 +1961,15 @@
         update();
       }
 
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .guess-card, .trk, .prc, .cit, .rv-card, .map-card, .ladder, .table-wrap, .multi-flow, .timeline, .quiz-list, .takeaway, figure.plate, .concept-map");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-            el.classList.add("in-view");
-          }
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => {
-            if (!el.classList.contains("in-view")) observer.observe(el);
-          });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
-
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .guess-card, .trk, .trk-card, .prc, .cit, .rv-card, .map-card, figure.plate");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
-      }
-
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>

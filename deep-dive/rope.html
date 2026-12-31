@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoPE · 128 维向量为什么能两两旋转？</title>
+<style>
+:root{--ink:#152c39;--mute:#4d6570;--line:#d5e0df;--paper:#f4f7f6;--q:#006a68;--k:#a44919;--qt:#e1f3ef;--kt:#fff0e4;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(940px,100% - 36px);margin:auto}
+header{padding:36px 0 12px}
+nav,.buttons,.key,footer{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+nav,footer,small,.fine{font-size:.88rem;color:var(--mute)}
+nav{justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)}
+a{color:var(--q);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+h1,h2,h3{line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.4vw,2.8rem);letter-spacing:-.035em;margin:.24em 0}
+h2{font-size:clamp(1.34rem,3vw,1.85rem);margin-bottom:14px}
+h3{margin-top:24px;font-size:1.13rem}
+p{margin:12px 0;max-width:49em}
+header p{font-size:1.08rem}
+.eyebrow{color:var(--q);letter-spacing:.08em;font-weight:650;font-size:.82rem;margin:0 0 8px}
+header .eyebrow{margin-top:32px}
+section{background:white;border-radius:20px;border:1px solid var(--line);padding:clamp(16px,4vw,38px);margin:20px 0}
+section>:last-child{margin-bottom:0}
+strong{color:#133d47}
+sub,sup{font-size:.75em;line-height:0}
+i,.math{font-family:Georgia,"Times New Roman",serif;font-size:1.13em}
+.eq,.scroll,pre{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}
+.eq{font:1.2rem/1.9 Georgia,"Times New Roman",serif;text-align:center;white-space:nowrap;background:#f2f6f8;padding:12px;border-radius:10px;margin:14px 0}
+code{font: .91em var(--mono)}
+pre{padding:18px;background:#152c39;color:#edf7f6;border-radius:12px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:.93rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:center}
+th{font-weight:600;color:var(--mute);background:#f3f6f7}
+th:first-child,td:first-child{text-align:left}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;line-height:1.6;color:#224558;padding:5px 0}
+ul,ol{padding-left:1.4em}
+li+li{margin-top:6px}
+button,input{font:inherit;accent-color:var(--q)}
+button{cursor:pointer;min-height:42px;padding:7px 14px;border:1px solid #c8d6d7;font-size:.9rem;border-radius:10px;background:white;color:var(--ink);line-height:1.5}
+button:hover{border-color:var(--q)}
+button[aria-pressed=true],button.primary{background:var(--ink);border-color:var(--ink);color:white}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #118092;outline-offset:3px}
+.lab{border:1px solid #ccdcdd;background:#f8fbfb;border-radius:14px;padding:clamp(12px,2vw,22px);margin:20px 0;font-variant-numeric:tabular-nums}
+.lab .buttons{gap:7px}
+.lab h3{margin:0 0 12px}
+.lab p{font-size:.94rem}
+.lab .scroll{background:white;border-radius:8px}
+.key{font-size:.85rem;margin:12px 0}
+.q,.k{font-weight:600}
+.q{color:var(--q)}
+.k{color:var(--k)}
+.tokens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:18px;text-align:center}
+.tokens>div{padding:8px 1px;border-radius:10px;background:#edf2f4;font-size:1.2rem;font-weight:600}
+.tokens>.k{background:var(--kt)}
+.tokens>.q{background:var(--qt)}
+.tokens small{display:block;font-size:.79rem;font-weight:400}
+.pair,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}
+.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.dial{text-align:center;min-width:0;font-size:.9rem}
+.dial svg{display:block;width:min(100%,158px);height:auto;margin:auto}
+#joint svg{width:min(100%,205px)}
+#jointInfo{font-variant-numeric:tabular-nums}
+.dial b{display:block;font-weight:600}
+.readout{padding:12px 14px;background:var(--qt);border-radius:10px;margin:12px 0 0;color:#154947}
+.track{height:9px;background:#e6edef;border-radius:8px;margin:3px 0}
+.track div{border-radius:8px;height:100%;background:var(--q)}
+.track .wo{background:var(--k)}
+td.weight{min-width:75px}
+.project{list-style:none;padding:0}
+.project li{display:flex;align-items:baseline;gap:2px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:6px 0}
+.project li>i{min-width:128px;color:var(--q)}
+.component{padding:12px;background:white;border:1px solid var(--line);border-radius:10px;font-size:.93rem}
+.component strong{display:block;margin-top:6px}
+#pairs .buttons{margin-bottom:12px}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.step{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.step b{font-size:.95rem}
+.step p{flex-basis:100%}
+.pair>div{min-width:0}
+.matrix{display:grid;grid-template-columns:repeat(4,2.3em);margin:12px auto;line-height:2.1;width:max-content;border-left:2px solid var(--ink);border-right:2px solid var(--ink);padding:4px 6px;text-align:center;color:#6c7a81;font:1rem/2 var(--mono)}
+.matrix .q{background:var(--qt)}
+.matrix .k{background:var(--kt)}
+input[type=range]{width:100%;margin:7px 0;min-height:26px}
+#atlas{display:grid;grid-template-columns:repeat(64,1fr);gap:4px 1px;margin:8px 0}
+#atlas span{height:20px;background:#c2dfdd}
+#atlas span:nth-child(n+65){background:#f5d1b9}
+#atlas .active{background:var(--q);outline:1px solid var(--ink)}
+#atlas .active:nth-child(n+65){background:var(--k)}
+#quiz ol{padding-left:1.25em}
+#quiz li{padding:8px 0}
+#quiz label{display:block;margin:5px 0;padding:7px 10px;background:var(--paper);border-radius:8px;cursor:pointer}
+#quiz input{margin:0 9px 0 0}
+#quiz output{display:block;font-size:.94rem}
+#quiz output:not(:empty){margin:8px 0;border-left:3px solid var(--q);padding-left:10px}
+#quiz output.retry{border-color:var(--k)}
+footer{justify-content:space-between;padding:8px 0 42px}
+@media(max-width:620px){
+ header,main,footer{width:calc(100% - 20px)}
+ header{padding:20px 6px 6px}
+ section{padding:16px 13px;border-radius:15px}
+ .pair{grid-template-columns:1fr}
+ .three{gap:4px}
+ .dial{font-size:.82rem}
+ .tokens{gap:4px}
+ .tokens small{font-size:.72rem}
+ .lab{padding:12px 9px}
+ button{padding:7px 9px;font-size:.86rem;min-height:44px}
+ .step b{order:-1;flex-basis:100%;margin-bottom:4px}
+ th,td{padding:7px 6px}
+ .compact :is(th,td){font-size:.8rem;padding:7px 3px}
+ .compact td.weight{min-width:52px}
+ #compare .buttons,#relative .buttons{display:grid;grid-template-columns:1fr 1fr}
+ #compare button,#relative button{padding-inline:4px}
+ #parts{gap:6px}
+ .eq{font-size:1.07rem;text-align:left}
+}
+@media(prefers-reduced-motion:no-preference){.track div{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="前后课程"><a href="../course/chapter-1-llm-intro.html#rope">← 第 1 章 · 位置编码</a><a href="../course/index.html">课件目录</a><a href="../course/chapter-8-forward-generation.html#tracker">第 8 章 · 前向计算 →</a></nav>
+<div class="eyebrow">注意力专题　/　Qwen3-0.6B</div>
+<h1>128 维向量，为什么能两两旋转？</h1>
+<p>“我爱我的家”里有两个“我”。用“家”向前找，能让第二个“我”得分更高吗？先用两个数字算一次，再看同一件事在 128 维里怎样发生。</p>
+<div class="key"><a href="#two">01　两个“我”</a><a href="#four">02　四维旋转</a><a href="#proof">03　点积证明</a><a href="#qwen">04　128 维配对</a><a href="#quiz">05　自测</a></div>
+</header>
+<main>
+<section id="two">
+<div class="eyebrow">01　/　从一个位置算起</div>
+<h2>“家”拿自己的查询，和谁的键比较？</h2>
+<p>假设每个汉字恰好是一个词元（token），位置从 0 开始。词表编号决定查嵌入表（Embedding）的哪一行，位置编号记录这个词元出现在哪一格。两个“我”查到同一行，却分别在位置 0 和 2。</p>
+<p>在同一层的一个注意力头里，所有位置共用三套训练得到的投影权重。把每个位置的输入写成行向量 <i>x<sub>i</sub></i>，下标 <i>i</i> 表示位置。先看省略偏置和归一化的教学模型。</p>
+<ul class="project">
+<li><i>q<sub>i</sub> = x<sub>i</sub> W<sub>Q</sub></i><span>查询（Query）。用“家”的 <i>q<sub>4</sub></i> 发起比较。</span></li>
+<li><i>k<sub>i</sub> = x<sub>i</sub> W<sub>K</sub></i><span>键（Key）。第二个“我”用 <i>k<sub>2</sub></i> 参与打分。</span></li>
+<li><i>v<sub>i</sub> = x<sub>i</sub> W<sub>V</sub></i><span>值（Value）。按分配到的权重读取 <i>v<sub>2</sub></i>。</span></li>
+</ul>
+<p>第一层里，如果还没有把位置加进输入，两个“我”的输入相同。相同输入乘同一个矩阵，得到 <i>q<sub>0</sub> = q<sub>2</sub></i>、<i>k<sub>0</sub> = k<sub>2</sub></i>、<i>v<sub>0</sub> = v<sub>2</sub></i>。同一个“我”的查询和键却用了不同矩阵，通常 <i>q<sub>2</sub> ≠ k<sub>2</sub></i>。</p>
+<details>
+<summary>手算一次投影，看看两个“我”的键为什么相同</summary>
+<p>为方便手算，给四种词元各一个只有一位为 1 的四维输入。每个权重矩阵都是 4 行 2 列。输入哪一位是 1，乘法就选中矩阵的哪一行。表中最后三列各自从上往下读，就能看到对应矩阵的四行。</p>
+<div class="scroll"><table><thead><tr><th>词元</th><th>输入</th><th>W<sub>Q</sub> 的行</th><th>W<sub>K</sub> 的行</th><th>W<sub>V</sub> 的行</th></tr></thead>
+<tbody id="projection"></tbody></table></div>
+<p>两个“我”都取各矩阵的第一行。以键为例，第一行乘 1，其余三行都乘 0，结果都是 [1, 0]。“家”取第四行，查询为 [0, −1]。</p>
+</details>
+<h3>用位置改变打分</h3>
+<p>旋转位置编码（Rotary Position Embedding，RoPE）在算出查询和键之后、做点积之前，用位置编号决定旋转量。点积就是把对应数字相乘再相加。标准 RoPE 不旋转值向量。后面的层会根据各自的上下文重新计算查询、键和值，两个“我”的原始向量也可能已经不同。</p>
+<p><strong>先试“不旋转”，再试“按位置转”。</strong>这个独立的教学例子只看第一层一个二维头，每前进一格逆时针转 45°。两个数字分别表示箭头的横、纵坐标。虚线是原方向，实线是打分时的方向。</p>
+<div class="lab" id="compare">
+<div class="buttons" role="group" aria-label="比较位置编码">
+<button type="button" data-mode="off">不旋转</button>
+<button type="button" data-mode="on" aria-pressed="true">按位置转</button>
+<button type="button" data-mode="shift">所有编号加 5</button>
+<button type="button" data-mode="query">只换原始查询再转</button>
+</div>
+<div class="tokens" id="tokens"></div>
+<div class="three" id="arrows"></div>
+<div class="readout" id="dot" aria-live="polite"></div>
+<details>
+<summary>从点积算到五个位置的权重</summary>
+<p>“家”在最后，五个位置都可见。每个点积除以 √2（头维度的平方根），再用 Softmax 把各项的指数除以指数总和，得到合计为 1 的权重。每个显示值单独取近似，输出用未舍入的权重计算。</p>
+<div class="scroll"><table class="compact">
+<thead><tr><th>位置</th><th>点积</th><th>缩放后</th><th>权重</th></tr></thead>
+<tbody id="scores"></tbody>
+</table></div>
+<p id="out"></p>
+</details>
+</div>
+<p>这里的箭头长度都是 1。两根箭头同向时点积为 1，垂直时为 0，反向时为 −1。一般来说，<strong>点积 = 两根箭头的长度相乘 × 夹角的余弦</strong>。旋转保持长度，所以只要看两根箭头的夹角怎样变。</p>
+<p>在“按位置转”模式下，“家”的查询初始向下，两个“我”的键初始向右。查询比键多转 90° 时，方向恰好重合。每格 45°，这个条件在当前窗口内刚好对应<strong>往前两格</strong>。同一个位置的查询和键都转同样多，自己的点积不变。跨位置打分用的却是位置 4 的查询和位置 2 或 0 的键，转动量自然不同。</p>
+<p><strong>为什么加 5？</strong> 想象句子前面已有“今天我想说”五个词元。“我”和“家”从 2、4 移到 7、9。实验只平移编号，固定原始向量和五个候选，双方都额外转 225°，所以点积不变。5 可以换成任意共同偏移量。真正加入前文还会增加候选并可能改变后续层的输入，整段输出未必相同。</p>
+<p>再试“只换原始查询再转”。把“家”的原始查询改成 [−1, 0]，远处的“我”反而得分更高。这模拟训练改变了查询方向，说明位置提供了可用的关系，距离近并不保证权重大。</p>
+<div class="lab" id="overlay">
+<h3>把查询和键画在同一个圆上</h3>
+<p>固定“家”的原始查询为 [0, −1]，键为 [1, 0]。选一个“我”，再拖动滑块。看两根箭头一起转动时，夹角和点积会怎样。</p>
+<div class="pair">
+<div class="dial" id="joint"></div>
+<div>
+<div class="buttons" role="group" aria-label="选择要比较的键">
+<button type="button" data-key="0">第一个“我”</button>
+<button type="button" data-key="2" aria-pressed="true">第二个“我”</button>
+</div>
+<p id="jointInfo"></p>
+<label for="offset">位置编号都加 <output id="offsetNum" for="offset">0</output> 格</label>
+<input id="offset" type="range" value="0" min="0" max="5" step="1">
+<div id="angleScore" class="readout" aria-live="polite"></div>
+</div>
+</div>
+<p class="fine">实线表示查询，虚线表示键。方向重合时，虚线画在实线上面。两根箭头长度都保持为 1。</p>
+</div>
+</section>
+<section id="four">
+<div class="eyebrow">02　/　两维、三维、四维</div>
+<h2>两对坐标分别转，合起来还是一次旋转吗？</h2>
+<p>为什么从两个数开始？单看一个数 3，要让它到原点的距离一直是 3，只有 3 和 −3 两个选择，没法连续转动。用两个数表示平面上的一点，就可以沿圆周转任意角度。</p>
+<p>逆时针转 90° 的规则是把 [a, b] 变成 [−b, a]。例如 [3, 4] 转到 [−4, 3]，长度都是 5。加一个高度坐标，绕竖直轴旋转同样的角度，[3, 4, 5] 就变成 [−4, 3, 5]。只改两个坐标，整个三维向量的方向已经变了。</p>
+<p>现在多给一个坐标。在四维空间里，可以让第 1、2 维组成的平面和第 3、4 维组成的平面各自转动。它们使用的坐标互不重叠，称为<strong>正交平面</strong>。试着分两次转动，再按相反方向复原。</p>
+<div class="lab" id="rotate4">
+<h3>同一个四维向量 · 两个旋转平面</h3>
+<div class="step">
+<button id="prev" type="button">上一步</button><b id="stepTitle"></b><button id="next" type="button" class="primary">下一步</button>
+</div>
+<div class="pair" id="planes"></div>
+<div id="length" class="readout" aria-live="polite"></div>
+<p class="fine">独立几何例。每个圆盘单独缩放以显示方向，实际长度看数字。分步展示便于手算，两个平面可以同时计算。</p>
+</div>
+<p>长度的平方等于每个坐标的平方相加。把四项分成两堆，每堆之和都保持不变，所以总和也不变。给定位置和频率，还能把每一对反向旋转回来。<strong>旋转本身可逆</strong>，后面的点积和加权汇总则会压缩信息。</p>
+<h3>能否用同一个角度来描述整次旋转？</h3>
+<p>假设第一对转 90°，第二对转 180°。输入 [1, 0, 0, 0] 时只有第一对非零，整个向量转过 90°。输入 [0, 0, 1, 0] 时只有第二对非零，整个向量掉头了。<strong>同一个四维变换，对不同输入产生的夹角可以不同。</strong>因此可以用一个大矩阵表示整次旋转，却通常不能用统一的角度概括所有平面。</p>
+<details id="matrix">
+<summary>把两次小旋转写成一个 4 × 4 的矩阵</summary>
+<p>先把向量竖着写成列，每一行和输入做点积，得到一个新坐标。左上角把 [a, b] 变成 [−b, a]，右下角把 [c, d] 变成 [−c, −d]。其余的 0 让两对数字互不混合。</p>
+<div class="scroll"><div class="matrix" role="img" aria-label="左上角是九十度旋转，右下角是一百八十度旋转，其他分块为零">
+<span class="q">0</span><span class="q">−1</span><span>0</span><span>0</span>
+<span class="q">1</span><span class="q">0</span><span>0</span><span>0</span>
+<span>0</span><span>0</span><span class="k">−1</span><span class="k">0</span>
+<span>0</span><span>0</span><span class="k">0</span><span class="k">−1</span>
+</div></div>
+<div class="eq">[3, 4, 5, 12]ᵀ　↦　[−4, 3, −5, −12]ᵀ</div>
+<p>两个小矩阵沿主对角线摆放，叫作<strong>分块对角矩阵</strong>。它们分别满足旋转矩阵的条件，即转置等于逆矩阵，行列式等于 +1。整个矩阵也满足这两个条件，所以确实是一次四维旋转。单看长度不变还不够，镜面反射也能保持长度。</p>
+</details>
+</section>
+
+<section id="proof">
+<div class="eyebrow">03　/　把两个平面的分数接起来</div>
+<h2>各组转速不同，为什么仍能只转键来打分？</h2>
+<p>先不旋转。用 [1, 2, 3, 4] 和 [5, 6, 7, 8] 做一次点积。把前两项和后两项分别算完再加，结果和一口气算完四项相同。</p>
+<div class="eq"><span class="q">(1 × 5 + 2 × 6)</span> + <span class="k">(3 × 7 + 4 × 8)</span> = 17 + 53 = 70</div>
+<p>旋转后这条加法规则照样成立。只要每一组的点积都不受共同平移影响，它们的总和就不受影响。下面用同一对四维输入，第一组每格转 45°，第二组每格转 10°。角度为教学设定，数值保留四位小数。</p>
+<div class="lab" id="relative">
+<h3>同一对向量，三种等价的打分方法</h3>
+<div class="buttons" role="group" aria-label="选择旋转方式">
+<button data-case="both" type="button" aria-pressed="true">查询在 4，键在 2</button>
+<button data-case="shift" type="button">同时加 5</button>
+<button data-case="key" type="button">只把键反转两格</button>
+<button data-case="far" type="button">对照 · 键移到 0</button>
+</div>
+<p id="what"></p>
+<div id="parts" class="pair"></div>
+<div id="sum" class="readout" aria-live="polite"></div>
+<details><summary>展开旋转后的坐标，逐项复算</summary><div id="coords"></div></details>
+</div>
+<p>试试“只把键反转两格”。把已经旋转过的两根箭头一起往回转 4 格，查询回到起点，键从 2 格退到 −2 格。双方一起转不改变长度和夹角，所以<strong>点积不变</strong>。负数表示反方向转，实际序列不需要负数位置。再试“键移到 0”。只移动键，位置差就变了。</p>
+<details id="identity" open>
+<summary>把“共同转动抵消”写成公式</summary>
+<p>固定旋转前的内容。令查询位置为 <i>m</i>，键位置为 <i>n</i>。把第 <i>j</i> 对坐标写成列向量 <i>q<sub>j</sub></i> 和 <i>k<sub>j</sub></i>，这里下标只表示组号。该组每格转 <i>θ<sub>j</sub></i>，查询与键必须使用同一组频率和配对方式。</p>
+<p>用 <i>R(α)</i> 表示平面上转过 <i>α</i> 的操作。把整个式子读作“先分别旋转，再做点积”。上标 T 表示转置。</p>
+<div class="eq">(R(mθ<sub>j</sub>) q<sub>j</sub>)ᵀ (R(nθ<sub>j</sub>) k<sub>j</sub>)<br>
+= q<sub>j</sub>ᵀ R(−mθ<sub>j</sub>) R(nθ<sub>j</sub>) k<sub>j</sub><br>
+= q<sub>j</sub>ᵀ R((n − m)θ<sub>j</sub>) k<sub>j</sub></div>
+<p>转置把旋转方向反过来，同一平面上先后旋转的角度可以相加。因此右边只给键转了 <i>n − m</i> 格。若改成只转查询，就用 <i>m − n</i> 格。两种写法等价的是最后的分数，旋转后的向量本身可以不同。</p>
+<p>将每组旋转拼成大矩阵 <i>R<sub>p</sub></i>，其中 <i>p</i> 是位置。各组独立，所以上面的关系整块成立。</p>
+<div class="eq">R<sub>m</sub>ᵀ R<sub>n</sub> = R<sub>n−m</sub><br>(R<sub>m</sub> q)ᵀ (R<sub>n</sub> k) = qᵀ R<sub>n−m</sub> k</div>
+<p>实际计算时，每个词元只需按自己的位置旋转一次，就能参与多次比较。把点积改写成只转键的形式，可以看出每一对比较都用到了它自己的位置差。给定原始查询和键，改变共同起点不影响分数。内容仍会影响分数，单个分数也不能唯一解出距离。</p>
+</details>
+</section>
+
+<section id="qwen">
+<div class="eyebrow">04　/　模型配置与代码</div>
+<h2>在 Qwen3-0.6B 里找出第 61 对坐标</h2>
+<p>配合<a href="https://www.bilibili.com/video/BV1chxz61E55/">这集视频</a>，听到“每头 128 维，两两分组”时可以暂停，先猜第 61 个数和哪个数一起旋转。要答出具体下标，还得知道代码怎么排列坐标。</p>
+<p>现在把每个头的 4 维换成 128 维。先分清两个“分组”。<strong>分头</strong>让同一个位置产生多套注意力权重。<strong>头内配对</strong>让这一个头沿 64 个平面旋转。64 对的点积先求和，再除以 √128，针对所有可见键做一次 Softmax。</p>
+<p>按<a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json">模型配置</a>，每个词元的隐藏宽度为 1024。每头宽度 <code>head_dim</code> 单独指定为 128。查询投影产生 16 × 128 = 2048 个数，键和值各产生 8 × 128 = 1024 个数。每两个查询头共用一组键和值，这叫分组查询注意力（Grouped-Query Attention，GQA）。最后 16 份输出拼成 2048 维，经输出投影回到 1024 维。可到<a href="../course/chapter-8-forward-generation.html#tracker">第 8 章形状追踪器</a>选择 0.6B 对照。</p>
+<h3>先用 8 个数看懂前后两半怎样配对</h3>
+<p>上面的四维例子把一对数排在相邻位置。Hugging Face Transformers v4.51.3 的 Qwen3 实现把向量对半分，上下同列组成一对。下面的编号从 1 开始。</p>
+<div class="scroll"><table class="compact">
+<thead><tr><th>8 维示例</th><th>第一对</th><th>第二对</th><th>第三对</th><th>第四对</th></tr></thead>
+<tbody><tr><th>前半段</th><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>后半段</th><td>5</td><td>6</td><td>7</td><td>8</td></tr></tbody>
+</table></div>
+<p>例如第一对 [1, 5] 转 90° 得到 [−5, 1]，结果写回第 1、5 格。若只转这一对，完整结果是 [−5, 2, 3, 4, 1, 6, 7, 8]。两种布局可通过重排坐标互换，但在加载现成权重时，查询和键的投影输出也必须按相应约定排列，不能只改配对代码。</p>
+<div class="lab" id="pairs">
+<h3>一个键头 · 128 个数，64 对坐标</h3>
+<p class="fine">蓝绿色为前半段，橙色为后半段。每条短柱代表一个坐标。选择第 61 对，看看代码中从 0 开始的下标是多少。</p>
+<div id="atlas" aria-hidden="true"></div>
+<div class="strip"><label for="pair">第 <output id="pairNum" for="pair">1</output> 对</label><span id="slots"></span></div>
+<input id="pair" type="range" min="1" max="64" value="1">
+<div class="buttons" role="group" aria-label="跳到指定坐标对">
+<button type="button" data-pair="1">第 1 对</button><button type="button" data-pair="61">第 61 对</button><button type="button" data-pair="64">第 64 对</button>
+</div>
+<div aria-live="polite"><p id="freq"></p><div class="readout" id="writeback"></div></div>
+<p class="fine">固定位置 2，所选坐标对的输入均为 [1, 0]。频率按公开配置复算，坐标为教学构造。拖动滑块改变配对编号，观察同一位置在各平面的转角差异。</p>
+</div>
+<p>为什么要有多种转速？只用每格 45°，第 8 格就转满一圈，单看旋转无法区分 0 和 8。如果另一组每格转 10°，此时才转了 80°。多组给出不同尺度的变化，减轻某一组绕回起点造成的混淆。<strong>多种频率丰富了位置特征，保留相对位置的原因则是组内共同旋转会抵消。</strong></p>
+<details id="code">
+<summary>用 Python 试算第 61 对，和源码对照</summary>
+<p>模型参数 <code>rope_theta</code> 为 1,000,000，<code>rope_scaling</code> 为空。下标 <i>j</i> 从 0 到 63，频率为 1,000,000<sup>−2j/128</sup> 弧度/格。弧度也是角度单位，一整圈等于 2π 弧度。Python 的正弦、余弦函数使用弧度。</p>
+<p>下面是用标准库改写的单头教学代码，可离线运行。对于一对 [a, b]，先计算转角的余弦 c 和正弦 s，再把两个新坐标写回原来两格。</p>
+<pre><code id="ropePython">from math import sin, cos
+
+def rotate(x, pos):
+    y = x.copy()
+    for j in range(64):
+        angle = pos / (1_000_000 ** (2 * j / 128))
+        a, b = x[j], x[j + 64]
+        c, s = cos(angle), sin(angle)
+        y[j], y[j + 64] = a*c - b*s, a*s + b*c
+    return y
+
+k = rotate([1.0] * 64 + [0.0] * 64, 2)
+print(k[60], k[124])</code></pre>
+<p>在这个版本的 <code>rotate_half</code> 里，两个半段 [a, b] 先变成 [−b, a]。把原向量乘余弦、变换后的向量乘正弦再相加，就得到了上面的两条坐标公式。频率复制成前后两半，保证配成一对的坐标共用同一个角度。</p>
+<p>该版本先把投影结果按头拆开，对查询和键分别做均方根归一化（Root Mean Square Normalization，RMSNorm），再旋转它们，最后更新键值缓存（Key-Value Cache，KV Cache）。<a href="../course/chapter-9-kv-cache-optim.html#rope-cache">缓存里的键已经转过</a>，值没有转。<a href="../course/chapter-13-radix-attention.html#prefix">复用同一前缀</a>时还要保证上下文及位置约定一致。</p>
+</details>
+</section>
+<section id="quiz">
+<div class="eyebrow">05　/　概念树与自测</div>
+<h2>从 64 对坐标到一个分数</h2>
+<details open><summary>一个查询头对一个键位置的打分</summary>
+<ul>
+<li><a href="#two">输入</a> · 词元编号选嵌入，位置编号选旋转量。投影权重跨位置共享。</li>
+<li><a href="#qwen">头内配对</a> · 查询和键各有 128 维，各自拆成 64 对，使用同一套频率。
+<ul><li><a href="#four">单个平面</a> · 两个数一起转，长度不变，可逆。</li>
+<li><a href="#proof">跨位置</a> · 共同旋转抵消，每对贡献一个依赖位置差的点积。</li></ul></li>
+<li><a href="#compare">读取</a> · 先合计 64 项，再缩放、遮罩，对可见位置做 Softmax，最后加权汇总值向量。</li>
+</ul></details>
+<form id="check">
+<ol>
+<li data-correct="1">两个“我”在第一层旋转前的键为什么相同？
+<label><input type="radio" name="a">所有位置都有同一个键。</label>
+<label><input type="radio" name="a">这里输入相同，键投影权重也相同。</label>
+<output data-reason="两个位置查到同一行，使用同一个键投影矩阵。进入下一层时，上下文可以让输入不同。"></output></li>
+<li data-correct="0">把 [3, 4, 5, 12] 的前两维转 90°，后两维转 180°。哪个结果正确？
+<label><input type="radio" name="b">[−4, 3, −5, −12]，长度平方仍为 194。</label>
+<label><input type="radio" name="b">[−4, 3, −12, 5]，因为四维旋转只能用一个角度。</label>
+<output data-reason="第一对贡献 25，第二对贡献 169。两个平面各自保长，角度可以不同。"></output></li>
+<li data-correct="1">查询在位置 4，键在位置 2。保持查询不转，怎样得到相同点积？
+<label><input type="radio" name="c">只给键正向转 2 格。</label>
+<label><input type="radio" name="c">只给键反向转 2 格。</label>
+<output data-reason="查询和键一起退 4 格，键还剩 2 − 4 = −2 格。共同平移保持的是这对固定内容的点积。"></output></li>
+<li data-correct="0">按本页 Qwen3 布局，第 61 对取哪些数？一个头对一个键产生几个分数？
+<label><input type="radio" name="d">第 61、125 个数，合计 64 个组内点积得到 1 个分数。</label>
+<label><input type="radio" name="d">第 121、122 个数，每对得到一套独立的注意力权重。</label>
+<output data-reason="后半段与前半段相差 64，代码下标为 60 和 124。组内点积在 Softmax 之前相加。"></output></li>
+</ol>
+<div class="buttons"><button type="submit" class="primary">检查答案</button><button type="reset">重做</button><span id="result" aria-live="polite"></span></div>
+</form>
+</section>
+<section id="sources">
+<h2>对照材料</h2>
+<p>本篇是独立专题。前 3 节的向量、角度与逐字切分均为教学构造。第 4 节使用模型公开配置和指定版本的代码，链接需联网。</p>
+<ul>
+<li><a href="https://www.bilibili.com/video/BV1chxz61E55/">阿栗学长《从零看懂 Transformer》第 5 集</a> · 旋转位置编码伴读。</li>
+<li><a href="https://arxiv.org/html/2104.09864v5#S3.SS2.SSS2">RoFormer，第 3.2.2 节，式（15）和（16）</a> · 分块旋转与相对位置。</li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json">Qwen3-0.6B 配置</a> · 头数、维度和旋转频率的底数。</li>
+<li>Transformers v4.51.3 · <a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py#L91-L121">配对与旋转</a>、<a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py#L199-L211">前向顺序</a>、<a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/modeling_rope_utils.py#L110-L122">默认频率</a>。</li>
+</ul>
+</section>
+</main>
+<footer><a href="../course/chapter-1-llm-intro.html#rope">← 返回第 1 章</a><a href="../course/index.html">课件目录</a><a href="../course/chapter-8-forward-generation.html#tracker">第 8 章 · 追踪张量形状 →</a></footer>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const rad = degrees => degrees * Math.PI / 180;
+const fmt = (x, n = 4) => String(Number(x.toFixed(n))).replace("-", "−");
+const vector = (v, n) => "[" + v.map(x => fmt(x, n)).join(", ") + "]";
+const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+function rotate([x, y], angle) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [x*c - y*s, x*s + y*c];
+}
+function choices(selector, key, render) {
+  const buttons = [...document.querySelectorAll(selector)];
+  function select(value) {
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(value === b.dataset[key])));
+    render(value);
+  }
+  buttons.forEach(b => b.addEventListener("click", () => select(b.dataset[key])));
+  select(buttons.find(b => b.getAttribute("aria-pressed") === "true").dataset[key]);
+}
+// 原始方向用虚线，两个坐标平面都按各自的半径投影。
+function dial(label, input, degrees, color) {
+  const start = Math.atan2(input[1], input[0]);
+  const end = start + rad(degrees);
+  const point = (t, r) => [r*Math.cos(t), -r*Math.sin(t)];
+  const sweep = degrees % 360;
+  const arc = (degrees >= 360 ? '<circle r="32" fill="currentColor" opacity=".08"/>' : "") +
+    (sweep ? '<path d="M0 0L' + point(start,32) + ' A32 32 0 ' +
+    (Math.abs(sweep) > 180 ? 1 : 0) + (sweep < 0 ? ' 1 ' : ' 0 ') + point(end,32) +
+    ' Z" fill="currentColor" opacity=".12"/>' : "");
+  const title = label + "，原始 " + vector(input) + "，转 " + fmt(degrees,6) + "°";
+  return `<div class="dial"><b class="${color}">${label}</b>
+    <svg class="${color}" viewBox="-65 -65 130 130" role="img" aria-label="${title}">
+      <circle r="56" fill="white" stroke="#c5d4d7"/><path d="M-56 0H56M0 -56V56" stroke="#d5e0df"/>
+      ${arc}<path d="M0 0 L${point(start,54)}" stroke="#526a75" stroke-dasharray="4 3" stroke-width="2"/>
+      <g transform="rotate(${-end*180/Math.PI})"><path d="M0 0H46" stroke="currentColor" stroke-width="3"/>
+      <path d="M55 0L43 -5L45 0L43 5Z" fill="currentColor"/></g><circle r="3" fill="#152c39"/>
+    </svg><small>转 ${fmt(degrees,6)}°</small></div>`;
+}
+
+// 选中输入里为 1 的那一位所对应的行。
+const rows = {
+  我: {q:[1,-1], k:[1,0], v:[1,0]},
+  爱: {q:[0,1], k:[-1,0], v:[0,1]},
+  的: {q:[1,0], k:[-1,0], v:[0,1]},
+  家: {q:[0,-1], k:[1,0], v:[0,1]}
+};
+byId("projection").innerHTML = Object.entries(rows).map(([word, row], i) =>
+  `<tr><td>${word}</td><td>${vector([0,1,2,3].map(j=>Number(i===j)))}</td>
+   <td>${vector(row.q)}</td><td>${vector(row.k)}</td><td>${vector(row.v)}</td></tr>`).join("");
+const tokens = Array.from("我爱我的家");
+choices("[data-mode]", "mode", mode => {
+  const offset = mode === "shift" ? 5 : 0;
+  const angle = i => mode === "off" ? 0 : (i + offset) * 45;
+  const rawQ = mode === "query" ? [-1,0] : rows.家.q;
+  const q = rotate(rawQ, rad(angle(4)));
+  const keys = tokens.map((word,i)=>rotate(rows[word].k,rad(angle(i))));
+  const scores = keys.map(k=>dot(q,k));
+  const exp = scores.map(x=>Math.exp(x/Math.SQRT2));
+  const total = exp.reduce((x,y)=>x+y);
+  const weights = exp.map(x=>x/total);
+  byId("tokens").innerHTML = tokens.map((word,i)=>
+    `<div class="${word==="我"?"k":word==="家"?"q":""}">${word}<small>位置 ${i+offset}</small></div>`).join("");
+  byId("arrows").innerHTML = [0,2,4].map(i=>{
+    const raw = i===4 ? rawQ : rows.我.k;
+    const name = i === 4 ? "家 · Q" : i === 0 ? "首个我 · K" : "第二个我 · K";
+    return `<div>${dial(name,raw,angle(i),i===4?"q":"k")}
+       <div class="dial"><small>原 ${vector(raw)}</small><b>${vector(i===4?q:keys[i],2)}</b></div></div>`;
+  }).join("");
+  byId("dot").textContent = "两个点积分别为 " + fmt(scores[0]) + " 和 " + fmt(scores[2]) + "。" + ({
+    off:"两个键完全相同。",
+    on:"第二个“我”的键和“家”的查询都朝上。",
+    shift:"位置差仍为 4 格和 2 格，两个分数都没变。",
+    query:"只换了查询，方向就和第一个“我”的键对齐了。"
+  })[mode] + "两个“我”分到的权重依次为 " + (100*weights[0]).toFixed(1) + "% 和 " + (100*weights[2]).toFixed(1) + "%。";
+  byId("scores").innerHTML = tokens.map((word,i)=>{
+    const pct = (weights[i]*100).toFixed(1) + "%";
+    return `<tr><td>${i+offset} · ${word}</td><td>${fmt(scores[i],3)}</td>
+      <td>${fmt(scores[i]/Math.SQRT2,3)}</td><td class="weight">${pct}
+      <div class="track"><div class="${word==="我"?"wo":""}" style="width:${pct}"></div></div></td>
+      </tr>`;
+  }).join("");
+  const output = [0,1].map(d=>dot(weights,tokens.map(word=>rows[word].v[d])));
+  byId("out").textContent = "此头在“家”的输出为 " + vector(output,3) +
+    "。两个“我”的值都是 [1, 0]，其余三个值都是 [0, 1]。第一坐标等于两个“我”的权重之和。若只在这两项之间挪动权重，总和不变，输出也不变。";
+});
+
+const offsetSlider = byId("offset");
+let keyIndex = 2;
+function showJoint(){
+  const offset = Number(offsetSlider.value), m = 4+offset, n = keyIndex+offset;
+  const q = rotate(rows.家.q,rad(m*45)), k = rotate(rows.我.k,rad(n*45));
+  const score = dot(q,k);
+  const gap = Math.acos(Math.min(1,Math.max(-1,score))) * 180/Math.PI;
+  const info = "夹角 " + fmt(gap,2) + "°，点积 " + fmt(score);
+  byId("offsetNum").value = offset;
+  byId("joint").innerHTML = `<svg viewBox="-64 -64 128 128" role="img" aria-label="${info}">
+    <circle r="55" fill="white" stroke="#c5d4d7"/>
+    <path d="M-55 0H55M0 -55V55" stroke="#d5e0df"/>
+    <g transform="rotate(${90-45*m})" class="q">
+      <path d="M0 0H47" stroke="currentColor" stroke-width="5"/>
+      <path d="M55 0L43 -6V6Z" fill="currentColor"/>
+    </g>
+    <g transform="rotate(${-45*n})" class="k">
+      <path d="M0 0H51" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <path d="M55 0L47 -3V3Z" fill="currentColor"/>
+    </g><circle r="3" fill="#152c39"/></svg>`;
+  byId("jointInfo").innerHTML = `<span class="q">“家”的查询 · 位置 ${m}，转 ${45*m}°</span><br>
+    <span class="k">“我”的键 · 位置 ${n}，转 ${45*n}°</span>`;
+  byId("angleScore").textContent = "相隔 " + (m-n) + " 格，" + info + "。";
+}
+offsetSlider.oninput = showJoint;
+choices("[data-key]", "key", value => { keyIndex = Number(value); showJoint() });
+
+const start4 = [3,4,5,12];
+const frames = [
+  ["原始坐标",0,0], ["转第一对",90,0], ["再转第二对",90,180], ["反向复原",-90,-180]
+];
+let step = 0;
+function showStep() {
+  const [title,a,b] = frames[step];
+  byId("prev").disabled = step === 0;
+  byId("next").textContent = step===3?"重新开始":"下一步";
+  byId("stepTitle").textContent = (step+1) + " / 4　" + title;
+  const v = [];
+  byId("planes").innerHTML = [a,b].map((angle,j)=>{
+    const original = start4.slice(j*2,j*2+2);
+    const input = step===3 ? rotate(original,rad(frames[2][j+1])) : original;
+    const output = rotate(input,rad(angle));
+    v.push(...output);
+    return `<div>${dial(j===0?"第 1、2 维":"第 3、4 维",input,angle,j===0?"q":"k")}
+      <div class="dial">${vector(input)} → ${vector(output)}<b>长度 ${fmt(Math.hypot(...output))}</b></div></div>`;
+  }).join("");
+  byId("length").textContent = "合起来 " + vector(v) + "。长度平方 5² + 13² = " + fmt(dot(v,v)) +
+    (step===3?"。把两对分别往回转 90°、180°，四个数全部复原。":"。");
+}
+byId("prev").onclick=()=>{step--;showStep()};
+byId("next").onclick=()=>{step=(step+1)%frames.length;showStep()};
+showStep();
+
+const cases = {
+  both:[4,2,"从查询 4 和键 2 开始。查询比键多转两格。"],
+  shift:[9,7,"位置都加 5。每一组里，查询和键共同多转了相同的角度。"],
+  key:[0,-2,"把原先的双方一起退 4 格。查询不动，只给键施加 −2 格的旋转。"],
+  far:[4,0,"保持查询在 4，只把键从 2 移到 0。这次位置差变了。"]
+};
+choices("[data-case]", "case", which=>{
+  const [m,n,caption] = cases[which],q=[],k=[],parts=[];
+  byId("what").textContent=caption;
+  byId("parts").innerHTML=[45,10].map((speed,j)=>{
+    const u=rotate([1+2*j,2+2*j],rad(m*speed)),v=rotate([5+2*j,6+2*j],rad(n*speed));
+    q.push(...u); k.push(...v); parts.push(dot(u,v));
+    return `<div class="component">
+      <b class="${j===0?"q":"k"}">第 ${j+1} 对 · 每格 ${speed}°</b>
+      <div>查询转 ${fmt(m*speed)}°，键转 ${fmt(n*speed)}°</div>
+      <div>转角差（键减查询）${fmt((n-m)*speed)}°</div>
+      <strong>点积 ${fmt(parts[j])}</strong></div>`;
+  }).join("");
+  byId("sum").textContent = fmt(parts[0]) + " + " + fmt(parts[1]) + " ≈ " + fmt(parts[0]+parts[1]) +
+    (which==="far" ? "。只改变键的位置，原先的 44.4356 变了。" : "。这三种转法的点积都是 44.4356（约）。");
+  byId("coords").textContent = "查询 " + vector(q) + "，键 " + vector(k) + "。直接做四维点积约为 " + fmt(dot(q,k)) + "。";
+});
+
+const slider = byId("pair");
+byId("atlas").innerHTML="<span></span>".repeat(128);
+function updatePair(){
+  const index=Number(slider.value)-1, speed=1e6**(-index/64), angle=2*speed;
+  byId("pairNum").value=index+1;
+  byId("slots").textContent="第 " + (index+1) + " 个数和第 " + (index+65) + " 个数";
+  [...byId("atlas").children].forEach((s,i)=>s.classList.toggle("active",i%64===index));
+  document.querySelectorAll("[data-pair]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pair===slider.value)));
+  slider.setAttribute("aria-valuetext",byId("slots").textContent);
+  byId("freq").textContent="代码下标 " + index + " 和 " + (index+64) + "。每格转 " + fmt(speed,9) +
+    " 弧度，位置 2 共转 " + fmt(angle*180/Math.PI,6) + "°。";
+  const [a,b] = rotate([1,0],angle);
+  byId("writeback").innerHTML=`<b>原来是 [1, 0]，转完写回原位</b><br>
+    <span class="q">第 ${index+1} 个数</span>　1 → ${fmt(a,12)}<br>
+    <span class="k">第 ${index+65} 个数</span>　0 → ${fmt(b,12)}`;
+}
+slider.oninput=updatePair;
+document.querySelectorAll("[data-pair]").forEach(b=>b.onclick=()=>{slider.value=b.dataset.pair;updatePair()});
+updatePair();
+
+const check = byId("check"), questions = [...check.querySelectorAll("li")];
+check.onsubmit=e=>{
+  e.preventDefault();
+  let score=0;
+  for(const item of questions){
+    const i=[...item.querySelectorAll("input")].findIndex(el=>el.checked);
+    const right=i===Number(item.dataset.correct), out=item.querySelector("output");
+    if(right)score++;
+    out.classList.toggle("retry",!right);
+    out.textContent=(i<0?"未选。":right?"正确。":"再想想。")+out.dataset.reason;
+  }
+  byId("result").textContent="答对 "+score+" / "+questions.length;
+};
+function clearResult(){
+  check.querySelectorAll("output").forEach(el=>el.textContent="");
+  byId("result").textContent="";
+}
+check.onreset=clearResult;
+check.onchange=clearResult;
+</script>
+</body>
+</html>

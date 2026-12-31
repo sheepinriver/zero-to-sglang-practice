@@ -71,7 +71,7 @@
       background:
         radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
         radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
-      animation: aurora 18s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero::after {
@@ -82,18 +82,11 @@
       border: 1px solid rgba(17, 18, 22, .07);
       border-radius: 50%;
       box-shadow: 0 0 90px rgba(77, 99, 124, .08);
-      animation: floatRing 14s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora {
-      from { transform: translate3d(-2%, -1%, 0) scale(1); }
-      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
-    }
-    @keyframes floatRing {
-      from { transform: translate3d(0, -8px, 0) scale(1); }
-      to { transform: translate3d(0, 10px, 0) scale(1.03); }
-    }
+
     .kicker {
       display: inline-flex; align-items: center; gap: 9px;
       color: var(--accent);
@@ -119,23 +112,14 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientShift 7s linear infinite;
+
     }
-    @keyframes gradientShift { to { background-position: 200% center; } }
+
     .hero .lead {
       max-width: 760px;
       margin: 0;
       color: #555c68;
       font-size: clamp(1rem, 2vw, 1.12rem);
-    }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag {
-      border: 1px solid #d9dce2;
-      border-radius: 999px;
-      padding: 6px 13px;
-      background: rgba(255,255,255,.65);
-      color: #454c57;
-      font-size: .86rem;
     }
     /* ---------- TOC ---------- */
     .toc {
@@ -684,116 +668,11 @@
       background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
       background-size: 26px 26px;
     }
-    .hero .wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-      gap: clamp(28px, 4.4vw, 58px);
-      align-items: center;
-    }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
-      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
-    }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console {
-      --mx: 50%; --my: 40%;
-      position: relative;
-      padding: 18px 18px 16px;
-      border: 1px solid rgba(255, 255, 255, .14);
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
-        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
-        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
-      background-size: 170% 170%;
-      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
-      color: #ecf0f4;
-      overflow: hidden;
-      isolation: isolate;
-      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
-    }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
-    }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label {
-      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
-      text-transform: uppercase; color: rgba(255, 255, 255, .48);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i {
-      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
-      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
-      animation: livePulse 2.4s ease-out infinite;
-    }
-    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
-    .hc-key {
-      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
-      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
-      text-transform: uppercase;
-    }
-    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
-    .hc-block {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 22px; padding: 2px 7px; border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
-      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
-    }
-    .hc-row-gpu .hc-block {
-      animation: hcPrefillPulse 4.2s ease-in-out infinite;
-    }
-    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 74px; line-height: 1.5; }
-    .hc-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-top: 12px; margin-top: 2px;
-      border-top: 1px solid rgba(255, 255, 255, .09);
-      color: rgba(255, 255, 255, .42); font-size: .68rem;
-    }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
-    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
-    @keyframes hcPrefillPulse {
-      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
-      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
-    }
-    .reveal { opacity: 1; }
-    .js-ready .reveal {
-      opacity: 0; transform: translateY(18px) scale(.992);
-      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
-      will-change: opacity, transform;
-    }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after {
-      content: "";
-      position: absolute; inset: 0; border-radius: inherit;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
-      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
-    }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-    .js-ready .section-head .section-index::before {
-      transform: scaleX(0); transform-origin: left center;
-      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
-    }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
     .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card,
     .guess-card, .race, .drill-level, .mem-level, .warp-demo, .sparse-demo, figure.plate {
       transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
@@ -804,10 +683,7 @@
     }
     ::selection { background: rgba(77, 99, 124, .18); }
     /* ---------- Responsive ---------- */
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
+
     @media (max-width: 860px) {
       .qa-grid, .component-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
       .grid-2 { grid-template-columns: 1fr; }
@@ -834,8 +710,6 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
-      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
     }
 
     /* ---------- Concept map (hierarchy tree) ---------- */
@@ -860,11 +734,23 @@
     .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
     .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
-  
-    a.hero-tag { text-decoration: none; cursor: pointer; }
+
     @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+      table[data-compare] :is(th,td) { padding: 8px; }
+      table[data-compare] tr > :first-child { position: sticky; left: 0; background: #eef2f6; max-width: 31vw; overflow-wrap: anywhere; white-space: normal; }
+    }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -879,58 +765,8 @@
           这一章打开机箱看个究竟——GPC、SM、CUDA 核心、Tensor Core、Warp、内存金字塔是什么，
           以及为什么 LLM 推理的每一步都跑在这些硬件结构上。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#history">GPU 简史</a>
-          <a class="hero-tag" href="#cpu-vs-gpu">CPU vs GPU</a>
-          <a class="hero-tag" href="#a100">A100 逐层解剖</a>
-          <a class="hero-tag" href="#units">Tensor Core</a>
-          <a class="hero-tag" href="#simt">SIMT / Warp</a>
-          <a class="hero-tag" href="#memory">内存金字塔</a>
-          <a class="hero-tag" href="#inference">GEMM / GEMV</a>
-          <a class="hero-tag" href="#quiz">自测题</a>
-        </div>
+        <a class="try-link" href="#a100">从一张 A100 找到一个计算单元，核对 6,912 个核心怎么数出来 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">A100 PCIe 80GB · 芯片透视</span>
-          </span>
-          <span class="hc-live"><i></i>通电中</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane">
-            <span class="hc-key">GPC ×7</span>
-            <div class="hc-blocks">
-              <span class="hc-block">TPC ×54</span><span class="hc-block">SM ×108</span>
-              <span class="hc-lane-tag" style="font-family:var(--mono);font-size:.58rem;color:rgba(196,216,235,.75);margin-left:4px;">芯片的“部门 → 小组”</span>
-            </div>
-          </div>
-          <div class="hc-lane hc-row-gpu">
-            <span class="hc-key">计算单元</span>
-            <div class="hc-blocks">
-              <span class="hc-block">CUDA 核心 6,912</span><span class="hc-block">Tensor Core 432</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">存储层级</span>
-            <div class="hc-blocks">
-              <span class="hc-block">寄存器 256KB/SM</span><span class="hc-block">L1 192KB/SM</span><span class="hc-block">L2 40MB</span><span class="hc-block">HBM 80GB</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">两条通路</span>
-            <div class="hc-blocks">
-              <span class="hc-block">Prefill · 算力</span><span class="hc-block">Decode · 带宽</span>
-            </div>
-          </div>
-        </div>
-        <div class="hc-foot">
-          <span><strong>6912</strong> = 108 SM × 64</span>
-          <span><strong>432</strong> = 108 SM × 4</span>
-        </div>
-        <p class="hc-takeaway">本章把第 2 章的两个瓶颈——“等算力 / 等带宽”——落到这些具体数字上：它们分别从哪一层硬件来。</p>
-      </aside>
     </div>
   </header>
 
@@ -1453,7 +1289,7 @@
           <span class="badge" id="sparseThroughput">FP16 吞吐：稠密 312 TFLOPS</span>
         </div>
         <div class="table-wrap" style="margin-top:14px">
-          <table>
+          <table data-compare>
             <thead>
               <tr><th>精度</th><th>稠密性能</th><th>2:4 稀疏性能</th><th>说明</th></tr>
             </thead>
@@ -1600,7 +1436,7 @@
       <h3 class="section-subhead">SIMT vs SIMD：像，但不是一回事</h3>
       <p class="mode-text"><strong>SIMD（Single Instruction Multiple Data，单指令多数据）</strong>：一条指令显式操作一排数据通道，CPU 的 <strong>AVX</strong>（Advanced Vector Extensions，英特尔的向量扩展指令集）就是典型。</p>
       <div class="table-wrap">
-        <table>
+        <table data-rows>
           <thead>
             <tr><th>特性</th><th>SIMT（GPU）</th><th>SIMD（如 CPU 的 AVX）</th></tr>
           </thead>
@@ -1752,7 +1588,7 @@
 
       <h3 class="section-subhead">GPU 内存 vs CPU 内存：还是那两种哲学</h3>
       <div class="table-wrap">
-        <table>
+        <table data-rows>
           <thead>
             <tr><th>特性</th><th>GPU（A100）</th><th>CPU（Xeon，至强服务器 CPU）</th></tr>
           </thead>
@@ -1909,7 +1745,7 @@
 
       <h3 class="section-subhead">两阶段总账（原文 §4.4 总结表）</h3>
       <div class="table-wrap">
-        <table>
+        <table data-rows>
           <thead>
             <tr><th>阶段</th><th>核心任务</th><th>计算类型</th><th>GPU 瓶颈</th><th>关键优化</th></tr>
           </thead>
@@ -2538,7 +2374,7 @@
       }, { passive: true });
       updateTocActive();
 
-      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      /* ---------- 阅读进度 ---------- */
       function initScrollProgress() {
         const bar = $(".scroll-progress > span");
         if (!bar) return;
@@ -2559,52 +2395,15 @@
         update();
       }
 
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .kpi, .guess-card, .race, .drill, .sparse-demo, .warp-demo, .mem-stack, .infer-layout, .multi-flow, .table-wrap, .timeline, .quiz-list, .takeaway-row, figure.plate");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-            el.classList.add("in-view");
-          }
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => {
-            if (!el.classList.contains("in-view")) observer.observe(el);
-          });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
-
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .calc-controls, .calc-card, .guess-card, .race, .sparse-demo, .warp-demo, .mem-level, figure.plate");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
-      }
-
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>

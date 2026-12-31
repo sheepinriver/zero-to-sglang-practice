@@ -6,6 +6,7 @@
 
 | 笔记 | 一句话结论 |
 | --- | --- |
+| [rope.md](rope.md) | 128 维查询和键如何两两旋转，为什么算点积时可以只转键 |
 | [mlx-mps-metal.md](mlx-mps-metal.md) | Metal 是底层 GPU 接口，MLX 是 Apple 原生首选后端（`SGLANG_USE_MLX=1`），MPS 是 PyTorch 回退后端 |
 | [build-system.md](build-system.md) | 为什么 Mac 源码安装要先用 `pyproject_other.toml` 替换默认 CUDA 版 `pyproject.toml` |
 | [model-loading.md](model-loading.md) | 传入 HuggingFace 模型 ID 时首次自动下载并缓存到 `~/.cache/huggingface/hub/` 的机制与加速方法 |

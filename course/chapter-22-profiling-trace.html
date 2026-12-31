@@ -71,7 +71,7 @@
       background:
         radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
         radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
-      animation: aurora 18s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero::after {
@@ -82,18 +82,11 @@
       border: 1px solid rgba(17, 18, 22, .07);
       border-radius: 50%;
       box-shadow: 0 0 90px rgba(77, 99, 124, .08);
-      animation: floatRing 14s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora {
-      from { transform: translate3d(-2%, -1%, 0) scale(1); }
-      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
-    }
-    @keyframes floatRing {
-      from { transform: translate3d(0, -8px, 0) scale(1); }
-      to { transform: translate3d(0, 10px, 0) scale(1.03); }
-    }
+
     .kicker {
       display: inline-flex; align-items: center; gap: 9px;
       color: var(--accent);
@@ -119,23 +112,14 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientShift 7s linear infinite;
+
     }
-    @keyframes gradientShift { to { background-position: 200% center; } }
+
     .hero .lead {
       max-width: 760px;
       margin: 0;
       color: #555c68;
       font-size: clamp(1rem, 2vw, 1.12rem);
-    }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag {
-      border: 1px solid #d9dce2;
-      border-radius: 999px;
-      padding: 6px 13px;
-      background: rgba(255,255,255,.65);
-      color: #454c57;
-      font-size: .86rem;
     }
     /* ---------- TOC ---------- */
     .toc {
@@ -533,115 +517,12 @@
       background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
       background-size: 26px 26px;
     }
-    .hero .wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-      gap: clamp(28px, 4.4vw, 58px);
-      align-items: center;
-    }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
-      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
-    }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console {
-      --mx: 50%; --my: 40%;
-      position: relative;
-      padding: 18px 18px 16px;
-      border: 1px solid rgba(255, 255, 255, .14);
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
-        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
-        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
-      background-size: 170% 170%;
-      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
-      color: #ecf0f4;
-      overflow: hidden;
-      isolation: isolate;
-      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
-    }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
-    }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label {
-      font-family: var(--mono); font-size: .63rem; letter-spacing: .11em;
-      text-transform: uppercase; color: rgba(255, 255, 255, .48);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i {
-      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
-      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
-      animation: livePulse 2.4s ease-out infinite;
-    }
-    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
-    .hc-key {
-      display: inline-block; margin-bottom: 5px; font-family: var(--mono);
-      font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38);
-      text-transform: uppercase;
-    }
-    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
-    .hc-block {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 22px; padding: 2px 7px; border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
-      font-family: var(--mono); font-size: .72rem; color: #eef2f6;
-    }
-    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 74px; line-height: 1.5; }
-    .hc-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; display: flex; }
-    .hc-bar i { display: block; height: 100%; width: 34%; border-radius: inherit; background: linear-gradient(90deg, #8d9cb0, #b9c7d6); animation: hcBusyS0 5.6s ease-in-out infinite; }
-    .hc-bar.alt i { background: linear-gradient(90deg, #5f7465, #93ab97); animation: hcBusyS1 5.6s ease-in-out infinite; }
-    .hc-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-top: 12px; margin-top: 2px;
-      border-top: 1px solid rgba(255, 255, 255, .09);
-      color: rgba(255, 255, 255, .42); font-size: .68rem;
-    }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
-    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
-    @keyframes hcBusyS0 { 0%, 100% { width: 36%; } 34%, 58% { width: 100%; } 76%, 90% { width: 48%; } }
-    @keyframes hcBusyS1 { 0%, 24% { width: 0%; } 32%, 52% { width: 56%; } 62%, 100% { width: 0%; } }
-    .reveal { opacity: 1; }
-    .js-ready .reveal {
-      opacity: 0; transform: translateY(18px) scale(.992);
-      transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1);
-      will-change: opacity, transform;
-    }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after {
-      content: "";
-      position: absolute; inset: 0; border-radius: inherit;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
-      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
-    }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-    .js-ready .section-head .section-index::before {
-      transform: scaleX(0); transform-origin: left center;
-      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
-    }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
-    .qa-card, .component-card, .concept-card, .kpi, .guess-card, .triage, .tl-card, .flow3 .cell,
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
+    .qa-card, .component-card, .concept-card, .kpi, .guess-card, .triage, .tl-card,
     .check-row, .diff-item, figure.plate, .code-panel, .glossary-item {
       transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background .25s ease, opacity .25s ease;
     }
@@ -672,7 +553,6 @@
     .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
     .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
-    a.hero-tag { text-decoration: none; cursor: pointer; }
     /* ---------- Ch22: triage desk (02) ---------- */
     .triage { margin: 18px 0; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(135deg, #fbfbfc, #ffffff 55%, #f6f7f9); }
     .triage-grid { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 14px; margin-top: 12px; }
@@ -720,13 +600,6 @@
     .tl-detail dl { margin: 10px 0 0; }
     .tl-detail dt { font-size: .74rem; color: var(--accent-deep); font-family: var(--mono); letter-spacing: .06em; margin-top: 8px; }
     .tl-detail dd { margin: 2px 0 0; color: #525a64; font-size: .88rem; line-height: 1.6; }
-    /* ---------- Ch22: flow3 link cards (04) ---------- */
-    .flow3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 4px; }
-    .flow3-col { display: grid; gap: 8px; align-content: start; }
-    .flow3-head { font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; color: var(--accent-deep); padding: 2px 4px; }
-    .flow3 .cell { border: 1px solid var(--line); border-radius: 13px; background: #fff; padding: 11px 13px; font-size: .82rem; line-height: 1.55; color: #5c6673; cursor: pointer; opacity: .48; transition: opacity .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease; }
-    .flow3 .cell strong { color: var(--ink); display: block; margin-bottom: 2px; font-size: .86rem; }
-    .flow3 .cell.lit { opacity: 1; border-color: var(--accent); background: #f7f9fb; box-shadow: 0 0 0 3px rgba(77, 99, 124, .08); }
     /* ---------- Ch22: plate pair + diff chips (05) ---------- */
     .plate-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
     .plate-pair > * { min-width: 0; }
@@ -746,17 +619,13 @@
     .check-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .check-count { font-family: var(--mono); font-size: .84rem; color: var(--accent-deep); font-weight: 700; }
     /* ---------- Responsive ---------- */
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
+
     @media (max-width: 900px) {
       .plate-pair { grid-template-columns: 1fr; }
     }
     @media (max-width: 860px) {
       .qa-grid, .component-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
       .grid-2 { grid-template-columns: 1fr; }
-      .flow3 { grid-template-columns: 1fr; }
       .diff-row { grid-template-columns: 1fr; }
     }
     @media (max-width: 700px) {
@@ -777,11 +646,17 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
-      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
     }
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table[data-compare] :is(th,td) { padding: 8px; }
+      table[data-compare] tr > :first-child { position: sticky; left: 0; background: #eef2f6; max-width: 31vw; overflow-wrap: anywhere; white-space: normal; }
+      .code-panel :is(.cp-head,.code-head), .code-panel .cp-top { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+      .code-panel :is(.cp-file,.cp-note,.cp-title,.cp-name,.code-file,.code-title) { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -798,53 +673,8 @@
           再跟着 SGLang 维护者 BBuf 的 <a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587" target="_blank" rel="noreferrer">PR #13587</a>，
           从原始 trace（追踪记录）截图一路走到代码和 benchmark，看一个真实优化是怎么被证明的。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#triage">分诊台</a>
-          <a class="hero-tag" href="#trace">Trace 读图器</a>
-          <a class="hero-tag" href="#loop">症状→假设→验证</a>
-          <a class="hero-tag" href="#case">PR13587 实例</a>
-          <a class="hero-tag" href="#e2e">端到端对照</a>
-          <a class="hero-tag" href="#checklist">可信对比</a>
-          <a class="hero-tag" href="#quiz">自测</a>
-        </div>
+        <a class="try-link" href="#trace">找一段看起来空闲的时间，核对其他执行流当时在做什么 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">GPU Profiler · 追踪记录</span>
-          </span>
-          <span class="hc-live"><i></i>采集中</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane">
-            <span class="hc-key">Stream 0</span>
-            <div class="hc-blocks">
-              <span class="hc-block">prefill</span><span class="hc-block">decode k</span><span class="hc-block">decode k+1</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">空隙？</span>
-            <div class="hc-bar"><i></i></div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">Stream 1</span>
-            <div class="hc-bar alt"><i></i></div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">耗时</span>
-            <div class="hc-blocks">
-              <span class="hc-block">7.854 μs</span><span class="hc-block">→</span><span class="hc-block">6.544 μs</span>
-            </div>
-          </div>
-          <p class="hc-lane-note">一条流有空隙 ≠ 整卡空闲：另一条流可能还在跑。</p>
-        </div>
-        <div class="hc-foot">
-          <span><strong>3</strong> 件要事：耗时 · 重复 · 空隙</span>
-          <span>PR <strong>#13587</strong> · 局部 −1.3 μs</span>
-        </div>
-        <p class="hc-takeaway">本章把 benchmark 与 trace 接成闭环：指标定症状 → trace 找原因 → 回到 benchmark 验结果。</p>
-      </aside>
     </div>
   </header>
 
@@ -1285,36 +1115,13 @@
         <div class="flow-step"><strong>④ 修改并验证</strong>每次集中改一个问题，确认目标开销减少；关闭 profiler，重复跑同条件 benchmark，并补正确性检查。证据不支持 → 回到 ②。</div>
       </div>
 
-      <h3 class="section-subhead">交互：三列联动卡——点一个症状，看假设与验证怎么接上</h3>
-      <div class="interact-guide">
-        <span><b>点：</b>任意一张卡片（症状、假设、验证三列都行）</span>
-        <span><b>看：</b>同一组（同色边框亮起）的三张卡被点亮，串成一条「症状 → 可检查假设 → 检查与验证」</span>
-        <span><b>得：</b>四类常见症状各有一套现成的检查路线；D 组就是下一节 PR #13587 的完整预演</span>
-      </div>
-      <div class="flow3" id="flow3">
-        <div class="flow3-col">
-          <div class="flow3-head">症状（黑盒可观察）</div>
-          <div class="cell" data-group="A" tabindex="0" role="button"><strong>A · TTFT 变高</strong>首 token 迟迟不来，均值和长尾一起恶化。</div>
-          <div class="cell" data-group="B" tabindex="0" role="button"><strong>B · TPOT / ITL 抖</strong>生成中的请求，token 间隔忽快忽慢。</div>
-          <div class="cell" data-group="C" tabindex="0" role="button"><strong>C · 吞吐上不去</strong>加并发也不见产出增长。</div>
-          <div class="cell" data-group="D" tabindex="0" role="button"><strong>D · trace 里发现重复小开销</strong>每步都有个几微秒的独立 kernel，次数极多。</div>
-        </div>
-        <div class="flow3-col">
-          <div class="flow3-head">可检查的假设</div>
-          <div class="cell" data-group="A" tabindex="0" role="button"><strong>排队 or prefill or 提交</strong>请求在准入处等待？prefill 本身慢（输入长/前缀未命中）？CPU 提交拖了后腿？</div>
-          <div class="cell" data-group="B" tabindex="0" role="button"><strong>decode 被打断</strong>decode 被插入的 prefill 或其他工作阻塞——两轮 decode 之间混进了别的大块。</div>
-          <div class="cell" data-group="C" tabindex="0" role="button"><strong>batch 或等待</strong>实际 batch 没上去？时间花在计算还是通信等待？并发本身够不够？</div>
-          <div class="cell" data-group="D" tabindex="0" role="button"><strong>能否并入已有 kernel</strong>如果已有 kernel 能顺手完成这件事，独立执行的那次启动开销就能省（§2.3 末段提出的比方，即 PR #13587 的假设）。</div>
-        </div>
-        <div class="flow3-col">
-          <div class="flow3-head">trace 检查 + 验证</div>
-          <div class="cell" data-group="A" tabindex="0" role="button"><strong>看请求生命周期开头</strong>短 trace 里：是没有提交（排队），还是提交了一串长 prefill；对照到达时刻与第一个 kernel 的间隔。</div>
-          <div class="cell" data-group="B" tabindex="0" role="button"><strong>看 decode 步之间</strong>decode 小块的间隙里是否出现 prefill 大块或其他流的工作；改调度后重跑看 ITL 分布是否收敛。</div>
-          <div class="cell" data-group="C" tabindex="0" role="button"><strong>看每步时间构成</strong>decode 步的宽度、通信块与计算块的重叠度；回 benchmark 按并发档位对比。</div>
-          <div class="cell" data-group="D" tabindex="0" role="button"><strong>对齐同一段工作</strong>改动前后在相同阶段采短 trace，确认目标块消失、正确工作仍在；关 profiler 跑同条件 benchmark + 正确性检查 → 详见 05–06 节。</div>
-        </div>
-      </div>
-      <p class="mode-text" id="flow3Hint" aria-live="polite">还没有点亮任何一组：点一张卡片试试。四个组分别对应 02 节分诊台的四种症状路线。</p>
+      <h3 class="section-subhead" id="flow3">局部耗时少了 16.7%，整个请求会快多少？</h3>
+      <p>先试算一次。<a class="inline-link" href="#case">下一节的性能记录</a>中，同一段工作从 7.854 微秒降到 6.544 微秒。另设一个教学场景，假设一次请求耗时 100 毫秒，这段工作重复 1,000 次，全部串行，其他开销不变。</p>
+      <details class="logic-note">
+        <summary>预计整个请求节省 16.7 毫秒，还是 1.31 毫秒？</summary>
+        <p>每次省 7.854 − 6.544 = 1.310 微秒。重复 1,000 次，合计节省 <strong>1.31 毫秒</strong>。请求耗时从 100 变为 98.69 毫秒，降幅为 1.31%。16.7% 的分母是那段工作的原耗时。</p>
+        <p>如果这段工作一直和更长的计算并行，缩短它甚至可能完全不改变结束时间。用<a class="inline-link" href="#trace">时间线</a>判断下一步是否真的在等它，再对照<a class="inline-link" href="#e2e">端到端测试</a>。</p>
+      </details>
 
       <div class="logic-note">
         <span class="logic-badge">原文提醒</span>
@@ -1454,7 +1261,7 @@
       每组有 <strong>5 个 warmup（预热）请求</strong>。下表保留全部并发档位；数字出处：<a class="inline-link" href="https://github.com/sgl-project/sglang/pull/13587#issuecomment-3558359315" target="_blank" rel="noreferrer">PR #13587 benchmark 评论</a>。</p>
 
       <div class="table-wrap">
-        <table>
+        <table data-compare>
           <thead>
             <tr><th>最大并发</th><th>请求数</th><th>Output throughput：main → PR（token/s）</th><th>变化</th><th>Mean TPOT：main → PR（ms）</th></tr>
           </thead>
@@ -1802,28 +1609,6 @@
         renderTl();
       }
 
-      /* ---------- 04 · flow3 linked cards ---------- */
-      const flow3 = $("#flow3");
-      if (flow3) {
-        const cells = $$(".cell", flow3);
-        const hint = $("#flow3Hint");
-        let started = false;
-        function lightGroup(key) {
-          started = true;
-          cells.forEach((c) => c.classList.toggle("lit", c.dataset.group === key));
-          if (hint) hint.textContent = `已点亮 ${key} 组：症状 → 可检查假设 → trace 检查与验证，一条链走完。再点别的卡片换一组。`;
-        }
-        cells.forEach((c) => {
-          c.classList.add("lit");
-          c.addEventListener("click", () => lightGroup(c.dataset.group));
-          c.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); lightGroup(c.dataset.group); }
-          });
-        });
-        if (hint) hint.textContent = "当前展示全部四组。点任意一张卡片，聚焦它所在的那条「症状 → 假设 → 验证」链。";
-        void started;
-      }
-
       /* ---------- 05 · PR13587 diff chips ---------- */
       const DIFF_TEXTS = {
         1: "<strong>差异 ① · 独立填充块消失。</strong>Before 在 <code>void moe_align_bl…</code> 所在行之前，还有一个 <code>void at:…</code> 色块——那就是 <code>sorted_ids.fill_()</code> 单独启动的一次填充 kernel；After 里这个色块没了，填充交给 alignment kernel 内部完成。截图名称被截断，结合 05 节 diff 才能把它对应到 <code>sorted_ids.fill_()</code>（出处：PR #13587 原始截图与合并 commit bfcf15a）。",
@@ -2037,7 +1822,7 @@
       }, { passive: true });
       updateTocActive();
 
-      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      /* ---------- 阅读进度 ---------- */
       function initScrollProgress() {
         const bar = $(".scroll-progress > span");
         if (!bar) return;
@@ -2058,56 +1843,9 @@
         update();
       }
 
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .component-card, .concept-card, .kpi, .guess-card, .triage, .tl-card, .flow3, .check-list, .multi-flow, .table-wrap, .quiz-list, .concept-map, .code-panel, .answers, figure.plate");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-            el.classList.add("in-view");
-          }
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => {
-            if (!el.classList.contains("in-view")) observer.observe(el);
-          });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
-      }
-
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .component-card, .concept-card, .kpi, .guess-card, .triage, .tl-card, .check-row, .diff-item, .code-panel, figure.plate");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
-      }
-
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>
 </html>
-
-
 

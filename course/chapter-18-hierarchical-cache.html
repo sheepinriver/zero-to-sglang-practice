@@ -22,16 +22,14 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     /* ---------- Hero ---------- */
     .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
-    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
-    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); pointer-events: none; }
     .hero .wrap { position: relative; z-index: 2; }
-@keyframes aurora { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.07); } }@keyframes floatRing { from { transform: translate3d(0, -8px, 0) scale(1); } to { transform: translate3d(0, 10px, 0) scale(1.03); } }    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
+.kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
     .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
     .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
-    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
-@keyframes gradientShift { to { background-position: 200% center; } }    .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
     /* ---------- TOC ---------- */
     .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
     .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
@@ -189,18 +187,10 @@
     .tw-dir .arrowd { color: var(--accent); font-weight: 700; }
     /* ---------- Path compare (命中路径, 交互③) ---------- */
     .path-demo { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
-    .path-track { position: relative; margin-top: 14px; height: 46px; border: 1px solid #dfe2e6; border-radius: 12px; background: repeating-linear-gradient(135deg, #f3f5f7, #f3f5f7 6px, #edf0f3 6px, #edf0f3 12px); overflow: hidden; }
-    .path-seg { position: absolute; top: 6px; bottom: 6px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-family: var(--mono); font-size: .7rem; color: #fff; white-space: nowrap; overflow: hidden; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s ease; opacity: 0; transform: translateX(-24px); }
-    .path-seg.show { opacity: 1; transform: none; }
-    .path-seg.move { background: linear-gradient(135deg, #8f8368, #a89a7d); }
-    .path-seg.recomp { background: linear-gradient(135deg, #5b7794, #7189a5); }
-    .path-seg.calc { background: linear-gradient(135deg, #748c74, #889e88); }
-    .path-flag { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: .68rem; color: #33475d; background: #fff; border: 1px solid #cdd4dc; border-radius: 999px; padding: 2px 9px; opacity: 0; transition: opacity .4s ease .3s; }
-    .path-flag.show { opacity: 1; }
     .path-bars { display: grid; gap: 8px; margin-top: 14px; }
     .pb-row { display: grid; grid-template-columns: minmax(96px, 128px) minmax(0, 1fr) 92px; gap: 10px; align-items: center; }
     .pb-lab { color: #5c6672; font-size: .8rem; text-align: right; line-height: 1.35; }
-    .pb-track { display: flex; height: 26px; border-radius: 9px; border: 1px solid #dfe2e6; background: #fff; overflow: hidden; opacity: .45; transition: opacity .3s ease; }
+    .pb-track { display: flex; height: 26px; border-radius: 9px; border: 1px solid #dfe2e6; background: #fff; overflow: hidden; opacity: .75; transition: opacity .3s ease; }
     .pb-row.hot .pb-track { opacity: 1; box-shadow: 0 0 0 2px rgba(75, 97, 120, .22); }
     .pb-seg { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .64rem; color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; }
     .pb-seg.s-move { background: #8f8368; }
@@ -230,18 +220,12 @@
     .pf-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 6px; }
     .pf-lanes { display: grid; gap: 10px; margin-top: 16px; }
     .pf-row { display: grid; grid-template-columns: minmax(104px, 148px) minmax(0, 1fr) 86px; gap: 10px; align-items: center; }
-    .pf-lab { color: #5c6672; font-size: .8rem; text-align: right; line-height: 1.35; }
     .pf-track { position: relative; display: flex; height: 30px; border-radius: 9px; border: 1px solid #dfe2e6; background: #fff; overflow: hidden; }
     .pf-seg { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .64rem; color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; transition: flex-basis .35s ease, width .35s ease; }
-    .pf-seg.busy { background: #5b7794; }
-    .pf-seg.pf { background: #8f8368; }
-    .pf-seg.pf-part { background: repeating-linear-gradient(135deg, #a89a7d, #a89a7d 4px, #97896c 4px, #97896c 8px); }
     .pf-seg.waitseg { background: repeating-linear-gradient(135deg, #f0f2f4, #f0f2f4 5px, #e7ebee 5px, #e7ebee 10px); color: #9aa1ab; }
-    .pf-seg.load { background: #7c7188; }
+    .pf-seg.load { background: #a17b48; }
     .pf-seg.recomp { background: #6d5f7c; }
-    .pf-seg.calc { background: #748c74; }
     .pf-out { font-family: var(--mono); font-size: .76rem; color: #525a64; }
-    .pf-out b { color: var(--accent-deep); }
     /* ---------- Admission-style calculator ---------- */
     .memcalc { margin-top: 20px; padding: 20px; border: 1px solid #d3d7dd; border-radius: 20px; background: #f7f8f9; }
     .calc-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; align-items: start; }
@@ -297,59 +281,16 @@
     .annotation-grid { grid-template-columns: repeat(2, 1fr); }
     .qa-grid, .concept-grid { grid-template-columns: 1fr; }
     .calc-layout { grid-template-columns: 1fr; }
-@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .pf-controls { grid-template-columns: 1fr; } .tw-shelf { grid-template-columns: minmax(104px, 130px) minmax(0, 1fr); } .tw-shelf .tw-bar { grid-column: 1 / -1; } .tw-spec { grid-template-columns: 1fr; } .tl-grid { grid-template-columns: 92px repeat(var(--tl-n), minmax(40px, 1fr)); } }@media (max-width: 620px) { .wrap { width: min(100% - 26px, 1120px); } .hero { padding: 52px 0 44px; } .lesson { border-radius: 20px; margin: 14px 0; } .glossary-grid { grid-template-columns: 1fr; } .kpi-row { grid-template-columns: 1fr; } .ev-kpi { grid-template-columns: 1fr; } .toc .wrap { padding: 9px 0; } .pb-row { grid-template-columns: minmax(84px, 100px) minmax(0, 1fr) 78px; } .pf-row { grid-template-columns: minmax(84px, 108px) minmax(0, 1fr) 78px; } }@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .pf-controls { grid-template-columns: 1fr; } .tw-shelf { grid-template-columns: minmax(104px, 130px) minmax(0, 1fr); } .tw-shelf .tw-bar { grid-column: 1 / -1; } .tw-spec { grid-template-columns: 1fr; } .tl-grid { grid-template-columns: 92px repeat(var(--tl-n), minmax(40px, 1fr)); } }@media (max-width: 620px) { .wrap { width: min(100% - 26px, 1120px); } .hero { padding: 52px 0 44px; } .lesson { border-radius: 20px; margin: 14px 0; } .glossary-grid { grid-template-columns: 1fr; } .kpi-row { grid-template-columns: 1fr; } .ev-kpi { grid-template-columns: 1fr; } .toc .wrap { padding: 9px 0; } .pb-row { grid-template-columns: minmax(84px, 100px) minmax(0, 1fr) 78px; } .pf-row { grid-template-columns: minmax(84px, 108px) minmax(0, 1fr) 78px; } }@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }    /* ============================================================ 页首与阅读进度 ============================================================ */
     .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
     .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
     .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
-    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    .hero-tag { text-decoration: none; cursor: pointer; transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
-    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
-    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
-    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-lane + .hc-lane { margin-top: 10px; }
-    .hc-lane .hc-key { margin: 0; }
-    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
-    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
-    .hc-lane.tier-l1 .hc-block.live { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
-    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
-    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
-    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-    .hc-prob .hc-key { margin: 0; }
-    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
-    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
-    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    .reveal { opacity: 1; }
-    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-@keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }@keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }@keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }@keyframes hcProb { from { width: 34%; } to { width: 74%; } }@keyframes hcPrefillPulse { 0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); } 35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); } }    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
-@media (max-width: 1000px) { .hero .wrap { grid-template-columns: 1fr; } .hero-console { display: block; margin-top: 26px; } }@media (prefers-reduced-motion: reduce) { .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; } .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; } }    /* ---------- Concept map (hierarchy tree) ---------- */
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
+    /* ---------- Concept map (hierarchy tree) ---------- */
     .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
     .concept-map > .mode-text { margin: 0; }
     .ctree { margin-top: 12px; }
@@ -377,7 +318,31 @@
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
     .annotation, .ans-body code { overflow-wrap: anywhere; }
     @media (max-width: 600px) { .annotation-grid { grid-template-columns: 1fr; } }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+      .code-panel :is(.cp-head,.code-head), .code-panel .cp-top { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+      .code-panel :is(.cp-file,.cp-note,.cp-title,.cp-name,.code-file,.code-title) { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+    }
+    .pb-track .pb-seg { flex:none; padding:0; min-width:0; }
+    @media(max-width:600px) {
+      .pb-row { grid-template-columns: 1fr auto; gap:5px; }
+      .pb-lab { text-align:left; } .pb-track { grid-column:1/-1; grid-row:2; height:18px; }
+    }
+    #pfDemo output { white-space:nowrap; }
+    #pfLanes .pf-row { grid-template-columns:minmax(0,1fr) auto; gap:4px; }
+    #pfLanes .pf-track, .pf-cost { grid-column:1/-1; }
+    #pfLanes .pf-seg { flex:none; min-width:0; padding:0; }
+    #pfLanes .pf-track { height:18px; }
+    .pf-cost { color:#536173; font-size:.85rem; }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -391,48 +356,8 @@
           <strong>分层缓存 HiCache（SGLang 的 Hierarchical Cache：把 KV 按 GPU 显存 → CPU 内存 → 远端/磁盘分层存放，用数据搬运换取更少的重复计算）</strong>回答的就是这个新问题：
           <strong>算过、但 GPU 没地方继续保留的历史状态，能不能先留在别处，需要时再读回来？</strong>本章把容量、带宽、延迟三笔账做成可动手推的交互。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#tiers">三层存储塔</a>
-          <a class="hero-tag" href="#life">淘汰→降级演示</a>
-          <a class="hero-tag" href="#hitpath">恢复 vs 重算</a>
-          <a class="hero-tag" href="#prefetch">预取时间线</a>
-          <a class="hero-tag" href="#overlap">按层重叠</a>
-          <a class="hero-tag" href="#ledger">账本卡</a>
-          <a class="hero-tag" href="#quiz">自测</a>
-        </div>
+        <a class="try-link" href="#hitpath">比较同一段前文在显卡和主机内存中命中后，还要搬哪些数据 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">HiCache · 三层塔与恢复路径</span>
-          </span>
-          <span class="hc-live"><i></i>搬运中</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane tier-l1"><span class="hc-key">L1 GPU</span>
-            <div class="hc-blocks"><span class="hc-block live">页₁</span><span class="hc-block live">页₂</span><span class="hc-lane-tag">在算的与最近的</span></div>
-          </div>
-          <div class="hc-lane"><span class="hc-key">L2 Host</span>
-            <div class="hc-blocks"><span class="hc-block">页₃</span><span class="hc-lane-tag">GPU 装不下→降级到这</span></div>
-          </div>
-          <div class="hc-lane"><span class="hc-key">L3 存储</span>
-            <div class="hc-blocks"><span class="hc-block">页₄</span><span class="hc-lane-tag">可选 · 更远但更大</span></div>
-          </div>
-          <div class="hc-prob"><span class="hc-key">恢复流</span><span class="hc-prob-track"><span></span></span><b>L3→Host→GPU</b></div>
-          <p class="hc-lane-note">
-            命中不是终点：查到副本只说明“有地方可以取”，L2/L3 的 KV 仍要搬回 GPU 才能参与计算。
-          </p>
-        </div>
-        <div class="hc-foot">
-          <span><strong>备份</strong>下层加副本</span>
-          <span><strong>驱逐</strong>GPU 腾空间</span>
-          <span><strong>恢复</strong>沿路径搬回</span>
-        </div>
-        <p class="hc-takeaway">
-          示意取自原文 §3.2 的“1024 token 分四页、各层各存一段”例子，是讲解设定，不是服务日志；本页各交互的示意数字相互独立。
-        </p>
-      </aside>
     </div>
   </header>
   <nav class="toc" aria-label="课程导航">
@@ -473,7 +398,7 @@
       <br><strong>03</strong> L1/L2/L3 各放什么、命中后要做什么：三层存储塔交互，容量/带宽/延迟对比（图 18-1）。
       <br><strong>04</strong> 跨层匹配三步：先查本地树、再按需查存储、拼出“连续且就绪”的可复用前缀。
       <br><strong>05</strong> 一段 KV 的一生：计算 → 备份 → 驱逐 → 恢复（图 18-2）；把第 13 章的 LRU 淘汰升级成“降级搬运”。
-      <br><strong>06</strong> 核心取舍：恢复时间与重算时间谁短（图 18-3）；三条命中路径动画对照。
+      <br><strong>06</strong> 核心取舍：恢复时间与重算时间谁短（图 18-3）；把三条命中路径与重算耗时放在同一把尺上比较。
       <br><strong>07</strong> 预取：把存储读取提前到排队窗口（图 18-4）；best_effort / wait_complete / timeout 滑杆推演。
       <br><strong>08</strong> 按层恢复：搬运与逐层计算交叠（图 18-5）；“边算边搬”的分步演示。
       <br><strong>09</strong> 账本卡：多大前缀、多大带宽差距值得分层？计算器 + 判定清单 + 服务指标验证（原文 §6）。
@@ -604,7 +529,7 @@
         <strong>一句话：</strong>命中 L1 是“直接开工”，命中 L2 是“先搬 20 来毫秒再开工”，命中 L3 是“先读回 Host 再搬”——层越深，等待越要从重算时间换。
       </div>
       <div class="table-wrap">
-        <table aria-label="三层职责（原文 §3.1 表）">
+        <table data-rows aria-label="三层职责（原文 §3.1 表）">
           <thead><tr><th>层级</th><th>保存位置</th><th>主要用途</th><th>命中后怎样使用</th></tr></thead>
           <tbody>
             <tr><td><strong>L1</strong></td><td>GPU 显存（HBM）</td><td>保存当前计算和近期复用的状态</td><td>所需 KV 已在 GPU，可直接参与计算</td></tr>
@@ -660,7 +585,7 @@
             <strong>命中率（hit rate：多少请求（或多少 token 前缀）真的复用到了缓存）</strong>上升只说明“有地方可以取”变多了；
             L2/L3 命中还要付出恢复成本。用户看到的<strong>TTFT（Time To First Token，首 token 延迟：从提交请求到看见第一个输出 token 的时间，链路拆解见
             <a class="inline-link" href="chapter-5-benchmark.html#timeline">第 5 章请求时间轴</a>）</strong>
-            = 排队 + 恢复（若有）+ 新增部分计算。06–07 节把这笔比较做成动画；这也是本章“并不一定更快”的伏笔。
+            = 排队 + 恢复（若有）+ 新增部分计算。06–07 节分别计算串行和重叠执行的时间；这也是本章“并不一定更快”的伏笔。
           </p>
         </div>
       </div>
@@ -719,7 +644,7 @@
       <h3 class="section-subhead">原文例子：1024 token 的文档前缀，分在三层</h3>
       <p style="color:#5e6671; font-size:.94rem">假设文档前缀有 <strong>1,024 tokens</strong> 可复用，每个缓存页包含 <strong>256 tokens</strong>（1024 ÷ 256 = 4 页，原文数字），各段满足复用条件：</p>
       <div class="table-wrap">
-        <table aria-label="分段命中表（原文 §3.2）">
+        <table data-rows aria-label="分段命中表（原文 §3.2）">
           <thead><tr><th>文档前缀中的位置</th><th>可用副本在哪里</th><th>参与 GPU 计算前需要做什么</th></tr></thead>
           <tbody>
             <tr><td>第 1–512 个 token（页₁、页₂）</td><td>L1</td><td>直接使用</td></tr>
@@ -871,11 +796,11 @@
           <div class="annotation"><b>L3 命中</b>通常两项都要：先读回 Host，再恢复到 GPU。</div>
           <div class="annotation"><b>判据</b>暂不考虑重叠与其他开销时，只有恢复时间 &lt; 重算这段前缀的时间，复用才有直接的延迟收益。</div>
         </div>      </div>
-      <h3 class="section-subhead" id="pathdemo">交互③ · 命中路径对照：三条路 + 未命中，各走一段动画</h3>
+      <h3 class="section-subhead" id="pathdemo">为什么命中慢存储，反而比重新计算多等 50 毫秒？</h3>
       <p style="color:#5e6671; font-size:.94rem">
         沿用原文 §5.1 的假设例子（标注为原文假设数，<strong>不是实测</strong>）：某段前缀<strong>重算需要 200ms</strong>、
         <strong>从 Host 恢复需要 40ms</strong>、<strong>从较慢存储读取再恢复共 250ms</strong>；新增问题的计算记 25ms（本页构造示意）。
-        按“恢复/重算 → 算新增 → 出首 token”排成串行时间，选一条路径看动画（<a class="inline-link" href="chapter-5-benchmark.html#timeline">TTFT 的排队/计算拆解见第 5 章</a>）：
+        按“恢复/重算 → 算新增 → 出首 token”排成串行时间，选择路径，比较它与直接重算相差多少（<a class="inline-link" href="chapter-5-benchmark.html#timeline">TTFT 的排队/计算拆解见第 5 章</a>）：
       </p>
       <div class="path-demo" id="pathDemo">
         <div class="chip-row" role="group" aria-label="选择命中路径">
@@ -884,10 +809,9 @@
           <button class="chip" type="button" data-path="l3">命中 L3 · 读回再搬</button>
           <button class="chip" type="button" data-path="miss">未命中 · 重算前缀</button>
         </div>
-        <div class="path-track" id="pathTrack" role="img" aria-label="所选路径的时间流动画"></div>
-        <p class="tl-note" id="pathNote"></p>
+        <p class="tl-note" id="pathNote" aria-live="polite"></p>
         <div class="path-bars" id="pathBars" aria-label="四条路径耗时对照（原文假设数 + 构造新增段，示意）"></div>
-        <p class="cl-note">横条长度按时间比例绘制。对比结论（原文口径）：Host 命中有收益；<strong>如果存储读取比重算还慢，L3 命中仍可能不划算</strong>——250ms &gt; 200ms。新增段 25ms 为本页构造示意，四条路径都有它、不影响比较。</p>
+        <p class="cl-note">四行使用相同的时间尺度，绿色是新增计算，棕色是搬运，蓝色是重算。Host 命中有收益；<strong>如果存储读取比重算还慢，L3 命中仍可能不划算</strong>。新增段 25ms 为本页构造示意，四条路径都有它、不影响比较。</p>
       </div>
       <figure class="course-fig">
         <img src="images/18-3-%E6%81%A2%E5%A4%8D%E7%BC%93%E5%AD%98%E4%B8%8E%E9%87%8D%E6%96%B0%E8%AE%A1%E7%AE%97%E7%9A%84%E6%88%90%E6%9C%AC.png" alt="假设重算 200ms、L2 恢复 40ms、L3 读取并恢复共 250ms 的耗时比较" loading="lazy">
@@ -933,8 +857,8 @@
       </div>
       <div class="pf-demo" id="pfDemo">
         <div class="hcbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:8px">
-          <strong>交互② · 预取提前量滑杆</strong>
-          <span class="hint">对应图 18-4：GPU 正忙，B 在排队。拖两个滑杆，看三种策略各自的 TTFT 附加等待怎么变</span>
+          <strong>排队时间能抵掉多少读取时间？</strong>
+          <span class="hint">请求 B 排队时先读缓存。试试把排队窗口设成 0，再把读取时间从 120 ms 调到 300 ms。</span>
           <button class="chip active" type="button" id="pfPreset">回到原文式设定</button>
         </div>
         <div class="pf-controls">
@@ -947,15 +871,14 @@
             <input type="range" id="pfRead" min="40" max="300" step="10" value="120">
           </div>
         </div>
-        <div class="pf-lanes" id="pfLanes" aria-label="预取与三种策略时间线（示意）" role="img"></div>
+        <p id="pfReady"></p>
+        <div class="pf-lanes" id="pfLanes" aria-label="排队结束后的额外耗时"></div>
         <p class="tl-note" id="pfNote"></p>
-        <p class="cl-note">设定（独立于其他节示意）：命中的前缀全量若不等预取，需串行付“存储读取（本滑杆）+ Host→GPU 恢复 40ms”；不预取的缺失部分按原文口径重算 200ms。
-        预取与 GPU 上 A 的计算同时进行（异步搬运）；轮到 B 时已到达 Host 的比例 = min(1, 窗口 ÷ 读取时间)。三条策略的时间线为简化串行示意：wait_complete 等全部读完；
-        timeout 最多再等 60ms；best_effort 不等，已就绪部分搬运、其余重算。</p>
+        <p class="cl-note">这个独立教学例假设读取进度均匀，进度最多 100%。全量搬回显卡要 40 ms，全量重算要 200 ms，部分数据的耗时按比例计算。各条从排队结束时开始，依次计入补等、搬回和重算。图中各段单独取整，总计用原值求和。这里不包含新增问题的计算时间。</p>
       </div>
       <h3 class="section-subhead">三种策略怎么读（原文 §5.2 表）</h3>
       <div class="table-wrap">
-        <table aria-label="预取策略对照（原文）">
+        <table data-rows aria-label="预取策略对照（原文）">
           <thead><tr><th>预取策略</th><th>数据尚未读完时怎样处理</th><th>主要取舍</th></tr></thead>
           <tbody>
             <tr><td><code>best_effort</code>（尽力而为）</td><td>不额外等待，复用已经就绪的前缀，剩余部分重算</td><td>尽早开始执行，但可能放弃部分复用</td></tr>
@@ -1439,41 +1362,26 @@
       renderEv();
       /* ---------- 06 · Hit paths (交互③) ---------- */
       const PATHS = {
-        l1: { segs: [["calc", "算新增", 25]], note: "<b>命中 L1</b>：所需 KV 已在 GPU，跳过搬运与重算，直接处理新增问题——25ms 后出首 token（新增段示意，其余为原文假设数）。", total: 25 },
-        l2: { segs: [["move", "Host→GPU 搬回 40", 40], ["calc", "算新增", 25]], note: "<b>命中 L2</b>：先沿 PCIe 把文档 KV 搬回 GPU（原文假设 40ms），再算新增 25ms——对比重算 200ms，这趟搬得值。", total: 65 },
-        l3: { segs: [["move", "存储读回+搬回 250", 250], ["calc", "算新增", 25]], note: "<b>命中 L3</b>：两段串行（原文假设共 250ms）再加新增 25ms——比未命中重算（200+25）还慢！单看延迟，这一层这次不划算（07 节预取与按层重叠就是在救这笔账）。", total: 275 },
-        miss: { segs: [["recomp", "重算整段前缀 200", 200], ["calc", "算新增", 25]], note: "<b>未命中</b>：没有可用副本，整段前缀重算（原文假设 200ms）+ 新增 25ms。这是“关闭 HiCache 的世界”里每次驱逐后的默认结局。", total: 225 },
+        l1: { segs: [["calc", "算新增", 25]], total: 25 },
+        l2: { segs: [["move", "Host→GPU 搬回", 40], ["calc", "算新增", 25]], total: 65 },
+        l3: { segs: [["move", "存储读回并搬回", 250], ["calc", "算新增", 25]], total: 275 },
+        miss: { segs: [["recomp", "重算整段前缀", 200], ["calc", "算新增", 25]], total: 225 },
       };
-      let pathTimer = [];
       function renderPath(key) {
         const p = PATHS[key];
-        $$("#pathDemo .chip").forEach((c) => c.classList.toggle("active", c.dataset.path === key));
-        const track = $("#pathTrack");
-        pathTimer.forEach((t) => window.clearTimeout(t));
-        pathTimer = [];
-        track.innerHTML = "";
-        const scale = Math.max(...Object.values(PATHS).map((x) => x.total));
-        let acc = 0;
-        p.segs.forEach(([cls, label, ms], i) => {
-          const seg = document.createElement("span");
-          seg.className = `path-seg ${cls}`;
-          seg.style.left = (acc / scale * 100) + "%";
-          seg.style.width = (ms / scale * 100) + "%";
-          seg.textContent = `${label} · ${ms}ms`;
-          track.appendChild(seg);
-          pathTimer.push(window.setTimeout(() => seg.classList.add("show"), 120 * i + 30));
-          acc += ms;
+        $$("#pathDemo [data-path]").forEach(button=>{
+          const selected = button.dataset.path===key;
+          button.classList.toggle("active",selected);
+          button.setAttribute("aria-pressed",String(selected));
         });
-        const flag = document.createElement("span");
-        flag.className = "path-flag";
-        flag.textContent = `首 token ≈ ${p.total}ms`;
-        track.appendChild(flag);
-        pathTimer.push(window.setTimeout(() => flag.classList.add("show"), 120 * p.segs.length));
-        $("#pathNote").innerHTML = p.note;
+        const scale = Math.max(...Object.values(PATHS).map(x=>x.total));
+        const delta = p.total - PATHS.miss.total;
+        const result = delta===0 ? "重算基准" : (delta<0 ? "比重算少等 " : "比重算多等 ") + Math.abs(delta) + " ms";
+        $("#pathNote").innerHTML = `<strong>${result}</strong>。本次耗时为 ${p.segs.map(([_,name,ms])=>name+" "+ms+" ms").join(" + ")} = ${p.total} ms。`;
         const bars = $("#pathBars");
         bars.innerHTML = Object.entries(PATHS).map(([k, x]) => {
           const segHtml = x.segs.map(([cls, label, ms]) =>
-            `<span class="pb-seg s-${cls === "move" ? "move" : cls === "recomp" ? "recomp" : "calc"}" style="flex:${ms} 1 0" title="${label} ${ms}ms">${ms >= 60 ? label : ""}</span>`).join("");
+            `<span class="pb-seg s-${cls}" style="width:${100*ms/scale}%" title="${label} ${ms} ms"></span>`).join("");
           return `<div class="pb-row${k === key ? " hot" : ""}"><span class="pb-lab">${{ l1: "命中 L1", l2: "命中 L2", l3: "命中 L3", miss: "未命中" }[k]}</span><span class="pb-track">${segHtml}</span><span class="pb-ms">${x.total} ms</span></div>`;
         }).join("");
       }
@@ -1481,65 +1389,46 @@
       renderPath("l1");
       /* ---------- 07 · Prefetch (交互②) ---------- */
       const pfQueue = $("#pfQueue"), pfRead = $("#pfRead");
-      const PF_G = 40, PF_C = 200, PF_TO = 60, PF_SCALE = 640;
-      function laneRow(label, segs, outHtml) {
-        const total = segs.reduce((s, x) => s + x[1], 0);
-        const pad = Math.max(0, PF_SCALE - total);
-        return `<div class="pf-row"><span class="pf-lab">${label}</span>
-          <span class="pf-track">
-            ${segs.map(([cls, w, tip]) => `<span class="pf-seg ${cls}" style="flex:${w} 1 0" title="${tip}">${w >= 90 ? tip : ""}</span>`).join("")}
-            ${pad ? `<span class="pf-seg" style="flex:${pad} 1 0;background:transparent;border:0"></span>` : ""}
-          </span>
-          <span class="pf-out">${outHtml}</span></div>`;
-      }
+      const PF_G = 40, PF_C = 200, PF_TO = 60;
       function updatePf() {
-        const W = Number(pfQueue.value);
-        const R = Number(pfRead.value);
-        $("#pfQueueOut").textContent = `${W} ms`;
-        $("#pfReadOut").textContent = `${R} ms`;
-        const f = clamp(W / R, 0, 1);
-        const hitPct = Math.round(f * 100);
-        const rows = [];
-        rows.push(laneRow("GPU 忙 A（排队窗口）", [["busy", W, `窗口 ${W}ms`]], `预取进度 <b>${hitPct}%</b>`));
-        const beTTFT = f * PF_G + (1 - f) * PF_C;
-        rows.push(laneRow("best_effort · 不等", [
-          ["pf", Math.min(W, R), `预取 ${Math.min(W, R)}ms`],
-          ["waitseg", 0.1, ""],
-          ["load", f * PF_G, `搬回就绪部分 ${Math.round(f * PF_G)}ms`],
-          ["recomp", (1 - f) * PF_C, `重算其余 ${Math.round((1 - f) * PF_C)}ms`],
-        ], `附加等待 <b>${Math.round(beTTFT)}ms</b>`));
-        const wcWait = Math.max(0, R - W);
-        const wcTTFT = wcWait + PF_G;
-        rows.push(laneRow("wait_complete · 等全量", [
-          ["pf", Math.min(W, R), `预取 ${Math.min(W, R)}ms`],
-          ["waitseg", wcWait, `补等 ${wcWait}ms`],
-          ["load", PF_G, `搬回 ${PF_G}ms`],
-        ], `附加等待 <b>${Math.round(wcTTFT)}ms</b>`));
-        const w = Math.min(Math.max(0, R - W), PF_TO);
-        const f2 = clamp((W + w) / R, 0, 1);
-        const toTTFT = w + f2 * PF_G + (1 - f2) * PF_C;
-        rows.push(laneRow(`timeout · 限时 ${PF_TO}ms`, [
-          ["pf", Math.min(W, R), `预取 ${Math.min(W, R)}ms`],
-          ["waitseg", w, `补等 ${w}ms`],
-          ["load", f2 * PF_G, `搬回 ${Math.round(f2 * PF_G)}ms`],
-          ["recomp", (1 - f2) * PF_C, `重算其余 ${Math.round((1 - f2) * PF_C)}ms`],
-        ], `附加等待 <b>${Math.round(toTTFT)}ms</b>`));
-        rows.push(laneRow("不预取（基线）", [
-          ["recomp", PF_C, `全量重算 ${PF_C}ms`],
-        ], `附加等待 <b>${PF_C}ms</b>`));
-        $("#pfLanes").innerHTML = rows.join("");
-        const best = Math.min(beTTFT, wcTTFT, toTTFT);
-        let who = [];
-        if (beTTFT <= best + 0.5) who.push("best_effort");
-        if (wcTTFT <= best + 0.5) who.push("wait_complete");
-        if (toTTFT <= best + 0.5) who.push("timeout");
-        const noWin = W === 0;
-        $("#pfNote").innerHTML =
-          `<strong>窗口 ${W}ms × 读取 ${R}ms</strong>：预取能完成 ${hitPct}%。本轮最快：${who.join(" ≈ ")}（附加等待 ≈ ${Math.round(best)}ms）。` +
-          (R + PF_G < PF_C
-            ? ` 读取+搬回（${R + PF_G}ms）比全量重算（${PF_C}ms）便宜——窗口不够时<b>等全量更值</b>，这正是“长前缀重算很贵时，多等一会可能更快”。`
-            : ` 读取+搬回（${R + PF_G}ms）已超过全量重算（${PF_C}ms）——<b>抢跑不等更值</b>，继续等全量只会拖慢请求。`) +
-          (noWin ? ` 注意窗口为 0：预取没抢到任何时间，只剩策略差异。` : ` 预取把 ${Math.min(W, R)}ms 读取藏进了排队，剩余 ${Math.max(0, R - W)}ms 才是“轮到你要用还没好”的部分。`) ;
+        const windowMs = Number(pfQueue.value);
+        const readMs = Number(pfRead.value);
+        $("#pfQueueOut").textContent = windowMs + " ms";
+        $("#pfReadOut").textContent = readMs + " ms";
+        const remaining = Math.max(0, readMs-windowMs);
+        const ready = Math.min(1, windowMs/readMs);
+        $("#pfReady").textContent = "排队结束，已读完 " + Math.round(ready*100) + "% 的前缀。"+
+          (remaining ? "如果等全部读完，还需 "+remaining+" ms。" : "现在可以直接搬回显卡。");
+        function strategy(label, wait, useCache=true) {
+          const fraction = useCache ? Math.min(1,(windowMs+wait)/readMs) : 0;
+          const segments = [
+            ["waitseg",wait,"补等"],
+            ["load",fraction*PF_G,"搬回"],
+            ["recomp",(1-fraction)*PF_C,"重算"]
+          ].filter(([,ms])=>ms>0);
+          return {label,segments,total:segments.reduce((sum,[,ms])=>sum+ms,0)};
+        }
+        const rows = [
+          strategy("不等",0),
+          strategy("等全量",remaining),
+          strategy("最多等 60 ms",Math.min(remaining,PF_TO)),
+          strategy("不预取",0,false)
+        ];
+        const scale = Math.max(...rows.map(r=>r.total));
+        const best = Math.min(...rows.map(r=>r.total));
+        $("#pfLanes").innerHTML = rows.map(({label,segments,total})=>{
+          const desc = segments.map(([,ms,name])=>name+" "+Math.round(ms)).join(" + ");
+          const bars = segments.map(([cls,ms])=>`<span class="pf-seg ${cls}" style="width:${100*ms/scale}%"></span>`).join("");
+          return `<div class="pf-row"><strong>${label}</strong><span class="pf-out">${Math.round(total)} ms</span>
+            <div class="pf-track" aria-hidden="true">${bars}</div>
+            <span class="pf-cost">${desc}（毫秒）</span></div>`;
+        }).join("");
+        const winners=rows.filter(r=>Math.abs(r.total-best)<1e-8).map(r=>r.label);
+        $("#pfNote").textContent = winners.join("、")+(winners.length>1 ? "并列最快" : "最快")+
+          "，比不预取少等约 "+Math.round(PF_C-best)+" ms。"+
+          (remaining===0 ? "前缀已全部就绪，三种策略都只花 40 ms 搬回数据。" :
+          "再等 1 ms 能多读 1/"+readMs+" 的前缀，省下的重算时间扣掉搬回开销，约为 "+
+          ((PF_C-PF_G)/readMs).toFixed(2)+" ms。"+(readMs<160?"因此等待读完更快。":readMs===160?"两者刚好抵消。":"不再等待更快。"));
       }
       [pfQueue, pfRead].forEach((el) => el.addEventListener("input", () => {
         $("#pfPreset").classList.remove("active"); updatePf();
@@ -1822,7 +1711,7 @@
         });
       }, { passive: true });
       updateTocActive();
-      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      /* ---------- 阅读进度 ---------- */
       function initScrollProgress() {
         const bar = $(".scroll-progress > span");
         if (!bar) return;
@@ -1842,53 +1731,15 @@
         window.addEventListener("resize", update);
         update();
       }
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .tower-demo, .evdemo, .path-demo, .pf-demo, .tl-demo, .memcalc, .table-wrap, .multi-flow, .pipeline, .formula-card, .code-panel, .quiz-list, .takeaway, figure.course-fig, .concept-map");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) {
-            el.classList.add("in-view");
-            return;
-          }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-            el.classList.add("in-view");
-          }
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => {
-            if (!el.classList.contains("in-view")) observer.observe(el);
-          });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
-      }
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .tower-demo, .evdemo, .path-demo, .pf-demo, .tl-demo, .memcalc, .formula-card, .code-panel");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>

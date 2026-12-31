@@ -89,7 +89,7 @@
       background:
         radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
         radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
-      animation: aurora 18s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero::after {
@@ -100,18 +100,11 @@
       border: 1px solid rgba(17, 18, 22, .07);
       border-radius: 50%;
       box-shadow: 0 0 90px rgba(77, 99, 124, .08);
-      animation: floatRing 14s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora {
-      from { transform: translate3d(-2%, -1%, 0) scale(1); }
-      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
-    }
-    @keyframes floatRing {
-      from { transform: translate3d(0, -8px, 0) scale(1); }
-      to { transform: translate3d(0, 10px, 0) scale(1.03); }
-    }
+
     .kicker {
       display: inline-flex; align-items: center; gap: 9px;
       color: var(--accent);
@@ -139,28 +132,14 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientShift 7s linear infinite;
+
     }
-    @keyframes gradientShift {
-      to { background-position: 200% center; }
-    }
+
     .hero .lead {
       max-width: 760px;
       margin: 0;
       color: #555c68;
       font-size: clamp(1rem, 2vw, 1.12rem);
-    }
-    .hero-tags {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      margin-top: 28px;
-    }
-    .hero-tag {
-      border: 1px solid #d9dce2;
-      border-radius: 999px;
-      padding: 6px 13px;
-      background: rgba(255,255,255,.65);
-      color: #454c57;
-      font-size: .86rem;
     }
 
     /* ---------- TOC ---------- */
@@ -672,50 +651,9 @@
     }
 
     /* ---------- Flip cards ---------- */
-    .flip-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
-    .flip-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px; margin-top: 16px;
-    }
-    .flip-card {
-      perspective: 1200px;
-      min-height: 218px;
-      cursor: pointer;
-      border: 0; padding: 0; background: transparent; text-align: left;
-    }
-    .flip-inner {
-      position: relative; width: 100%; height: 100%; min-height: 218px;
-      transform-style: preserve-3d;
-      transition: transform .55s cubic-bezier(.2, .8, .2, 1);
-    }
-    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
-    .flip-face {
-      position: absolute; inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 16px;
-      padding: 16px;
-      display: flex; flex-direction: column; gap: 8px;
-      overflow: hidden;
-    }
-    .flip-face .no {
-      font-family: var(--mono); font-size: .7rem; color: #979db0; background: transparent;
-      letter-spacing: .1em;
-    }
-    .flip-front {
-      border: 1px solid #d8b9b5; background: linear-gradient(180deg, #f8f2f1, #f4edec);
-      color: #5c4a48;
-    }
-    .flip-front .quote { font-family: var(--serif); font-size: 1.02rem; font-weight: 700; line-height: 1.5; color: #6e4f4a; }
-    .flip-front .hint { margin-top: auto; color: #97847f; font-size: .74rem; }
-    .flip-back {
-      transform: rotateY(180deg);
-      border: 1px solid #c5d1df; background: linear-gradient(180deg, #f2f5f9, #edf1f6);
-      color: #3f4a59; font-size: .8rem; line-height: 1.6;
-    }
-    .flip-back b { color: var(--accent-deep); }
-    .flip-back .fix { margin-top: auto; color: #4f675d; font-weight: 600; font-size: .78rem; }
-    .flip-back .scroll { overflow-y: auto; }
+    .pitfalls details { border-top:1px solid var(--line); padding:12px 0; }
+    .pitfalls summary { cursor:pointer; font-weight:650; }
+    .pitfalls p { margin:8px 0 0; overflow-wrap:anywhere; }
 
     /* ---------- Percentile lab ---------- */
     .pl-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .55fr); gap: 16px; align-items: start; margin-top: 16px; }
@@ -859,7 +797,6 @@
     /* ---------- Responsive ---------- */
     @media (max-width: 980px) {
       .pl-layout, .ss-layout, .tp-layout { grid-template-columns: 1fr; }
-      .flip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 860px) {
       .triage-grid, .qa-grid, .qa-grid.cols-3, .grid-2 { grid-template-columns: 1fr; }
@@ -868,7 +805,6 @@
       .wrap { width: min(100% - 26px, 1120px); }
       .hero { padding: 52px 0 44px; }
       .lesson { border-radius: 20px; margin: 14px 0; }
-      .flip-grid { grid-template-columns: 1fr; }
       .calc-kpis, .calc-kpis.cols-4 { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 520px) {
@@ -877,7 +813,7 @@
     }
 
     /* ============================================================
-       Design layer: hero console, motion, reveal, progress
+       页首与阅读进度
        ============================================================ */
     .scroll-progress {
       position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400;
@@ -894,162 +830,10 @@
       background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
       background-size: 26px 26px;
     }
-    .hero .wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-      gap: clamp(28px, 4.4vw, 58px);
-      align-items: center;
-    }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4rem); }
-    .hero-copy > .kicker,
-    .hero-copy > h1,
-    .hero-copy > .lead,
-    .hero-copy > .hero-tags {
-      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
-    }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover {
-      transform: translateY(-1px);
-      background: rgba(255, 255, 255, .9);
-      border-color: rgba(75, 97, 120, .28);
-    }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-
-    .hero-console {
-      --mx: 50%; --my: 40%;
-      position: relative;
-      padding: 18px 18px 16px;
-      border: 1px solid rgba(255, 255, 255, .14);
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
-        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
-        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
-      background-size: 170% 170%;
-      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
-      color: #ecf0f4;
-      overflow: hidden;
-      isolation: isolate;
-      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both,
-                 consoleShift 16s ease-in-out infinite alternate;
-      font-family: var(--mono);
-    }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09);
-    }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label {
-      font-size: .63rem; letter-spacing: .11em;
-      text-transform: uppercase; color: rgba(255, 255, 255, .48);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .hc-live {
-      display: inline-flex; align-items: center; gap: 6px;
-      color: rgba(226, 236, 247, .75);
-      font-size: .6rem; white-space: nowrap;
-    }
-    .hc-live i {
-      width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf;
-      box-shadow: 0 0 0 0 rgba(159, 184, 207, .38);
-      animation: livePulse 2.4s ease-out infinite;
-    }
-    .hc-body { display: grid; gap: 8px; padding: 14px 0 8px; }
-    .hc-row {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-      font-size: .72rem; color: rgba(236, 240, 244, .8);
-      animation: hcTokenIn .55s cubic-bezier(.2, .8, .2, 1) both;
-    }
-    .hc-row:nth-child(2) { animation-delay: .12s; }
-    .hc-row:nth-child(3) { animation-delay: .24s; }
-    .hc-row:nth-child(4) { animation-delay: .36s; }
-    .hc-row:nth-child(5) { animation-delay: .48s; }
-    .hc-row b { color: #fff; font-weight: 600; }
-    .hc-row.dim b { color: rgba(255, 255, 255, .62); font-weight: 500; }
-    .hc-row.tail b {
-      color: #ffd9c4;
-      animation: p99Pulse 2.6s ease-in-out infinite;
-    }
-    .hc-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-top: 12px; margin-top: 2px;
-      border-top: 1px solid rgba(255, 255, 255, .09);
-      color: rgba(255, 255, 255, .6); font-size: .7rem;
-    }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 8px 0 0; color: rgba(255, 255, 255, .46); font-size: .64rem; line-height: 1.55; }
-
-    @keyframes heroCopyIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes heroConsoleIn {
-      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
-      to { opacity: 1; transform: none; filter: none; }
-    }
-    @keyframes consoleShift {
-      from { background-position: 0% 20%; }
-      to { background-position: 100% 80%; }
-    }
-    @keyframes hcTokenIn {
-      from { opacity: 0; transform: translateY(7px) scale(.94); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes livePulse {
-      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); }
-      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
-    }
-    @keyframes p99Pulse {
-      0%, 100% { opacity: 1; }
-      45% { opacity: .55; }
-    }
-
-    .reveal { opacity: 1; }
-    .js-ready .reveal {
-      opacity: 0; transform: translateY(18px) scale(.992);
-      transition: opacity .72s cubic-bezier(.2, .8, .2, 1),
-                  transform .72s cubic-bezier(.2, .8, .2, 1);
-      will-change: opacity, transform;
-    }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after {
-      content: "";
-      position: absolute; inset: 0; border-radius: inherit;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%);
-      opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3;
-    }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-
-    .js-ready .section-head .section-index::before {
-      transform: scaleX(0); transform-origin: left center;
-      transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s;
-    }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
-
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-      .hero-console, .hero-copy > .kicker, .hero-copy > h1,
-      .hero-copy > .lead, .hero-copy > .hero-tags, .hc-row, .hc-live i, .hc-row.tail b {
-        animation: none !important;
-      }
-      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; transition: none !important; }
-    }
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
 
     /* ---------- Concept map (hierarchy tree) ---------- */
     .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
@@ -1073,11 +857,25 @@
     .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
     .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
-  
-    a.hero-tag { text-decoration: none; cursor: pointer; }
+
     @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -1091,39 +889,8 @@
           但“机制上应该快”不等于“测出来快”。这一章解决另一件事——<strong>你测到的那个“快”，能不能信</strong>：
           先把一次请求的时间拆开，再学会用分布而不是均值读结果，最后动手用 SGLang 的四个工具测一次、把常见的坑认全。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#why">两类 benchmark</a>
-          <a class="hero-tag" href="#timeline">请求时间轴</a>
-          <a class="hero-tag" href="#goodput">吞吐 vs Goodput</a>
-          <a class="hero-tag" href="#percentile">分位数实验室</a>
-          <a class="hero-tag" href="#design">四个工具</a>
-          <a class="hero-tag" href="#read">9 大误区</a>
-          <a class="hero-tag" href="#quiz">自测题</a>
-        </div>
+        <a class="try-link" href="#percentile">加入一个特别慢的请求，比较中位数、平均值和尾部延迟 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">bench_serving · 输出样例</span>
-          </span>
-          <span class="hc-live"><i></i>示意</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-row dim"><span>requests / concurrency</span><b>100 / 16</b></div>
-          <div class="hc-row dim"><span>output token throughput</span><b>516 tok/s</b></div>
-          <div class="hc-row"><span>mean TTFT</span><b>246 ms</b></div>
-          <div class="hc-row"><span>median TTFT (P50)</span><b>202 ms</b></div>
-          <div class="hc-row tail"><span>P99 TTFT</span><b>862 ms ⚠</b></div>
-        </div>
-        <div class="hc-foot">
-          <span><strong>P99 ≈ 4 × P50</strong>：1% 的请求在等它</span>
-          <span>TTFT 三行取自原文图 5-8；吞吐/请求数为构造样例</span>
-        </div>
-        <p class="hc-takeaway">
-          同一份报告：均值 246ms 看着还行，P99 862ms 才是稳定性要守住的线。这一章教你读懂这行小字。
-        </p>
-      </aside>
     </div>
   </header>
 
@@ -1161,7 +928,7 @@
       <br><strong>01</strong>：benchmark 是什么、评的是「能力」还是「负载」，Pareto 前沿长什么样。
       <br><strong>02–03</strong>：把一次请求拆到时间轴上，四个延迟指标互相换算（原书例题 5225ms 会亲手算出来）。
       <br><strong>04–05</strong>：吞吐与 Goodput 的跷跷板；分位数实验室——亲手注入一个慢请求，看均值怎样骗人。
-      <br><strong>06–07</strong>：自己设计一次可复现的测试（数据集、四工具、参数固定清单），再用三条原则和 9 张误区翻牌卡检验解读。
+      <br><strong>06–07</strong>：自己设计一次可复现的测试（数据集、四工具、参数固定清单），再用三条原则和 9 个常见误区检验解读。
       <br><strong>08</strong>：这套方法在后续 mini-sglang / SGLang 章节怎么用。　<strong>09</strong>：6 道自测题 + 原文测试题参考答案 + 术语小抄。
     </div>
 
@@ -1506,7 +1273,7 @@
 
       <h3 class="section-subhead">不同场景盯不同指标（原文表格）</h3>
       <div class="table-wrap">
-        <table>
+        <table data-rows>
           <thead><tr><th>场景</th><th>重点指标</th><th>白话理由</th></tr></thead>
           <tbody>
             <tr><td>对话 / 聊天</td><td><strong>TTFT</strong></td><td>用户先等「第一声」，首响慢＝界面死掉；输出速率达标即可。</td></tr>
@@ -1651,7 +1418,7 @@
         <figcaption>图 5.7 引擎分层与 benchmark 工具的覆盖范围（来源：原文图 5.7）。从上到下：HTTP 接口层 → 调度器 → kernel；工具覆盖的层越深，离线上真实越远。</figcaption>
       </figure>
       <div class="table-wrap">
-        <table>
+        <table data-rows>
           <thead><tr><th>工具</th><th>经 HTTP</th><th>经调度器</th><th>用途</th></tr></thead>
           <tbody>
             <tr><td><code>bench_serving</code></td><td class="yes">是</td><td class="yes">是</td><td>最接近线上场景，输出 TTFT / TPOT / ITL / 吞吐与分位数</td></tr>
@@ -1734,15 +1501,37 @@
         </div>
       </div>
 
-      <h3 class="section-subhead">常见误区翻牌：9 张卡，先猜错在哪，再翻开</h3>
-      <p class="mode-text">正面是一句「最容易犯的错误做法」；点击（或回车）翻到背面，看它为什么错、怎么做对。对应原文 §5.2 的 9 条误区，编号一致。</p>
-      <div class="flip-toolbar">
-        <button class="preset" type="button" id="flipAll">全部翻开</button>
-        <button class="preset" type="button" id="flipNone">全部扣回</button>
-        <span class="badge" id="flipCount">已翻开 0 / 9</span>
+      <h3 class="section-subhead">读报告时，哪些做法会让结论失真？</h3>
+      <p class="mode-text">按原文 §5.2 的顺序列出九个常见误区。点开某一项，核对原因和改法。</p>
+      <div class="pitfalls">
+        <details><summary>1. 只看吞吐，不看延迟。</summary>
+          <p>并发 64 的吞吐可能高于并发 16，但 P99 TTFT 可能已从 300ms 恶化到 3s，实时业务直接出局——你只是把用户排进了更长的队。</p><p><strong>怎么改</strong>　吞吐与 P50/P99 延迟成对报告；有 SLA 时看 Goodput。</p>
+        </details>
+        <details><summary>2. 只看均值，不看尾延迟。</summary>
+          <p>100 个请求 99 个在 100～300ms、1 个要 2s：平均值几乎不动，但那 1 个用户的体验已经崩了。均值对长尾天然无感（§05 已亲手验证）。</p><p><strong>怎么改</strong>　同时关注 P50、P95、P99 等分位数，尤其尾延迟。</p>
+        </details>
+        <details><summary>3. 不预热、少请求，直接开测。</summary>
+          <p>首跑掺着 CUDA 初始化、模型加载、内存分配等一次性开销；只发几个请求，结果被这些噪声主导。</p><p><strong>怎么改</strong>　先跑一段 warmup 进稳态，再正式统计；请求量要足够撑得起分位数。</p>
+        </details>
+        <details><summary>4. 把 bench_one_batch 的数字当线上性能。</summary>
+          <p>它绕过调度器和 HTTP 层，数值显著偏高。测得 20ms ≠ 线上 20ms：还有排队、调度、网络通信与服务层开销。</p><p><strong>怎么改</strong>　kernel 级分析用它；线上结论用 bench_serving。</p>
+        </details>
+        <details><summary>5. 用不同长度的负载对比吞吐。</summary>
+          <p>输入 500/输出 100 和输入 4000/输出 500 的工作量根本不同，同 GPU 上 token/s 也不可直比——比的是题目难度不是解法优劣。</p><p><strong>怎么改</strong>　对比两个方案用相同请求集、相近的输入输出长度分布。</p>
+        </details>
+        <details><summary>6. 跨模型直接比 token/s。</summary>
+          <p>tokenizer 不同：同一段 1000 个中文字符，模型 A 切 1000 tokens、模型 B 切 1500 tokens——B 的数字天然「虚高」，不代表处理文本更快。</p><p><strong>怎么改</strong>　固定同一段文本/相同内容量，比完成时间；token 口径注明。</p>
+        </details>
+        <details><summary>7. 只报 token/s，不看 Goodput。</summary>
+          <p>SLA 规定 TTFT ≤ 500ms 而 30% 请求已超限时，那部分吞吐不具备业务价值，只是产能幻觉。</p><p><strong>怎么改</strong>　有延迟约束就报 Goodput（达标请求的贡献）。</p>
+        </details>
+        <details><summary>8. 单机测完直接外推多卡多机。</summary>
+          <p>多卡 TP（张量并行）要走 NVLink/RDMA 传中间激活值，多机还有网络延迟。单机最优并发 16 外推到 8 卡部署，延迟往往恶化。</p><p><strong>怎么改</strong>　目标拓扑上重测；通信开销计入结论。</p>
+        </details>
+        <details><summary>9. 不固定随机种子就下「变快了」的结论。</summary>
+          <p>top-p 等采样 kernel 依赖随机数，不同种子可能触发不同执行分支或内存访问模式，两次测试波动可超 5%——分不清是优化还是噪声。</p><p><strong>怎么改</strong>　固定种子，重复多次取分布，再对比。</p>
+        </details>
       </div>
-      <div class="flip-grid" id="flipGrid"></div>
-
       <div class="one-liner"><strong>本节带走一句话：</strong>先 SLA、再分布、后核条件——任何跳过这三步的「性能提升了」，都只是故事。</div>
     </section>
 
@@ -1799,11 +1588,10 @@
         <p class="lead-copy">下面的 6 道选择题先自选、看反馈；再对照原文 §6.2 六道测试题的参考答案。答错没关系，它就是为了帮你找到还没通的地方。</p>
       </div>
 
-
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：一张树装下全章名词</h3>
         <p class="mode-text"><strong>用法：</strong>点开/收起。<span class="ctag ct-isa">一族/一种</span>=分类关系。记住主干只有三根：评什么（能力/负载）→ 看什么指标（延迟/吞吐/分布）→ 怎么测（负载×工具×流程，坑挂在旁边）。任何新看到的 benchmark 名词，先找它挂哪根枝。</p>
-        <div class="ctree"><details open><summary><span class="cterma">Benchmark</span><span class="ctfull">基准测试：固定条件下可复现、可对比的测量</span><span class="cdesc">两大分支，本书只测右边</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一支</span><span class="cterma">模型能力评测</span><span class="ctfull">MMLU / GSM8K / HumanEval / SWE-bench</span><span class="cdesc">答得好不好——知识、数学、代码、修 issue</span></div><details ><summary><span class="ctag ct-isa">本章主体</span><span class="cterma">推理负载评测</span><span class="ctfull">AI Infra benchmark</span><span class="cdesc">跑得快不快、稳不稳——本章主角</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">三族</span><span class="cterma">指标族</span><span class="ctfull">三类，别混用</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">延迟类（单请求）</span><span class="ctfull">时间怎么拆</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">TTFT</span><span class="ctfull">Time To First Token</span><span class="cdesc">排队 + Prefill；第 2 章 Prefill 的账单落点</span></div><div class="ctleaf"><span class="cterma">TPOT</span><span class="ctfull">Time Per Output Token</span><span class="cdesc">除首 token 外每 token 平均；Decode 的账单</span></div><div class="ctleaf"><span class="cterma">ITL</span><span class="ctfull">Inter-Token Latency</span><span class="cdesc">逐次相邻间隔，TPOT 的“现场版”，暴露抖动</span></div><div class="ctleaf"><span class="cterma">E2E</span><span class="ctfull">End-To-End latency</span><span class="cdesc">= TTFT + (N−1)×TPOT，原书例 5,225ms</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">吞吐类（系统）</span><span class="ctfull">单位时间产出</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Throughput</span><span class="ctfull">token/s · request/s</span><span class="cdesc">总产出，不看是否达标</span></div><div class="ctleaf"><span class="cterma">Goodput</span><span class="ctfull">有效吞吐</span><span class="cdesc">只计满足 SLA 的产出——SLA 不在，Goodput 无意义</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">分布类（读法）</span><span class="ctfull">均值会骗人</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">百分位 P50/P90/P99</span><span class="ctfull">排序取位置</span><span class="cdesc">P99=最慢 1% 的门槛</span></div><div class="ctleaf"><span class="cterma">尾延迟</span><span class="ctfull">long tail</span><span class="cdesc">对话产品的稳定性看它，不看均值</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">负载（拿什么测）</span><span class="ctfull">四类请求集</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">ShareGPT</span><span class="ctfull">真实对话痕迹</span><span class="cdesc">长度自然混合，最像线上</span></div><div class="ctleaf"><span class="cterma">random</span><span class="ctfull">长度均匀随机</span><span class="cdesc">变量最可控</span></div><div class="ctleaf"><span class="cterma">generated-shared-prefix</span><span class="ctfull">公共前缀+不同后缀</span><span class="cdesc">专测前缀缓存命中</span></div><div class="ctleaf"><span class="cterma">agentic-trace</span><span class="ctfull">Agent 调用记录</span><span class="cdesc">测真实 agent 工作流</span></div></div></details><details ><summary><span class="ctag ct-isa">四个</span><span class="cterma">工具族（sglang.bench_*）</span><span class="ctfull">四个工具=四个观察面</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">bench_serving</span><span class="ctfull">经 HTTP + 调度器</span><span class="cdesc">最接近线上，默认选它</span></div><div class="ctleaf"><span class="cterma">bench_one_batch_server</span><span class="ctfull">经 HTTP · 固定 batch</span><span class="cdesc">阶段拆解</span></div><div class="ctleaf"><span class="cterma">bench_offline_throughput</span><span class="ctfull">直调引擎</span><span class="cdesc">吞吐上限</span></div><div class="ctleaf"><span class="cterma">bench_one_batch</span><span class="ctfull">不经调度器</span><span class="cdesc">kernel/注意力视角，数值不可外推</span></div></div></details><details ><summary><span class="ctag ct-isa">步骤</span><span class="cterma">流程链</span><span class="ctfull">怎么测一次</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">定 SLA → 配负载</span><span class="ctfull">先有判据</span><span class="cdesc">否则“快”无意义</span></div><div class="ctleaf"><span class="cterma">warmup 预热</span><span class="ctfull">剔除首请求</span><span class="cdesc">CUDA Graph 捕获等一次性开销</span></div><div class="ctleaf"><span class="cterma">跑 → 读分布</span><span class="ctfull">P50/P90/P99</span><span class="cdesc">再看 Goodput 与吞吐</span></div></div></details><div class="ctleaf"><span class="ctag ct-isa">反面清单</span><span class="cterma">九大坑</span><span class="ctfull">反面清单</span><span class="cdesc">07 节九张翻牌卡，按原文顺序编号</span></div></div></details></div></details></div>
+        <div class="ctree"><details open><summary><span class="cterma">Benchmark</span><span class="ctfull">基准测试：固定条件下可复现、可对比的测量</span><span class="cdesc">两大分支，本书只测右边</span></summary><div class="ckids"><div class="ctleaf"><span class="ctag ct-isa">一支</span><span class="cterma">模型能力评测</span><span class="ctfull">MMLU / GSM8K / HumanEval / SWE-bench</span><span class="cdesc">答得好不好——知识、数学、代码、修 issue</span></div><details ><summary><span class="ctag ct-isa">本章主体</span><span class="cterma">推理负载评测</span><span class="ctfull">AI Infra benchmark</span><span class="cdesc">跑得快不快、稳不稳——本章主角</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">三族</span><span class="cterma">指标族</span><span class="ctfull">三类，别混用</span><span class="cdesc"></span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">延迟类（单请求）</span><span class="ctfull">时间怎么拆</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">TTFT</span><span class="ctfull">Time To First Token</span><span class="cdesc">排队 + Prefill；第 2 章 Prefill 的账单落点</span></div><div class="ctleaf"><span class="cterma">TPOT</span><span class="ctfull">Time Per Output Token</span><span class="cdesc">除首 token 外每 token 平均；Decode 的账单</span></div><div class="ctleaf"><span class="cterma">ITL</span><span class="ctfull">Inter-Token Latency</span><span class="cdesc">逐次相邻间隔，TPOT 的“现场版”，暴露抖动</span></div><div class="ctleaf"><span class="cterma">E2E</span><span class="ctfull">End-To-End latency</span><span class="cdesc">= TTFT + (N−1)×TPOT，原书例 5,225ms</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">吞吐类（系统）</span><span class="ctfull">单位时间产出</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Throughput</span><span class="ctfull">token/s · request/s</span><span class="cdesc">总产出，不看是否达标</span></div><div class="ctleaf"><span class="cterma">Goodput</span><span class="ctfull">有效吞吐</span><span class="cdesc">只计满足 SLA 的产出——SLA 不在，Goodput 无意义</span></div></div></details><details ><summary><span class="ctag ct-incl">一类</span><span class="cterma">分布类（读法）</span><span class="ctfull">均值会骗人</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">百分位 P50/P90/P99</span><span class="ctfull">排序取位置</span><span class="cdesc">P99=最慢 1% 的门槛</span></div><div class="ctleaf"><span class="cterma">尾延迟</span><span class="ctfull">long tail</span><span class="cdesc">对话产品的稳定性看它，不看均值</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">负载（拿什么测）</span><span class="ctfull">四类请求集</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">ShareGPT</span><span class="ctfull">真实对话痕迹</span><span class="cdesc">长度自然混合，最像线上</span></div><div class="ctleaf"><span class="cterma">random</span><span class="ctfull">长度均匀随机</span><span class="cdesc">变量最可控</span></div><div class="ctleaf"><span class="cterma">generated-shared-prefix</span><span class="ctfull">公共前缀+不同后缀</span><span class="cdesc">专测前缀缓存命中</span></div><div class="ctleaf"><span class="cterma">agentic-trace</span><span class="ctfull">Agent 调用记录</span><span class="cdesc">测真实 agent 工作流</span></div></div></details><details ><summary><span class="ctag ct-isa">四个</span><span class="cterma">工具族（sglang.bench_*）</span><span class="ctfull">四个工具=四个观察面</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">bench_serving</span><span class="ctfull">经 HTTP + 调度器</span><span class="cdesc">最接近线上，默认选它</span></div><div class="ctleaf"><span class="cterma">bench_one_batch_server</span><span class="ctfull">经 HTTP · 固定 batch</span><span class="cdesc">阶段拆解</span></div><div class="ctleaf"><span class="cterma">bench_offline_throughput</span><span class="ctfull">直调引擎</span><span class="cdesc">吞吐上限</span></div><div class="ctleaf"><span class="cterma">bench_one_batch</span><span class="ctfull">不经调度器</span><span class="cdesc">kernel/注意力视角，数值不可外推</span></div></div></details><details ><summary><span class="ctag ct-isa">步骤</span><span class="cterma">流程链</span><span class="ctfull">怎么测一次</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">定 SLA → 配负载</span><span class="ctfull">先有判据</span><span class="cdesc">否则“快”无意义</span></div><div class="ctleaf"><span class="cterma">warmup 预热</span><span class="ctfull">剔除首请求</span><span class="cdesc">CUDA Graph 捕获等一次性开销</span></div><div class="ctleaf"><span class="cterma">跑 → 读分布</span><span class="ctfull">P50/P90/P99</span><span class="cdesc">再看 Goodput 与吞吐</span></div></div></details><div class="ctleaf"><span class="ctag ct-isa">反面清单</span><span class="cterma">九大坑</span><span class="ctfull">反面清单</span><span class="cdesc">07 节九张误区详解，按原文顺序编号</span></div></div></details></div></details></div>
         <p class="ct-note"><strong>与前面章节的挂接：</strong>TTFT↔第 2 章 Prefill 账单、TPOT/ITL↔Decode 与内存墙、Goodput 的“batch 摊不掉 KV”上限↔第 2/3 章。指标不是孤立定义，是前面机制的测量端。</p>
       </div>
 
@@ -2485,59 +2273,6 @@
         update();
       })();
 
-      /* ---------- 07 · 误区翻牌 ---------- */
-      (function flips() {
-        const grid = $("#flipGrid");
-        if (!grid) return;
-        const PITFALLS = [
-          { wrong: "只看吞吐，不看延迟。", why: "并发 64 的吞吐可能高于并发 16，但 P99 TTFT 可能已从 300ms 恶化到 3s，实时业务直接出局——你只是把用户排进了更长的队。", fix: "吞吐与 P50/P99 延迟成对报告；有 SLA 时看 Goodput。" },
-          { wrong: "只看均值，不看尾延迟。", why: "100 个请求 99 个在 100～300ms、1 个要 2s：平均值几乎不动，但那 1 个用户的体验已经崩了。均值对长尾天然无感（§05 已亲手验证）。", fix: "同时关注 P50、P95、P99 等分位数，尤其尾延迟。" },
-          { wrong: "不预热、少请求，直接开测。", why: "首跑掺着 CUDA 初始化、模型加载、内存分配等一次性开销；只发几个请求，结果被这些噪声主导。", fix: "先跑一段 warmup 进稳态，再正式统计；请求量要足够撑得起分位数。" },
-          { wrong: "把 bench_one_batch 的数字当线上性能。", why: "它绕过调度器和 HTTP 层，数值显著偏高。测得 20ms ≠ 线上 20ms：还有排队、调度、网络通信与服务层开销。", fix: "kernel 级分析用它；线上结论用 bench_serving。" },
-          { wrong: "用不同长度的负载对比吞吐。", why: "输入 500/输出 100 和输入 4000/输出 500 的工作量根本不同，同 GPU 上 token/s 也不可直比——比的是题目难度不是解法优劣。", fix: "对比两个方案用相同请求集、相近的输入输出长度分布。" },
-          { wrong: "跨模型直接比 token/s。", why: "tokenizer 不同：同一段 1000 个中文字符，模型 A 切 1000 tokens、模型 B 切 1500 tokens——B 的数字天然「虚高」，不代表处理文本更快。", fix: "固定同一段文本/相同内容量，比完成时间；token 口径注明。" },
-          { wrong: "只报 token/s，不看 Goodput。", why: "SLA 规定 TTFT ≤ 500ms 而 30% 请求已超限时，那部分吞吐不具备业务价值，只是产能幻觉。", fix: "有延迟约束就报 Goodput（达标请求的贡献）。" },
-          { wrong: "单机测完直接外推多卡多机。", why: "多卡 TP（张量并行）要走 NVLink/RDMA 传中间激活值，多机还有网络延迟。单机最优并发 16 外推到 8 卡部署，延迟往往恶化。", fix: "目标拓扑上重测；通信开销计入结论。" },
-          { wrong: "不固定随机种子就下「变快了」的结论。", why: "top-p 等采样 kernel 依赖随机数，不同种子可能触发不同执行分支或内存访问模式，两次测试波动可超 5%——分不清是优化还是噪声。", fix: "固定种子，重复多次取分布，再对比。" }
-        ];
-        grid.innerHTML = PITFALLS.map((p, i) => `
-          <button class="flip-card" type="button" aria-pressed="false" data-idx="${i}">
-            <span class="flip-inner">
-              <span class="flip-face flip-front">
-                <span class="no">误区 ${i + 1} / 9</span>
-                <span class="quote">✗ ${p.wrong}</span>
-                <span class="hint">点卡片看「为什么错、怎么做对」↺</span>
-              </span>
-              <span class="flip-face flip-back">
-                <span class="no" style="color:#7c8898">为什么错</span>
-                <span class="scroll">${p.why}</span>
-                <span class="fix">✓ ${p.fix}</span>
-              </span>
-            </span>
-          </button>`).join("");
-        const count = $("#flipCount");
-        const tally = () => {
-          const open = $$(".flip-card.flipped", grid).length;
-          if (count) count.textContent = `已翻开 ${open} / 9`;
-        };
-        grid.addEventListener("click", (event) => {
-          const card = event.target.closest(".flip-card");
-          if (!card) return;
-          card.classList.toggle("flipped");
-          card.setAttribute("aria-pressed", card.classList.contains("flipped") ? "true" : "false");
-          tally();
-        });
-        const all = $("#flipAll"), none = $("#flipNone");
-        if (all) all.addEventListener("click", () => {
-          $$(".flip-card", grid).forEach((c) => { c.classList.add("flipped"); c.setAttribute("aria-pressed", "true"); });
-          tally();
-        });
-        if (none) none.addEventListener("click", () => {
-          $$(".flip-card", grid).forEach((c) => { c.classList.remove("flipped"); c.setAttribute("aria-pressed", "false"); });
-          tally();
-        });
-      })();
-
       /* ---------- 09 · Quiz ---------- */
       const quizData = [
         {
@@ -2696,7 +2431,7 @@
       }, { passive: true });
       updateTocActive();
 
-      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      /* ---------- 阅读进度 ---------- */
       function initScrollProgress() {
         const bar = $(".scroll-progress > span");
         if (!bar) return;
@@ -2717,48 +2452,15 @@
         update();
       }
 
-      function initReveal() {
-        const targets = $$(".section-head, .big-idea, .widget, .triage-card, .qa-card, figure.bench-fig, .table-wrap, .principle, .flip-card, .tp-detail, .formula-card, .formula-details, .checklist, .multi-flow, .quiz-list, .one-liner, .ss-chart, .pl-chart");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) el.classList.add("in-view");
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => { if (!el.classList.contains("in-view")) observer.observe(el); });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
-
-      function initSpotlight() {
-        const targets = $$(".hero-console, .widget, .qa-card, .triage-card, .tp-detail, .ss-chart, .pl-chart, .pl-side .pl-stat, .ss-readout");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
-      }
-
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>

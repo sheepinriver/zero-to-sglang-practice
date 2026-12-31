@@ -21,27 +21,16 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     /* ---------- Hero ---------- */
     .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
-    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
-    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); pointer-events: none; }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora {
-      from { transform: translate3d(-2%, -1%, 0) scale(1); }
-      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
-    }
-    @keyframes floatRing {
-      from { transform: translate3d(0, -8px, 0) scale(1); }
-      to { transform: translate3d(0, 10px, 0) scale(1.03); }
-    }
+
     .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
     .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
     .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
-    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
-    @keyframes gradientShift {
-      to { background-position: 200% center; }
-    }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
     .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
     /* ---------- TOC ---------- */
     .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
     .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
@@ -271,7 +260,6 @@
     .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
     .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
-    a.hero-tag { text-decoration: none; cursor: pointer; }
     @media (max-width: 600px) { .ctree .ctfull { display: none; } .ctree summary { gap: 4px; } .ctree details details { margin-left: 10px; padding-left: 9px; } }
     /* ---------- Quiz & glossary & footer ---------- */
     .quiz-list { display: grid; gap: 14px; }
@@ -329,95 +317,48 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
-    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    /* ============================================================ 页首与阅读进度 ============================================================ */
     .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
     .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
     .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
-    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
-    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
-    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
-    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-lane + .hc-lane { margin-top: 10px; }
-    .hc-lane .hc-key { margin: 0; }
-    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
-    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
-    .hc-prefill .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
-    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
-    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
-    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-    .hc-prob .hc-key { margin: 0; }
-    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
-    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
-    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    .reveal { opacity: 1; }
-    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-    @keyframes heroCopyIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes heroConsoleIn {
-      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
-      to { opacity: 1; transform: none; filter: none; }
-    }
-    @keyframes consoleShift {
-      from { background-position: 0% 20%; }
-      to { background-position: 100% 80%; }
-    }
-    @keyframes livePulse {
-      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
-      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
-    }
-    @keyframes hcProb {
-      from { width: 34%; }
-      to { width: 74%; }
-    }
-    @keyframes hcPrefillPulse {
-      0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); }
-      35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); }
-    }
-    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
-    }
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
     .mw-grid > * { min-width: 0; }
     .cachegrid-wrap { overflow-x: auto; }
     .section-subhead { overflow-wrap: anywhere; }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+      .code-panel :is(.cp-head,.code-head), .code-panel .cp-top { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+      .code-panel :is(.cp-file,.cp-note,.cp-title,.cp-name,.code-file,.code-title) { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+    }
+    #mwMx .mini-mx { min-width: 0; font-variant-numeric: tabular-nums; }
+    #mwMx .cell, #mwMx .cg-col, #mwMx .rowlab { min-width: 0; padding-inline: 1px; overflow-wrap: anywhere; }
+    @media(max-width:650px) {
+      .mw-grid { grid-template-columns: minmax(0,1fr); }
+      #mwMx .mini-mx { gap: 3px; font-size: .75rem; }
+      #mwMx .cell { font-size: .73rem; }
+    }
+    #mwMx .mini-mx { display:grid; width:100%; }
+    #mwMx .focus { border:2px solid #b44916; color:#77320d; background:#fff1e4; font-weight:bold; }
+    @media(max-width:860px) {
+      #mwCode { order:2; }
+      #maskwalkBox { padding:12px 9px; }
+      #maskwalkBox .hcbar { gap:5px; }
+      #maskwalkBox .hcbar .btn { padding:8px; }
+    }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -431,63 +372,8 @@
           一个 token 的小分队如何被 <strong>embedding（嵌入：把 token 编号查表换成向量）</strong> 接收、如何穿过 Attention 互相通信、如何在 <strong>LM Head（输出头）</strong>变成 <strong>logits（未归一化分数）</strong>，又如何被采样成一个新 token、循环往复——
           全程用<strong>形状追踪器</strong>盯着每一站的张量形状（shape，张量每一维的大小）。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#tokens">文字→向量</a>
-          <a class="hero-tag" href="#attention">形状追踪器</a>
-          <a class="hero-tag" href="#maskwalk">因果遮罩走读</a>
-          <a class="hero-tag" href="#head">LM Head 与采样</a>
-          <a class="hero-tag" href="#codefwd">forward 走读</a>
-          <a class="hero-tag" href="#genloop">生成循环动画</a>
-          <a class="hero-tag" href="#quiz">自测题</a>
-        </div>
+        <a class="try-link" href="#maskwalk">看第 2 行第 3 列，找出它的权重在哪一步变成 0 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">forward pass · [B=1, T=3]</span>
-          </span>
-          <span class="hc-live"><i></i>前向中</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane hc-prefill">
-            <span class="hc-key">输入</span>
-            <div class="hc-blocks">
-              <span class="hc-block">token</span><span class="hc-block">token</span><span class="hc-block">token</span>
-              <span class="hc-lane-tag">[1,3] 整数 → embedding 查表 → [1,3,4096]</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">N 层</span>
-            <div class="hc-blocks">
-              <span class="hc-block">QKV</span><span class="hc-block">32 头</span><span class="hc-block">mask</span><span class="hc-block">MLP</span>
-              <span class="hc-lane-tag">× L 层：每层 Attention 通信 + MLP 消化</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">输出</span>
-            <div class="hc-blocks">
-              <span class="hc-block">logits</span>
-              <span class="hc-lane-tag">最后一个位置 → [1, 词表大小] 分数</span>
-            </div>
-          </div>
-          <div class="hc-prob">
-            <span class="hc-key">采样</span>
-            <span class="hc-prob-track"><span></span></span>
-            <b>softmax → 选 token ↺</b>
-          </div>
-          <p class="hc-lane-note">
-            03 节的形状追踪器会带你逐站核对：进什么形状 → 干了什么 → 出什么形状。
-          </p>
-        </div>
-        <div class="hc-foot">
-          <span><strong>跨 token</strong> Attention 通信</span>
-          <span><strong>单 token</strong> MLP 消化</span>
-        </div>
-        <p class="hc-takeaway">
-          本页维度例：教学复算例取自原文 §5（C=32、H_q=4、H_kv=2、d=8、词表 64）；Qwen3 级别数字（C=4096、32 头、词表约 15 万）为本页示意设定，两者独立、互不混用。
-        </p>
-      </aside>
     </div>
   </header>
   <nav class="toc" aria-label="课程导航">
@@ -514,13 +400,13 @@
       <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">第 3 章《前向与生成》（概念篇）</a>与
       <a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90_%E4%BB%A3%E7%A0%81.md" target="_blank" rel="noreferrer">第 3 章代码走读篇</a>改编，固定参考提交
       <a class="inline-link" href="https://github.com/sgl-project/mini-sglang/tree/9a91cfafe754aa85daee49998176275667eb58f2" target="_blank" rel="noreferrer">mini-sglang 9a91cfa</a>。
-      四条约定：① <strong>数字属性</strong>——标“原文”的是课程给定值（随文标注节号）；标“示意”的是本页为演示构造的数据，两套示意数字相互独立、不混用。② <strong>布局口径</strong>——概念篇用规则布局 [B,T,C]（B 是 batch 维度：一次并行送入几条请求；T 是序列长度；C 是隐藏维度），代码篇的 mini-sglang 把本轮 N 个 token 的编号打包成一维序列，嵌入后的隐藏状态为 [N,C]，两种写法不要混用。③ <strong>维度例</strong>——原文 §5 的复算例为 B=1、T=3、C=32、H_q=4、H_kv=2、每头维度 d=8、词表 64；Qwen3 级别数字（C=4096、32 个 Q 头、8 个 KV 头、d=128、词表 151,936、L=36 层）是本页示意设定，用于让形状更有真实感。④ <strong>代码块</strong>为源码节选或明确标注的教学简化，需结合原文件阅读。
+      四条约定：① <strong>数字属性</strong>——标“原文”的是课程给定值（随文标注节号）；标“示意”的是本页为演示构造的数据，“配置”取自 Qwen3-0.6B 的公开参数，输入长度由滑块设置。② <strong>布局口径</strong>——概念篇用规则布局 [B,T,C]（B 是 batch 维度：一次并行送入几条请求；T 是序列长度；C 是隐藏维度），代码篇的 mini-sglang 把本轮 N 个 token 的编号打包成一维序列，嵌入后的隐藏状态为 [N,C]，两种写法不要混用。③ <strong>维度例</strong>——原文 §5 的复算例为 B=1、T=3、C=32、H_q=4、H_kv=2、每头维度 d=8、词表 64；Qwen3 级别数字（C=4096、32 个 Q 头、8 个 KV 头、d=128、词表 151,936、L=36 层）是本页示意设定，用于让形状更有真实感。④ <strong>代码块</strong>为源码节选或明确标注的教学简化，需结合原文件阅读。
     </div>
     <div class="note">
       <strong>阅读地图（一条追问链）：</strong>
       <br><strong>01</strong> 承接第 7 章：请求到了引擎门口，引擎核心的那次前向计算里发生了什么。
-      <br><strong>02</strong> 从文字到向量：tokenize（分词）、embedding、位置编码三步翻译。
-      <br><strong>03</strong> Attention：Q/K/V 投影 → 多头拆分 → 打分 → 因果遮罩；交互<strong>形状追踪器</strong>逐站核对形状。
+      <br><strong>02</strong> 从文字到向量：切分、查表和位置编号。
+      <br><strong>03</strong> Attention：Q/K/V 投影 → 多头拆分 → Qwen3 对查询和键做归一化及 RoPE → 打分 → 因果遮罩；交互<strong>形状追踪器</strong>逐站核对形状。
       <br><strong>04</strong> Transformer Block：Attention + MLP + 残差 + Norm，以及现代变体一张表。
       <br><strong>05</strong> LM Head 与 logits：从向量到全词表打分；采样策略交互台（温度 / Top-k / Top-p）。
       <br><strong>06</strong> 因果遮罩：代码 + 矩阵双栏走读，看见 −∞ 如何经 softmax 变成 0。
@@ -565,9 +451,9 @@
     <section class="lesson" id="tokens">
       <div class="section-head">
         <div class="section-index">02 · Text becomes vectors</div>
-        <h2>从文字到向量：三步翻译</h2>
+        <h2>从文字到向量，位置编号何时用？</h2>
         <p class="lead-copy">
-          一个汉字进入模型，第一步不是计算，是<strong>翻译成一个向量</strong>。神经网络只能处理数字，不能直接读字符串——所以先 tokenize，再 embedding，再注入位置信息。
+          分词器把文字拆成 token 并分配词表编号，embedding 按编号查行。同时保留每个 token 在序列中的位置，供后续计算使用。
         </p>
       </div>
       <div class="big-idea">
@@ -596,12 +482,12 @@
       </div>
       <div class="qa-grid">
         <div class="qa-card">
-          <h3>第三步 · 位置编码：让模型知道顺序</h3>
+          <h3>第三步 · 保留位置编号，在注意力中使用</h3>
           <p>
             embedding 查表<strong>按 id 取行，与位置无关</strong>——“猫追狗”和“狗追猫”的 token 集合一样，意思完全不同。所以要把<strong>第几个 token</strong> 这个信息注入向量。
           </p>
           <div class="example">
-            现代主流是 <strong>RoPE（Rotary Position Embedding，旋转位置编码）</strong>：不额外加向量，而是在 Attention 里对 Q/K 做旋转，让点积结果携带<strong>相对位置</strong>信息（原文 §2.2；细节见第 1 章课件）。做完这步，每个向量同时携带<strong>身份</strong>（是什么 token）和<strong>位置</strong>（在第几位）。
+            Qwen3 使用 <strong>RoPE（Rotary Position Embedding，旋转位置编码）</strong>。词表编号决定查哪一行，位置编号决定注意力内部的查询和键要转多少。第一层的两个“我”查到相同向量，投影后再按位置旋转，打分就可以不同。见<a class="inline-link" href="chapter-1-llm-intro.html#rope">第 1 章手算</a>和<a class="inline-link" href="../deep-dive/rope.html#proof">共同旋转为什么会抵消</a>。
           </div>
         </div>
         <div class="qa-card">
@@ -616,7 +502,7 @@
         <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。上方两张卡已按原图要点展开：tokenizer 切分并映射成编号；embedding 按编号查表得到向量。</div>
         <figcaption>图 1 · Tokenize 与 Embedding：文字 → token → 数字 ID → 查表得到向量。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.1</a>（本地 images/3-1-tokenize与embedding.png）。</figcaption>
       </figure>
-      <div class="takeaway"><strong>本节带走一句话：</strong>进入模型前，文字完成三步翻译：切分编号（tokenize）→ 查表成向量（embedding）→ 注入顺序（位置编码）；此后模型眼里的世界只剩形状 [B, T, C] 的张量。</div>
+      <div class="takeaway"><strong>从输入到注意力</strong>　查表得到 [B, T, C]。在 Qwen3 的每一层里，位置编号用于旋转分头后的查询和键，值向量不旋转。</div>
     </section>
     <!-- ==================== 03 · attention + shape tracker ==================== -->
     <section class="lesson" id="attention">
@@ -634,7 +520,7 @@
         <div class="qa-card">
           <h3>第一站 · Q/K/V 投影（线性层）</h3>
           <p>
-            <strong>投影 / 线性层（Linear Layer）</strong>= 一次矩阵乘法：输入向量 × 权重矩阵 = 新空间里的向量。同一份输入分别乘 W_Q、W_K、W_V 三套权重，得到 Query（查询）、Key（键）、Value（值）三组向量——这就是 <strong>Q/K/V</strong>。Q 代表“我在找什么”，K 代表“我有什么”，V 代表“我实际传递什么”。
+            <strong>投影 / 线性层（Linear Layer）</strong>= 一次矩阵乘法：输入向量 × 权重矩阵 = 新空间里的向量。同一份输入分别乘 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 三套权重，得到 Query（查询）、Key（键）、Value（值）三组向量——这就是 <strong>Q/K/V</strong>。Q 代表“我在找什么”，K 代表“我有什么”，V 代表“我实际传递什么”。
           </p>
           <div class="example">原文 §5 复算例：输入 [1,3,32]，QKV 投影后 q 为 [1,4,3,8]，k、v 为 [1,2,3,8]——4 与 2 是 Q 头数 H_q 与 KV 头数 H_kv（GQA：多个 Q 头共享 KV，见 04 节表），8 是每头维度 d。</div>
         </div>
@@ -664,7 +550,7 @@
       </div>
       <figure class="course-fig">
         <img src="images/3-2-QKV%E6%8A%95%E5%BD%B1.png" alt="图 2 Q/K/V 投影" loading="lazy">
-        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：同一输入分别乘 W_Q / W_K / W_V 得到三组向量。</div>
+        <div class="img-fallback">若此图加载异常，课程仓库原文配有原图。要点：同一输入分别乘 W<sub>Q</sub> / W<sub>K</sub> / W<sub>V</sub> 得到三组向量。</div>
         <figcaption>图 2 · Q/K/V 投影：一份输入、三套线性投影。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC3%E7%AB%A0_%E5%89%8D%E5%90%91%E4%B8%8E%E7%94%9F%E6%88%90.md" target="_blank" rel="noreferrer">课程原文 §2.3</a>（本地 images/3-2-QKV投影.png）。</figcaption>
       </figure>
       <figure class="course-fig">
@@ -681,12 +567,13 @@
       <p style="color:#5e6671; font-size:.92rem">
         每张卡片列三件事：<strong>进什么形状 → 干了什么 → 出什么形状</strong>。左上先选一套维度设定：
         <strong>“原文复算例”</strong>取自原文 §5（B=1、T=3、C=32、H_q=4、H_kv=2、d=8、词表 64），
-        <strong>“Qwen3 级示意”</strong>是本页构造的 Qwen3-8B 级别设定（C=4096、32 头、8 组 KV、d=128、词表 151,936、36 层、MLP 中间维 12,288），两套相互独立。T 可调，看形状随长度变化。
+        <strong>“Qwen3 级示意”</strong>是本页构造的 Qwen3-8B 级别设定（C=4096、32 头、8 组 KV、d=128、词表 151,936、36 层、MLP 中间维 12,288），另可选择<a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json">Qwen3-0.6B 官方配置</a>。试着对比第 3、6 步，查询头拼接后的宽度可以大于输入宽度。三组维度独立，序列长度 T 可调。
       </p>
       <div class="tracker" id="tracker">
         <div class="tracker-controls">
           <div class="chip-row" id="trackerPresets">
             <button class="chip active" type="button" data-preset="demo">原文复算例 · §5（C=32）</button>
+            <button class="chip" type="button" data-preset="small">Qwen3-0.6B 配置（C=1024）</button>
             <button class="chip" type="button" data-preset="qwen3">Qwen3 级示意（C=4096）</button>
           </div>
           <div class="slider-row">
@@ -698,7 +585,7 @@
         <div class="station-grid" id="stationGrid"></div>
         <div class="dim-check" id="dimCheck"></div>
       </div>
-      <div class="details-card">
+      <details class="details-card">
         <summary>展开：这一站的“形状规则”只有一条——矩阵乘法的内维必须相等</summary>
         <div class="dc-body">
           <p>本章所有形状变化背后都是同一条规则：两个矩阵相乘，<strong>前者的列数必须等于后者的行数</strong>（内维相等），结果形状 = 外维拼接。自检一下：</p>
@@ -707,9 +594,9 @@
             <li>LM Head：[B,T,C] × [C,V] → [B,T,V]，内维 C 相等。</li>
             <li>注意力分数：[B,H_q,T,d] × [B,H_q,d,T] → [B,H_q,T,T]，内维 d 相等；加权求和 [B,H_q,T,T] × [B,H_q,T,d] → [B,H_q,T,d]，内维 T 相等。</li>
           </ul>
-          <p>多头拆分 [B,T,C] → [B,H,T,d] 要求 C = H×d？<strong>不一定</strong>——原文代码篇特别提醒：head_dim（每头维度 d）是独立配置，不能一概假设 C = H_q×d（Qwen3 用的就是 d=C/H_q 的常规拆法，但也有模型不拆满 C）。同理 concat 拼回时按实际的 d 拼回。</p>
+          <p><strong>为什么 1024 维能分成 16 个 128 维的查询头？</strong>中间还有一次投影。Qwen3-0.6B 的查询投影把 1024 维变成 2048 维，然后才分头。每个头内的 128 个数配成 64 对，旋转后仍为 128 维。键和值各有 8 个头，每两个查询头共享一个键头和一个值头。最后拼接宽度为 2048，输出投影恢复到 1024。<a class="inline-link" href="../deep-dive/rope.html#qwen">查看 64 对坐标</a>。</p>
         </div>
-      </div>
+      </details>
       <div class="takeaway"><strong>本节带走一句话：</strong>Attention 四步走：投影（Q/K/V 分工）→ 拆头（分工并行）→ 打分遮罩（只看过去）→ softmax 加权（把历史信息混进自己）；形状每站对得上，内维相等是铁律。</div>
     </section>
     <!-- ==================== 04 · transformer block ==================== -->
@@ -759,7 +646,7 @@
       </figure>
       <h3 class="section-subhead">现代 LLM 的常见结构变体（原文 §2.6 表，仅提及不展开）</h3>
       <div class="table-wrap">
-        <table aria-label="现代 LLM 常见结构变体（原文 §2.6）">
+        <table data-rows aria-label="现代 LLM 常见结构变体（原文 §2.6）">
           <thead>
             <tr><th>模块</th><th>基础做法</th><th>SOTA / 现代变体</th><th>简单说明</th></tr>
           </thead>
@@ -839,7 +726,7 @@
         <p class="prob-note" id="sampNote"></p>
       </div>
       <div class="table-wrap" style="margin-top:18px">
-        <table aria-label="采样策略总结（原文 §3.2.4）">
+        <table data-rows aria-label="采样策略总结（原文 §3.2.4）">
           <thead>
             <tr><th>名称</th><th>作用层级</th><th>改变什么</th><th>是否随机</th><th>极端 / 等价关系</th></tr>
           </thead>
@@ -871,21 +758,15 @@
     <section class="lesson" id="maskwalk">
       <div class="section-head">
         <div class="section-index">06 · Causal mask, code + matrix</div>
-        <h2>因果遮罩：代码 + 矩阵双栏走读</h2>
-        <p class="lead-copy">
-          第 1 章我们<strong>看过</strong>遮罩的可视化（上三角不许看）；这次看<strong>代码怎么实现</strong>它。左栏是原文代码篇 §3.3 的教学简化片段（明确标注：不是 GPU 后端的真实源码），右栏是同一时刻的矩阵状态——点“下一步”两边同步走。
-        </p>
-      </div>
-      <div class="big-idea">
-        <strong>一句话：</strong>因果遮罩 = 一张下三角布尔表（tril：<code class="math">j ≤ i</code> 才允许看），把上三角分数填成 −∞；−∞ 经 softmax 后精确变成 0——于是“不能偷看”从规矩变成了算术。
+        <h2>位置 2 怎样避开位置 3 的信息？</h2>
+        <p class="lead-copy">从分数表第 2 行第 3 列的 0.3 开始。点“下一步”，看这一个格子怎样从分数变为权重，最后检查第 2 行的输出有没有用到第 3 个值。代码是原文代码篇 §3.3 的教学简化，矩阵为三词元示意。</p>
       </div>
       <div class="maskwalk" id="maskwalkBox">
         <div class="hcbar">
           <button class="btn" type="button" id="mwPrev">← 上一步</button>
           <button class="btn primary" type="button" id="mwNext">下一步 →</button>
           <button class="btn" type="button" id="mwReset">重新开始</button>
-          <span class="stepno" id="mwStepNo">Step 0 · 共 5 步</span>
-          <span class="hint">左栏代码逐行高亮，右栏矩阵同步切换</span>
+          <span class="stepno" id="mwStepNo">第 1 步 · 共 5 步</span>
         </div>
         <div class="mw-grid">
           <div id="mwCode"></div>
@@ -897,7 +778,7 @@
             </div>
           </div>
         </div>
-        <div id="mwSteps"></div>
+        <div id="mwSteps" aria-live="polite"></div>
       </div>
       <figure class="course-fig">
         <img src="images/3-5-CausalMask.png" alt="图 7 Causal Mask" loading="lazy">
@@ -914,7 +795,7 @@
         <div class="qa-card">
           <h3>为什么用 −∞ 而不是直接置 0？</h3>
           <p>
-            因为下一步是 softmax（指数）。分数置 0 还有 e⁰=1 的概率份额，会污染分布；置 −∞ 则 e<sup>−∞</sup>=0，<strong>精确</strong>把该位置的概率清零（上方 Step 3 可见）。工程上用极小数（如 −1e9）近似 −∞，效果相同。
+            因为下一步是 softmax（指数）。分数置 0 还有 e⁰=1 的概率份额，会污染分布；置 −∞ 则 e<sup>−∞</sup>=0，<strong>精确</strong>把该位置的概率清零（上方第 4 步可见）。工程上用极小数（如 −1e9）近似 −∞，效果相同。
           </p>
         </div>
       </div>
@@ -1023,7 +904,7 @@
         </div>
       </div>
       <div class="table-wrap">
-        <table aria-label="Prefill 与 Decode 的核心区别（原文 §4.3）">
+        <table data-rows aria-label="Prefill 与 Decode 的核心区别（原文 §4.3）">
           <thead>
             <tr><th>维度</th><th>Prefill</th><th>Decode</th></tr>
           </thead>
@@ -1054,7 +935,7 @@
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：一次前向的家族树</h3>
         <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">是一种/一族</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。</p>
-        <div class="ctree"><details open><summary><span class="cterma">一次前向计算</span><span class="ctfull">Forward Pass</span><span class="cdesc">从 token 编号到 logits 的完整一遍——本章主角</span></summary><div class="ckids"><details open><summary><span class="ctag ct-incl">输入端</span><span class="cterma">文字变向量</span><span class="ctfull">tokenize → embedding → 位置编码</span><span class="cdesc">编号是离散符号，查表升维成连续向量才能被矩阵乘</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">tokenize</span><span class="ctfull">BPE / WordPiece / SentencePiece</span><span class="cdesc">只做映射，不懂语义</span></div><div class="ctleaf"><span class="cterma">embedding</span><span class="ctfull">查找表 [V, C]</span><span class="cdesc">id=123 取第 123 行；输出 [B,T,C]</span></div><div class="ctleaf"><span class="cterma">RoPE</span><span class="ctfull">旋转位置编码</span><span class="cdesc">在 Attention 里转 Q/K，点积自带相对位置</span></div></div></details><details open><summary><span class="ctag ct-incl">主体</span><span class="cterma">N 层 Transformer Block</span><span class="ctfull">Attention + MLP + 残差 + Norm</span><span class="cdesc">每层“通信 + 消化”一轮，堆 N 层炼出上下文表示</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">Attention</span><span class="ctfull">跨 token 通信</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Q/K/V 投影</span><span class="ctfull">三套线性层</span><span class="cdesc">找什么 / 是什么 / 传什么</span></div><div class="ctleaf"><span class="cterma">多头拆分</span><span class="ctfull">H 个头独立算</span><span class="cdesc">GQA：多 Q 头共享 KV 头，省缓存</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">tril + −∞</span><span class="cdesc">softmax 后未来位置概率精确为 0（06 节走读）</span></div></div></details><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">MLP / FFN</span><span class="ctfull">单 token 消化</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">门控 MLP</span><span class="ctfull">silu(gate)×up</span><span class="cdesc">MoE：Router 给每个 token 选专家（变体）</span></div></div></details><div class="ctleaf"><span class="cterma">残差 + RMSNorm</span><span class="ctfull">Pre-Norm 结构</span><span class="cdesc">残差保梯度直通；源码里融合进 RMSNormFused（07 节）</span></div></div></details><details open><summary><span class="ctag ct-incl">输出端</span><span class="cterma">打分与选择</span><span class="ctfull">LM Head → logits → softmax → 采样</span><span class="cdesc">训练用全部位置算损失；推理只取最后一个位置</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">logits</span><span class="ctfull">未归一化分数</span><span class="cdesc">可为负、不求和为 1；softmax 后才是概率</span></div><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">采样策略</span><span class="ctfull">Greedy / Temperature / Top-k / Top-p</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">温度</span><span class="ctfull">对 logits 缩放</span><span class="cdesc">T&lt;1 尖锐、T&gt;1 平坦、T→0 退化贪心</span></div><div class="ctleaf"><span class="cterma">Top-k / Top-p</span><span class="ctfull">截断 + 重归一化</span><span class="cdesc">固定前 k 个 vs 累计概率到 p 的最小集合</span></div></div></details></div></details><details open><summary><span class="ctag ct-incl">循环</span><span class="cterma">自回归生成</span><span class="ctfull">前向→采样→追加 ↺</span><span class="cdesc">退出：EOS / max_new_tokens / 最大上下文</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefill</span><span class="ctfull">整段并行，建 KV Cache</span><span class="cdesc">算力密集；决定 TTFT（首 token 延迟）</span></div><div class="ctleaf"><span class="cterma">Decode</span><span class="ctfull">每步 1 个新 token</span><span class="cdesc">带宽密集；决定 TPOT（每 token 延迟）</span></div><div class="ctleaf"><span class="cterma">KV Cache</span><span class="ctfull">历史 K/V 按层存</span><span class="cdesc">Decode 读全部历史、追加 1 格；详见第 4 章</span></div></div></details></div></details></div>
+        <div class="ctree"><details open><summary><span class="cterma">一次前向计算</span><span class="ctfull">Forward Pass</span><span class="cdesc">从 token 编号到 logits 的完整一遍——本章主角</span></summary><div class="ckids"><details open><summary><span class="ctag ct-incl">输入端</span><span class="cterma">文字变向量</span><span class="ctfull">tokenize → embedding + 位置编号</span><span class="cdesc">编号是离散符号，查表升维成连续向量才能被矩阵乘</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">tokenize</span><span class="ctfull">BPE / WordPiece / SentencePiece</span><span class="cdesc">只做映射，不懂语义</span></div><div class="ctleaf"><span class="cterma">embedding</span><span class="ctfull">查找表 [V, C]</span><span class="cdesc">id=123 取第 123 行；输出 [B,T,C]</span></div><div class="ctleaf"><span class="cterma">RoPE</span><span class="ctfull">旋转位置编码</span><span class="cdesc">查询和键在头内两两配对，旋转后按位置求点积。值向量保持原样</span></div></div></details><details open><summary><span class="ctag ct-incl">主体</span><span class="cterma">N 层 Transformer Block</span><span class="ctfull">Attention + MLP + 残差 + Norm</span><span class="cdesc">每层“通信 + 消化”一轮，堆 N 层炼出上下文表示</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">Attention</span><span class="ctfull">跨 token 通信</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Q/K/V 投影</span><span class="ctfull">三套线性层</span><span class="cdesc">找什么 / 是什么 / 传什么</span></div><div class="ctleaf"><span class="cterma">多头拆分</span><span class="ctfull">H 个头独立算</span><span class="cdesc">GQA：多 Q 头共享 KV 头，省缓存</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">tril + −∞</span><span class="cdesc">softmax 后未来位置概率精确为 0（06 节走读）</span></div></div></details><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">MLP / FFN</span><span class="ctfull">单 token 消化</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">门控 MLP</span><span class="ctfull">silu(gate)×up</span><span class="cdesc">MoE：Router 给每个 token 选专家（变体）</span></div></div></details><div class="ctleaf"><span class="cterma">残差 + RMSNorm</span><span class="ctfull">Pre-Norm 结构</span><span class="cdesc">残差保梯度直通；源码里融合进 RMSNormFused（07 节）</span></div></div></details><details open><summary><span class="ctag ct-incl">输出端</span><span class="cterma">打分与选择</span><span class="ctfull">LM Head → logits → softmax → 采样</span><span class="cdesc">训练用全部位置算损失；推理只取最后一个位置</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">logits</span><span class="ctfull">未归一化分数</span><span class="cdesc">可为负、不求和为 1；softmax 后才是概率</span></div><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">采样策略</span><span class="ctfull">Greedy / Temperature / Top-k / Top-p</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">温度</span><span class="ctfull">对 logits 缩放</span><span class="cdesc">T&lt;1 尖锐、T&gt;1 平坦、T→0 退化贪心</span></div><div class="ctleaf"><span class="cterma">Top-k / Top-p</span><span class="ctfull">截断 + 重归一化</span><span class="cdesc">固定前 k 个 vs 累计概率到 p 的最小集合</span></div></div></details></div></details><details open><summary><span class="ctag ct-incl">循环</span><span class="cterma">自回归生成</span><span class="ctfull">前向→采样→追加 ↺</span><span class="cdesc">退出：EOS / max_new_tokens / 最大上下文</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefill</span><span class="ctfull">整段并行，建 KV Cache</span><span class="cdesc">算力密集；决定 TTFT（首 token 延迟）</span></div><div class="ctleaf"><span class="cterma">Decode</span><span class="ctfull">每步 1 个新 token</span><span class="cdesc">带宽密集；决定 TPOT（每 token 延迟）</span></div><div class="ctleaf"><span class="cterma">KV Cache</span><span class="ctfull">历史 K/V 按层存</span><span class="cdesc">Decode 读全部历史、追加 1 格；详见第 4 章</span></div></div></details></div></details></div>
         <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，一句话说清它和父亲的关系（例如“GQA 是多头的一种变体，为了把 KV Cache 的头数压下来”）；答不出就回对应小节。</p>
       </div>
       <div class="quiz-list" id="quizList"></div>
@@ -1068,8 +949,8 @@
           <summary>概念篇 第 1 题 · 请描述一个 token 从输入表示，到 Forward Pass 产生 logits，再到采样变成下一个 token 的完整概念链路</summary>
           <div class="ans-body">
             <ol>
-              <li><strong>输入表示</strong>：原始文本经 tokenizer 切分并映射为 token id（整数编号）；id 到 embedding 查表，得到 [B, T, C] 的初始向量（静态表示，无上下文）；位置编码注入“第几位”信息（RoPE 在 Attention 中旋转 Q/K 实现）。</li>
-              <li><strong>前向</strong>：向量穿过 N 层 Transformer Block——每层先 Attention（Q/K/V 投影 → 多头拆分 → 打分 → 因果遮罩 → softmax 加权 V）完成跨 token 通信，再 MLP 逐 token 消化；残差与 Norm（RMSNorm / Pre-Norm）保证深层稳定。最后 final norm 统一尺度。</li>
+              <li><strong>输入表示</strong>：原始文本经 tokenizer 切分并映射为 token id（整数编号）；id 到 embedding 查表，得到 [B, T, C] 的初始向量（静态表示，无上下文）；位置编号留给层内的注意力使用。</li>
+              <li><strong>前向</strong>：向量穿过 N 层 Transformer Block——每层先 Attention（Q/K/V 投影 → 多头拆分 → Qwen3 对查询和键做归一化及 RoPE → 打分 → 因果遮罩 → softmax 加权 V）完成跨 token 通信，再 MLP 逐 token 消化；残差与 Norm（RMSNorm / Pre-Norm）保证深层稳定。最后 final norm 统一尺度。</li>
               <li><strong>logits</strong>：LM Head（线性层）把最终隐藏状态映射到词表空间，得到未归一化原始分数；推理时只取最后一个位置。</li>
               <li><strong>采样</strong>：softmax 把 logits 变成概率分布；按策略（Greedy / Temperature / Top-k / Top-p）选出下一个 token，追加到序列末尾，进入自回归循环，直到 EOS / max_new_tokens / 最大上下文长度。</li>
             </ol>
@@ -1186,7 +1067,7 @@
         </dl>
       </details>
       <div class="note">
-        <strong>本章小结（概念篇 §6.1）：</strong>本章围绕“一个 token 如何进入模型、如何被生成出来”，建立了完整概念链路：前向链路（tokenizer → embedding → 位置编码 → N 层 Block → final norm → LM Head → logits）；Attention 与 Block（Q/K/V、多头、因果遮罩跨 token 通信；MLP 单 token 消化；残差与 Pre-Norm 保稳定）；logits 到文本（softmax → Greedy/Temperature/Top-k/Top-p 采样 → 自回归循环）；Prefill 与 Decode（同一循环两阶段，KV Cache 缓存历史 K/V 免去重复计算）。下一章继续深挖 KV Cache 的优化（第 9 章）。
+        <strong>本章小结（概念篇 §6.1）：</strong>本章围绕“一个 token 如何进入模型、如何被生成出来”，建立了完整概念链路：前向链路（tokenizer → embedding → N 层 Block（Qwen3 在层内使用 RoPE） → final norm → LM Head → logits）；Attention 与 Block（Q/K/V、多头、因果遮罩跨 token 通信；MLP 单 token 消化；残差与 Pre-Norm 保稳定）；logits 到文本（softmax → Greedy/Temperature/Top-k/Top-p 采样 → 自回归循环）；Prefill 与 Decode（同一循环两阶段，KV Cache 缓存历史 K/V 免去重复计算）。下一章继续深挖 KV Cache 的优化（第 9 章）。
       </div>
     </section>
   </main>
@@ -1220,10 +1101,9 @@
         let opened = 0;
         function render() {
           steps.forEach((el, i) => {
-            el.classList.toggle("open", i <= opened);
-            el.classList.toggle("done", i < opened);
+            el.classList.toggle("open", i === opened);
           });
-          if (no) no.textContent = `Step ${opened} · 共 ${steps.length} 步`;
+          if (no) no.textContent = `第 ${opened + 1} 步 · 共 ${steps.length} 步`;
           if (prev) prev.disabled = opened <= 0;
           if (next) {
             next.disabled = opened >= steps.length - 1;
@@ -1285,11 +1165,11 @@
             <button class="btn" type="button" id="${cfg.id}-prev">← 上一步</button>
             <button class="btn primary" type="button" id="${cfg.id}-next">下一步 →</button>
             <button class="btn" type="button" id="${cfg.id}-reset">重新开始</button>
-            <span class="stepno" id="${cfg.id}-no">Step 0 · 共 ${cfg.steps.length} 步</span>
+            <span class="stepno" id="${cfg.id}-no">第 1 步 · 共 ${cfg.steps.length} 步</span>
           </div>
           <div id="${stepsId}">
             ${cfg.steps.map((s, si) => `<div class="cpstep" data-step="${si}">
-              <h3>Step ${si} · ${s.title}</h3>
+              <h3>第 ${si+1} 步 · ${s.title}</h3>
               <p>${s.body}</p>
               ${s.saw ? `<p class="saw"><strong>看到了什么：</strong>${s.saw}</p>` : ""}
             </div>`).join("")}
@@ -1304,7 +1184,7 @@
           noId: `#${cfg.id}-no`,
           onRender: (opened) => {
             $$(`#${panelId} .cp-line`).forEach((el) => {
-              el.classList.toggle("cl-active", Number(el.dataset.step) === opened);
+              el.classList.toggle("cl-active", Number(el.dataset.step) === opened + 1);
             });
           },
         });
@@ -1318,6 +1198,11 @@
           label: "原文复算例（原文代码篇 §5）",
           C: 32, Hq: 4, Hkv: 2, D: 8, V: 64, L: 2, m: 64,
           sourceTag: "原文", auxTag: "示意",
+        },
+        small: {
+          label: "Qwen3-0.6B（官方配置）",
+          C: 1024, Hq: 16, Hkv: 8, D: 128, V: 151936, L: 28, m: 3072,
+          sourceTag: "配置", auxTag: "配置",
         },
         qwen3: {
           label: "Qwen3 级示意（本页构造）",
@@ -1333,9 +1218,14 @@
       function fmtN(n) { return n.toLocaleString("en-US"); }
       function renderTracker() {
         const p = TRACK_PRESETS[trackPreset];
+        trackerPresets.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.preset === trackPreset)));
         const T = Number(tSlider.value);
         const B = 1;
-        const groups = p.Hq / p.Hkv;
+        const queriesPerKey = p.Hq / p.Hkv;
+        const width = p.Hq * p.D;
+        const ropeStep = trackPreset === "small"
+          ? "Q、K 在各头内归一化，随后分别按位置旋转 64 对坐标，V 不转。"
+          : "";
         const gateUp = 2 * p.m;
         const st = (no, name, inShape, what, outShape, tag, tagCls) => `
           <div class="station">
@@ -1348,12 +1238,12 @@
           </div>`;
         const arr = (a) => `[${a.join(",")}]`;
         stationGrid.innerHTML = [
-          st(1, "tokenize（分词）", `文本 ${T} 个字`, "把文本切分成 token，再查词表换成整数 id；只做映射、不参与计算（原文 §2.1： tokenizer 只做映射）", arr([B, T]) + " 个 id", p.sourceTag === "原文" ? "流程原文" : "流程原文", ""),
-          st(2, "embedding 查表", `${arr([B, T])}（整数 id）`, `拿 id 去词表 [V=${fmtN(p.V)}, C=${fmtN(p.C)}] 里按行取向量：第 123 号 id 取第 123 行（原文 §2.1）`, arr([B, T, p.C]), p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
-          st(3, "QKV 投影", arr([B, T, p.C]), `同一输入乘三套权重 W_Q、W_K、W_V；q 拆成 ${p.Hq} 个头、k/v 拆成 ${p.Hkv} 个头，每头 ${p.D} 维（原文例：q [1,4,3,8]、k/v [1,2,3,8]）`, `q ${arr([B, p.Hq, T, p.D])} · k,v ${arr([B, p.Hkv, T, p.D])}`, p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
-          st(4, "多头拆分 + GQA 复制", `q ${arr([B, p.Hq, T, p.D])}`, `维度重排：[B,T,C] → [B,H,T,d]；GQA 把 ${p.Hq} 个 Q 头分成 ${groups} 组共享 KV，复制 k/v ${groups} 倍 → [B,${p.Hq},T,${p.D}]（原文代码篇 §3.3）`, arr([B, p.Hq, T, p.D]), "原文·流程", ""),
+          st(1, "tokenize（分词）", `文本切成 ${T} 个 token`, "把文本切分成 token，再查词表换成整数 id；只做映射、不参与计算（原文 §2.1： tokenizer 只做映射）", arr([B, T]) + " 个 id", p.sourceTag === "原文" ? "流程原文" : "流程原文", ""),
+          st(2, "embedding 查表", `${arr([B, T])}（整数 id）`, `拿 id 去词表 [V=${fmtN(p.V)}, C=${fmtN(p.C)}] 里按行取向量：编号 0 取第一行（原文 §2.1）`, arr([B, T, p.C]), p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
+          st(3, "QKV 投影与分头", arr([B,T,p.C]), `同一输入乘 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>。查询投影得到 ${width} 维，拆成 ${p.Hq} 个头。键和值各得到 ${p.Hkv*p.D} 维，拆成 ${p.Hkv} 个头。每头 ${p.D} 维。`, `q ${arr([B,p.Hq,T,p.D])} · k,v ${arr([B,p.Hkv,T,p.D])}`, p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
+          st(4, trackPreset === "small" ? "旋转与分组查询" : "分组查询（GQA）", `k,v ${arr([B,p.Hkv,T,p.D])}`, `${ropeStep}每 ${queriesPerKey} 个查询头共享一对键值头。这里展开显示逻辑形状，后端可以直接共享，无需真的复制缓存。`, `逻辑 k,v ${arr([B,p.Hq,T,p.D])}`, p.sourceTag, ""),
           st(5, "打分 + 因果遮罩 + softmax", `q ${arr([B, p.Hq, T, p.D])} · k ${arr([B, p.Hq, T, p.D])}`, `分数 = q·kᵀ/√d：内维 d=${p.D} 相等；下三角遮罩把未来位置置 −∞（−∞ 经 softmax 变 0，06 节走读）`, arr([B, p.Hq, T, T]) + " 权重", p.sourceTag, p.sourceTag === "原文" ? "" : "demo"),
-          st(6, "加权求和 → concat 拼回", `权重 ${arr([B, p.Hq, T, T])} · v ${arr([B, p.Hq, T, p.D])}`, `权重 × V（内维 T=${T} 相等）→ [B,${p.Hq},${T},${p.D}]；H 头×d 维拼回 C，过输出投影 o_proj`, arr([B, T, p.C]), "原文·流程", ""),
+          st(6, "加权求和、拼接与输出投影", `权重 ${arr([B,p.Hq,T,T])} · v ${arr([B,p.Hq,T,p.D])}`, `乘 V 得到 ${arr([B,p.Hq,T,p.D])}，拼接为 ${arr([B,T,width])}，再经输出投影回到 ${p.C} 维。`, arr([B,T,p.C]), p.sourceTag, ""),
           st(7, "门控 MLP", arr([B, T, p.C]), `gate_up 合并投影到 ${fmtN(gateUp)} = 2×${fmtN(p.m)}；silu(gate)×up → [B,T,${fmtN(p.m)}]；down 投影回 C（原文代码篇 §3.4；m 为该设定的中间维）`, `${arr([B, T, gateUp])} → ${arr([B, T, p.C])}`, p.auxTag, "demo"),
           st(8, `Block × L=${p.L} 层`, arr([B, T, p.C]), `同样的“Norm → Attention → Norm → MLP”重复 ${p.L} 层；形状不变，信息越来越上下文化（原文 §2.4；L 取该设定的层数）`, arr([B, T, p.C]), p.auxTag, "demo"),
           st(9, "final norm + 取最后位置", arr([B, T, p.C]), `final norm 统一尺度；推理只取最后一个位置的隐藏状态（hidden state：网络每层输出的向量表示）——预测“读完第 ${T} 个 token 后的下一个”（原文 §2.5、代码篇 §4.1）`, arr([B, p.C]), "原文·流程", ""),
@@ -1365,8 +1255,8 @@
           `LM Head [${B},${T},${fmtN(p.C)}]×[${fmtN(p.C)},${fmtN(p.V)}] → [${B},${T},${fmtN(p.V)}]（内维 C 相等）✓ · ` +
           `分数 [${B},${p.Hq},${T},${p.D}]×[${B},${p.Hq},${p.D},${T}]（内维 d=${p.D}）✓ · ` +
           `加权 [${B},${p.Hq},${T},${T}]×[${B},${p.Hq},${T},${p.D}]（内维 T=${T}）✓ · ` +
-          `concat ${p.Hq} 头×${p.D} 维 = ${fmtN(p.Hq * p.D)}${p.Hq * p.D === p.C ? ` = C=${fmtN(p.C)} ✓（本设定恰好拆满 C；head_dim 是独立配置，不必须 ${fmtN(p.C)}=H×d，见原文代码篇 §3.3）` : ` ≠ C=${fmtN(p.C)}（head_dim 独立配置，按实际 d 拼回）`}。` +
-          `<br><strong>数字属性：</strong>${p.label}——${trackPreset === "demo" ? "形状取自原文代码篇 §5 的复算例（“原文”），流程顺序与各行出处为原文；“原文·流程”意为流程与形状关系来自原文、本页未新增数字。" : "维度为本页按 Qwen3-8B 级别构造（“示意”），与左边的原文复算例相互独立。"}`;
+          `concat ${p.Hq} 头×${p.D} 维 = ${fmtN(p.Hq * p.D)}${p.Hq * p.D === p.C ? ` = C=${fmtN(p.C)} ✓（本设定恰好拆满 C；head_dim 是独立配置，其他模型的投影宽度不一定等于 C，见原文代码篇 §3.3）` : ` ≠ C=${fmtN(p.C)}（输出投影将 ${width} 维映射回 ${p.C} 维）`}。` +
+          `<br><strong>数字属性：</strong>${p.label}——${trackPreset === "demo" ? "形状取自原文代码篇 §5 的复算例（“原文”），流程顺序与各行出处为原文；“原文·流程”意为流程与形状关系来自原文、本页未新增数字。" : trackPreset === "small" ? "维度取自公开配置，T 由滑块指定。展示逻辑形状，未运行模型。" : "维度为本页按 Qwen3-8B 级别构造（“示意”），与上面的原文复算例相互独立。"}`;
         $("#tOut").textContent = String(T);
       }
       trackerPresets.forEach((btn) => btn.addEventListener("click", () => {
@@ -1444,36 +1334,27 @@
         "weights = scores.float().softmax(dim=-1).to(q.dtype)",
         "attention = weights @ v",
       ];
-      const MASK_MAP = { 0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 3, 7: 4, 8: 5 };
+      const MASK_MAP = [1, 1, 1, 1, 1, 2, 3, 4, 5];
       const MASK_STEPS = [
         {
-          title: "GQA 复制 + 原始分数",
-          body: `前三行把 KV 头按组复制（教学展示用；真实后端不显式复制），第 4 行算出注意力分数 <code>scores = q @ kᵀ / √d</code>：矩阵乘法内维 d 相等，得到每个头的 [T, T] 分数表。右栏显示的是<strong>单头、T=3</strong> 的示意分数。`,
-          saw: "此刻还没有任何遮罩：每个位置都能“看到”未来 token 的分数——训练-推理一致性问题就埋在这里。",
-        },
-        {
-          title: "确定序列长度 T",
-          body: `第 5 行从 q 的倒数第二维取出 T——遮罩表要和分数表同尺寸 [T, T] 才能逐格填充。`,
+          title: "分数还没有经过遮罩",
+          body: "前 3 行将键和值按组展开。第 4 行用查询和键打分，第 5 行取序列长度。这里有 3 个位置，每个头得到 3 × 3 的分数表。位置 2 给未来的位置 3 打了 0.3 分。",
         },
         {
           title: "tril：生成下三角许可表",
-          body: `第 6 行 <code>torch.ones(T,T).tril()</code>：全 1 矩阵取下三角——<code>allowed[i][j] = (j ≤ i)</code>。右栏切换为许可表：✓ 表示“第 i 个 token 允许看第 j 个”，✗ 表示未来位置。`,
-          saw: "“因果”二字落成一张布尔表：对角线及以下全真，以上全假。",
+          body: `第 6 行 <code>torch.ones(T,T).tril()</code>：全 1 矩阵取下三角——<code>allowed[i][j] = (j ≤ i)</code>。矩阵切换为许可表：✓ 表示“第 i 个 token 允许看第 j 个”，✗ 表示未来位置。`,
         },
         {
           title: "masked_fill：未来位置填 −∞",
-          body: `第 7 行把 <code>~allowed</code>（上三角）的分数填成 <code>float("-inf")</code>（负无穷）。右栏：上三角变成 −∞ 格。为什么不用 0？——下一步 softmax 是指数运算，0 分仍会拿到 e⁰=1 的概率份额，而 −∞ 取指数精确为 0。`,
-          saw: "遮罩发生在 softmax <strong>之前</strong>：先在分数层面“判死刑”，再交给指数归一化。",
+          body: `第 7 行把上三角的分数填成负无穷，标出的 0.3 也变成 −∞。如果填 0，下一步计算指数时 e⁰ = 1，未来位置仍会分到权重。`,
         },
         {
           title: "softmax：−∞ 精确变成 0",
-          body: `第 8 行对每行做 softmax：e<sup>−∞</sup> = 0，未来位置的概率<strong>精确</strong>清零，行内剩余权重自动重归一化。右栏给出三行权重（行1 [1,0,0]、行2 [0.378,0.622,0]、行3 [0.295,0.219,0.486]）。`,
-          saw: "“不能偷看”从规矩变成算术：第 2 行对位置 3 的权重恰好为 0，而不是近似 0。",
+          body: `第 8 行把第二行的三个分数分别取指数。最后一项 e<sup>−∞</sup> = 0，只有前两项参与分配。归一化后，0.378 + 0.622 + 0 = 1。`,
         },
         {
           title: "weights @ v：加权求和",
-          body: `第 9 行注意力输出 = 权重 × V（内维 T 相等）。每个 token 的输出向量只混入了它<strong>能看到</strong>的 token 的信息——第 1 个 token 的输出里永远不含第 2、3 个 token 的任何成分。`,
-          saw: "这就是自回归的结构保证：前缀决定后续，未来不影响过去。",
+          body: `第 9 行把第二行的三个权重分别乘上三个值。第三个值乘以 0，所以只改变它的内容，不会改变第二个位置的输出。`,
         },
       ];
       const MASK_MX = [
@@ -1485,13 +1366,14 @@
       ];
       function renderMx(spec) {
         const perRow = spec.wide ? 1 : 3;
-        let html = `<div class="mini-mx" style="grid-template-columns:56px repeat(${perRow}, minmax(86px, 1fr))">`;
-        html += `<span class="cg-corner"></span><span class="cg-col">位置1</span><span class="cg-col">位置2</span><span class="cg-col">位置3</span>`;
+        let html = `<div class="mini-mx" style="grid-template-columns:32px repeat(${perRow}, minmax(0, 1fr))">`;
+        html += spec.wide ? `<span></span><span class="cg-col">读到的值</span>` : `<span class="cg-corner"></span><span class="cg-col">位置1</span><span class="cg-col">位置2</span><span class="cg-col">位置3</span>`;
         for (let r = 0; r < 3; r++) {
           html += `<span class="rowlab">${spec.labels[r]}</span>`;
           for (let c = 0; c < perRow; c++) {
             const cell = spec.wide ? spec.cells[r] : spec.cells[r * perRow + c];
-            html += `<span class="cell ${cell[1]}"${spec.wide ? " style=\"text-align:left; white-space:normal\"" : ""}>${cell[0]}</span>`;
+            const focus = r === 1 && (spec.wide || c === 2);
+            html += `<span class="cell ${cell[1]}${focus ? " focus" : ""}"${spec.wide ? " style=\"text-align:left; white-space:normal\"" : ""}>${cell[0]}</span>`;
           }
         }
         html += `</div>`;
@@ -1503,16 +1385,19 @@
         note: "非 GPU 后端源码；假定 q、k 已完成 Q/K 归一化与 RoPE",
         lines: MASK_LINES,
         map: MASK_MAP,
-        steps: MASK_STEPS.map((s) => ({ title: s.title, body: s.body, saw: s.saw })),
       });
+      $("#mwSteps").innerHTML = MASK_STEPS.map((step,i) =>
+        `<div class="cpstep" data-step="${i}"><h3>第 ${i+1} 步 · ${step.title}</h3>
+          <p>${step.body}</p></div>`
+      ).join("");
       const maskState = { idx: 0 };
       function renderMaskMx() {
-        const spec = MASK_MX[Math.min(maskState.idx, MASK_MX.length - 1)];
+        const spec = MASK_MX[maskState.idx];
         $("#mwMx").innerHTML = renderMx(spec);
         $("#mwMxTitle").textContent = spec.title;
         $("#mwMxNote").textContent = spec.note;
       }
-      const maskWalk = makeStepper({
+      makeStepper({
         root: $("#mwSteps"),
         stepSel: ".cpstep",
         prevId: "#mwPrev",
@@ -1523,11 +1408,10 @@
           maskState.idx = opened;
           renderMaskMx();
           $$("#mwc-panel .cp-line").forEach((el) => {
-            el.classList.toggle("cl-active", Number(el.dataset.step) === opened);
+            el.classList.toggle("cl-active", Number(el.dataset.step) === opened + 1);
           });
         },
       });
-      renderMaskMx();
       /* ============================================================
          07 · forward code walkthrough
          ============================================================ */
@@ -1863,7 +1747,7 @@
             "[1, 3, 32]"
           ],
           answer: 0,
-          explain: "拆分是维度重排：[B, T, C] → [B, H_q, T, d] = [1, 4, 3, 8]；k、v 为 [1, 2, 3, 8]（KV 头数 H_kv=2）。原文代码篇 §5 表可直接对照。",
+          explain: "拆分前的查询宽度是 H<sub>q</sub> × d，原文例恰好等于 C。重排后 [B, H_q, T, d] = [1, 4, 3, 8]；k、v 为 [1, 2, 3, 8]（KV 头数 H_kv=2）。原文代码篇 §5 表可直接对照。",
         },
         {
           q: "因果遮罩（causal mask）为什么把未来位置填 −∞，而不是 0？",
@@ -2019,7 +1903,7 @@
         });
       }, { passive: true });
       updateTocActive();
-      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      /* ---------- 阅读进度 ---------- */
       function initScrollProgress() {
         const bar = $(".scroll-progress > span");
         if (!bar) return;
@@ -2039,53 +1923,15 @@
         window.addEventListener("resize", update);
         update();
       }
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .concept-card, .handcalc, .tracker, .maskwalk, .genloop, .table-wrap, .multi-flow, .pipeline, .formula-card, .code-panel, .quiz-list, .takeaway, figure.course-fig");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) {
-            el.classList.add("in-view");
-            return;
-          }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-            el.classList.add("in-view");
-          }
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => {
-            if (!el.classList.contains("in-view")) observer.observe(el);
-          });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
-      }
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .concept-card, .handcalc, .tracker, .maskwalk, .genloop, .code-panel");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>

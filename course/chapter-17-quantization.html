@@ -20,27 +20,16 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     /* ---------- Hero ---------- */
     .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
-    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
-    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); pointer-events: none; }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora {
-      from { transform: translate3d(-2%, -1%, 0) scale(1); }
-      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
-    }
-    @keyframes floatRing {
-      from { transform: translate3d(0, -8px, 0) scale(1); }
-      to { transform: translate3d(0, 10px, 0) scale(1.03); }
-    }
+
     .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
     .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
     .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
-    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
-    @keyframes gradientShift {
-      to { background-position: 200% center; }
-    }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
     .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
     /* ---------- TOC ---------- */
     .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
     .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
@@ -151,14 +140,11 @@
     .slider-row input[type="range"] { width: 100%; margin-inline: 0; accent-color: var(--accent); }
     /* ---------- 02 · number line ---------- */
     .nl-track { position: relative; height: 30px; border: 1px solid #d9dde2; border-radius: 10px; background: #fff; margin: 8px 0 2px; }
-    .nl-track.t8 { background-image: repeating-linear-gradient(90deg, #b9c2cd 0 1px, transparent 1px 12.5%); }
-    .nl-track.t256 { background-image: repeating-linear-gradient(90deg, rgba(75, 97, 120, .4) 0 1px, transparent 1px .390625%); }
-    .nl-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #17181c; border-radius: 2px; transform: translateX(-1px); transition: left .12s ease; }
-    .nl-dot { position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(75, 97, 120, .3); transition: left .12s ease; }
+    .nl-track::before { content:""; position:absolute; left:50%; top:0; bottom:0; border-left:1px dashed #8c9aab; }
+    .nl-window { display:flex; justify-content:space-between; color:#485a70; font: .78rem/1.8 var(--mono); margin:4px 0; }
+    .nl-mark { z-index:1; position: absolute; top: -5px; bottom: -5px; width: 2px; background: #17181c; border-radius: 2px; transform: translateX(-1px); }
+    .nl-dot { z-index:2; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(75, 97, 120, .3); }
     .nl-out { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
-    .nl-chip { padding: 7px 11px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-wrap: anywhere; }
-    .nl-chip b { color: var(--accent-deep); }
-    .nl-chip.bad b { color: #8a5245; }
     /* ---------- 03 · format family cards ---------- */
     .fmt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
     .fmt-card { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
@@ -273,79 +259,15 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
-    /* ============================================================ Design layer: hero console, motion, reveal, progress ============================================================ */
+    /* ============================================================ 页首与阅读进度 ============================================================ */
     .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
     .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
     .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
-    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    .hero-tag { text-decoration: none; cursor: pointer; transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
-    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
-    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
-    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-lane + .hc-lane { margin-top: 4px; }
-    .hc-lane .hc-key { margin: 0; }
-    .hc-rulercol { display: grid; gap: 3px; min-width: 0; }
-    .hc-ruler { position: relative; height: 22px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
-    .hc-ruler.r8 { background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .3) 0 1px, transparent 1px 12.5%); }
-    .hc-ruler.r256 { background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px .390625%); }
-    .hc-dot { position: absolute; top: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); background: #c9d8e8; box-shadow: 0 0 10px rgba(201, 216, 232, .55); animation: livePulse 2.8s ease-out infinite; }
-    .hc-ruler-tag { color: rgba(255, 255, 255, .45); font-size: .64rem; font-family: var(--mono); }
-    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 4px 0 0; line-height: 1.5; }
-    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    .reveal { opacity: 1; }
-    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-    @keyframes heroCopyIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes heroConsoleIn {
-      from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); }
-      to { opacity: 1; transform: none; filter: none; }
-    }
-    @keyframes consoleShift {
-      from { background-position: 0% 20%; }
-      to { background-position: 100% 80%; }
-    }
-    @keyframes livePulse {
-      0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); }
-      60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); }
-    }
-    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
-    }
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
     /* ---------- Concept map (hierarchy tree) ---------- */
     .concept-map { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid #d8dce2; border-radius: 16px; background: #f8f9fb; }
     .concept-map > .mode-text { margin: 0; }
@@ -372,7 +294,26 @@
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible, li:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
     .annotation, .ans-body code, .fmt-use, .duo-row, .checklist li { overflow-wrap: anywhere; }
     @media (max-width: 600px) { .annotation-grid { grid-template-columns: 1fr; } }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+      table[data-compare] :is(th,td) { padding: 8px; }
+      table[data-compare] tr > :first-child { position: sticky; left: 0; background: #eef2f6; max-width: 31vw; overflow-wrap: anywhere; white-space: normal; }
+      .code-panel :is(.cp-head,.code-head), .code-panel .cp-top { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+      .code-panel :is(.cp-file,.cp-note,.cp-title,.cp-name,.code-file,.code-title) { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+    }
+    #nlDemo .nl-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; font-variant-numeric: tabular-nums; }
+    .nl-chip { padding: 7px 11px; border-radius: 11px; background: #fff; border: 1px solid #e0e3e7; font-family: var(--mono); font-size: .78rem; color: #525a64; overflow-wrap: anywhere; }
+    .nl-chip b { color: var(--accent-deep); }
+    .nl-chip.bad b { color: #8a5245; }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -386,60 +327,8 @@
           省下的地方还能留给 KV Cache。但刻度变粗，舍入误差、离群值、任务掉点这些代价也一起进场。
           本章把“尺子有多粗”“体积能省多少”“带宽账怎么算”“离群值怎么搬走”逐个做成可以动手推的交互。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#basics">数轴舍入演示</a>
-          <a class="hero-tag" href="#formats">格式家族卡</a>
-          <a class="hero-tag" href="#benefits">体积计算器</a>
-          <a class="hero-tag" href="#speedup">带宽账</a>
-          <a class="hero-tag" href="#kvsave">权重 vs KV</a>
-          <a class="hero-tag" href="#outliers">离群值故事</a>
-          <a class="hero-tag" href="#quality">评测清单</a>
-          <a class="hero-tag" href="#deploy">读懂标签</a>
-          <a class="hero-tag" href="#quiz">自测与原题</a>
-        </div>
+        <a class="try-link" href="#numline">把数值从 0.73 调到 1，核对两把尺的最后一个编号 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">数轴 [0,1] · 8 级 vs 256 级刻度</span>
-          </span>
-          <span class="hc-live"><i></i>舍入中</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane">
-            <span class="hc-key">原值</span>
-            <div class="hc-rulercol">
-              <div class="hc-ruler"><span class="hc-dot" style="left: 73%;"></span></div>
-              <span class="hc-ruler-tag">x = 0.73（构造的演示数）</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">8 级</span>
-            <div class="hc-rulercol">
-              <div class="hc-ruler r8"><span class="hc-dot" style="left: 75%;"></span></div>
-              <span class="hc-ruler-tag">落在 6/8 = 0.75，误差 +0.02</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">256 级</span>
-            <div class="hc-rulercol">
-              <div class="hc-ruler r256"><span class="hc-dot" style="left: 73.05%;"></span></div>
-              <span class="hc-ruler-tag">落在 187/256 ≈ 0.7305，误差 +0.0005</span>
-            </div>
-          </div>
-          <p class="hc-lane-note">
-            位宽越多，刻度越密，舍入误差越小——也越大个儿。量化就是在这两头之间挑一把尺。
-          </p>
-        </div>
-        <div class="hc-foot">
-          <span><strong>8 级</strong> ≈ 3 bit</span>
-          <span><strong>256 级</strong> = 8 bit</span>
-        </div>
-        <p class="hc-takeaway">
-          0.73 是本页为演示构造的示意数字，与 §02 的数轴交互同源；体积计算器、带宽账、离群值卡片各自另有独立的示意设定，互不通用。
-        </p>
-      </aside>
     </div>
   </header>
   <nav class="toc" aria-label="课程导航">
@@ -555,7 +444,7 @@
       </div>
       <h3 class="section-subhead">先看 π 在四种格式里被记成什么（原文 §2.1 表）</h3>
       <div class="table-wrap">
-        <table aria-label="π 在不同格式下的表示（原文表）">
+        <table data-compare aria-label="π 在不同格式下的表示（原文表）">
           <thead><tr><th>格式</th><th>每个数占用</th><th>最多能表示的值</th><th>π 被记成</th><th>误差</th></tr></thead>
           <tbody>
             <tr><td><a class="inline-link" href="chapter-3-gpu-intro.html#units">FP32</a></td><td>32 位（4 字节）</td><td>约 43 亿个</td><td>3.1415927</td><td>小于 0.0000001</td></tr>
@@ -570,8 +459,8 @@
       </p>
       <h3 class="section-subhead" id="numline">交互 ①：把 [0,1] 交给两把尺</h3>
       <p class="body-copy">
-        把单位区间切成均匀刻度：<strong>8 级</strong>（3 比特：2³ = 8 个间隔）与 <strong>256 级</strong>（8 比特：2⁸ = 256 个间隔）。
-        拖动滑杆输入原值，看它在哪把尺上落在哪根刻度、误差多大（刻度值 = <span class="math">q × s</span>，8 级尺的 <span class="math">s = 1/8 = 0.125</span>；原值与误差为演示构造，示意）：
+        用一个教学例比较两把均匀的尺，0 和 1 都可取。3 比特能存 8 个编号（0 到 7），相邻刻度相差 1/7。8 比特能存 256 个编号（0 到 255），相邻刻度相差 1/255。
+        拖动滑块，把原值乘以最大编号，取最近的整数，再除以最大编号，得到还原值。误差等于还原值减原值。
       </p>
       <div class="demo-card" id="nlDemo">
         <div class="controls">
@@ -581,17 +470,19 @@
           </div>
           <button class="chip" type="button" id="nlReset">回到 0.73</button>
         </div>
-        <div class="nl-track t8" aria-hidden="true"><span class="nl-mark" id="nlMark8"></span><span class="nl-dot" id="nlDot8"></span></div>
-        <div class="nl-track t256" aria-hidden="true"><span class="nl-mark" id="nlMark256"></span><span class="nl-dot" id="nlDot256"></span></div>
         <div class="nl-out" aria-live="polite">
-          <span class="nl-chip">8 级尺：落在第 <b id="nlQ8">6</b> 格 → <b id="nlD8">0.750</b></span>
-          <span class="nl-chip bad">误差 <b id="nlE8">+0.0200</b></span>
-          <span class="nl-chip">256 级尺：落在第 <b id="nlQ256">187</b> 格 → <b id="nlD256">0.7305</b></span>
-          <span class="nl-chip good">误差 <b id="nlE256">+0.0005</b></span>
+          <div>3 比特 · 编号 <b id="nlQ8">5</b> / 7 → <b id="nlD8">0.7143</b>，误差 <b id="nlE8">−0.0157</b>
+            <div class="nl-track" aria-hidden="true"><span class="nl-mark" id="nlMark8"></span><span class="nl-dot" id="nlDot8"></span></div>
+            <div class="nl-window" id="bounds8"></div>
+          </div>
+          <div>8 比特 · 编号 <b id="nlQ256">186</b> / 255 → <b id="nlD256">0.7294</b>，误差 <b id="nlE256">−0.0006</b>
+            <div class="nl-track" aria-hidden="true"><span class="nl-mark" id="nlMark256"></span><span class="nl-dot" id="nlDot256"></span></div>
+            <div class="nl-window" id="bounds256"></div>
+          </div>
         </div>
-        <p class="hint" style="margin-top:10px">同一条数轴，两把尺：黑线是你的原值，圆点是量化落点。位宽 ×2 不止让刻度 ×2 的错觉成立——8 比特比 3 比特密了 32 倍。</p>
+        <p class="hint">每行只放大输入附近的一个刻度间隔。黑线是输入，圆点是取整后选中的端点。虚线是中点，正好在中点时选右端。两行的刻度间隔不同，比较误差请看数值。</p>
       </div>
-      <h3 class="section-subhead">整数刻度太“傻”，所以要有 scale</h3>
+      <h3 class="section-subhead">怎样从编号还原出小数？</h3>
       <p class="body-copy">
         浮点格式（FP32/FP16/BF16、后面的 FP8/FP4）自带指数与尾数：<strong>指数位决定范围，尾数位影响精度</strong>，刻度靠近 0 时密、离 0 越远越稀。
         整数格式（INT8、INT4）刻度是均匀的，而且本身表示不了 0.3 这样的小数——量化时要配一个<strong>缩放系数（scale，记作 <span class="math">s</span>）</strong>。
@@ -665,7 +556,7 @@
         注意 KV Cache 的精度<strong>不在 W/A 记号里</strong>，要单独指定（原文 §2.1 表全录）：
       </p>
       <div class="table-wrap">
-        <table aria-label="常见量化方案（原文 §2.1 表）">
+        <table data-rows aria-label="常见量化方案（原文 §2.1 表）">
           <thead><tr><th>方案</th><th>权重 / 激活</th><th>常见标签</th><th>含义</th></tr></thead>
           <tbody>
             <tr><td>W4A16</td><td>INT4 / BF16</td><td><code>-AWQ</code>、<code>-GPTQ-Int4</code></td><td>只量化权重，计算前<strong>反量化（dequantization）</strong>回 BF16；省显存和权重读取，精度最稳</td></tr>
@@ -751,7 +642,7 @@
         </div>
       </div>
       <div class="table-wrap">
-        <table aria-label="Qwen3-8B 四个版本的体积（原文 §2.3 表）">
+        <table data-rows aria-label="Qwen3-8B 四个版本的体积（原文 §2.3 表）">
           <thead><tr><th>版本</th><th>Hugging Face 仓库</th><th>按位宽估算</th><th>实际大小</th></tr></thead>
           <tbody>
             <tr><td>BF16</td><td><a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B" target="_blank" rel="noreferrer">Qwen/Qwen3-8B</a></td><td>16.4 GB <span class="small-tag">复算 8.19×2</span></td><td>16.38 GB</td></tr>
@@ -794,7 +685,7 @@
       </div>
       <h3 class="section-subhead">实测：Qwen3-8B 在 H20 上的前后对比（原文 §3.1，Qwen 官方 Speed Benchmark）</h3>
       <div class="table-wrap">
-        <table aria-label="Qwen3-8B 各量化版本总 token 速度（原文实测）">
+        <table data-compare aria-label="Qwen3-8B 各量化版本总 token 速度（原文实测）">
           <thead><tr><th>输入长度</th><th>BF16 (token/s)</th><th>FP8 (token/s)</th><th>AWQ-INT4 (token/s)</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>81.73</td><td>150.25 <span class="small-tag">1.84×</span></td><td>144.11 <span class="small-tag">1.76×</span></td></tr>
@@ -889,7 +780,7 @@
         </div>
       </div>
       <div class="table-wrap">
-        <table aria-label="H20 单卡显存分配估算（原文图 5 口径）">
+        <table data-compare aria-label="H20 单卡显存分配估算（原文图 5 口径）">
           <thead><tr><th>方案（权重 / KV 精度）</th><th>权重占用</th><th>留给 KV</th><th>可容纳 token</th><th>约多少条请求</th></tr></thead>
           <tbody>
             <tr><td>BF16 / BF16</td><td>约 65.5 GB</td><td>约 16.1 GB</td><td>约 6.1 万</td><td>约 39（每请求 1,536 token）</td></tr>
@@ -937,7 +828,7 @@
         </div>
         <div class="obar-wrap" id="obBars" aria-hidden="true"></div>
         <div class="table-wrap" style="margin-top:14px">
-          <table aria-label="INT4 量化逐值对照（示意）">
+          <table data-compare aria-label="INT4 量化逐值对照（示意）">
             <thead><tr><th>原始值</th><th>格号 q（取整）</th><th>反量化 q × s</th><th>误差</th></tr></thead>
             <tbody id="obBody"></tbody>
           </table>
@@ -1026,7 +917,7 @@
       </div>
       <h3 class="section-subhead">实测一：权重量化的任务掉点（原文 §4.2，Qwen 官方 AWQ 模型页）</h3>
       <div class="table-wrap">
-        <table aria-label="BF16 与 AWQ-INT4 评测对比（原文表）">
+        <table data-compare aria-label="BF16 与 AWQ-INT4 评测对比（原文表）">
           <thead><tr><th>模型与模式</th><th>LiveBench</th><th>GPQA</th><th>MMLU-Redux</th><th>AIME24</th></tr></thead>
           <tbody>
             <tr><td>Qwen3-8B，思考模式</td><td>67.1 → 65.5（−1.6）</td><td>62.0 → 59.0（−3.0）</td><td>87.5 → 86.4（−1.1）</td><td>76.0 → 71.3（−4.7）</td></tr>
@@ -1084,7 +975,7 @@
         <strong>一句话：</strong>名字告诉你“大概是什么”，配置告诉你“到底量化了什么”——位宽、格式、scale/分组方式、模块覆盖范围，四样都要核对；MoE 模型尤其要看哪些专家张量被量化、哪些模块保留高精度。
       </div>
       <div class="table-wrap">
-        <table aria-label="量化标签与配置核对（原文 §5.1 表）">
+        <table data-rows aria-label="量化标签与配置核对（原文 §5.1 表）">
           <thead><tr><th>模型</th><th>名字说明了什么</th><th>配置文件里还能看到什么</th></tr></thead>
           <tbody>
             <tr><td><a class="inline-link" href="https://huggingface.co/Qwen/Qwen3-8B-AWQ" target="_blank" rel="noreferrer">Qwen/Qwen3-8B-AWQ</a></td><td>AWQ 方法产出的 INT4 权重，即 W4A16</td><td><code>bits: 4</code>、<code>group_size: 128</code>、<code>zero_point: true</code></td></tr>
@@ -1303,15 +1194,18 @@
         const v = Number(nlVal.value);
         $("#nlValOut").textContent = fmt(v, 3);
         const rows = [
-          { lv: 8, mark: "#nlMark8", dot: "#nlDot8", q: "#nlQ8", dv: "#nlD8", er: "#nlE8", dp: 3 },
+          { lv: 8, mark: "#nlMark8", dot: "#nlDot8", q: "#nlQ8", dv: "#nlD8", er: "#nlE8", dp: 4 },
           { lv: 256, mark: "#nlMark256", dot: "#nlDot256", q: "#nlQ256", dv: "#nlD256", er: "#nlE256", dp: 4 },
         ];
         rows.forEach((r) => {
-          const q = Math.round(v * r.lv);
-          const dq = q / r.lv;
+          const last = r.lv - 1;
+          const q = Math.round(v * last);
+          const dq = q / last;
           const err = dq - v;
-          $(r.mark).style.left = (v * 100).toFixed(2) + "%";
-          $(r.dot).style.left = (dq * 100).toFixed(2) + "%";
+          const low = Math.min(last-1, Math.floor(v*last));
+          $(r.mark).style.left = ((v*last-low)*100).toFixed(2) + "%";
+          $(r.dot).style.left = (q-low)*100 + "%";
+          $("#bounds"+r.lv).innerHTML = `<span>${fmt(low/last,4)}</span><span>${fmt((low+1)/last,4)}</span>`;
           $(r.q).textContent = String(q);
           $(r.dv).textContent = fmt(dq, r.dp);
           $(r.er).textContent = sign(err, r.dp);
@@ -1691,7 +1585,7 @@
         });
       }, { passive: true });
       updateTocActive();
-      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      /* ---------- 阅读进度 ---------- */
       function initScrollProgress() {
         const bar = $(".scroll-progress > span");
         if (!bar) return;
@@ -1711,53 +1605,15 @@
         window.addEventListener("resize", update);
         update();
       }
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .demo-card, .memcalc, .table-wrap, .multi-flow, .formula-card, .code-panel, .quiz-list, .takeaway, .logic-note, figure.course-fig, .concept-map, .checklist");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) {
-            el.classList.add("in-view");
-            return;
-          }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-            el.classList.add("in-view");
-          }
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => {
-            if (!el.classList.contains("in-view")) observer.observe(el);
-          });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
-      }
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .demo-card, .memcalc, .formula-card, .code-panel, .fmt-card, .duo-card");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>

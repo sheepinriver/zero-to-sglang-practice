@@ -60,6 +60,7 @@
 
 > 任何来源的 SGLang 知识 —— 源码阅读、论文、技术文章、实验，都可以开一条。笔记放 [deep-dive/](deep-dive/)。
 
+- [ ] 旋转位置编码（RoPE）与 Qwen3-0.6B 的 64 对坐标 → [互动专题](deep-dive/rope.html) · [概念卡](concepts/rope.md)
 - [ ] 读一遍 SGLang 的 scheduler 源码
 - [ ] HuggingFace 模型加载机制 → [concepts/model-loading.md](concepts/model-loading.md)（已有基础）
 - [ ] 对比 MLX / MPS / CUDA 三条后端路线 → [concepts/mlx-mps-metal.md](concepts/mlx-mps-metal.md)（已有基础）

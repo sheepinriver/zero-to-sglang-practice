@@ -72,7 +72,7 @@
       background:
         radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%),
         radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%);
-      animation: aurora 18s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero::after {
@@ -83,18 +83,11 @@
       border: 1px solid rgba(17, 18, 22, .07);
       border-radius: 50%;
       box-shadow: 0 0 90px rgba(77, 99, 124, .08);
-      animation: floatRing 14s ease-in-out infinite alternate;
+
       pointer-events: none;
     }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora {
-      from { transform: translate3d(-2%, -1%, 0) scale(1); }
-      to { transform: translate3d(2%, 2%, 0) scale(1.07); }
-    }
-    @keyframes floatRing {
-      from { transform: translate3d(0, -8px, 0) scale(1); }
-      to { transform: translate3d(0, 10px, 0) scale(1.03); }
-    }
+
     .kicker {
       display: inline-flex; align-items: center; gap: 9px;
       color: var(--accent);
@@ -120,23 +113,14 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientShift 7s linear infinite;
+
     }
-    @keyframes gradientShift { to { background-position: 200% center; } }
+
     .hero .lead {
       max-width: 760px;
       margin: 0;
       color: #555c68;
       font-size: clamp(1rem, 2vw, 1.12rem);
-    }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag {
-      border: 1px solid #d9dce2;
-      border-radius: 999px;
-      padding: 6px 13px;
-      background: rgba(255,255,255,.65);
-      color: #454c57;
-      font-size: .86rem;
     }
     /* ---------- TOC ---------- */
     .toc {
@@ -588,82 +572,18 @@
       background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px);
       background-size: 26px 26px;
     }
-    .hero .wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
-      gap: clamp(28px, 4.4vw, 58px);
-      align-items: center;
-    }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags {
-      animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both;
-    }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console {
-      --mx: 50%; --my: 40%;
-      position: relative;
-      padding: 18px 18px 16px;
-      border: 1px solid rgba(255, 255, 255, .14);
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%),
-        radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%),
-        linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26);
-      background-size: 170% 170%;
-      box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09);
-      color: #ecf0f4;
-      overflow: hidden;
-      isolation: isolate;
-      animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate;
-    }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
-    .hc-body { display: grid; gap: 11px; padding: 14px 0 4px; }
-    .hc-key { display: inline-block; margin-bottom: 5px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
-    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
-    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--mono); font-size: .72rem; color: #eef2f6; }
-    .hc-lane { display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
-    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .4); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
-    .reveal { opacity: 1; }
-    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
     .qa-card, .concept-card, .kpi, .wizard, .vpipe, .pathmap, .vram-demo, .drill-level, figure.plate { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
       outline: 3px solid rgba(77, 99, 124, .35); outline-offset: 2px; border-radius: 6px;
     }
     ::selection { background: rgba(77, 99, 124, .18); }
-    a.hero-tag { text-decoration: none; cursor: pointer; }
     /* ---------- Responsive ---------- */
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
+
     @media (max-width: 860px) {
       .qa-grid, .concept-grid, .kpi-grid { grid-template-columns: 1fr; }
       .grid-2 { grid-template-columns: 1fr; }
@@ -691,10 +611,22 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; }
-      .js-ready .section-head .section-index::before { transform: scaleX(1) !important; }
     }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+      .code-panel :is(.cp-head,.code-head), .code-panel .cp-top { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+      .code-panel :is(.cp-file,.cp-note,.cp-title,.cp-name,.code-file,.code-title) { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+    }
+    @media(max-width:680px) { .vpipe-nav { grid-template-columns: minmax(0,1fr); } .vpipe-tab { min-width:0; overflow-wrap:anywhere; } }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -710,52 +642,8 @@
           把并行、精度、缓存这些选择填进一条 <code>launch_server</code> 命令，
           再用请求、日志、benchmark 三步确认服务真的能跑。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#bridge">叙事桥</a>
-          <a class="hero-tag" href="#what">Cookbook 是什么</a>
-          <a class="hero-tag" href="#path">找配方路径</a>
-          <a class="hero-tag" href="#decide">启动要做的决定</a>
-          <a class="hero-tag" href="#params">参数还原</a>
-          <a class="hero-tag" href="#verify">三步验证</a>
-          <a class="hero-tag" href="#pitfalls">常见翻车</a>
-          <a class="hero-tag" href="#quiz">自测</a>
-        </div>
+        <a class="try-link" href="#decide">按可用显卡和模型需求逐项选择，检查最后生成的启动命令 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">部署控制台 · Qwen3 recipe</span>
-          </span>
-          <span class="hc-live"><i></i>就绪</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane">
-            <span class="hc-key">选配方</span>
-            <div class="hc-blocks">
-              <span class="hc-block">Cookbook</span><span class="hc-block">→ Qwen3</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">填决定</span>
-            <div class="hc-blocks">
-              <span class="hc-block">--model-path</span><span class="hc-block">--tp-size</span><span class="hc-block">--dtype</span>
-            </div>
-          </div>
-          <div class="hc-lane">
-            <span class="hc-key">验证</span>
-            <div class="hc-blocks">
-              <span class="hc-block">① 请求</span><span class="hc-block">② 日志显存</span><span class="hc-block">③ benchmark</span>
-            </div>
-          </div>
-        </div>
-        <div class="hc-foot">
-          <span><strong>TTFT</strong> 首 token</span>
-          <span><strong>TPOT</strong> 每 token</span>
-          <span><strong>吞吐</strong> token/s</span>
-        </div>
-        <p class="hc-takeaway">一条命令背后是五个决定；跑起来之后，再用同样的条件测一次，才叫部署完成。</p>
-      </aside>
     </div>
   </header>
 
@@ -1113,7 +1001,7 @@
       </div>
 
       <div class="table-wrap">
-        <table>
+        <table data-rows>
           <thead>
             <tr><th>决定</th><th>对应配置</th><th>与前面课程的联系（原文）</th><th>本页回链</th></tr>
           </thead>
@@ -1870,41 +1758,15 @@
         window.addEventListener("resize", update);
         update();
       }
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .wizard, .vpipe, .pathmap, .vram-demo, .checklist, .table-wrap, .multi-flow, .quiz-list, .takeaway-row, .concept-map, figure.plate");
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) { el.classList.add("in-view"); return; }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) el.classList.add("in-view");
-        });
-        if ("IntersectionObserver" in window) {
-          const obs = new IntersectionObserver((entries, o) => {
-            entries.forEach((en) => { if (!en.isIntersecting) return; en.target.classList.add("in-view"); o.unobserve(en.target); });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => { if (!el.classList.contains("in-view")) obs.observe(el); });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
-      }
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .wizard, .vpipe, .pathmap, .vram-demo, figure.plate");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (e) => {
-          if (e.pointerType === "touch") return;
-          const t = e.target.closest(".spotlight");
-          if (!t) return;
-          const r = t.getBoundingClientRect();
-          t.style.setProperty("--mx", (e.clientX - r.left) + "px");
-          t.style.setProperty("--my", (e.clientY - r.top) + "px");
-        }, { passive: true });
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>

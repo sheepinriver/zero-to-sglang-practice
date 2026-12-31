@@ -21,19 +21,16 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     /* ---------- Hero ---------- */
     .hero { position: relative; overflow: hidden; background: #f7f7f8; border-bottom: 1px solid var(--line); color: var(--ink); padding: 72px 0 64px; }
-    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); animation: aurora 18s ease-in-out infinite alternate; pointer-events: none; }
-    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); animation: floatRing 14s ease-in-out infinite alternate; pointer-events: none; }
+    .hero::before { content: ""; position: absolute; inset: -28%; background: radial-gradient(circle at 32% 34%, rgba(77, 99, 124, .12), transparent 31%), radial-gradient(circle at 74% 62%, rgba(17, 18, 22, .05), transparent 29%); pointer-events: none; }
+    .hero::after { content: ""; position: absolute; right: -80px; top: 90px; width: 360px; height: 360px; border: 1px solid rgba(17, 18, 22, .07); border-radius: 50%; box-shadow: 0 0 90px rgba(77, 99, 124, .08); pointer-events: none; }
     .hero .wrap { position: relative; z-index: 2; }
-    @keyframes aurora { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.07); } }
-    @keyframes floatRing { from { transform: translate3d(0, -8px, 0) scale(1); } to { transform: translate3d(0, 10px, 0) scale(1.03); } }
+
     .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; }
     .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
     .hero h1 { max-width: 850px; margin: 16px 0 18px; font-family: var(--serif); font-size: clamp(2.35rem, 6vw, 4.6rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; color: var(--ink); }
-    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 7s linear infinite; }
-    @keyframes gradientShift { to { background-position: 200% center; } }
+    .hero h1 span { color: #33475d; background: linear-gradient(90deg, #17181c, #4b6178, #17181c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
     .hero .lead { max-width: 760px; margin: 0; color: #555c68; font-size: clamp(1rem, 2vw, 1.12rem); }
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-tag { border: 1px solid #d9dce2; border-radius: 999px; padding: 6px 13px; background: rgba(255,255,255,.65); color: #454c57; font-size: .86rem; }
     /* ---------- TOC ---------- */
     .toc { position: sticky; top: 0; z-index: 100; background: rgba(247, 247, 248, .90); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
     .toc .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 26px),transparent); }
@@ -281,72 +278,16 @@
     .ct-isa { background: rgba(95, 116, 106, .28); border: 1px solid rgba(95, 116, 106, .45); color: #44584d; }
     .ct-map { background: rgba(133, 122, 90, .30); border: 1px solid rgba(133, 122, 90, .5); color: #5d5440; }
     .ct-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #d5dbe3; color: #67707c; font-size: .8rem; line-height: 1.6; }
-    a.hero-tag { text-decoration: none; cursor: pointer; }
     button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
     /* ============================================================ Design layer ============================================================ */
     .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 400; background: rgba(17, 18, 22, .05); pointer-events: none; }
     .scroll-progress > span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #2a3648, var(--accent), #aab6c4); transform: scaleX(0); transform-origin: left center; box-shadow: 0 0 14px rgba(75, 97, 120, .35); will-change: transform; }
     .hero { background-image: radial-gradient(rgba(17, 18, 22, .055) 1px, transparent 1.15px); background-size: 26px 26px; }
-    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 4.4vw, 58px); align-items: center; }
-    .hero-copy { min-width: 0; }
-    .hero h1 { max-width: 820px; font-size: clamp(2.2rem, 4.4vw, 4.1rem); }
-    .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: heroCopyIn .82s cubic-bezier(.2, .8, .2, 1) both; }
-    .hero-copy > .kicker { animation-delay: .05s; }
-    .hero-copy > h1 { animation-delay: .14s; }
-    .hero-copy > .lead { animation-delay: .26s; }
-    .hero-copy > .hero-tags { animation-delay: .38s; }
-    .hero-tag { transition: transform .22s ease, background .22s ease, border-color .22s ease; }
-    .hero-tag:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .9); border-color: rgba(75, 97, 120, .28); }
-    .toc { box-shadow: 0 10px 30px rgba(17, 18, 22, .035); }
-    .hero-console { --mx: 50%; --my: 40%; position: relative; padding: 18px 18px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 22px; background: radial-gradient(circle at 90% 0%, rgba(94, 123, 156, .35), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255, 255, 255, .08), transparent 32%), linear-gradient(155deg, #1b2028, #12161c 50%, #1a1f26); background-size: 170% 170%; box-shadow: 0 30px 70px rgba(17, 18, 22, .25), inset 0 1px 0 rgba(255, 255, 255, .09); color: #ecf0f4; overflow: hidden; isolation: isolate; animation: heroConsoleIn .9s cubic-bezier(.2, .8, .2, 1) both, consoleShift 16s ease-in-out infinite alternate; }
-    .hero-console > * { position: relative; z-index: 2; }
-    .hc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
-    .hc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hc-dots { display: flex; gap: 5px; flex: 0 0 auto; }
-    .hc-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .23); }
-    .hc-dots i:first-child { background: rgba(255, 255, 255, .48); }
-    .hc-label { font-family: var(--mono); font-size: .63rem; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hc-live { display: inline-flex; align-items: center; gap: 6px; color: rgba(226, 236, 247, .75); font-family: var(--mono); font-size: .6rem; white-space: nowrap; }
-    .hc-live i { width: 6px; height: 6px; border-radius: 50%; background: #9fb8cf; box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); animation: livePulse 2.4s ease-out infinite; }
-    .hc-body { display: grid; gap: 13px; padding: 16px 0 4px; }
-    .hc-key { display: inline-block; margin-bottom: 6px; font-family: var(--mono); font-size: .6rem; letter-spacing: .09em; color: rgba(255, 255, 255, .38); text-transform: uppercase; }
-    .hc-lane { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
-    .hc-lane + .hc-lane { margin-top: 10px; }
-    .hc-lane .hc-key { margin: 0; }
-    .hc-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
-    .hc-block { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); font-family: var(--serif); font-size: .72rem; color: #eef2f6; }
-    .hc-lane.recalc .hc-block { background: linear-gradient(180deg, rgba(199, 154, 154, .34), rgba(146, 96, 96, .16)); border-color: rgba(199, 154, 154, .3); animation: hcRecalc 3.6s ease-in-out infinite; }
-    .hc-lane.cached .hc-block { background: linear-gradient(180deg, rgba(158, 183, 207, .42), rgba(95, 122, 151, .18)); border-color: rgba(158, 183, 207, .26); animation: hcPrefillPulse 4.2s ease-in-out infinite; }
-    .hc-lane-tag { font-family: var(--mono); font-size: .58rem; color: rgba(196, 216, 235, .75); margin-left: 4px; }
-    .hc-lane-note { color: rgba(255, 255, 255, .38); font-size: .68rem; margin: 0; padding-left: 66px; line-height: 1.5; }
-    .hc-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-    .hc-prob .hc-key { margin: 0; }
-    .hc-prob-track { display: block; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-    .hc-prob-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7f9ab6, #c5d5e3); animation: hcProb 4s ease-in-out infinite alternate; }
-    .hc-prob b { font-family: var(--mono); font-size: .64rem; color: rgba(255, 255, 255, .6); font-weight: 500; }
-    .hc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 2px; border-top: 1px solid rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .42); font-size: .68rem; }
-    .hc-foot strong { color: rgba(255, 255, 255, .68); font-weight: 500; }
-    .hc-takeaway { margin: 10px 0 0; color: rgba(255, 255, 255, .46); font-size: .66rem; line-height: 1.55; }
-    .reveal { opacity: 1; }
-    .js-ready .reveal { opacity: 0; transform: translateY(18px) scale(.992); transition: opacity .72s cubic-bezier(.2, .8, .2, 1), transform .72s cubic-bezier(.2, .8, .2, 1); will-change: opacity, transform; }
-    .js-ready .reveal.in-view { opacity: 1; transform: none; }
-    .spotlight { --spot: rgba(75, 97, 120, .1); position: relative; }
-    .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 45%); opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 3; }
-    .spotlight:hover::after { opacity: 1; }
-    .hero-console.spotlight::after { --spot: rgba(255, 255, 255, .14); }
-    @keyframes heroCopyIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-    @keyframes heroConsoleIn { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-    @keyframes consoleShift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
-    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(159, 184, 207, .38); } 60%, 100% { box-shadow: 0 0 0 7px rgba(159, 184, 207, 0); } }
-    @keyframes hcProb { from { width: 34%; } to { width: 74%; } }
-    @keyframes hcPrefillPulse { 0%, 100% { background: rgba(158, 183, 207, .18); border-color: rgba(158, 183, 207, .26); } 35%, 58% { background: rgba(158, 183, 207, .46); border-color: rgba(185, 207, 226, .5); } }
-    @keyframes hcRecalc { 0%, 100% { background: rgba(178, 128, 128, .12); border-color: rgba(199, 154, 154, .26); } 35%, 58% { background: rgba(199, 154, 154, .42); border-color: rgba(214, 178, 178, .5); } }
-    .js-ready .section-head .section-index::before { transform: scaleX(0); transform-origin: left center; transition: transform .85s cubic-bezier(.2,.8,.2,1) .05s; }
-    .js-ready .section-head.in-view .section-index::before { transform: scaleX(1); }
-    @media (max-width: 1000px) {
-      .hero .wrap { grid-template-columns: 1fr; }
-      .hero-console { display: block; margin-top: 26px; }
-    }
+    .hero-copy { max-width: 850px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.75rem); }
+    .try-link { display: inline-block; margin-top: 20px; color: #305375; font-weight: 600; text-underline-offset: 4px; }
+    .try-link:hover { text-decoration: underline; }
+
     @media (max-width: 860px) {
       .annotation-grid { grid-template-columns: repeat(2, 1fr); }
       .qa-grid, .concept-grid { grid-template-columns: 1fr; }
@@ -375,8 +316,6 @@
     .slider-row output { font-family: var(--mono); font-size: .82rem; color: var(--accent-deep); }
     .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
     @media (prefers-reduced-motion: reduce) {
-      .js-ready .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-      .hero-console, .hero-copy > .kicker, .hero-copy > h1, .hero-copy > .lead, .hero-copy > .hero-tags { animation: none !important; }
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
@@ -387,7 +326,22 @@
     .cachegrid-wrap { overflow-x: auto; }
     @media (max-width: 480px) { p .math { white-space: normal; } }
     .pipeline-step { overflow-wrap: anywhere; }
-  </style>
+
+    /* 窄屏表格与代码 */
+    @media (max-width: 650px) {
+      table.read-by-row { display: block; min-width: 0; width: 100%; }
+      table.read-by-row thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table.read-by-row tbody, table.read-by-row tr { display: block; }
+      table.read-by-row tr + tr { border-top: 1px solid #cbd4de; }
+      table.read-by-row tbody td, table.read-by-row tbody th { display: block; text-align: left; white-space: normal; width: auto; min-width: 0; padding: 7px 11px; border: 0; overflow-wrap: anywhere; }
+      table.read-by-row tbody :is(td,th):first-child { background: #eef2f6; font-weight: 650; }
+      table.read-by-row [data-field]::before { content: attr(data-field); display: block; color: #53657a; font: 600 .75rem/1.55 system-ui,sans-serif; }
+      table[data-compare] :is(th,td) { padding: 8px; }
+      table[data-compare] tr > :first-child { position: sticky; left: 0; background: #eef2f6; max-width: 31vw; overflow-wrap: anywhere; white-space: normal; }
+      .code-panel :is(.cp-head,.code-head), .code-panel .cp-top { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+      .code-panel :is(.cp-file,.cp-note,.cp-title,.cp-name,.code-file,.code-title) { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
@@ -402,58 +356,8 @@
           <strong>KV Cache</strong>（Key-Value 缓存，把历史 token 在每层注意力里算出的 Key、Value 存下来供后续反复读取），
           先看清浪费在哪，再算清省了多少，最后走进 mini-sglang 的显存，看这份缓存在代码里怎么写、怎么读、怎么回收。
         </p>
-        <div class="hero-tags">
-          <a class="hero-tag" href="#bridge">承接上一章</a>
-          <a class="hero-tag" href="#waste">浪费在哪 + 复杂度演示</a>
-          <a class="hero-tag" href="#what-cache">缓存了什么</a>
-          <a class="hero-tag" href="#pd">Prefill / Decode</a>
-          <a class="hero-tag" href="#complexity">O(n²)→O(n) 账本</a>
-          <a class="hero-tag" href="#buffer">KV Buffer 走读</a>
-          <a class="hero-tag" href="#code">加 cache 前后 diff</a>
-          <a class="hero-tag" href="#quiz">自测题</a>
-        </div>
+        <a class="try-link" href="#work-calculator">固定输入长度，增加输出长度，比较两种算法反复计算的次数 →</a>
       </div>
-      <aside class="hero-console" aria-hidden="true">
-        <div class="hc-top">
-          <span class="hc-left">
-            <span class="hc-dots"><i></i><i></i><i></i></span>
-            <span class="hc-label">同一段生成 · 两种循环</span>
-          </span>
-          <span class="hc-live"><i></i>Decode 第 t 步</span>
-        </div>
-        <div class="hc-body">
-          <div class="hc-lane recalc">
-            <span class="hc-key">无 Cache</span>
-            <div class="hc-blocks">
-              <span class="hc-block">x₁</span><span class="hc-block">x₂</span><span class="hc-block">y₁</span>
-              <span class="hc-lane-tag">每步全部重新投影：T_t 个 token 重算 K/V</span>
-            </div>
-          </div>
-          <div class="hc-lane cached">
-            <span class="hc-key">有 Cache</span>
-            <div class="hc-blocks">
-              <span class="hc-block">x₁</span><span class="hc-block">x₂</span>
-              <span class="hc-lane-tag">Prefill 一次算完写入 → 之后每步只算 1 个新 token</span>
-            </div>
-          </div>
-          <div class="hc-prob">
-            <span class="hc-key">重算量</span>
-            <span class="hc-prob-track"><span></span></span>
-            <b>Σ T_t → p+n</b>
-          </div>
-          <p class="hc-lane-note">
-            Prefill＝整段输入一次算完，Decode＝一次吐一个 token（01 节展开）；记号 p＝prompt 长度、n＝生成 token 数。
-            同样生成 n 个 token：无 Cache 的历史 K/V 投影总量是 Σ(p+t) = O(n²)；有 Cache 降到 p+n = O(n)。02 节可拖滑杆逐点看这笔账。
-          </p>
-        </div>
-        <div class="hc-foot">
-          <span><strong>只缓存 K/V</strong> Q 用完即弃</span>
-          <span><strong>按层存</strong> 每层各一份</span>
-        </div>
-        <p class="hc-takeaway">
-          这里的 n、p、T 记号与公式取自上游原文 §4（Part II 第 4 章）；O(·) 是大 O 记号——规模翻倍时工作量怎么涨的记法，01 节展开。账面数字是按公式逐点复算的工作量计数，非实测耗时。
-        </p>
-      </aside>
     </div>
   </header>
   <nav class="toc" aria-label="课程导航">
@@ -600,7 +504,7 @@
       <h3 class="section-subhead">一个 4 步的小例子：从 [x₁, x₂] 到 [x₁, x₂, y₁, y₂, y₃]（原文 §2.3）</h3>
       <p>prompt 只有 <span class="math">x₁</span>、<span class="math">x₂</span> 两个 token，要生成 3 个新 token：</p>
       <div class="table-wrap">
-        <table aria-label="无 KV Cache 生成示例逐步对照">
+        <table data-compare aria-label="无 KV Cache 生成示例逐步对照">
           <thead>
             <tr><th>步骤</th><th>送入模型的输入</th><th>长度 T</th><th>注意力矩阵</th><th>这步重新投影的 K/V</th><th>输出</th></tr>
           </thead>
@@ -710,7 +614,7 @@
       </figure>
       <h3 class="section-subhead">五个常见误解，逐个排掉（原文 §3.1）</h3>
       <div class="table-wrap">
-        <table aria-label="KV Cache 常见误解对照">
+        <table data-rows aria-label="KV Cache 常见误解对照">
           <thead>
             <tr><th>常见误解</th><th>事实</th><th>为什么</th></tr>
           </thead>
@@ -725,7 +629,8 @@
       </div>
       <div class="logic-note">
         <span class="logic-badge">原文补充</span>
-        <p>如果使用 RoPE（Rotary Position Embedding，旋转位置编码：把位置信息以旋转变换的方式注入向量），Key 通常在<strong>应用旋转位置编码之后</strong>被缓存；Query 在当前步应用旋转后使用；Value 一般不做位置旋转。</p>
+        <p id="rope-cache">使用旋转位置编码（Rotary Position Embedding，RoPE）时，通常缓存<strong>已按位置旋转的键</strong>和未经旋转的值。查询在当前步旋转后使用。</p>
+        <p>回到<a class="inline-link" href="../deep-dive/rope.html#compare">两个“我”的教学例子</a>。每格转 45°，位置 2 的“我”的键从 [1, 0] 变成 [0, 1]。下次读取时直接用 [0, 1] 打分，再转一次就错了。对照 <a class="inline-link" href="../deep-dive/rope.html#qwen">Qwen3 的配对与缓存顺序</a>，再看<a class="inline-link" href="chapter-13-radix-attention.html#prefix">第 13 章为什么不能只按后缀复用</a>。</p>
       </div>
       <div class="qa-grid">
         <div class="qa-card">
@@ -870,7 +775,7 @@
       </div>
       <h3 class="section-subhead">四个口径一张表（原文 §4.3）</h3>
       <div class="table-wrap">
-        <table aria-label="KV Cache 复杂度对比表">
+        <table data-rows aria-label="KV Cache 复杂度对比表">
           <thead>
             <tr><th>口径</th><th>无 KV Cache</th><th>有 KV Cache</th></tr>
           </thead>
@@ -936,7 +841,7 @@
         <strong>一句话：</strong><code>MHAKVCache</code> 只管<strong>存数值</strong>（一块六维 GPU 张量），<code>page_table</code> 只管<strong>对地址</strong>（逻辑位置 → 物理 slot），前缀缓存只管<strong>判复用</strong>——三层职责分开，读写链路才清晰。
       </div>
       <div class="table-wrap">
-        <table aria-label="KV Cache 读写涉及的源码模块（上游代码走读 §2）">
+        <table data-rows aria-label="KV Cache 读写涉及的源码模块（上游代码走读 §2）">
           <thead>
             <tr><th>组件</th><th>它解决的问题</th><th>核心数据</th></tr>
           </thead>
@@ -983,7 +888,7 @@
         <div class="cp-cap"><strong>第 15 行读法：</strong>第 0 维区分 Key/Value；<code>num_layers</code> 每层各一份；<code>num_pages × page_size</code> 是分页的物理 token 容量；<code>local_kv_heads × head_dim</code> 是本卡负责的 KV 头（张量并行时一个 GPU 不必存全部头，见术语小抄 TP）。第 20–21 行取出的 K/V buffer 是 <strong>view</strong>（不复制数据的切片视图）。</div>
       </div>
       <div class="table-wrap" style="margin-top:14px">
-        <table aria-label="_kv_buffer 六个维度的含义">
+        <table data-rows aria-label="_kv_buffer 六个维度的含义">
           <thead><tr><th>维度</th><th>含义</th></tr></thead>
           <tbody>
             <tr><td><code>2</code></td><td>第 0 维区分 Key 和 Value</td></tr>
@@ -1895,7 +1800,7 @@
         });
       }, { passive: true });
       updateTocActive();
-      /* ---------- Design layer: reveal, spotlight, progress ---------- */
+      /* ---------- 阅读进度 ---------- */
       function initScrollProgress() {
         const bar = $(".scroll-progress > span");
         if (!bar) return;
@@ -1915,53 +1820,15 @@
         window.addEventListener("resize", update);
         update();
       }
-      function initReveal() {
-        const targets = $$(".section-head, .qa-card, .concept-card, .kpi, .bench, .table-wrap, .multi-flow, .pipeline, .formula-card, .quiz-list, .takeaway, figure.course-fig, .code-panel, .concept-map");
-        if (!targets.length) return;
-        targets.forEach((el) => {
-          el.classList.add("reveal");
-          if (el.offsetParent === null) {
-            el.classList.add("in-view");
-            return;
-          }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-            el.classList.add("in-view");
-          }
-        });
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add("in-view");
-              obs.unobserve(entry.target);
-            });
-          }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-          targets.forEach((el) => {
-            if (!el.classList.contains("in-view")) observer.observe(el);
-          });
-        } else {
-          targets.forEach((el) => el.classList.add("in-view"));
-        }
-        document.documentElement.classList.add("js-ready");
-      }
-      function initSpotlight() {
-        const targets = $$(".hero-console, .qa-card, .concept-card, .kpi, .bench, .formula-card, .code-panel");
-        if (!targets.length) return;
-        targets.forEach((el) => el.classList.add("spotlight"));
-        if (!window.matchMedia("(hover: hover)").matches) return;
-        document.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const target = event.target.closest(".spotlight");
-          if (!target) return;
-          const rect = target.getBoundingClientRect();
-          target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-          target.style.setProperty("--my", `${event.clientY - rect.top}px`);
-        }, { passive: true });
+      // 列名取自原表头。窄屏阅读时保留每个值的含义。
+      for (const table of document.querySelectorAll("table[data-rows]")) {
+        const fields = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+        const rows = Array.from(table.tBodies[0].rows);
+        if (!rows.length || rows.some(row => row.cells.length !== fields.length)) continue;
+        for (const row of rows) Array.from(row.cells).forEach((cell,j) => cell.dataset.field = fields[j]);
+        table.classList.add("read-by-row");
       }
       initScrollProgress();
-      initReveal();
-      initSpotlight();
     })();
   </script>
 </body>
