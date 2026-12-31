@@ -1691,66 +1691,66 @@
           q: "Multi-process 与 TP 在推理引擎里的分工是？",
           options: [
             "Multi-process 负责把权重切开，TP 负责启动子进程",
-            "Multi-process 负责进程组织、信息传输与调度协调（保证各 rank 处理相同 batch），TP 负责把同一层的权重与计算切开并行执行",
             "两者是同一件事的两种叫法",
+            "Multi-process 负责进程组织、信息传输与调度协调（保证各 rank 处理相同 batch），TP 负责把同一层的权重与计算切开并行执行",
             "Multi-process 只在单卡有用，多卡必须换成 TP"
           ],
-          answer: 1,
+          answer: 2,
           explain: "见 02 节：Multi-process 是系统组织方式（绕 GIL、隔离故障、分工调度），TP 是模型并行策略（同一层切分计算）；“所有 rank 处理相同 batch”由前者保证。"
         },
         {
           q: "关于 rank，下面哪个说法正确？",
           options: [
-            "rank 是 GPU 型号代号",
-            "一个 rank 对应一张 GPU，也是一个 Scheduler 进程；world size 是并行组里 rank 的总数（tp_size）",
+            "所有 rank 共享同一个进程地址空间",
             "rank 只在推理时存在，加载权重时不需要",
-            "所有 rank 共享同一个进程地址空间"
+            "rank 是 GPU 型号代号",
+            "一个 rank 对应一张 GPU，也是一个 Scheduler 进程；world size 是并行组里 rank 的总数（tp_size）"
           ],
-          answer: 1,
+          answer: 3,
           explain: "见 02 节：原文明确“一个 rank 对应一张 GPU，也是一个进程”；world_size=tp_size，每个子进程被写入 DistributedInfo(rank=i, size)。"
         },
         {
           q: "Row-Parallel 线性层（如 o_proj）之后，为什么必须做 All-Reduce？",
           options: [
-            "为了把各 rank 的输出按顺序拼接起来",
             "因为各 rank 持有部分和，只有相加才能还原完整输出，且人人都要拿到这个总和",
             "为了同步学习率",
+            "为了把各 rank 的输出按顺序拼接起来",
             "其实可以省略，只是速度更快"
           ],
-          answer: 1,
+          answer: 0,
           explain: "见 03/04 节：行并行把输入维切开，每卡算的是 Y 的部分贡献（部分和），All-Reduce 求和后人人持有完整结果；缺了它后续计算拿到的是残缺张量，输出严重偏差。"
         },
         {
           q: "All-Reduce 与 All-Gather 的区别是？",
           options: [
-            "All-Reduce 拼接分片，All-Gather 求和",
             "All-Reduce 按规则归约（此处求和）且人人得到归约结果；All-Gather 收集各 rank 的分片拼接，人人得到完整结果",
-            "两者完全等价，只是名字不同",
-            "All-Gather 只在 rank 0 上执行"
+            "All-Reduce 拼接分片，All-Gather 求和",
+            "All-Gather 只在 rank 0 上执行",
+            "两者完全等价，只是名字不同"
           ],
-          answer: 1,
+          answer: 0,
           explain: "见 03 节与图 1：Y = Y₀+…+Y₇（All-Reduce，如 Row Parallel 后）对比 Y = cat(Y₀,…,Y₇)（All-Gather，如 LM Head 拼完整词表 logits）。"
         },
         {
           q: "TP=8 时，num_kv_heads = 4 的 GQA 模型，KV head 怎么处理？",
           options: [
             "每个 KV head 切成 8 份",
-            "KV head 无法再切，整份复制：多个 rank 共享同一份 KV head",
             "KV head 随机分配给 8 个 rank",
+            "KV head 无法再切，整份复制：多个 rank 共享同一份 KV head",
             "KV Cache 不参与 TP，完整放在 rank 0"
           ],
-          answer: 1,
+          answer: 2,
           explain: "见 04 节：num_kv_heads < tp_size 时单个 KV head 切不动（head 是最小并行单位），只能复制 KV head 让多个 rank 共享同一份——这也是 TP 收益打折的原因之一。"
         },
         {
           q: "多 rank 运行时，请求消息如何到达非 rank 0 的 Scheduler？",
           options: [
             "每个 rank 直接监听 HTTP 端口各自收请求",
-            "Tokenizer 随机挑一个 rank 发送",
             "只有 rank 0 与 Tokenizer/Detokenizer 通信：Gloo 广播本轮消息条数，ZMQ pub 按序广播内容，其他 rank 收相同条数、按相同顺序取消息",
+            "Tokenizer 随机挑一个 rank 发送",
             "所有 rank 轮流当 rank 0"
           ],
-          answer: 2,
+          answer: 1,
           explain: "见 05 节 io.py：各 rank 速度不同，若都直接对接 Tokenizer/Detokenizer 会消息错乱；rank0 独家对外，Gloo 传条数、ZMQ 传内容，保证相同请求集合与顺序。"
         }
       ];

@@ -1644,61 +1644,66 @@
           q: "KV Cache 缓存的是下列哪一组张量？",
           options: [
             "每个 token 的完整 hidden state",
-            "每层 self-attention 中历史 token 经 K/V 线性投影后的 Key 和 Value",
             "每一步算出的 attention 权重矩阵",
-            "最后一层的 logits"
+            "最后一层的 logits",
+            "每层 self-attention 中历史 token 经 K/V 线性投影后的 Key 和 Value"
           ],
-          answer: 1,
+          answer: 3,
           explain: "缓存对象 = 每层注意力内部的 K/V 投影结果（且每层各一份）。hidden state 是逐层变换的中间量、attention 权重随新 query 变化、logits 只在末层用一次——三者都不是缓存对象（03 节）。"
         },
         {
           q: "无 KV Cache 时，生成 n 个新 token 的历史 K/V 重复投影总量是（原文 §2.4 口径，忽略 prompt）？",
-          options: ["O(n)", "O(n log n)", "O(n²)", "O(n³)"],
+          options: [
+            "O(n³)",
+            "O(n log n)",
+            "O(n²)",
+            "O(n)"
+          ],
           answer: 2,
           explain: "第 1 步算 1 个、第 2 步 2 个……第 n 步 n 个：1+2+⋯+n = O(n²)。O(n³) 是另一个口径——每步完整 T×T 注意力矩阵元素的累计 Σt²。"
         },
         {
           q: "“KV Cache 把复杂度从 O(n²) 降到 O(n)”，这句话具体指哪部分计算？",
           options: [
-            "整个推理过程变成线性",
             "被缓存消除的历史 K/V 重复投影：Σ T_t = O(n²) → 每步 1 次 × n = O(n)",
+            "整个推理过程变成线性",
             "注意力分数的计算",
             "缓存显存的占用"
           ],
-          answer: 1,
+          answer: 0,
           explain: "只指 K/V 投影的累计量。当前 token 每步仍要查询全部历史 Key，单步 O(T)、累计 Σ T_t = O(n²)——完整注意力的累计复杂度不因缓存变线性（05 节）。"
         },
         {
           q: "有 KV Cache 后，Decode 单步注意力的复杂度从 O(T²) 降为 O(T)。原因是什么？",
           options: [
-            "新 token 不需要与历史交互",
+            "softmax 被省掉了",
             "历史 token 的注意力权重被缓存复用",
-            "当前 query 只有一行：只需与 T 个历史 Key 各算一次分数，不再构建 T×T 矩阵",
-            "softmax 被省掉了"
+            "新 token 不需要与历史交互",
+            "当前 query 只有一行：只需与 T 个历史 Key 各算一次分数，不再构建 T×T 矩阵"
           ],
-          answer: 2,
+          answer: 3,
           explain: "单步只剩 1 行 query 查 T 行历史缓存（1×T），不再是 T 行 query 对 T 行 key 的 T×T 全矩阵。但“查 T 行”本身是必要成本，所以单步是 O(T) 而不是 O(1)。"
         },
         {
           q: "page_size=4 时，free_slots 中的值 8 代表什么？（代码走读 §4.2）",
           options: [
-            "第 8 个空闲页",
             "一个空闲页的起始 token slot，_page_to_token 展开成 [8, 9, 10, 11]",
             "8 个空闲 token",
-            "页表的第 8 行"
+            "页表的第 8 行",
+            "第 8 个空闲页"
           ],
-          answer: 1,
+          answer: 0,
           explain: "free_slots 按页记账，记的是每页起始 token slot；8÷4=2 即 0 起始的第 2 号空闲页，覆盖 slot 8–11。页整体分配、逐 token 写入靠 out_loc。"
         },
         {
           q: "fa.py 的 forward 里，store_kv 为什么必须发生在 k_cache/v_cache 读取之前？（代码走读 §5.3）",
           options: [
-            "Python 语法要求",
-            "为了先释放显存",
+            "无所谓顺序",
             "当前 token 的 K/V 也要被本次注意力读取：先写入，它才会进入当前层缓存，注意力才能在因果掩码允许范围内读到“历史 + 刚写入”的全部 K/V",
-            "无所谓顺序"
+            "为了先释放显存",
+            "Python 语法要求"
           ],
-          answer: 2,
+          answer: 1,
           explain: "第 t 步的 q 要对 T_t 个 key 做注意力，其中最后一个就是当前 token 自己的 k_t——它必须先进缓存才能被读到。先写后读是硬顺序。"
         },
       ];

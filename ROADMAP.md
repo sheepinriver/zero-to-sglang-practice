@@ -6,6 +6,8 @@
 
 ## 课程主线：DataWhale zero-to-sglang
 
+[从一句问题到推理服务](course/learning-guide.html)串联 23 章与配套视频。
+
 课程结构参考 [官方仓库](https://github.com/datawhalechina/zero-to-sglang)，笔记按主题归到本仓库对应目录。
 
 ### Part 0 · 开始之前
@@ -60,6 +62,8 @@
 
 > 任何来源的 SGLang 知识 —— 源码阅读、论文、技术文章、实验，都可以开一条。笔记放 [deep-dive/](deep-dive/)。
 
+- [ ] 动手训练小型 Transformer → [实验与代码](course/train-transformer.html)
+- [ ] 词向量训练与注意力入门 → [手算与练习](course/embedding-training.html)
 - [ ] 旋转位置编码（RoPE）与 Qwen3-0.6B 的 64 对坐标 → [互动专题](deep-dive/rope.html) · [概念卡](concepts/rope.md)
 - [ ] 读一遍 SGLang 的 scheduler 源码
 - [ ] HuggingFace 模型加载机制 → [concepts/model-loading.md](concepts/model-loading.md)（已有基础）

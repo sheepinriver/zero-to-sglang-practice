@@ -1664,10 +1664,10 @@
         {
           q: "关于 benchmark 与 profiling 的分工，下面哪句最符合原文 §2.1？",
           options: [
-            "benchmark 测线上，profiling 测线下，两者互斥",
+            "两者都是端到端压测，只是脚本不同",
             "benchmark 是黑盒测量（看结果：哪里慢、改完有没有改善），profiling 是白盒观察（找原因：内部时间花在哪），修改后还要回到 benchmark 确认",
-            "profiling 比 benchmark 更精确，所以有 profiling 就不需要 benchmark",
-            "两者都是端到端压测，只是脚本不同"
+            "benchmark 测线上，profiling 测线下，两者互斥",
+            "profiling 比 benchmark 更精确，所以有 profiling 就不需要 benchmark"
           ],
           answer: 1,
           explain: "见 02 节。原文：先用指标明确问题，再用内部记录检验原因，修改后回到 benchmark 看结果——黑盒白盒是配合关系，不是替代关系。"
@@ -1676,55 +1676,55 @@
           q: "「Profiler 负责记录，trace 是记录下来的数据，viewer 负责展示。」按这个定义，用 PyTorch Profiler 采集事件后用 Perfetto 打开，Perfetto 是哪个角色？",
           options: [
             "Profiler——它负责记录",
-            "Trace——它就是数据本身",
             "Viewer——它负责把 trace 渲染出来",
-            "Benchmark——它在测性能"
+            "Benchmark——它在测性能",
+            "Trace——它就是数据本身"
           ],
-          answer: 2,
+          answer: 1,
           explain: "见 02 节。PyTorch Profiler 是 profiler，生成的 json 文件是 trace，Perfetto 这类打开它、画时间线的软件是 viewer。三件套各管一段，别混称。"
         },
         {
           q: "trace 里看到 GPU Stream 0 有一段空隙，最符合原文 §2.2 的做法是？",
           options: [
+            "把所有事件的 duration 加起来，和请求延迟对比",
             "直接下结论：GPU 空闲了，加并发就行",
             "检查其他 stream 是否正在执行、CPU 提交是否跟上、空隙处是否存在依赖等待",
-            "把所有事件的 duration 加起来，和请求延迟对比",
             "把 profiler 关掉，空隙就消失了"
           ],
-          answer: 1,
+          answer: 2,
           explain: "见 03 节。stream 是「同流顺序、异流并行」的队列：一条流的空隙可能正好是另一条流在跑通信/拷贝，或在等 CPU 提交、等依赖。03 节交互图演示过这一点。"
         },
         {
           q: "关于「把所有 duration 加起来」，原文 §2.2 的观点是？",
           options: [
-            "它就是请求的端到端延迟，可以直接用",
-            "它并不等于请求延迟：异流可以重叠，真正影响完成时间的是必须等待的那条执行路径；某项工作变少仍要 benchmark 确认整体变快",
             "只有 CPU 事件的 duration 需要相加",
-            "duration 之和永远小于真实延迟"
+            "duration 之和永远小于真实延迟",
+            "它就是请求的端到端延迟，可以直接用",
+            "它并不等于请求延迟：异流可以重叠，真正影响完成时间的是必须等待的那条执行路径；某项工作变少仍要 benchmark 确认整体变快"
           ],
-          answer: 1,
+          answer: 3,
           explain: "见 03 节「依赖与重叠」卡片。重叠意味着相加会高估；关键路径才是完成时间的决定者。所以 trace 只能证明「这段少了」，整体快了没有要回黑盒测。"
         },
         {
           q: "PR #13587 具体省掉了什么？（出处：原文 §3.1–3.2 与 PR 记录）",
           options: [
-            "省掉了 padding 这项工作本身，填充区域不再写无效 token 标记",
-            "省掉了一次为填充单独启动的 GPU kernel：sorted_ids.fill_() 被移除，padding 由 alignment kernel 在 kernel 内部继续完成",
             "省掉了整个 moe_align_block_size 调用",
-            "把 block size 从 4 改成 1，不需要对齐"
+            "把 block size 从 4 改成 1，不需要对齐",
+            "省掉了一次为填充单独启动的 GPU kernel：sorted_ids.fill_() 被移除，padding 由 alignment kernel 在 kernel 内部继续完成",
+            "省掉了 padding 这项工作本身，填充区域不再写无效 token 标记"
           ],
-          answer: 1,
+          answer: 2,
           explain: "见 05 节。CUDA 实现里 pad_sorted_token_ids 为真时仍会把 padding 区域填成 numel（无效 token 标记）——省掉的是独立执行的开销，正确性需要的填充仍然保留。"
         },
         {
           q: "PR 里那段 alignment 从 7.854μs 降到 6.544μs（约 16.7%），端到端吞吐只提升 −0.25%～+1.10%。下面哪个解释最完整？",
           options: [
-            "benchmark 测得不准，多跑几遍就能跑出 16.7%",
-            "作者改错了代码，填充被删导致计算变少",
             "这段工作只占端到端时间的一小部分，且可能与其它工作重叠；Amdahl 定律说明整体加速受未优化部分限制，真实收益必须用关 profiler 的同条件 benchmark 分并发档确认",
+            "作者改错了代码，填充被删导致计算变少",
+            "benchmark 测得不准，多跑几遍就能跑出 16.7%",
             "并发越高收益必然线性放大，测到 +1.10% 说明还有 15% 空间没挖"
           ],
-          answer: 2,
+          answer: 0,
           explain: "见 06 节推演与 04 题口径：局部耗时 × 占比（且需在关键路径上）才是端到端收益的上限；并发 1 档 −0.25% 还提示要看分布、别看单点。收益范围以作者四档并发实测为准。"
         }
       ];

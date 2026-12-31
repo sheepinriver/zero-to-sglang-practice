@@ -2424,7 +2424,7 @@
               <div class="query-card">
                 <span class="q-badge">Q</span>
                 <strong>当前位置「？」</strong>
-                <small>拿自己的查询向量，去和所有可见位置的 K 比较。Q/K/V 都是输入向量 x（已包含位置编码）乘训练好的矩阵算出来的。</small>
+                <small>拿自己的查询向量，去和所有可见位置的 K 比较。此处沿用原论文的加法位置编码示例，Q/K/V 都由包含位置编码的输入向量 x 乘训练好的矩阵得到；RoPE 的处理方式见后文。</small>
               </div>
               <div class="attn-bars" id="exampleAttnBars"></div>
             </div>
@@ -2743,9 +2743,10 @@
       </div>
 
       <h3 class="section-subhead">参数从哪里来？训练和推理的区别</h3>
+      <p><a class="inline-link" href="embedding-training.html">从初始向量算一次训练更新，再连接 Q、K 和 RoPE →</a></p>
       <p class="lead-copy">
         训练时，模型参数先随机初始化，然后用大量文本反复做“预测下一个 token”的练习：
-        整句真实文本（问题 + 回答）都会作为输入，因果遮罩让每个位置只能看自己和左边；所有位置可以在一次前向中并行计算损失，
+        训练文本可以是普通文本，也可以是问题和回答。以因果语言模型训练为例，在一个文本序列中，因果遮罩让每个位置只能看自己和左边；符合损失掩码条件的位置可以在一次前向中并行计算损失，
         再通过反向传播求出梯度、更新参数。训练结束后，参数被保存进模型文件。
         推理时，参数固定不变；输入是问题 + 已经生成的 token，一次只做一步前向，预测下一个 token。
       </p>
@@ -3126,7 +3127,7 @@
         </div>
         <div class="annotation-grid">
           <div class="annotation"><b>QK<sup>T</sup></b>每个位置的 Q 给所有可看位置的 K 打分，得到“谁对谁感兴趣”的表。上标 T 表示转置。</div>
-          <div class="annotation"><b>÷ √<span class="math">d<sub>k</sub></span></b>把分数缩放回温和范围，防止 softmax 变成“只看一个词”。</div>
+          <div class="annotation"><b>÷ √<span class="math">d<sub>k</sub></span></b>在常见分布假设下控制点积的典型幅度，降低 Softmax 过早饱和的风险；缩放后权重仍可能集中。</div>
           <div class="annotation"><b>softmax</b>把分数变成 0~100% 的权重，每行总和为 1。</div>
           <div class="annotation"><b>× V</b>按百分比把每个词的干货信息加权加起来。</div>
         </div>
@@ -3149,7 +3150,7 @@
         <p class="lead-copy">
           一组 Q/K/V 只能产生一张“关注谁”的表。但一句话里往往同时存在多种关系：
           谁指谁、谁对谁做了什么、谁和谁挨着。于是模型并行做多组 Q/K/V，
-          每组叫一个<strong>头（head）</strong>，让它们各自学一种视角——这就是<strong>多头注意力</strong>。
+          每组叫一个<strong>头（head）</strong>。多个头可以学习不同的权重分布，这就是<strong>多头注意力</strong>。单头也可以计算注意力，多头提供了并行使用多组分布的结构；训练结果并不保证每个头都有清晰的人类可解释分工。
         </p>
       </div>
 
@@ -3187,13 +3188,13 @@
       </div>
 
       <div class="multi-flow" aria-label="多头注意力的合并过程">
-        <div class="flow-step"><strong>① 拆出多个头</strong>把 Q/K/V 分给 h 个头，每个头只算一部分维度——每个头都在低维空间工作，总计算量与单头大体相当，换来的是一起看多种关系。</div>
+        <div class="flow-step"><strong>① 拆出多个头</strong>用各头的投影把同一位置的输入映射为多组 Q/K/V。原论文 base 配置将总宽度分成 8 个 64 维的头；具体头数和宽度由模型配置决定。</div>
         <div class="flow-arrow">→</div>
         <div class="flow-step"><strong>② 各算各的注意力</strong>每个头得到自己的一份“加权求和”结果。</div>
         <div class="flow-arrow">→</div>
-        <div class="flow-step"><strong>③ 拼接</strong>把所有头的结果首尾拼起来，恢复原来的向量长度。</div>
+        <div class="flow-step"><strong>③ 拼接</strong>把各头结果首尾拼起来。拼接后的宽度等于头数乘每头值向量的宽度，不一定等于输入的隐藏宽度。</div>
         <div class="flow-arrow">→</div>
-        <div class="flow-step"><strong>④ 线性变换</strong>乘一个输出矩阵 <span class="math">W<sub>O</sub></span>，把多头的意见融合成最终输出。</div>
+        <div class="flow-step"><strong>④ 线性变换</strong>乘一个输出矩阵 <span class="math">W<sub>O</sub></span>，把拼接结果投影回残差所需的隐藏宽度。Qwen3-0.6B 的查询头输出拼接后为 16 × 128 = 2048 维，投影后为 1024 维。</div>
       </div>
 
       <p class="note">
@@ -3713,7 +3714,7 @@
         <article class="concept-card">
           <span class="tag-soft">中文连载 · B 站合集「从零看懂 transformer」 · UP：阿栗学长</span>
           <h3>每集约 10–20 分钟，15 集从生成 loop 一路讲到 MoE；第 10 集动手手撕 Transformer</h3>
-          <p>合集入口：<a class="inline-link" href="https://www.bilibili.com/video/BV1jdpS6tEMQ" target="_blank" rel="noreferrer">第 1 集《按下回车后，AI 为了写出一句话，都干了什么？》↗</a>（合集页可顺延看后续）。中文配音，适合不想开英文字幕时的主线伴读；和本页重合度极高的几集如下（其余集数对应第 2、4 章，列在末两行）：</p>
+          <p>合集入口：<a class="inline-link" href="https://www.bilibili.com/video/BV1jdpS6tEMQ" target="_blank" rel="noreferrer">第 1 集《按下回车后，AI 为了写出一句话，都干了什么？》↗</a>（合集页可顺延看后续）。中文配音，适合不想开英文字幕时的主线伴读；和本页重合度极高的几集如下下面按主题对照本项目的讲解：</p>
           <ul class="mini-list">
             <li><strong>第 2 集</strong> BPE 分词 → 本页 <a class="inline-link" href="#inputs">02 token</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV18vHV6GE3i" target="_blank" rel="noreferrer">观看 ↗</a></li>
             <li><strong>第 3 集</strong> QKV 机制 → 本页 <a class="inline-link" href="#qkv">05 手算</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1UbnZ6cEEN" target="_blank" rel="noreferrer">观看 ↗</a></li>
@@ -3721,17 +3722,20 @@
             <li><strong>第 5 集</strong> RoPE 旋转位置编码 → 本页 <a class="inline-link" href="#rope">07 两个“我”</a> · <a class="inline-link" href="../deep-dive/rope.html#proof">64 组为什么有效</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1chxz61E55" target="_blank" rel="noreferrer">观看 ↗</a></li>
             <li><strong>第 6 集</strong> FFN 里藏着知识（做了"把每层 FFN 全关掉、只留注意力"的实验）→ 本页 <a class="inline-link" href="#transformer">07 前馈网络</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1CaxX6HELW" target="_blank" rel="noreferrer">观看 ↗</a></li>
             <li><strong>第 7 集</strong> 残差与 LayerNorm → 本页 <a class="inline-link" href="#transformer">07 残差/归一化</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1vF4F64Et2" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 8 集</strong> 从分词走到输出 → <a class="inline-link" href="#example">生成过程</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1UV4e61ESj">观看 ↗</a></li>
             <li><strong>第 9 集</strong> 为什么都是 decoder-only → 本页 <a class="inline-link" href="#more">08 名词地图</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV16xW36tE2F" target="_blank" rel="noreferrer">观看 ↗</a></li>
-            <li><strong>第 10 集</strong> <strong>手撕 Transformer：从一个空文件到续写唐诗</strong>——本页与 Part II（第 6 章起）动手路线的视频版：<a class="inline-link" href="https://www.bilibili.com/video/BV1uQWV6EExG" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 10 集</strong> <strong>手撕 Transformer：从一个空文件到续写唐诗</strong>——模型训练实验。第 6 章起介绍的是推理引擎，可以在理解训练后继续学习：<a class="inline-link" href="https://www.bilibili.com/video/BV1uQWV6EExG" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 11 集</strong> 对话模板与后训练 → <a class="inline-link" href="#more">训练与模型类型</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1CMWz6CEtK">观看 ↗</a></li>
             <li><strong>第 12 集</strong> KV Cache 省 99% 重复 → <a class="inline-link" href="chapter-4-kv-cache.html">第 4 章</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1xYst6DEpY" target="_blank" rel="noreferrer">观看 ↗</a>；<strong>第 13 集</strong> MQA/GQA/MLA 把缓存缩到 1/24 → 第 4 章：
               <a class="inline-link" href="https://www.bilibili.com/video/BV1ieynz1E38" target="_blank" rel="noreferrer">观看 ↗</a></li>
             <li><strong>第 14 集</strong> FlashAttention 与 1M 长上下文 → 第 4 章、第 9 章（Part II 的 KV 优化）：<a class="inline-link" href="https://www.bilibili.com/video/BV1PTyqzuE8C" target="_blank" rel="noreferrer">观看 ↗</a></li>
+            <li><strong>第 15 集</strong> MoE 混合专家 → <a class="inline-link" href="chapter-19-scaling-out.html#ep">专家并行</a>：<a class="inline-link" href="https://www.bilibili.com/video/BV1HE1Pz1EUK">观看 ↗</a></li>
           </ul>
           <p class="mode-text">使用建议：本页 01–07 读完哪节，就补看对应集数——动画负责"留在脑子里"，本页负责"算得出来"；第 10、11 集（手撕、SFT/RLHF/DPO）适合读完第 1 章后连着看。</p>
         </article>
       </div>
       <p class="note">
-        三个视频都是英文语音；3Blue1Brown 的教程视频通常有官方多语言字幕，中文字幕是否齐全随视频而异，没有时可用 YouTube 自动翻译字幕。
+        上面的英文推荐视频采用英语讲解；3Blue1Brown 的教程视频通常有官方多语言字幕，中文字幕是否齐全随视频而异，没有时可用 YouTube 自动翻译字幕。
         和本页的分工：视频负责“让画面留在脑子里”，本页负责“能把数字写下来、算得出、答得对测试题”。看完视频若还有卡点，回到本页对应小节，用交互把那个点亲手操作一遍。
       </p>
     </section>
@@ -4662,66 +4666,76 @@
           q: "真实模型里，注意力层中的 Q/K/V 数值是怎么来的？",
           options: [
             "从词表里直接查出来的固定向量",
-            "由该层的输入（原论文第一层先加位置向量，之后用上一层输出）乘该层训练好的 <span class='math'>W<sub>Q</sub></span>、<span class='math'>W<sub>K</sub></span>、<span class='math'>W<sub>V</sub></span> 得到",
             "模型为每个句子手工填写的",
             "直接等于词向量，没有任何变换",
+            "由该层的输入（原论文第一层先加位置向量，之后用上一层输出）乘该层训练好的 <span class='math'>W<sub>Q</sub></span>、<span class='math'>W<sub>K</sub></span>、<span class='math'>W<sub>V</sub></span> 得到"
           ],
-          answer: 1,
+          answer: 3,
           explain: "Q/K/V 是每一层用该层的参数矩阵对当层输入做投影得到的结果。原论文第 1 层输入来自 Embedding 表查表并加上位置编码，记为 X；第 2 层起输入是上一层 block 的输出 H。它们是中间结果，不是词表查表得到的，也不是手工设定。"
         },
         {
           q: "计算注意力时，为什么要除以 <span class='math'>√d<sub>k</sub></span>？",
           options: [
-            "为了把 Token 数量变少",
             "为了让分数不至于过大，避免 softmax 过度集中在某一个词上",
-            "为了让 Q 和 K 完全相等",
             "为了加快模型下载",
+            "为了让 Q 和 K 完全相等",
+            "为了把 Token 数量变少"
           ],
-          answer: 1,
-          explain: "点积会随着维度增大而变大。分数差距太大时，softmax 会几乎把全部权重给一个词，训练时梯度也会变得很小。除以 <span class='math'>√d<sub>k</sub></span> 能把分数缩放到温和范围。"
+          answer: 0,
+          explain: "在各维分量近似独立、均值为零且方差合适的假设下，点积的方差会随维度增大，典型幅度约按维度的平方根增长。分数差距太大时，softmax 会几乎把全部权重给一个词，训练时梯度也会变得很小。除以 <span class='math'>√d<sub>k</sub></span> 能把分数缩放到温和范围。"
         },
         {
           q: "关于生成式模型的输出和注意力计算，下面哪句话是对的？",
           options: [
+            "因果遮罩的作用是让模型看到未来 token",
             "生成 token 是顺序的；一次前向计算内部可以并行；因果遮罩让每个位置只能看自己和左边",
             "注意力层会从左到右逐个位置计算，所以不能并行",
-            "因果遮罩的作用是让模型看到未来 token",
-            "每生成一个 token，模型都会更新一次参数",
+            "每生成一个 token，模型都会更新一次参数"
           ],
-          answer: 0,
+          answer: 1,
           explain: "生成 token 是外层循环，每次预测下一个；一次前向计算内部，当前上下文的所有位置一起做矩阵运算。因果遮罩限制可见范围，不改变“内部并行”的事实；推理不会更新参数。"
         },
         {
           q: "FFN 里的 ReLU 为什么重要？",
           options: [
-            "它把矩阵乘法变成加法",
             "它提供非线性；没有它，多层线性变换会合并成一层",
+            "它把矩阵乘法变成加法",
             "它负责生成位置编码",
-            "它只用于缩短句子长度",
+            "它只用于缩短句子长度"
           ],
-          answer: 1,
+          answer: 0,
           explain: "<span class='math'>ReLU(z) = max(0, z)</span> 是非线性激活。若没有非线性，连续几层线性变换 <span class='math'>W<sub>2</sub>(W<sub>1</sub>x)</span> 还是一个线性变换，深度失去意义。ReLU 导数简单，计算也便宜。"
         },
         {
           q: "为什么 Transformer 还需要位置编码？",
           options: [
-            "因为原始内容点积不直接包含位置差",
-            "因为位置编码可以让模型不更新参数",
             "因为位置编码负责计算下一个 token 的概率",
-            "因为位置编码会把 token 数量变少",
+            "因为位置编码可以让模型不更新参数",
+            "因为原始内容点积不直接包含位置差",
+            "因为位置编码会把 token 数量变少"
           ],
-          answer: 0,
+          answer: 2,
           explain: "原论文在输入端加正余弦向量。RoPE 在注意力内旋转查询和键，用两者的旋转量之差体现相对位置。"
         },
         {
           q: "把同一对查询和键的位置从 4、2 改成 9、7，旋转前的向量和每组频率固定。RoPE 后的点积会怎样？",
-          options: ["一定变大", "保持不变", "变成 0", "一定变小"],
-          answer: 1,
+          options: [
+            "一定变大",
+            "变成 0",
+            "一定变小",
+            "保持不变"
+          ],
+          answer: 3,
           explain: "两个位置共同向后平移 5 格，每一对坐标共同多转相同的角度。夹角和长度不变，每组点积也不变。"
         },
         {
           q: "Qwen3-0.6B 的一个查询头有 128 维。旋转 64 对坐标后，对一个键位置有几个原始分数？",
-          options: ["64 个，每对各做一次 Softmax", "128 个，每维一个", "1 个，组内点积先相加", "8 个，每个键头一个"],
+          options: [
+            "64 个，每对各做一次 Softmax",
+            "8 个，每个键头一个",
+            "1 个，组内点积先相加",
+            "128 个，每维一个"
+          ],
           answer: 2,
           explain: "分组只改变坐标的处理方式。完整点积等于 64 个组内点积之和，再缩放并在可见位置间分配权重。"
         },
@@ -4730,8 +4744,8 @@
           options: [
             "因为模型对常识题关闭了随机性，对开放题才随机",
             "前者的概率几乎集中在这一个 token 上，后者的概率分散在多个合理 token 上；按概率抽样时，前者几乎总抽到同一项",
-            "因为“北京”是写死在 tokenizer 里的固定回答",
             "因为开放题模型不做前向计算",
+            "因为“北京”是写死在 tokenizer 里的固定回答"
           ],
           answer: 1,
           explain: "两种情况模型都做完整前向并按同一套规则选词，区别在概率分布的形态：常识题上“北京”占了几乎全部概率，抽样结果自然稳定；开放题上多个答案概率接近，每步抽样就可能不同，而第 1 个 token 一旦不同，后续上下文和概率都会跟着变。"

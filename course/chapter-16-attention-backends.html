@@ -1670,67 +1670,67 @@
         {
           q: "关于 Attention 机制、attention kernel、attention backend 三层，下列说法最准确的是？",
           options: [
-            "换 backend 会连模型的注意力结构一起换，所以 MHA 模型换了后端可能变成 GQA",
             "机制规定注意力结构；kernel 是 GPU 上实际执行的程序；backend 负责准备元数据并调用合适 kernel——切换兼容后端改变执行方式，但运算顺序/数据类型可能带来浮点误差，仍要验证精度",
+            "backend 直接执行矩阵乘，kernel 只负责安排哪些请求进 batch",
             "kernel 和 backend 是同一个东西的两种叫法，FlashInfer 既是库也是机制",
-            "backend 直接执行矩阵乘，kernel 只负责安排哪些请求进 batch"
+            "换 backend 会连模型的注意力结构一起换，所以 MHA 模型换了后端可能变成 GQA"
           ],
-          answer: 1,
+          answer: 0,
           explain: "见 02 节三层钻取：机制（MHA/GQA/MLA）训练时定死；backend 是适配层；kernel 是真正执行的程序。原文 §2.1 同时强调“更换后端后仍需要验证精度对齐”。请求何时进 batch 是调度器的事（第 11 章）。"
         },
         {
           q: "普通自回归 Decode 阶段，单个请求本轮的 Query 数量通常是？由此带来的常见瓶颈是？",
           options: [
-            "很多行；常见 compute-bound，等算力",
-            "1 行；但仍要读取整段可见历史 KV，常见 memory-bound（显存带宽受限），GPU 可能缺乏并行任务",
+            "与 batch 大小相同的行数；瓶颈永远是 CPU 调度",
             "1 行；因为不读 KV，所以没有访存压力",
-            "与 batch 大小相同的行数；瓶颈永远是 CPU 调度"
+            "很多行；常见 compute-bound，等算力",
+            "1 行；但仍要读取整段可见历史 KV，常见 memory-bound（显存带宽受限），GPU 可能缺乏并行任务"
           ],
-          answer: 1,
+          answer: 3,
           explain: "见 03 节对照表与交互②：Decode 每请求通常 1 行新 Query、读全部历史；这正是 SplitKV（04 节）要找并行缺口的场景。原文提醒“常见瓶颈”需按实际测量确认。"
         },
         {
           q: "FlashAttention 的分块 + 边算边归一化省掉了什么？没省掉什么？",
           options: [
-            "省掉完整 S/P 中间矩阵的写回与反复搬运；但 Q×K 配对的乘法一个不少，完整 Prefill 计算量仍随序列长度平方增长",
             "省掉了一半的乘法，把 Attention 变成线性复杂度",
+            "省掉了 Softmax 本身",
             "省掉了 KV Cache 的读取，所以 Decode 不再受带宽限制",
-            "省掉了 Softmax 本身"
+            "省掉完整 S/P 中间矩阵的写回与反复搬运；但 Q×K 配对的乘法一个不少，完整 Prefill 计算量仍随序列长度平方增长"
           ],
-          answer: 0,
+          answer: 3,
           explain: "见 06 节与交互④：中间“大表”不落地，换来显存流量大幅下降；“所需的计算仍然要做”（原文 §4.1），二次增长没变。这是原文测试题第 3 题的完整答案。"
         },
         {
           q: "下面哪种情况下，SplitKV 的拆分最可能“只剩开销、没有收益”？",
           options: [
-            "单条超长上下文、GPU 大量空闲",
-            "上下文很短，或 batch 已把 GPU 并行度喂饱",
             "Decode 阶段、KV 按 page 分散存放",
-            "多请求长度差异悬殊"
+            "上下文很短，或 batch 已把 GPU 并行度喂饱",
+            "多请求长度差异悬殊",
+            "单条超长上下文、GPU 大量空闲"
           ],
           answer: 1,
-          explain: "见 04 节动画的场景 B/C 与原文 §3.1/§4.2：拆分解决的是“并行缺口”；缺口不在（序列短、并发饱和），拆分开销就白付。A/D 恰恰是拆分受益的典型场景。"
+          explain: "见 04 节动画的场景 B/C 与原文 §3.1/§4.2：拆分解决的是“并行缺口”；缺口不在（序列短、并发饱和），拆分开销就白付。长序列、并发较低时，更多并行度才可能抵消拆分与合并开销。"
         },
         {
           q: "“后端叫 FlashMLA，所以 Prefill 和 Decode 都跑 FlashMLA kernel”——这句话错在哪？",
           options: [
             "没错，后端名字就是它全部的执行实现",
-            "错在一个 backend 可以组合多种 kernel：当前 SGLang 的 FlashMLABackend 主要在 Decode 等路径调用 FlashMLA kernel，普通 EXTEND（Prefill）走继承来的实现",
             "错在 FlashMLA 只能跑 Prefill",
+            "错在一个 backend 可以组合多种 kernel：当前 SGLang 的 FlashMLABackend 主要在 Decode 等路径调用 FlashMLA kernel，普通 EXTEND（Prefill）走继承来的实现",
             "错在 FlashMLA 其实是个编译器"
           ],
-          answer: 1,
+          answer: 2,
           explain: "见 09 节 FlashMLA 与 02 节钻取：后端名称 ≠ 每个阶段同一种实现（原文 §4.5）。这也是看性能数据先问“实际执行的是哪条路径”的原因（原文 §4.4）。"
         },
         {
           q: "要比较两个后端的优劣，按原文 §5 的操作顺序应该是？",
           options: [
-            "直接跑开源榜单，数字高者胜出",
-            "先比单条 kernel 的微基准，赢了再上线",
+            "只看吞吐，其他指标由业务方自己体会",
             "先筛兼容（模型结构、硬件、KV dtype、特殊功能），再在与线上接近的负载上固定条件、预热后测 TTFT/TPOT/吞吐/显存，并做正确性验证",
-            "只看吞吐，其他指标由业务方自己体会"
+            "直接跑开源榜单，数字高者胜出",
+            "先比单条 kernel 的微基准，赢了再上线"
           ],
-          answer: 2,
+          answer: 1,
           explain: "见 10 节：§5.1 兼容筛选 → §5.2 固定条件实测（含正确性）。“先确认支持所需功能，再讨论性能”（原文 §3.2）；至于“微基准赢了、上线却翻车”的典型，就是原文测试题第 5 题描述的场景。"
         }
       ];

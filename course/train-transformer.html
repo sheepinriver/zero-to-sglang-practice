@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>动手训练一个小型 Transformer</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#20303d;font:17px/1.8 system-ui,-apple-system,sans-serif}main{width:min(900px,calc(100% - 32px));margin:auto;padding:32px 0}header,section{padding:clamp(20px,4vw,38px);background:white;border-radius:16px;margin-bottom:16px}h1,h2{line-height:1.3}h1{font-size:clamp(28px,5vw,42px)}h2{font-size:24px}a{color:#205e83;text-underline-offset:3px}li{margin:.5em 0}.case{border-left:4px solid #468486;padding:12px 18px;background:#eef8f6}nav{display:flex;gap:16px;flex-wrap:wrap}details{padding:12px;border:1px solid #d5e1e8;border-radius:10px}summary{cursor:pointer;font-weight:600}pre{overflow:auto;padding:16px;background:#eef3f6;line-height:1.5}code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}a:focus-visible,summary:focus-visible{outline:3px solid #34658a;outline-offset:3px}</style></head><body><main><header><nav><a href="learning-guide.html#training-video">← 学习主线</a><a href="index.html">课件目录</a><a href="chapter-8-forward-generation.html">前向计算 →</a></nav><h1>动手训练一个小型 Transformer</h1><p>从一段字符文本出发，观察查表、遮罩、预测、误差和参数更新。默认例子可以在 CPU 上运行。</p></header><section><h2>想解决的问题</h2><p>假设文本是“山云归小径”。输入前面的字符，模型能否学会给后面的字符更高的概率？我们构建一个教学模型，用字符作为词元，再训练它预测下一个字符。</p><p>本实验受阿栗学长<a href="https://www.bilibili.com/video/BV1uQWV6EExG">第 10 集</a>启发，代码和默认短句为本项目独立构造。它使用绝对位置嵌入和 PyTorch 内置 Transformer 层，视频中具体实现与训练数据以视频和配套代码为准。</p><p>代码借用 <a href="https://docs.pytorch.org/docs/2.8/generated/torch.nn.TransformerEncoderLayer.html">PyTorch 2.8 的 TransformerEncoderLayer</a> 作为包含自注意力和前馈网络的构件，并显式施加因果遮罩，使位置不能看到未来。它执行自回归语言建模，但不包含原论文解码器中的编码器—解码器交叉注意力，也不等同于某个完整生产模型的实现。</p><div class="case"><strong>训练数据的限制。</strong>默认数据只有四句自拟短句，重复 60 次。虽然代码把前 80% 和后 20% 按位置分开，重复的短句会同时出现在训练和验证部分。因此验证损失只检查对这份重复数据的拟合，不能证明模型能写诗或推广到未见过的文本。</div></section>
+<section><h2>运行前准备</h2><p>需要 Python 和 PyTorch。示例在 Python 3.12、PyTorch 2.8.0、CPU 上验证。安装方法会随系统变化，请使用 <a href="https://pytorch.org/get-started/locally/">PyTorch 官方安装指引</a>选择系统与计算设备。脚本默认只使用 CPU，不自动下载模型或数据，也不保存权重。</p><p>从仓库根目录运行</p><pre><code>python scripts/tutorial/train_tiny_transformer.py --steps 200</code></pre><p>运行完会显示词表大小、训练损失、固定验证窗口上的损失以及一次随机生成。下方是一次本机运行的结果，不是性能基准。不同 PyTorch 版本、设备和随机实现可能给出不同数值。</p><pre><code>字符数=3120 词表=42 训练=2496 验证=624
+初始验证损失=3.9268
+步骤=  50 训练损失=0.7731
+步骤= 100 训练损失=0.1355
+步骤= 200 训练损失=0.0618
+最终验证损失=0.0299</code></pre><p>如果使用自己的 UTF-8 文本，可运行 <code>python scripts/tutorial/train_tiny_transformer.py --data 路径 --prompt 字</code>。提示字符必须在文本里。请选择有权使用的数据，短文本或分布不同的数据可能学不到有意义的结果。</p></section>
+<section><h2>和视频中的训练流程对照</h2><p>视频约第 1 分钟介绍按字符建立词表。它从训练集建立词表，并给不在训练词表里的字符留一个编号。视频约第 21 分钟说明，应该按整首诗划分训练集与验证集，避免一首诗的前后两段分别出现在两边。</p><p>本例为了让一个很小的文本也能直接运行，从完整文本建立词表，然后按位置切分。更重要的是，默认文本反复出现同样的短句，所以分段并不能防止内容重叠。真实训练时，先按完整文档或诗作分组划分，再只用训练集建立词表，给未登录字符设置单独编号，最后检查两边是否仍有重复。</p><p>视频还展示了比较训练损失和验证损失、保留验证损失最低的模型。本例每轮只打印训练损失，在训练前后各计算一次固定验证窗口的损失，训练后不保存参数。它适合练习计算路径，如果要研究过拟合，需要进一步实现定期验证与保存检查点，并准备独立验证数据。</p></section><section><h2>跟着一个窗口看形状</h2><p>训练时从文本中选取长度为 16 的字符窗口。把窗口每个位置右移一位，就得到该位置的预测目标。以“山云归小径”为局部示意</p><pre><code>输入   山  云  归  小
+目标   云  归  小  径</code></pre><p>设批量为 16、窗口长度为 16、隐藏宽度为 32、词表大小为 V。</p><ol><li>编号输入的形状是 [16, 16]，分别表示批量与位置。词嵌入和位置嵌入相加后是 [16, 16, 32]。</li><li>一个 Transformer 层有 4 个注意力头，每头宽度是 32 ÷ 4 = 8。因果遮罩阻止每个位置读取未来位置。</li><li>输出头把每个位置的 32 维表示变成 V 个分数，形状是 [16, 16, V]。分数称为 logits。</li><li>交叉熵函数直接接收 logits 和右移目标，计算平均损失。反向传播得到梯度，优化器更新嵌入表、注意力、前馈网络和输出头等参数。</li></ol><p>生成时先输入提示，取末尾位置的分数变成概率，抽一个字符并接回序列。上下文超过 16 个字符时，本例只保留末尾 16 个字符，也不会缓存历史 K/V。</p></section>
+<section><h2>逐步动手</h2><ol><li>先只运行 <code>--steps 1</code>，记录初始和最终损失。</li><li>再运行 <code>--steps 200</code>，观察损失变化。训练损失来自每轮随机抽取的不同窗口，允许有波动。</li><li>打开下面的代码，找到 <code>token_embedding</code>、<code>future</code>、<code>cross_entropy</code> 和 <code>loss.backward()</code>，在纸上说明每一步的输入输出。</li><li>把 <code>--prompt</code> 换成语料中出现的另一个字符，对比抽样输出。生成结果取决于概率和随机数。</li></ol><details><summary>完整代码，可复制到本地运行</summary><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;一个用于学习的字符级自回归 Transformer；默认语料为教学构造。&quot;&quot;&quot;
+import argparse
+import random
+from pathlib import Path
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+SAMPLE = &quot;&quot;&quot;雨落窗前石，风摇院里花。
+山云归小径，溪水绕人家。
+灯明书影静，夜色入窗纱。
+晨光穿竹叶，鸟语过篱笆。
+&quot;&quot;&quot; * 60
+
+class TinyTransformer(nn.Module):
+    def __init__(self, vocab_size, context=16, width=32, heads=4):
+        super().__init__()
+        self.context = context
+        self.token_embedding = nn.Embedding(vocab_size, width)
+        self.position_embedding = nn.Embedding(context, width)
+        block = nn.TransformerEncoderLayer(width, heads, width * 2, dropout=0.0,
+                                            batch_first=True, norm_first=True)
+        self.blocks = nn.TransformerEncoder(block, num_layers=1, enable_nested_tensor=False)
+        self.final_norm = nn.LayerNorm(width)
+        self.head = nn.Linear(width, vocab_size)
+
+    def forward(self, ids):
+        length = ids.size(1)
+        positions = torch.arange(length, device=ids.device)
+        x = self.token_embedding(ids) + self.position_embedding(positions)
+        # True 表示遮住未来位置。不同注意力 API 的布尔约定可能不同。
+        future = torch.triu(torch.ones(length, length, dtype=torch.bool, device=ids.device), diagonal=1)
+        x = self.blocks(x, mask=future)
+        return self.head(self.final_norm(x))
+
+@torch.no_grad()
+def sample(model, prompt, char_to_id, chars, count, generator):
+    ids = [char_to_id[c] for c in prompt]
+    for _ in range(count):
+        x = torch.tensor([ids[-model.context:]], dtype=torch.long)
+        logits = model(x)[0, -1]
+        next_id = torch.multinomial(F.softmax(logits, dim=-1), 1, generator=generator).item()
+        ids.append(next_id)
+    return &#x27;&#x27;.join(chars[i] for i in ids)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&#x27;--data&#x27;, type=Path, help=&#x27;UTF-8 文本；默认使用自拟短句&#x27;)
+    parser.add_argument(&#x27;--steps&#x27;, type=int, default=200)
+    parser.add_argument(&#x27;--seed&#x27;, type=int, default=42)
+    parser.add_argument(&#x27;--prompt&#x27;, default=&#x27;山&#x27;)
+    args = parser.parse_args()
+    if args.steps &lt; 1:
+        parser.error(&#x27;--steps 必须大于 0&#x27;)
+    text = args.data.read_text(encoding=&#x27;utf-8&#x27;) if args.data else SAMPLE
+    if len(text) &lt; 100:
+        parser.error(&#x27;文本至少需要 100 个字符&#x27;)
+    chars = sorted(set(text))
+    if len(chars) &lt; 2:
+        parser.error(&#x27;文本至少需要两个不同字符&#x27;)
+    char_to_id = {char: i for i, char in enumerate(chars)}
+    if not args.prompt or any(c not in char_to_id for c in args.prompt):
+        parser.error(&#x27;--prompt 必须非空且所有字符都出现在文本里&#x27;)
+    # 词表由完整文本构造，以避免验证集里出现词表外字符。
+    # 训练和验证窗口按原文顺序分开，不能据此声称真实泛化能力。
+    cut = int(len(text) * 0.8)
+    encoded = torch.tensor([char_to_id[c] for c in text], dtype=torch.long)
+    train, valid = encoded[:cut], encoded[cut:]
+    context, batch = 16, 16
+    if min(len(train), len(valid)) &lt;= context:
+        parser.error(&#x27;训练和验证片段均需超过 16 个字符&#x27;)
+    torch.manual_seed(args.seed)
+    torch.set_num_threads(1)
+    rng = random.Random(args.seed)
+    model = TinyTransformer(len(chars), context=context)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.003)
+    def batches(data, rnd):
+        starts = [rnd.randrange(len(data) - context) for _ in range(batch)]
+        x = torch.stack([data[i:i + context] for i in starts])
+        y = torch.stack([data[i + 1:i + context + 1] for i in starts])
+        return x, y
+    fixed_x, fixed_y = batches(valid, random.Random(args.seed + 1))
+    def validation_loss():
+        model.eval()
+        with torch.no_grad():
+            logits = model(fixed_x)
+            return F.cross_entropy(logits.reshape(-1, len(chars)), fixed_y.reshape(-1)).item()
+    print(f&#x27;字符数={len(text)} 词表={len(chars)} 训练={len(train)} 验证={len(valid)}&#x27;)
+    print(f&#x27;初始验证损失={validation_loss():.4f}&#x27;)
+    model.train()
+    for step in range(1, args.steps + 1):
+        x, y = batches(train, rng)
+        logits = model(x)
+        loss = F.cross_entropy(logits.reshape(-1, len(chars)), y.reshape(-1))
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        optimizer.step()
+        if step == 1 or step % 50 == 0 or step == args.steps:
+            print(f&#x27;步骤={step:4} 训练损失={loss.item():.4f}&#x27;)
+    print(f&#x27;最终验证损失={validation_loss():.4f}&#x27;)
+    print(&#x27;生成示例（随机抽样）:&#x27;, sample(model, args.prompt, char_to_id, chars, 40,
+                                       torch.Generator().manual_seed(args.seed + 2)).replace(&#x27;\n&#x27;, &#x27; / &#x27;))
+
+if __name__ == &#x27;__main__&#x27;:
+    main()
+</code></pre></details></section>
+<section><h2>检查自己是否理解</h2><details><summary>为什么目标是输入向右错一位？</summary><p>每个输入位置的任务是根据自己和之前的字符预测下一个字符。因果遮罩保证计算该位置表示时看不到后面的目标。</p></details><details><summary>验证损失低，是否说明它理解了古诗？</summary><p>不能。默认数据高度重复，训练和验证片段含有相同短句。模型很容易记住这些字符顺序。要评价泛化，必须使用不重复、具有代表性的独立测试数据。</p></details><details><summary>这个训练实验与推理引擎有什么关系？</summary><p>训练结束会得到一组参数。推理使用参数生成结果。真实推理服务还要接收请求、调度批次、管理缓存和释放资源。继续读<a href="chapter-6-engine-architecture.html">第 6 章</a>与<a href="chapter-7-request-journey.html">第 7 章</a>。</p></details></section></main></body></html>

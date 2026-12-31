@@ -559,7 +559,7 @@
         <table data-rows aria-label="常见量化方案（原文 §2.1 表）">
           <thead><tr><th>方案</th><th>权重 / 激活</th><th>常见标签</th><th>含义</th></tr></thead>
           <tbody>
-            <tr><td>W4A16</td><td>INT4 / BF16</td><td><code>-AWQ</code>、<code>-GPTQ-Int4</code></td><td>只量化权重，计算前<strong>反量化（dequantization）</strong>回 BF16；省显存和权重读取，精度最稳</td></tr>
+            <tr><td>W4A16</td><td>INT4 / BF16</td><td><code>-AWQ</code>、<code>-GPTQ-Int4</code></td><td>此行示例采用 INT4 权重和 BF16 激活。计算时反量化（dequantization，还原到较高精度），具体实现取决于内核；精度需要实测</td></tr>
             <tr><td>W8A8-FP8</td><td>FP8 / FP8</td><td><code>-FP8</code>、<code>-FP8-dynamic</code></td><td>权重和激活都量化，直接用 FP8 Tensor Core 做矩阵乘（Ada / Hopper / Blackwell）</td></tr>
             <tr><td>W8A8-INT8</td><td>INT8 / INT8</td><td><code>-W8A8</code></td><td>同上，改用 INT8 Tensor Core，适合不支持 FP8 的 GPU</td></tr>
             <tr><td>NVFP4</td><td>FP4 / FP4</td><td><code>-NVFP4</code></td><td>W4A4，Blackwell 原生支持；更早的 GPU 上 SGLang 退回 W4A16 计算</td></tr>
@@ -713,7 +713,7 @@
           <h3>为什么输入越长，量化的便宜越占不到？</h3>
           <p>
             输入变长，Prefill（对整段输入的并行首次计算）和长序列 Attention 的时间占比上升，权重读取占比下降。
-            <strong>W4A16 只减权重字节、不减矩阵乘精度</strong>（反量化回 BF16 再乘），对计算密集的 Prefill 几乎无感；
+            <strong>此例的 INT4 / BF16 路径减少权重读取字节，矩阵乘仍使用 BF16</strong>；原文这组长输入测试中，Prefill 的提速很小；
             FP8 连激活也量化，矩阵乘能整体走 <strong>FP8 Tensor Core</strong>，所以长输入下仍保留 1.19×。两类瓶颈的划分口径见第 3 章、评测口径见 <a class="inline-link" href="chapter-5-benchmark.html">Part I 第 5 章 Benchmark</a>。
           </p>
         </div>
@@ -1036,7 +1036,7 @@
               <div class="ctleaf"><span class="cterma">scale 分配方式</span><span class="ctfull">per-tensor / per-channel / per-token · group size · dynamic / static</span><span class="cdesc">分组越细误差越小、元数据越多（04/07 节）</span></div>
             </details>
             <details><summary><span class="ctag ct-incl">量什么</span><span class="cterma">三个独立对象</span><span class="ctfull">weight / activation / KV</span><span class="cdesc">W/A 记号只覆盖前两者，KV 单独指定（06 节对照）</span></summary>
-              <div class="ctleaf"><span class="cterma">W4A16（AWQ/GPTQ 产出）</span><span class="ctfull">INT4 权重 · BF16 激活</span><span class="cdesc">反量化后做 BF16 矩阵乘；精度最稳、Decode 省搬运</span></div>
+              <div class="ctleaf"><span class="cterma">W4A16（AWQ/GPTQ 产出）</span><span class="ctfull">INT4 权重 · BF16 激活（本章示例）</span><span class="cdesc">反量化后做 BF16 矩阵乘；Decode 可减少权重搬运</span></div>
               <div class="ctleaf"><span class="cterma">W8A8（FP8 / INT8）</span><span class="ctfull">矩阵乘走低精度 Tensor Core</span><span class="cdesc">FP8 需 Ada/Hopper/Blackwell；INT8 兜老卡</span></div>
               <div class="ctleaf"><span class="cterma">NVFP4 / MXFP4</span><span class="ctfull">FP4 + 细粒度块 scale</span><span class="cdesc">NVFP4 每 16 数一个 FP8 scale；MXFP4 用于 gpt-oss 专家权重</span></div>
               <div class="ctleaf"><span class="ctag ct-map">落到参数</span><span class="cterma">FP8 / FP4 KV Cache</span><span class="ctfull">--kv-cache-dtype</span><span class="cdesc">每 token KV 减半/减更多 → 容量与带宽；误差被后续 token 复读</span></div>
@@ -1083,7 +1083,7 @@
           <summary>原章第 3 题 · 为什么 W4A16 对单请求 Decode 加速明显，对长输入 Prefill 帮助较小？</summary>
           <div class="ans-body">
             <p><strong>Decode</strong>：小 batch 每步都要整读权重，是带宽瓶颈（第 3 章 GEMV）；4 bit 直接减少搬运字节，单步下限从约 4.1 ms 压到 1.5 ms（05 节复算），提速明显。</p>
-            <p><strong>Prefill</strong>：长输入下矩阵乘是计算密集（GEMM），受算力而非权重搬运限制；W4A16 只改权重存储，计算前反量化回 BF16，<strong>矩阵乘精度没变、算力没省</strong>，还有反量化开销——所以加速随输入变长而消退（1.76× → 1.02×，原文表）。</p>
+            <p><strong>Prefill</strong>：长输入下矩阵乘是计算密集（GEMM），受算力而非权重搬运限制；本例的 W4A16 路径以 INT4 存储权重，计算前反量化回 BF16，<strong>矩阵乘精度没变、算力没省</strong>，还有反量化开销——所以加速随输入变长而消退（1.76× → 1.02×，原文表）。</p>
           </div>
         </details>
         <details>
@@ -1119,7 +1119,7 @@
         <summary>术语小抄（点开）</summary>
         <dl class="glossary-grid">
           <div class="glossary-item"><dt>量化 quantization</dt><dd>把权重/激活/KV 的数字换用更少比特表示（如 16 位→8 位/4 位），省存储与搬运，引入舍入误差。</dd></div>
-          <div class="glossary-item"><dt>反量化 dequantization</dt><dd>计算前把低比特存储值还原成较高精度（W4A16：INT4 → BF16 再矩阵乘）；开销来自这一步。</dd></div>
+          <div class="glossary-item"><dt>反量化 dequantization</dt><dd>计算前把低比特存储值还原成较高精度（本章的 W4A16 示例：INT4 → BF16 再矩阵乘）；开销来自这一步。</dd></div>
           <div class="glossary-item"><dt>W/A 记号</dt><dd>W = weight 权重、A = activation 激活，数字是位数：W4A16、W8A8。KV Cache 精度不在记号内，单独指定。</dd></div>
           <div class="glossary-item"><dt>FP32 / FP16 / BF16 / TF32</dt><dd>Part I 第 3 章的老朋友：1+8+23 / 1+5+10 / 1+8+7 / Tensor Core 内部 8 指数+10 尾数。本章基线 BF16 = 每参数 2 字节。</dd></div>
           <div class="glossary-item"><dt>FP8 E4M3 / E5M2</dt><dd>8 位浮点两种切法：E4M3（1+4+3，最大 448，无无穷、全 1 指数配全 1 尾数留作 NaN）偏精度，E5M2（1+5+2，最大 57,344）偏范围。推理权重/激活/KV 主力是 E4M3。</dd></div>
@@ -1429,43 +1429,43 @@
         {
           q: "“W4A16”这个方案名在读出来是什么意思？",
           options: [
+            "权重使用 4 位表示，激活使用 16 位表示；具体数值格式和运算实现还要看方案",
             "权重和 KV 都用 4 位，激活用 16 位",
-            "权重以 INT4 存储，计算前反量化回 BF16，与 16 位激活做 BF16 矩阵乘",
             "权重 16 位、激活 4 位",
-            "整张卡的数据通路都是 4+16 混合精度",
+            "整张卡的数据通路都是 4+16 混合精度"
           ],
-          answer: 1,
-          explain: "W = weight、A = activation，数字是位数（03 节表）。W4A16 只量化权重，激活与矩阵乘仍是 BF16；KV 精度不在记号里，要单独配（06 节）。",
+          answer: 0,
+          explain: "W = weight、A = activation，数字是位数（03 节表）。W4A16 说明权重和激活的位宽，具体格式可能不同。本章的 INT4 / BF16 是一种例子；KV 精度不在记号里，要单独配（06 节）。",
         },
         {
           q: "8.19B 参数的模型全量化成 INT4，理想裸权重约 4.1 GB，实际 AWQ checkpoint 约 6.1 GB。差额主要花在哪？",
           options: [
             "文件被打包压缩得不好",
-            "embedding 与 lm_head 保留 16 位（约 2.49 GB），再加每 128 数一组的 scale / zero point 等元数据（约 0.14 GB）",
             "INT4 存储天然要 1 字节对齐，翻倍",
             "SGLang 会额外下载一份 BF16 备份",
+            "embedding 与 lm_head 保留 16 位（约 2.49 GB），再加每 128 数一组的 scale / zero point 等元数据（约 0.14 GB）"
           ],
-          answer: 1,
+          answer: 3,
           explain: "原文 §2.3 的拆分：不是全参数都量化——高敏感模块留 16 位；量化部分还要附带 scale 元数据（图 17-3）。分组越细，这部分越贵（NVFP4 每 16 数一组，多出约 0.43 GB）。",
         },
         {
           q: "H20 实测里，AWQ-INT4 相对 BF16 的加速从（输入 1 token）1.76× 一路掉到（输入约 12.9 万）1.02×。最合理的解释是？",
           options: [
+            "batch size 变大了",
             "长输入时 INT4 权重会退回 BF16 计算",
             "输入越长，Prefill 与长序列 Attention 占比越大、权重读取占比越小；而 W4A16 不减矩阵乘精度，带宽红利无处发挥",
-            "KV Cache 变长后把显存挤爆，量化失效",
-            "batch size 变大了",
+            "KV Cache 变长后把显存挤爆，量化失效"
           ],
-          answer: 1,
-          explain: "量化的带宽收益只在“权重搬运占大头”的场景兑现（小 batch Decode）。Prefill 是计算密集 GEMM，W4A16 矩阵乘仍是 BF16；FP8 因连激活一起量化、可走 FP8 Tensor Core，长输入仍剩 1.19×（05 节）。",
+          answer: 2,
+          explain: "量化的带宽收益只在“权重搬运占大头”的场景兑现（小 batch Decode）。Prefill 是计算密集 GEMM，本例的 W4A16 矩阵乘仍是 BF16；FP8 因连激活一起量化、可走 FP8 Tensor Core，长输入仍剩 1.19×（05 节）。",
         },
         {
           q: "启动命令里同时写了 --quantization fp8 和 --kv-cache-dtype fp8_e4m3，含义是？",
           options: [
-            "写重了，后者覆盖前者",
-            "权重在线转 FP8，同时 KV Cache 用 FP8 存储——两台独立开关都打开",
             "只影响 KV，权重不变",
-            "会让模型跑不起来：两者互斥",
+            "权重在线转 FP8，同时 KV Cache 用 FP8 存储——两台独立开关都打开",
+            "写重了，后者覆盖前者",
+            "会让模型跑不起来：两者互斥"
           ],
           answer: 1,
           explain: "--quantization 管权重（在线 BF16→FP8），--kv-cache-dtype 管缓存池里 K/V 的精度，互不隶属、可以叠加（06/09 节）。注意预量化 checkpoint 不要重复加 --quantization。",
@@ -1474,22 +1474,22 @@
           q: "某组激活里有一个通道的值顶到 8.0，其余通道都在 0.5 上下。以下哪一项【不能】缓解它对量化的伤害？",
           options: [
             "把 scale 的共享范围切小：per-channel / per-token 各自定 scale",
-            "用 SmoothQuant 思路把离群通道的难度搬到权重列（激活 ÷d、权重 ×d）",
             "把整个张量的 scale 调得更大，给离群值留更多余量",
             "对离群通道单独用更高精度保存（混合精度）",
+            "用 SmoothQuant 思路把离群通道的难度搬到权重列（激活 ÷d、权重 ×d）"
           ],
-          answer: 2,
+          answer: 1,
           explain: "scale 调大只会让所有普通值的刻度更粗、误差更大——方向反了。正确思路是让刻度用在刀刃上：细分共享范围、搬移难度、或高精度豁免（07 节）。",
         },
         {
           q: "量化后 GSM8K 从 0.9161 变到 0.9152，团队宣布“精度无损”。按本章口径，这个结论缺了哪些环节？",
           options: [
-            "缺了显存占用对比",
             "缺了：与重复运行波动范围的比较、难题/长上下文/目标业务任务的覆盖、以及与性能一起报告；单看一个简单 benchmark 不足以下结论",
+            "缺了显存占用对比",
             "缺了模型结构图",
-            "什么都不缺，GSM8K 是标准基准",
+            "什么都不缺，GSM8K 是标准基准"
           ],
-          answer: 1,
+          answer: 0,
           explain: "同一评测里 AIME25 从 0.75 塌到 0.35（08 节表）——简单任务的“没影响”掩盖不了难题上的塌方。0.0009 的变化也可能只是随机波动，要记录均值与波动范围再判断。",
         },
       ];

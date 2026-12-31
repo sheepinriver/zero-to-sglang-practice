@@ -473,7 +473,7 @@
         <div class="qa-card">
           <h3>第二步 · embedding（嵌入）</h3>
           <p>
-            embedding 是一张<strong>查找表</strong>，形状 [词表大小, C]。id=123 就去第 123 行取一个 C 维向量——这是模型内部对“我”这个 token 的<strong>初始表示</strong>：可学习，但还不含上下文信息。一句话变成一串 id，查表后得到 [T, C] 矩阵；加上 batch 维就是 [B, T, C]。
+            embedding 是一张<strong>查找表</strong>，形状 [词表大小, C]。id=123 就取下标 123 的行（从 0 开始计数，即第 124 行），得到一个 C 维向量——这是模型内部对“我”这个 token 的<strong>初始表示</strong>：可学习，但还不含上下文信息。一句话变成一串 id，查表后得到 [T, C] 矩阵；加上 batch 维就是 [B, T, C]。
           </p>
           <div class="example">
             <strong>张量（tensor）</strong>= 多维数组；<strong>形状（shape）</strong>= 每个维度的大小，如 [1, 3, 32] 表示 1 条请求、3 个 token、每个 token 用 32 维向量表示。原文 §5 复算例的 embedding 输出即 [1, 3, 32]。
@@ -935,7 +935,7 @@
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：一次前向的家族树</h3>
         <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">包含</span>=装在里面，<span class="ctag ct-isa">是一种/一族</span>=分类，<span class="ctag ct-map">映射到</span>=概念落到实物。</p>
-        <div class="ctree"><details open><summary><span class="cterma">一次前向计算</span><span class="ctfull">Forward Pass</span><span class="cdesc">从 token 编号到 logits 的完整一遍——本章主角</span></summary><div class="ckids"><details open><summary><span class="ctag ct-incl">输入端</span><span class="cterma">文字变向量</span><span class="ctfull">tokenize → embedding + 位置编号</span><span class="cdesc">编号是离散符号，查表升维成连续向量才能被矩阵乘</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">tokenize</span><span class="ctfull">BPE / WordPiece / SentencePiece</span><span class="cdesc">只做映射，不懂语义</span></div><div class="ctleaf"><span class="cterma">embedding</span><span class="ctfull">查找表 [V, C]</span><span class="cdesc">id=123 取第 123 行；输出 [B,T,C]</span></div><div class="ctleaf"><span class="cterma">RoPE</span><span class="ctfull">旋转位置编码</span><span class="cdesc">查询和键在头内两两配对，旋转后按位置求点积。值向量保持原样</span></div></div></details><details open><summary><span class="ctag ct-incl">主体</span><span class="cterma">N 层 Transformer Block</span><span class="ctfull">Attention + MLP + 残差 + Norm</span><span class="cdesc">每层“通信 + 消化”一轮，堆 N 层炼出上下文表示</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">Attention</span><span class="ctfull">跨 token 通信</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Q/K/V 投影</span><span class="ctfull">三套线性层</span><span class="cdesc">找什么 / 是什么 / 传什么</span></div><div class="ctleaf"><span class="cterma">多头拆分</span><span class="ctfull">H 个头独立算</span><span class="cdesc">GQA：多 Q 头共享 KV 头，省缓存</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">tril + −∞</span><span class="cdesc">softmax 后未来位置概率精确为 0（06 节走读）</span></div></div></details><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">MLP / FFN</span><span class="ctfull">单 token 消化</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">门控 MLP</span><span class="ctfull">silu(gate)×up</span><span class="cdesc">MoE：Router 给每个 token 选专家（变体）</span></div></div></details><div class="ctleaf"><span class="cterma">残差 + RMSNorm</span><span class="ctfull">Pre-Norm 结构</span><span class="cdesc">残差保梯度直通；源码里融合进 RMSNormFused（07 节）</span></div></div></details><details open><summary><span class="ctag ct-incl">输出端</span><span class="cterma">打分与选择</span><span class="ctfull">LM Head → logits → softmax → 采样</span><span class="cdesc">训练用全部位置算损失；推理只取最后一个位置</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">logits</span><span class="ctfull">未归一化分数</span><span class="cdesc">可为负、不求和为 1；softmax 后才是概率</span></div><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">采样策略</span><span class="ctfull">Greedy / Temperature / Top-k / Top-p</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">温度</span><span class="ctfull">对 logits 缩放</span><span class="cdesc">T&lt;1 尖锐、T&gt;1 平坦、T→0 退化贪心</span></div><div class="ctleaf"><span class="cterma">Top-k / Top-p</span><span class="ctfull">截断 + 重归一化</span><span class="cdesc">固定前 k 个 vs 累计概率到 p 的最小集合</span></div></div></details></div></details><details open><summary><span class="ctag ct-incl">循环</span><span class="cterma">自回归生成</span><span class="ctfull">前向→采样→追加 ↺</span><span class="cdesc">退出：EOS / max_new_tokens / 最大上下文</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefill</span><span class="ctfull">整段并行，建 KV Cache</span><span class="cdesc">算力密集；决定 TTFT（首 token 延迟）</span></div><div class="ctleaf"><span class="cterma">Decode</span><span class="ctfull">每步 1 个新 token</span><span class="cdesc">带宽密集；决定 TPOT（每 token 延迟）</span></div><div class="ctleaf"><span class="cterma">KV Cache</span><span class="ctfull">历史 K/V 按层存</span><span class="cdesc">Decode 读全部历史、追加 1 格；详见第 4 章</span></div></div></details></div></details></div>
+        <div class="ctree"><details open><summary><span class="cterma">一次前向计算</span><span class="ctfull">Forward Pass</span><span class="cdesc">从 token 编号到 logits 的完整一遍——本章主角</span></summary><div class="ckids"><details open><summary><span class="ctag ct-incl">输入端</span><span class="cterma">文字变向量</span><span class="ctfull">tokenize → embedding + 位置编号</span><span class="cdesc">编号是离散符号，查表升维成连续向量才能被矩阵乘</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">tokenize</span><span class="ctfull">BPE / WordPiece / SentencePiece</span><span class="cdesc">只做映射，不懂语义</span></div><div class="ctleaf"><span class="cterma">embedding</span><span class="ctfull">查找表 [V, C]</span><span class="cdesc">id=123 取下标 123 的行；输出 [B,T,C]</span></div><div class="ctleaf"><span class="cterma">RoPE</span><span class="ctfull">旋转位置编码</span><span class="cdesc">查询和键在头内两两配对，旋转后按位置求点积。值向量保持原样</span></div></div></details><details open><summary><span class="ctag ct-incl">主体</span><span class="cterma">N 层 Transformer Block</span><span class="ctfull">Attention + MLP + 残差 + Norm</span><span class="cdesc">每层“通信 + 消化”一轮，堆 N 层炼出上下文表示</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">Attention</span><span class="ctfull">跨 token 通信</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Q/K/V 投影</span><span class="ctfull">三套线性层</span><span class="cdesc">找什么 / 是什么 / 传什么</span></div><div class="ctleaf"><span class="cterma">多头拆分</span><span class="ctfull">H 个头独立算</span><span class="cdesc">GQA：多 Q 头共享 KV 头，省缓存</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">tril + −∞</span><span class="cdesc">softmax 后未来位置概率精确为 0（06 节走读）</span></div></div></details><details ><summary><span class="ctag ct-isa">是一种</span><span class="cterma">MLP / FFN</span><span class="ctfull">单 token 消化</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">门控 MLP</span><span class="ctfull">silu(gate)×up</span><span class="cdesc">MoE：Router 给每个 token 选专家（变体）</span></div></div></details><div class="ctleaf"><span class="cterma">残差 + RMSNorm</span><span class="ctfull">Pre-Norm 结构</span><span class="cdesc">残差保梯度直通；源码里融合进 RMSNormFused（07 节）</span></div></div></details><details open><summary><span class="ctag ct-incl">输出端</span><span class="cterma">打分与选择</span><span class="ctfull">LM Head → logits → softmax → 采样</span><span class="cdesc">训练按目标和损失掩码计算；常规生成取末尾位置的分数</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">logits</span><span class="ctfull">未归一化分数</span><span class="cdesc">可为负、不求和为 1；softmax 后才是概率</span></div><details ><summary><span class="ctag ct-isa">一族</span><span class="cterma">采样策略</span><span class="ctfull">Greedy / Temperature / Top-k / Top-p</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">温度</span><span class="ctfull">对 logits 缩放</span><span class="cdesc">T&lt;1 尖锐、T&gt;1 平坦、T→0 退化贪心</span></div><div class="ctleaf"><span class="cterma">Top-k / Top-p</span><span class="ctfull">截断 + 重归一化</span><span class="cdesc">固定前 k 个 vs 累计概率到 p 的最小集合</span></div></div></details></div></details><details open><summary><span class="ctag ct-incl">循环</span><span class="cterma">自回归生成</span><span class="ctfull">前向→采样→追加 ↺</span><span class="cdesc">退出：EOS / max_new_tokens / 最大上下文</span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Prefill</span><span class="ctfull">整段并行，建 KV Cache</span><span class="cdesc">算力密集；决定 TTFT（首 token 延迟）</span></div><div class="ctleaf"><span class="cterma">Decode</span><span class="ctfull">每步 1 个新 token</span><span class="cdesc">带宽密集；决定 TPOT（每 token 延迟）</span></div><div class="ctleaf"><span class="cterma">KV Cache</span><span class="ctfull">历史 K/V 按层存</span><span class="cdesc">Decode 读全部历史、追加 1 格；详见第 4 章</span></div></div></details></div></details></div>
         <p class="ct-note"><strong>自查方式：</strong>随便指一个节点，一句话说清它和父亲的关系（例如“GQA 是多头的一种变体，为了把 KV Cache 的头数压下来”）；答不出就回对应小节。</p>
       </div>
       <div class="quiz-list" id="quizList"></div>
@@ -1721,32 +1721,32 @@
           options: [
             "两者都是查表，可互换",
             "tokenizer 只做映射：文字切分成 token 并换成整数 id；embedding 拿 id 去查找表按行取向量",
-            "tokenizer 把文字变成向量，embedding 把向量变成 id",
-            "embedding 负责分词，tokenizer 负责查表"
+            "embedding 负责分词，tokenizer 负责查表",
+            "tokenizer 把文字变成向量，embedding 把向量变成 id"
           ],
           answer: 1,
-          explain: "原文 §2.1：tokenizer 只做映射、不理解语义、不参与计算；embedding 是 [词表大小, C] 的查找表，id=123 就取第 123 行。模型内部从查表那刻起只处理向量。",
+          explain: "原文 §2.1：tokenizer 负责把文本编码为编号；embedding 是 [词表大小, C] 的查找表，id=123 取下标为 123 的行（从 0 开始计数）。查表结果进入后续模型计算。",
         },
         {
           q: "Q/K/V 三个向量的分工，哪个说法对？",
           options: [
-            "Q 是“我在找什么”，K 是“我有什么（身份标签）”，V 是“我实际传递什么（内容）”",
             "Q 存内容、K 存位置、V 存身份",
             "三者数学上等价，只是名字不同",
+            "Q 是“我在找什么”，K 是“我有什么（身份标签）”，V 是“我实际传递什么（内容）”",
             "Q 和 K 用于 MLP，V 用于 Attention"
           ],
-          answer: 0,
+          answer: 2,
           explain: "原文 §2.3：同一个输入经三套权重投影到三个空间——Q“找什么”、K“是什么”、V“传什么”；Attention 用 Q·K 打分、按分数加权 V。",
         },
         {
           q: "原文 §5 复算例（B=1, T=3, C=32, H_q=4, H_kv=2, d=8）中，多头拆分后 q 的形状是？",
           options: [
-            "[1, 4, 3, 8]",
-            "[1, 3, 4, 8]",
+            "[1, 3, 32]",
             "[4, 1, 3, 8]",
-            "[1, 3, 32]"
+            "[1, 3, 4, 8]",
+            "[1, 4, 3, 8]"
           ],
-          answer: 0,
+          answer: 3,
           explain: "拆分前的查询宽度是 H<sub>q</sub> × d，原文例恰好等于 C。重排后 [B, H_q, T, d] = [1, 4, 3, 8]；k、v 为 [1, 2, 3, 8]（KV 头数 H_kv=2）。原文代码篇 §5 表可直接对照。",
         },
         {
@@ -1754,8 +1754,8 @@
           options: [
             "−∞ 更节省显存",
             "0 不行：softmax 是指数运算，0 分仍会拿到 e⁰=1 的概率份额；−∞ 取指数精确为 0",
-            "0 会溢出，−∞ 不会",
-            "没有区别，只是习惯"
+            "没有区别，只是习惯",
+            "0 会溢出，−∞ 不会"
           ],
           answer: 1,
           explain: "06 节走读：masked_fill 在 softmax 之前进行；e^(−∞)=0 使未来位置概率精确清零、行内其余权重自动重归一化。填 0 会留下 1 的“指数份额”污染分布。",
@@ -1763,45 +1763,45 @@
         {
           q: "关于 logits，下列哪句正确？",
           options: [
+            "logits 的长度等于隐藏维度 C",
             "logits 是概率，非负且总和为 1",
-            "logits 是未归一化原始分数：可为负、总和不为 1；经 softmax 才变概率",
             "logits 只在训练时产生",
-            "logits 的长度等于隐藏维度 C"
+            "logits 是未归一化原始分数：可为负、总和不为 1；经 softmax 才变概率"
           ],
-          answer: 1,
+          answer: 3,
           explain: "原文 §2.5：logits 是 LM Head 输出的未归一化分数，长度为词表大小 V；softmax 后才表示“下一个 token 是各候选词的概率”。推理时只取最后一个位置。",
         },
         {
           q: "温度 T<1 对采样分布的影响是？",
           options: [
-            "分布变平坦，更随机",
             "放大 logits 差异，分布更尖锐、更确定",
+            "等价于 Top-p 截断",
             "不改变分布，只改变词表",
-            "等价于 Top-p 截断"
+            "分布变平坦，更随机"
           ],
-          answer: 1,
+          answer: 0,
           explain: "原文 §3.2.2：温度在 softmax 前对 logits 缩放；T<1 放大差异更尖锐，T>1 抹平差异更平坦，T→0 退化为贪心。",
         },
         {
           q: "Top-k 与 Top-p 的关键区别是？",
           options: [
-            "Top-p 固定候选数量，Top-k 按累计概率",
             "Top-k 固定保留前 k 个候选；Top-p 动态保留累计概率达到 p 的最小集合——候选数量由分布形状决定",
-            "两者完全等价",
-            "Top-k 用于训练，Top-p 用于推理"
+            "Top-k 用于训练，Top-p 用于推理",
+            "Top-p 固定候选数量，Top-k 按累计概率",
+            "两者完全等价"
           ],
-          answer: 1,
+          answer: 0,
           explain: "原文 §3.2.3：两者都截断长尾、重归一化后采样；k 是固定数量，p 是固定累计概率——分布尖锐时 Top-p 候选少、平坦时候选多。",
         },
         {
           q: "Prefill 与 Decode 的瓶颈差异，正确的是？",
           options: [
             "两者都是计算密集",
+            "两者都与瓶颈无关",
             "Prefill 计算密集（整段并行、矩阵乘法大），Decode 显存带宽密集（每步 1 token 却要频繁读权重与历史 KV）",
-            "Prefill 带宽密集，Decode 计算密集",
-            "两者都与瓶颈无关"
+            "Prefill 带宽密集，Decode 计算密集"
           ],
-          answer: 1,
+          answer: 2,
           explain: "原文 §4.3：Prefill 输入整段提示词、可高度并行，像训练前向，瓶颈在 GPU 算力；Decode 每步计算量小但必须频繁访问显存读权重与历史 KV，瓶颈在数据搬运。",
         },
       ];

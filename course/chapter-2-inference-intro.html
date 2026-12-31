@@ -3567,55 +3567,55 @@
           q: "关于训练和推理，下面哪句话最准确？",
           options: [
             "训练和推理都会更新模型参数",
-            "训练用整段真实文本并会反向传播更新参数；推理用固定参数自回归生成",
             "推理只处理一次输入，然后一次输出全部 token",
+            "训练用整段真实文本并会反向传播更新参数；推理用固定参数自回归生成",
             "训练不需要做前向计算"
           ],
-          answer: 1,
+          answer: 2,
           explain: "训练包含前向和反向传播，用真实序列与因果遮罩计算每个位置的损失，并更新参数；推理参数固定，只做前向，一个 token 一个 token 地生成。"
         },
         {
           q: "Prefill 和 Decode 的主要区别是？",
           options: [
+            "Prefill 不写 KV Cache；Decode 才写 KV Cache",
             "Prefill 一次并行处理整段问题；Decode 每步只处理一个新 token",
             "Prefill 只处理一个问题 token；Decode 一次处理全部答案",
-            "Prefill 不写 KV Cache；Decode 才写 KV Cache",
             "Prefill 会更新参数；Decode 不会"
           ],
-          answer: 0,
+          answer: 1,
           explain: "Prefill 把整段输入问题一起算，建立初始 KV Cache 并产生第一个 token；Decode 每次只输入上一个生成的 token，结合历史缓存生成下一个 token。"
         },
         {
           q: "为什么 Decode 往往受显存带宽限制（memory-bound）？",
           options: [
-            "每一步计算量非常大，显存放不下模型",
-            "每一步要为 1 个新 token 读取全部权重和历史 KV Cache，FLOPs 相对少，算术强度低",
             "Decode 不使用 KV Cache，所以每次都要重读全部 token",
-            "Decode 会把模型参数写回显存"
+            "Decode 会把模型参数写回显存",
+            "每一步要为 1 个新 token 读取全部权重和历史 KV Cache，FLOPs 相对少，算术强度低",
+            "每一步计算量非常大，显存放不下模型"
           ],
-          answer: 1,
+          answer: 2,
           explain: "Decode 每步只计算一个 token，却要读取约整个模型权重和越来越长的 KV Cache；AI 通常接近 1，远低于 A100 的拐点 195。"
         },
         {
           q: "Roofline 图中，某个任务的算术强度 AI 位于拐点左侧，最可能是什么情况？",
           options: [
             "它是 compute-bound，因为算力不足",
-            "它是 memory-bound：数据搬运速度比计算速度更先成为瓶颈",
             "它的模型参数太少",
-            "KV Cache 已经溢出"
+            "KV Cache 已经溢出",
+            "它是 memory-bound：数据搬运速度比计算速度更先成为瓶颈"
           ],
-          answer: 1,
+          answer: 3,
           explain: "拐点是峰值算力除以显存带宽。AI 低于拐点时，带宽 × AI 还达不到峰值算力，性能受显存带宽限制。"
         },
         {
           q: "一个长对话系统每轮都保留完整历史，并额外加入新的检索文档。最应该优先关注什么？",
           options: [
-            "训练数据够不够",
             "输入长度变长导致 Prefill 计算量和 TTFT 上升，同时 KV Cache 占用增加，可能限制并发",
             "Decode 每步的计算量会很快超过所有算力，Prefill 完全不重要",
-            "只需要减少模型层数"
+            "只需要减少模型层数",
+            "训练数据够不够"
           ],
-          answer: 1,
+          answer: 0,
           explain: "长上下文会增加每轮 Prefill 的 token 数，拉高首 token 延迟；同时 KV Cache 随历史增长，占用显存并影响并发能力。"
         }
       ];

@@ -1769,55 +1769,55 @@
           q: "连续批处理调整 batch 成员的时机是什么？",
           options: [
             "GPU 正在执行的算子中途，实时插入新请求",
-            "模型执行的轮次之间：一轮结束后保留未完成的、移除已结束的、资源允许时接入新的",
             "每轮都必须混入一个新请求，否则不算“连续”",
+            "模型执行的轮次之间：一轮结束后保留未完成的、移除已结束的、资源允许时接入新的",
             "等整组请求全部结束后再统一换人"
           ],
-          answer: 1,
+          answer: 2,
           explain: "轮次之间是唯一安全的换人时机——正在执行的算子与张量形状不能中途变。它也不要求每轮必有新请求、更不消除单条请求的自回归依赖（§3.1）。"
         },
         {
           q: "t2 那轮，C 已经到达却没接入（图 8 / §5.4）。原因最可能是？",
           options: [
-            "C 的 uid 排序太靠后，按顺序还没轮到",
             "prefill 组不出批：槽位被 A、B 占满；等待队列非空不代表能组出 prefill batch",
-            "C 的 prompt 太长，永久被拒",
-            "调度器在等 E 到达凑批"
+            "调度器在等 E 到达凑批",
+            "C 的 uid 排序太靠后，按顺序还没轮到",
+            "C 的 prompt 太长，永久被拒"
           ],
-          answer: 1,
+          answer: 0,
           explain: "两个请求槽位被 A、B 占着，C 没地方登记状态；等待队列非空 ≠ 能组出 prefill batch，所以该轮转去执行 Decode[A,B]。调度器从不“等 E 凑批”（t6 的 D、E 恰好同轮是到达时机的结果）。"
         },
         {
           q: "KV 容量估计（准入第三道检查之一）的公式是？",
           options: [
-            "extend_len + output_len + reserved_size ≤ available_size",
-            "input_len × 层数 ≤ 显存总大小",
             "output_len − cached_len ≤ available_size",
-            "batch 内所有请求的实际输出之和 ≤ 可用容量"
+            "batch 内所有请求的实际输出之和 ≤ 可用容量",
+            "input_len × 层数 ≤ 显存总大小",
+            "extend_len + output_len + reserved_size ≤ available_size"
           ],
-          answer: 0,
+          answer: 3,
           explain: "尚未缓存输入（extend_len = input_len − cached_len）+ 最大输出（output_len）+ 其他请求预留（reserved_size）≤ 可用容量（§5.2 / 代码篇 _try_allocate_one）。按 token 位置计，字节换算见第 4 章显存公式。"
         },
         {
           q: "分块 prefill 的中间块为什么不能提交回答 token？",
           options: [
+            "中间块产出的 token 会被丢弃，所以干脆不产出",
             "算力不够，故意省着用",
             "中间块只覆盖 prompt 的一部分，序列不完整；首个输出 token 必须在完整 prompt 处理完成后采样，且剩余长度 > 0 的请求不满足 can_decode",
-            "等所有块算完一起输出更省显存",
-            "中间块产出的 token 会被丢弃，所以干脆不产出"
+            "等所有块算完一起输出更省显存"
           ],
-          answer: 1,
+          answer: 2,
           explain: "LM Head 只看最后一个位置的隐藏状态，半个 prompt 的“最后位置”没有意义；实现上剩余长度不为 0 就不进入 decode 集合（代码篇 ChunkedReq 只带剩余 prompt 排队）。"
         },
         {
           q: "本版 mini-sglang 是 prefill 优先。它最直接的代价是？",
           options: [
-            "新请求的 TTFT 变差",
             "不断有新请求可接入时，运行中请求的 decode 可能连续多轮不执行，ITL 变差",
+            "GPU-Util 读数下降",
             "KV 容量估计变得不准",
-            "GPU-Util 读数下降"
+            "新请求的 TTFT 变差"
           ],
-          answer: 1,
+          answer: 0,
           explain: "GPU 时间给了新请求的 prefill，老请求的下一轮 decode 就被推迟；§3.2 里 B 第 2 轮暂停、§5.4 里 A 在 t1 停、B 在 t2 停，都是这个代价的体现。反过来 decode 优先则伤 TTFT。"
         },
         {
@@ -1825,8 +1825,8 @@
           options: [
             "85% 说明算力用了 85%，吞吐差说明另一个配置 GPU 有故障",
             "utilization.gpu 只统计“至少有一个 kernel 在执行”的时间占比；小 batch 也能让 kernel 连续跑，但一次只推进少量请求，有效产出低",
-            "85% 是显存占用率，和吞吐无关",
-            "说明采样窗口没选好，重新测一次就会一致"
+            "说明采样窗口没选好，重新测一次就会一致",
+            "85% 是显存占用率，和吞吐无关"
           ],
           answer: 1,
           explain: "该读数不反映 SM 占用、Tensor Core 有效计算或带宽发挥；85% ≠ 85% 峰值算力。评估调度要看吞吐、token/s/user、TTFT、ITL，再下钻 kernel 时间线与带宽（§6.5）。"
