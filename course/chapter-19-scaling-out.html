@@ -376,10 +376,10 @@
         <div class="kicker">zero-to-sglang · Part III · 第 19 章互动精讲</div>
         <h1>横向扩展：<br><span>切开一个请求，还是铺开许多请求</span></h1>
         <p class="lead">
-          <a class="inline-link" href="chapter-14-multiprocess-tp.html#division">第 14 章的 TP</a>（Tensor Parallelism，张量并行）把<strong>一个请求</strong>的矩阵切开、凑到多张卡上算。
+          <a class="inline-link" href="chapter-14-multiprocess-tp.html#division">第 14 章的 TP</a>（Tensor Parallelism，张量并行）把模型层的矩阵切开，让多张卡协同计算；它既可处理单个请求，也可处理一批请求。
           可服务跑久了，新的墙往往不在“一层放不下”，而在“<strong>许多请求铺不开</strong>”：KV Cache 占满显存、并发进不来。
           这一章看横向扩展（Scaling Out，加机器/加卡把负载分摊出去）的四种分工——
-          DP（每份模型副本各吃各的请求）、TP（一份模型切开凑一个请求）、EP（MoE 专家分到不同卡）、DP Attention（注意力按请求复制、KV 各归各卡）——
+          TP（模型层内切分）、DP Attention（注意力按请求分组、KV 各归各组）、EP（MoE 专家分到不同卡）和 PP（按模型层划分流水线阶段）；同时与普通 DP（每个模型副本处理不同请求）对照——
           并把“扩并发”做成一本能拖滑杆的显存账。
         </p>
         <a class="try-link" href="#router">给同一批请求换一种分发规则，检查哪些副本还能用上旧缓存 →</a>

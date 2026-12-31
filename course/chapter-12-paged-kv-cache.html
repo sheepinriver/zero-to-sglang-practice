@@ -247,17 +247,17 @@
     .cp-body { overflow-x: auto; }
     .cp-code { margin: 0; padding: 13px 0; font-family: var(--mono); font-size: .8rem; line-height: 1.7; color: #d7dde6; }
     .cp-line { display: flex; white-space: pre; padding-right: 18px; transition: background .25s ease, box-shadow .25s ease; }
-    .cp-line .ln { flex: 0 0 46px; text-align: right; padding-right: 15px; color: #525b68; user-select: none; }
+    .cp-line .ln { flex: 0 0 46px; text-align: right; padding-right: 15px; color: #a5afbd; user-select: none; }
     .cp-line.hl { background: rgba(127, 154, 182, .16); box-shadow: inset 2px 0 0 #9fb8cf; }
     .cp-line .c-k { color: #9fb8cf; }
-    .cp-line .c-c { color: #75808f; }
+    .cp-line .c-c { color: #b8c3d0; }
     .cp-line .c-s { color: #c9d8b8; }
     .cp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, .08); }
     .cp-foot .cp-label { color: rgba(255, 255, 255, .45); font-size: .74rem; }
     .cp-chip { border: 1px solid rgba(255, 255, 255, .2); background: transparent; color: #c3cad4; border-radius: 999px; padding: 5px 13px; font-size: .78rem; cursor: pointer; font-family: var(--mono); transition: background .2s ease, border-color .2s ease, color .2s ease; }
     .cp-chip:hover { border-color: #9fb8cf; color: #fff; }
     .cp-chip.active { background: rgba(159, 184, 207, .24); border-color: #9fb8cf; color: #fff; }
-    .cp-note { padding: 0 16px 14px; color: rgba(255, 255, 255, .42); font-size: .72rem; line-height: 1.6; }
+    .cp-note { padding: 0 16px 14px; color: #c6cdd6; font-size: .84rem; line-height: 1.7; }
     /* ---------- Attention stats ---------- */
     .pat-stats { display: grid; gap: 7px; margin: 10px 0; }
     .pat-line { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 11px; border-radius: 10px; background: #f6f7f9; border: 1px solid #e4e6ea; font-family: var(--mono); font-size: .78rem; color: #525a64; }
@@ -429,7 +429,7 @@
       <br><strong>02</strong> 把“按最大长度预分配”的账算清：预留多少、实际用多少、浪费多少（图 1 + 浪费计算器）。
       <br><strong>03</strong> 两种碎片分开看：内部碎片是“分到手却没用满”，外部碎片是“有空却拼不成整块”（图 2/3 + 双视角演示）。
       <br><strong>04</strong> 动态扩展难题与核心矛盾：显存要按需、计算要连续——分页如何把两件事解耦（图 4）。
-      <br><strong>05</strong> 三个抽象：块、槽位、块表；逻辑块号 + 块内偏移 → 物理块号 + Slot 的完整翻译链（图 5 + 映射交互）。
+      <br><strong>05</strong> 三个抽象：块、槽位、块表；（逻辑块号，块内偏移）→（物理块号，Slot）的完整翻译链（图 5 + 映射交互）。
       <br><strong>06</strong> PagedAttention 步进：查表 → 按块读 K/V → 在线 Softmax 分块合并（分步动画 + 数字跟着算）。
       <br><strong>07</strong> 为什么数学上严格等价；工程上靠什么把间接寻址的开销压住。
       <br><strong>08</strong> 块表伪码走读：分配、映射写入、释放三组操作。
@@ -903,9 +903,9 @@
             <div class="cp-line" data-ln="16"><span class="ln">16</span><span>    <span class="c-k">def</span> alloc_block(self):                      <span class="c-c"># 分配：从池里取一块，O(1)</span></span></div>
             <div class="cp-line" data-ln="17"><span class="ln">17</span><span>        <span class="c-k">return</span> self.free.pop()</span></div>
             <div class="cp-line" data-ln="18"><span class="ln">18</span><span></span></div>
-            <div class="cp-line" data-ln="19"><span class="ln">19</span><span>    <span class="c-c"># —— 释放：整张块表归还显存池 ——</span></span></div>
+            <div class="cp-line" data-ln="19"><span class="ln">19</span><span>    <span class="c-c"># —— 释放：本例假定各块均不共享 ——</span></span></div>
             <div class="cp-line" data-ln="20"><span class="ln">20</span><span>    <span class="c-k">def</span> release(self, req):</span></div>
-            <div class="cp-line" data-ln="21"><span class="ln">21</span><span>        <span class="c-k">for</span> pb <span class="c-k">in</span> req.block_table:              <span class="c-c"># 逐块归还；被共享的块走引用计数</span></span></div>
+            <div class="cp-line" data-ln="21"><span class="ln">21</span><span>        <span class="c-k">for</span> pb <span class="c-k">in</span> req.block_table:              <span class="c-c"># 本例仅适用于没有共享的块</span></span></div>
             <div class="cp-line" data-ln="22"><span class="ln">22</span><span>            self.free.append(pb)</span></div>
             <div class="cp-line" data-ln="23"><span class="ln">23</span><span>        req.block_table.clear()                 <span class="c-c"># 表清空，序列的“连续视图”随之消失</span></span></div>
           </div>
@@ -915,15 +915,15 @@
           <button class="cp-chip" type="button" data-lines="6,9,10,16,17">① 分配 · 跨界才取新块</button>
           <button class="cp-chip" type="button" data-lines="8,11,12,13,14">② 映射写入 · 查表落槽位</button>
           <button class="cp-chip" type="button" data-lines="20,21,22,23">③ 释放 · 整表归还</button>
-          <button class="cp-chip" type="button" data-lines="3,21">细节 · 显存池与引用计数</button>
+          <button class="cp-chip" type="button" data-lines="3,21">细节 · 显存池与块表</button>
         </div>
-        <p class="cp-note">三组操作对应原文 §3 的三个抽象：free 栈 = 物理块池（块是等价的最小分配单元）；block_table = 块表（逻辑 → 物理）；pos % block_size = Slot（块内偏移）。真实引擎（如 vLLM/SGLang）还会在此基础上叠加前缀共享、抢占换出、多层存储等逻辑——块表始终是地基。</p>
+        <p class="cp-note">下面的释放伪代码假定所有块均由本请求独占，不包含引用计数。如果块被共享，不能直接放回空闲池，须等到没有使用者时再回收。第 13 章会讨论共享缓存的生命周期。三组操作对应原文 §3 的三个抽象：free 栈 = 物理块池（块是等价的最小分配单元）；block_table = 块表（逻辑 → 物理）；pos % block_size = Slot（块内偏移）。真实引擎（如 vLLM/SGLang）还会在此基础上叠加前缀共享、抢占换出、多层存储等逻辑——块表始终是地基。</p>
       </div>
       <div class="logic-note">
         <span class="logic-badge">读码三问</span>
         <p>① 为什么第 9 行用 <code>pos % block_size == 0</code> 判断？——只有恰好越过块边界（pos 是块大小的整数倍）才需要新块，块内其余槽位直接往后填，<strong>动态扩展免拷贝</strong>就藏在这行里。② 第 11 行整除、第 12 行取余，合起来正是 05 节那条翻译链。③ 释放时为什么逐块归还？——块的等价性让归还即复用，<strong>外部碎片无处藏身</strong>。</p>
       </div>
-      <div class="takeaway"><strong>本节带走一句话：</strong>整章机制浓缩成三行——跨界领新块（<code>pos % b == 0</code>）、查表落槽位（<code>table[pos // b]</code> + <code>pos % b</code>）、整表归还池；先想清机制，再读真实引擎代码就不会迷路。</div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>整章机制浓缩成三行——跨界领新块（<code>pos % b == 0</code>）、查表得到物理块号 <code>table[pos // b]</code>，取余得到块内槽位 <code>pos % b</code>，用两者一起定位、整表归还池；先想清机制，再读真实引擎代码就不会迷路。</div>
     </section>
     <!-- ==================== 09 · concept tree ==================== -->
     <section class="lesson" id="tree">
@@ -991,7 +991,7 @@
             <p><strong>画法（一层、一份 K/V 计）：</strong></p>
             <div class="calc-line">Token 序列（50 个）→ 逻辑块划分（b=16：块0=p0–15 · 块1=p16–31 · 块2=p32–47 · 块3=p48–49 部分填充）</div>
             <div class="calc-line">每个 token：绝对位置 p →（逻辑块号 = p ÷ 16 整除, 块内偏移 = p mod 16）→ 查该请求的 Block Table[逻辑块号] → 物理块号</div>
-            <div class="calc-line">→ 物理块号 + 块内偏移 = 物理块内第（p mod 16）个 Slot = 实际显存地址（示例：p=47 → 逻辑块2·偏移15 → 物理块42 的 slot 15）</div>
+            <div class="calc-line">→ 得到（物理块号，块内偏移）这一对，再根据块的布局定位数据（示例：p=47 → 逻辑块2·偏移15 → 物理块42 的 slot 15）。如果各物理块按相同槽数连续编号，线性槽位编号可写为 42 × 16 + 15 = 687；字节地址还需考虑每槽的存储布局。</div>
             <ul>
               <li><strong>逻辑视图</strong>：序列连续，第 <span class="math">i</span> 个逻辑块顺序排；</li>
               <li><strong>块表</strong>：<code>[12, 7, 42, 3]</code>（图 5 同款数字），CPU 与 GPU 各一份；</li>

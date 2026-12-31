@@ -761,7 +761,7 @@
         <div class="kicker">zero-to-sglang · Part I · 第 3 章互动精讲</div>
         <h1>GPU 入门，<br><span>把第 2 章的账落到硬件上</span></h1>
         <p class="lead">
-          上一章我们用 Roofline 算过：<strong>A100 的拐点约 195 FLOP/Byte</strong>，Prefill 等算力、Decode 等带宽。
+          上一章在给定精度和硬件规格的条件下，用 Roofline 算出 <strong>A100 的拐点约 195 FLOP/Byte</strong>。在那组示例里，Prefill 偏算力受限，Decode 偏带宽受限；其他负载需要重新估算和测量。
           这一章打开机箱看个究竟——GPC、SM、CUDA 核心、Tensor Core、Warp、内存金字塔是什么，
           以及为什么 LLM 推理的每一步都跑在这些硬件结构上。
         </p>

@@ -302,7 +302,7 @@
         <div class="kicker">zero-to-sglang · Part III · 第 20 章互动精讲</div>
         <h1>Prefill-Decode 分离，<br><span>让两阶段各住各的</span></h1>
         <p class="lead">
-          第 11 章的调度器每轮都在做一个高难度动作：让“吃算力的 Prefill”和“吃带宽的 Decode”挤在同一组 GPU 里互不耽误。
+          第 11 章的调度器要在同一组 GPU 上安排 Prefill 和 Decode。两种工作负载会争用资源，长 Prefill 可能推迟正在生成的请求。
           分块 Prefill 削短了干扰，却没有消除干扰。本章把两阶段<strong>彻底拆开</strong>：
           Prefill-Decode 分离（Prefill-Decode Disaggregation，简称 PD 分离：把两个推理阶段放到不同的实例组上跑）——
           P 池专算输入、D 池专生成，中间隔着一条 KV 传输通道。收益、代价、配比、判据，做成可以动手推的账。

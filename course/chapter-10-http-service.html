@@ -310,8 +310,8 @@
         <div class="kicker">zero-to-sglang · Part II · 第 10 章互动精讲</div>
         <h1>HTTP 服务与并发：<br><span>给引擎开一扇对外的门</span></h1>
         <p class="lead">
-          前面几章把引擎本体凑齐了：模型前向、采样循环、KV Cache、多进程并行——但它只能在 Python 里“自己玩”。
-          这一章给它开一扇对外的门：一条 HTTP 请求怎么进来、怎么登记排队、怎么把“边生成边推块”的回答送出去，
+          前面几章讨论了模型前向、采样循环和 KV Cache。现在来看如何把生成能力包装成网络服务，多进程与张量并行会在第 14 章展开。
+          这一章要看的是一条 HTTP 请求怎么进来、怎么登记排队、怎么把“边生成边推块”的回答送出去，
           以及用户中途关掉页面后，谁来把资源收拾干净。
         </p>
         <a class="try-link" href="#buffer">让两条回复交错到达，检查每个片段回到了哪条请求 →</a>
@@ -378,7 +378,7 @@
         <div class="qa-card">
           <h3>上一章到哪儿了？</h3>
           <p>
-            第 <a class="inline-link" href="chapter-9-kv-cache-optim.html">9 章（上游第 4 章）</a>把 KV Cache 的显存账本和优化方式收尾。至此“引擎本体”齐了：模型前向、采样、KV Cache、多进程并行。
+            第 <a class="inline-link" href="chapter-9-kv-cache-optim.html">9 章（上游第 4 章）</a>把 KV Cache 的显存账本和优化方式收尾。至此已经讲过模型前向、采样与 KV Cache。服务和并发从本章开始，跨 GPU 的进程组织和张量并行留到第 14 章。
             但在本地 Python 程序里调用生成函数时，调用者能直接拿到函数和模型对象——这是“同进程的私有能力”，不是“服务”。
           </p>
         </div>

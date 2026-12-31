@@ -352,7 +352,7 @@
         <h1>KV Cache 优化：<br><span>把重复的部分砍掉</span></h1>
         <p class="lead">
           上一章（第 8 章·前向与生成）的生成循环里，每生成一个 token 都把<strong>完整历史</strong>重新送进模型、全部重算一遍——
-          模型是<strong>无状态</strong>的，算完就忘。这一章把“重复的部分”砍掉：引入
+          这里讨论的简化生成循环没有保存历史计算结果；模型参数仍然保留，输入文本也由调用方保存。这一章把“重复的部分”砍掉：引入
           <strong>KV Cache</strong>（Key-Value 缓存，把历史 token 在每层注意力里算出的 Key、Value 存下来供后续反复读取），
           先看清浪费在哪，再算清省了多少，最后走进 mini-sglang 的显存，看这份缓存在代码里怎么写、怎么读、怎么回收。
         </p>
@@ -456,7 +456,7 @@
         <div class="img-fallback">若此图加载异常，课程仓库 <code>course/images/4-1-无KVCache生成循环.png</code> 有原图。要点：每一步都把“prompt + 已生成部分”整个重新送入模型，只有最后一个位置的 logits 被用上。</div>
         <figcaption>图 1 · 无 KV Cache 的生成循环。来源：<a class="inline-link" href="https://github.com/datawhalechina/zero-to-sglang/blob/main/course-material/ch/part2/%E7%AC%AC4%E7%AB%A0_KVCache%E4%BC%98%E5%8C%96.md" target="_blank" rel="noreferrer">上游原文 §2.1</a>。</figcaption>
       </figure>
-      <div class="takeaway"><strong>本节带走一句话：</strong>上一章的生成循环是“无状态”的——每步全量重算；本章的 KV Cache 就是给这个循环外挂一份记忆，把重复的部分砍掉。</div>
+      <div class="takeaway"><strong>本节带走一句话：</strong>上一章的教学生成循环没有保存中间结果——每步全量重算；本章的 KV Cache 就是给这个循环外挂一份记忆，把重复的部分砍掉。</div>
     </section>
     <!-- ==================== 02 · waste ==================== -->
     <section class="lesson" id="waste">
@@ -470,7 +470,7 @@
         </p>
       </div>
       <div class="big-idea">
-        <strong>一句话：</strong>模型 forward 是<strong>无状态</strong>的——给它什么输入，它就从头算什么。历史 token 的 Key/Value 明明没变，却因为没被保存，每一步都要重新投影、重新参与注意力。<strong>这就是重复劳动。</strong>
+        <strong>一句话：</strong>本节假设 forward 不接收也不保存历史缓存——给它完整历史，就要重新计算其中的历史位置。历史 token 的 Key/Value 明明没变，却因为没被保存，每一步都要重新投影、重新参与注意力。<strong>这就是重复劳动。</strong>
       </div>
       <h3 class="section-subhead">单步内部：浪费发生的两个位置（原文 §2.2）</h3>
       <p>
@@ -636,7 +636,7 @@
         <div class="qa-card">
           <h3>缓存的本质：外挂记忆，不改 forward</h3>
           <p>
-            KV Cache 的本质，是把历史 token 在各层注意力中的 Key/Value <strong>保存下来</strong>，避免每一步重新计算完整历史。模型 forward 仍然是无状态的，但推理系统可以通过外部缓存把历史结果复用起来。
+            KV Cache 的本质，是把历史 token 在各层注意力中的 Key/Value <strong>保存下来</strong>，避免每一步重新计算完整历史。缓存可以由推理系统管理，也可以通过模型接口传入并返回；具体接口因实现而异。
           </p>
         </div>
         <div class="qa-card">
@@ -1011,7 +1011,7 @@
             <pre class="cp-code"><code><span class="ln" data-k="concat"><i>1</i><span class="tok-k">def</span> <span class="tok-f">generate_no_cache</span>(prompt, n):</span>
 <span class="ln"><i>2</i>    seq = <span class="tok-f">list</span>(prompt)</span>
 <span class="ln"><i>3</i>    <span class="tok-k">for</span> t <span class="tok-k">in</span> <span class="tok-f">range</span>(n):</span>
-<span class="ln"><i>4</i>        <span class="tok-c"># 模型无状态：第 t 步把完整历史重新送进模型</span></span>
+<span class="ln"><i>4</i>        <span class="tok-c"># 本例不传历史缓存：第 t 步把完整历史重新送进模型</span></span>
 <span class="ln" data-k="recalc"><i>5</i>        logits = <span class="tok-f">model</span>(seq)      <span class="tok-c"># 长度 T_t = p + t，全部位置重新前向</span></span>
 <span class="ln" data-k="read"><i>6</i>        y = <span class="tok-f">sample</span>(logits[-1])   <span class="tok-c"># 只取最后一个位置的 logits</span></span>
 <span class="ln" data-k="concat"><i>7</i>        seq = seq + [y]          <span class="tok-c"># 拼上新 token；刚算的 K/V 全部丢弃</span></span>
@@ -1048,7 +1048,7 @@
           <h3>为什么右版第 9 行只喂一个 y？</h3>
           <p>
             Decode 单步的输入是“上一步采样出的那 1 个 token id 经 embedding 后的向量”——历史已经以 K/V 的形式驻留在缓存里，
-            forward 不再需要看到整段文本。这就是“无状态 forward + 外部缓存”的组合：模型照旧从头算<strong>给它的东西</strong>，只是给它的东西变小了。
+            启用缓存后，Decode 通常只传入新的 token 和历史缓存；注意力仍然要读取可见的历史 K/V。不同模型接口可能把缓存组织在不同的位置。
           </p>
         </div>
         <div class="qa-card">
@@ -1201,7 +1201,7 @@
             <summary><span class="cterma">KV Cache 优化</span><span class="ctfull">消除自回归生成的重复计算</span><span class="cdesc">本章主角：一份按层组织的 K/V 历史 + 一套读写回收链路</span></summary>
             <div class="ckids">
               <details>
-                <summary><span class="ctag ct-incl">包含</span><span class="cterma">无 Cache 的问题</span><span class="ctfull">历史每步重算</span><span class="cdesc">02 节；根因是 forward 无状态、K/V 未保存</span></summary>
+                <summary><span class="ctag ct-incl">包含</span><span class="cterma">无 Cache 的问题</span><span class="ctfull">历史每步重算</span><span class="cdesc">02 节；本例没有保存历史 K/V</span></summary>
                 <div class="ckids">
                   <div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">K/V 重复投影</span><span class="ctfull">Σ T_t = O(n²)</span><span class="cdesc">p=0 时即 1+2+⋯+n；02 节演示器逐点可查</span></div>
                   <div class="ctleaf"><span class="ctag ct-isa">口径</span><span class="cterma">完整注意力矩阵</span><span class="ctfull">Σ T_t² = O(n³)</span><span class="cdesc">每步 T×T 全量重算的元素数</span></div>
@@ -1263,7 +1263,7 @@
         <details>
           <summary>第 1 题 · 为什么没有 KV Cache 时，历史 token 的 Key 和 Value 会在每个 decode 步被重复计算？</summary>
           <div class="ans-body">
-            <p>因为模型 forward 是<strong>无状态</strong>的：每次调用都把传入的输入从头算一遍，不会记得上一步算过什么。无 Cache 时每一步的输入都是“prompt + 已生成 token”的完整历史，历史 token 的 K/V 上一步虽已算过、数值也没变，但因为没有被保存下来，这一步只能重新投影一遍。第 t 步要重新计算 1 到 t 所有 token 的 K/V，累计成 Σ T<sub>t</sub> = O(n²) 的重复量。</p>
+            <p>因为本题假设每次 forward 都不接收历史缓存：每次调用都把传入的输入重新计算一遍。无 Cache 时每一步的输入都是“prompt + 已生成 token”的完整历史，历史 token 的 K/V 上一步虽已算过、数值也没变，但因为没有被保存下来，这一步只能重新投影一遍。第 t 步要重新计算 1 到 t 所有 token 的 K/V，累计成 Σ T<sub>t</sub> = O(n²) 的重复量。</p>
           </div>
         </details>
         <details>

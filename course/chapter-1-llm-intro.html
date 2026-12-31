@@ -2092,7 +2092,7 @@
           <br>① 当前上下文是一串 token（模型读写文本的基本单位）：本章导览按原论文的加法示例，查词向量、加位置编码，得到输入；
           <br>② 输入经过多层 Transformer，取<strong>末尾位置</strong>的输出向量，由输出头变成词表上每个候选 token 的概率；
           <br>③ 按选词规则选 1 个 token（贪心取最大，或按概率采样），接回输入末尾，回到 ①，直到选中 EOS（结束符）或达到最大长度。
-          <br><span class="mode-text">走完一次 ①–② 算出概率，叫一次<strong>前向计算</strong>；每步把自己刚生成的 token 接回输入再继续生成，叫<strong>自回归</strong>。右侧面板会自动慢放 4 次前向，随时可点标签定格。</span>
+          <br><span class="mode-text">走完一次 ①–② 算出概率，叫一次<strong>前向计算</strong>；每步把自己刚生成的 token 接回输入再继续生成，叫<strong>自回归</strong>。在右侧面板依次点击四个标签，观察每次前向的输入和选出的 token。</span>
         </p>
         <div class="hero-tags">
           <a class="hero-tag" href="#example">开放式问答</a>
@@ -2527,11 +2527,11 @@
         </div>
         <p class="mode-text">
           <strong>建议用法：</strong>先用「贪心」点完 4 步——同样输入每次都得到「月亮像玉盘。」；
-          再切到「按概率抽样」，点「重新开始」多跑几遍：每步的候选分布不变，但按概率抽签，同一个问题会给出不同回答。
+          再切到「按概率抽样」，点「重新开始」多跑几遍：这个演示为每一步预先写死候选分布，抽签可能产生不同结果。
           每步下方的虚线行会显示当步的完整候选分布和被选中的项。
-          <br>想复现某一次抽样结果，可固定 seed（随机数种子：决定抽签序列的起点）。
+          <br>这个演示按步骤取预设分布，即使前面抽到不同内容，后一步的分布也不会跟着改变；为了易读，候选中有的写成短语，并非真实 tokenizer 的单个 token。演示到第四步结束，并未模拟结束符。真实模型会根据实际前文重新算下一步分布。实际程序中可以设置 seed（随机数种子），本页没有种子控制。
           注意：真实系统里即使 temperature=0（贪心），也<strong>不保证逐字一致</strong>——GPU 的浮点求和顺序会随批处理组合、内核选择而变，
-          logits 末几位的微小差异在“前两名几乎并列”时就够让 argmax 换人，再被自回归放大。T=0 是把显式随机换成了隐式随机。
+          logits 末几位的微小差异在“前两名几乎并列”时就够让 argmax 换人，再被自回归放大。贪心只去除了采样的显式随机性，运行环境中的非确定性仍可能改变结果。
           本页数字是固定构造，所以贪心演示才会每次都一样。
           注意：本页三处「月亮像__」的分布（hero 面板、本实验、自己动手 2）是各自独立构造的教学示意，不代表同一模型的真实输出。
         </p>
@@ -2539,10 +2539,10 @@
 
       <div class="samp-demo" id="sampDemo">
         <span class="gen-kicker">自己动手 2</span>
-        <h3>为什么“首都”总答北京，“月亮”却每次可能不同？</h3>
+        <h3>假设一个分布集中、另一个分散，抽样会有什么不同？</h3>
         <p class="mode-text">
           模型每步先给出候选 token 的概率，再<strong>按概率抽 1 个</strong>（下面模拟这个抽样；概率数字是教学示意）。
-          关键不在模型“会不会随机”，而在<strong>概率集不集中</strong>：分布集中时几乎总抽到同一个；分布分散时就会看到不同答案。
+          在固定分布和抽样规则的前提下，<strong>概率是否集中</strong>会影响结果变化：分布集中时更常抽到同一个；分布分散时更可能看到不同答案。这里把候选答案作为示意单位，不保证对应某个分词器的单个 token。
           换上面两个场景各点几次对比。注意：这里的分布数字与 hero 面板第 3 步的分布是两组独立构造的示意，不代表同一个模型的真实排序。
         </p>
         <div class="samp-tabs" role="tablist" aria-label="选择抽样场景">
@@ -2580,7 +2580,7 @@
 
       <p class="note">
         这里演示的是<strong>推理阶段</strong>：模型先收到问题，每次预测一个 token，再把它接回输入，继续预测下一个。
-        完整回答会随着点击逐步出现，整个过程中参数不更新。真实 tokenizer 的切分可能不同，但“预测下一个 → 接回输入 → 再预测”的机制不变。每生成一个 token 都要做一次前向计算；
+        完整回答会随着点击逐步出现，整个过程中参数不更新。真实 tokenizer 的切分可能不同，但“预测下一个 → 接回输入 → 再预测”的机制不变。普通自回归生成通常每生成一个 token 做一次前向计算；投机解码等方法会改变验证和生成的组织方式，
          实现中常用 KV Cache 避免重复计算历史位置的 K/V（<a class="inline-link" href="chapter-2-inference-intro.html#lifecycle">第 2 章</a>会展开）。
       </p>
     </section>
@@ -2603,9 +2603,9 @@
             <h3>Tokenizer：文本 → Token → ID</h3>
             <p>
               Token 是模型读写文本的基本单位，不一定等于语言学上的词、字或标点。
-              Tokenizer 按自己的词表把文本切成 token；Token ID 是 token 在词表里的位置编号，只是查表索引，不代表“语义大小”。
+              Tokenizer 根据词表和切分规则把文本切成 token；Token ID 是词表里的编号，只是查表索引，不代表“语义大小”。
               现代 LLM 常用 BPE 或 byte-level BPE 一类算法：从更小的片段开始，反复合并语料中高频出现的相邻片段，形成共享词表。
-              因此同一个词在不同 tokenizer 下可能被切成不同的块。
+              因此同一个词在不同 tokenizer 下可能被切成不同的块。<br>例如构造一段只含 <code>a b a b</code> 的训练材料，按空格表示片段边界。相邻的 <code>a b</code> 出现两次，假设这一步选它合并，就得到 <code>ab ab</code>。学到这一条规则后，示例输入 <code>a b a</code> 可按该规则切成 <code>ab | a</code>。这是为说明合并而构造的简化例子，真实实现还会处理预切分、字节、特殊 token 和平票等问题。分词器的词表与规则确定后，模型训练再调整各编号对应的嵌入向量。
             </p>
           </div>
         </div>
@@ -2873,7 +2873,7 @@
         <div class="shape-box"><b><span class="math">Z<sub>m</sub></span></b><span class="shape">4 × 64</span><small>每个位置汇总后的输出，长度 <span class="math">d<sub>v</sub></span></small></div>
       </div>
       <p class="mode-text">
-        注意打分矩阵和权重矩阵永远是「序列长度 × 序列长度」：句子长一倍，这两块就大四倍。这就是“长上下文成本飙升”的算术根源，<a class="inline-link" href="chapter-2-inference-intro.html#numbers">第 2 章数字实验</a>会把它变成钱和时间。
+        这里是对 4 个输入位置一起计算的方阵示例。若查询和键的长度都翻倍，逻辑上的分数矩阵元素数变为四倍。缓存解码时通常只有一个新查询、多个历史键，分数行的长度随历史增长；实际内核也未必把完整矩阵存入显存。相关计算与带宽分析见<a class="inline-link" href="chapter-2-inference-intro.html#numbers">第 2 章数字实验</a>会把它变成钱和时间。
       </p>
 
       <p class="lead-copy">
@@ -3751,7 +3751,7 @@
       <div class="concept-map" id="conceptmap">
         <h3 class="section-subhead">概念层级总览：一页装下全章</h3>
         <p class="mode-text"><strong>用法：</strong>点开/收起节点。<span class="ctag ct-incl">步骤/包含</span>=流水线上的位置，<span class="ctag ct-isa">一种/两面/别混淆</span>=分类关系。</p>
-        <div class="ctree"><details open><summary><span class="cterma">LLM</span><span class="ctfull">Large Language Model 大语言模型</span><span class="cdesc">本质一句话：给定上文，输出下一个 token 的概率分布</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">一种循环</span><span class="cterma">生成回路（自回归）</span><span class="ctfull">预测→选词→接回→重复</span><span class="cdesc">直到 EOS 或长度上限</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">① 输入侧</span><span class="ctfull">文字怎么变成数字</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Tokenizer / BPE</span><span class="ctfull">分词器</span><span class="cdesc">按词表切 token，编号只是索引</span></div><div class="ctleaf"><span class="cterma">Embedding 查表</span><span class="ctfull">e = E[t]</span><span class="cdesc">E 形状 [词表大小, d_model]</span></div><div class="ctleaf"><span class="cterma">位置编码 PE</span><span class="ctfull">x = e + PE(i)</span><span class="cdesc">原论文在进入第一层前加位置向量</span></div><div class="ctleaf"><span class="cterma">X 矩阵</span><span class="ctfull">行=位置 列=d_model</span><span class="cdesc">4 个 token → 4×512（按原论文 base）</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">② 处理侧：Transformer</span><span class="ctfull">Block × N 层堆叠</span><span class="cdesc">每层输入输出都保持 d_model 宽</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">子层</span><span class="cterma">多头注意力</span><span class="ctfull">“按权重抄笔记”</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">每头三向量</span><span class="ctfull">q=xW<sub>Q</sub>, k=xW<sub>K</sub>, v=xW<sub>V</sub></span><span class="cdesc">原论文中，各头的投影权重在所有位置共享</span></div><div class="ctleaf"><span class="cterma"><a href="#rope">旋转位置编码</a></span><span class="ctfull">RoPE</span><span class="cdesc">在打分前转查询和键，每个平面贡献一个点积，合计后再缩放</span></div><div class="ctleaf"><span class="cterma">打分与权重</span><span class="ctfull">q·k/√d_k → softmax</span><span class="cdesc">d_k = d_model/h；未舍入每行总和=1</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">未来位置分数=−∞</span><span class="cdesc">e^−∞=0 → 权重为 0</span></div><div class="ctleaf"><span class="cterma">多头</span><span class="ctfull">h 组并行 + 拼接 W<sub>O</sub></span><span class="cdesc">各看一种关系</span></div></div></details><div class="ctleaf"><span class="cterma">FFN</span><span class="ctfull">前馈网络</span><span class="cdesc">每个 token 独立的两层变换+激活</span></div><div class="ctleaf"><span class="cterma">残差连接</span><span class="ctfull">output = input + sublayer(input)</span><span class="cdesc">共享笔记：追加不撕页</span></div><div class="ctleaf"><span class="cterma">LayerNorm/RMSNorm</span><span class="ctfull">归一化</span><span class="cdesc">每层把数值拉回稳定范围</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">③ 输出侧</span><span class="ctfull">数字怎么变回 token</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">只取末尾位置</span><span class="ctfull">LM Head（输出头矩阵 [d_model, 词表大小]；有的资料记作 W_U，第 4 章记作 W_LM）</span><span class="cdesc">形状 [d_model, 词表大小]</span></div><div class="ctleaf"><span class="cterma">Logits → softmax</span><span class="ctfull">词表概率</span><span class="cdesc">p_i = e^s_i / Σ e^s_j</span></div><div class="ctleaf"><span class="cterma">选词规则</span><span class="ctfull">贪心 / 按概率抽样</span><span class="cdesc">temperature、top-k、top-p 只改选词不改分布</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">两面</span><span class="cterma">参数从哪来</span><span class="ctfull">训练 vs 推理</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">训练</span><span class="ctfull">前向+损失+反向+更新</span><span class="cdesc">整句真实文本并行、把标准答案逐位当输入来算误差（teacher forcing，教师强制，第 2 章 02 节展开）；会反向更新参数</span></div><div class="ctleaf"><span class="cterma">推理</span><span class="ctfull">只做前向</span><span class="cdesc">参数冻结；步间串行、步内并行</span></div></div></details><details ><summary><span class="ctag ct-isa">别混淆</span><span class="cterma">维度名词对照</span><span class="ctfull">最容易混的一层</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">d_model</span><span class="ctfull">隐藏宽度 512/4096/12288</span><span class="cdesc">模型内部每 token 的向量长度</span></div><div class="ctleaf"><span class="cterma">d_k / d_v</span><span class="ctfull">每头 Q/K、V 长度</span><span class="cdesc">原论文 512/8=64；例题里是 4 和 3</span></div><div class="ctleaf"><span class="cterma">embedding API 维度</span><span class="ctfull">1536/3072</span><span class="cdesc">text-embedding-3 的输出，另一类模型</span></div></div></details><details ><summary><span class="ctag ct-isa">变体谱系</span><span class="cterma">现代演进</span><span class="ctfull">每个部件都有替代品</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">架构</span><span class="ctfull">Encoder-Decoder → Decoder-only → +MoE</span><span class="cdesc">见 08 节名词地图</span></div><div class="ctleaf"><span class="cterma">注意力</span><span class="ctfull">MHA → MQA → GQA → MLA</span><span class="cdesc">目标多为省 KV 显存</span></div><div class="ctleaf"><span class="cterma">位置/归一化/激活</span><span class="ctfull">RoPE · RMSNorm · SwiGLU</span><span class="cdesc">LLaMA/Qwen 等的组合</span></div></div></details></div></details></div>
+        <div class="ctree"><details open><summary><span class="cterma">LLM</span><span class="ctfull">Large Language Model 大语言模型</span><span class="cdesc">本质一句话：给定上文，输出下一个 token 的概率分布</span></summary><div class="ckids"><details ><summary><span class="ctag ct-isa">一种循环</span><span class="cterma">生成回路（自回归）</span><span class="ctfull">预测→选词→接回→重复</span><span class="cdesc">直到 EOS 或长度上限</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">① 输入侧</span><span class="ctfull">文字怎么变成数字</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">Tokenizer / BPE</span><span class="ctfull">分词器</span><span class="cdesc">按词表切 token，编号只是索引</span></div><div class="ctleaf"><span class="cterma">Embedding 查表</span><span class="ctfull">e = E[t]</span><span class="cdesc">E 形状 [词表大小, d_model]</span></div><div class="ctleaf"><span class="cterma">位置编码 PE</span><span class="ctfull">x = e + PE(i)</span><span class="cdesc">原论文在进入第一层前加位置向量</span></div><div class="ctleaf"><span class="cterma">X 矩阵</span><span class="ctfull">行=位置 列=d_model</span><span class="cdesc">4 个 token → 4×512（按原论文 base）</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">② 处理侧：Transformer</span><span class="ctfull">Block × N 层堆叠</span><span class="cdesc">每层输入输出都保持 d_model 宽</span></summary><div class="ckids"><details ><summary><span class="ctag ct-incl">子层</span><span class="cterma">多头注意力</span><span class="ctfull">“按权重抄笔记”</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">每头三向量</span><span class="ctfull">q=xW<sub>Q</sub>, k=xW<sub>K</sub>, v=xW<sub>V</sub></span><span class="cdesc">原论文中，各头的投影权重在所有位置共享</span></div><div class="ctleaf"><span class="cterma"><a href="#rope">旋转位置编码</a></span><span class="ctfull">RoPE</span><span class="cdesc">在打分前转查询和键，每个平面贡献一个点积，合计后再缩放</span></div><div class="ctleaf"><span class="cterma">打分与权重</span><span class="ctfull">q·k/√d_k → softmax</span><span class="cdesc">原论文 base 的 d_k = d_model/h，其他模型可另设头维度；未舍入的每行权重总和为 1</span></div><div class="ctleaf"><span class="cterma">因果遮罩</span><span class="ctfull">未来位置分数=−∞</span><span class="cdesc">e^−∞=0 → 权重为 0</span></div><div class="ctleaf"><span class="cterma">多头</span><span class="ctfull">h 组并行 + 拼接 W<sub>O</sub></span><span class="cdesc">各头可学习不同的权重分布</span></div></div></details><div class="ctleaf"><span class="cterma">FFN</span><span class="ctfull">前馈网络</span><span class="cdesc">每个 token 独立的两层变换+激活</span></div><div class="ctleaf"><span class="cterma">残差连接</span><span class="ctfull">output = input + sublayer(input)</span><span class="cdesc">共享笔记：追加不撕页</span></div><div class="ctleaf"><span class="cterma">LayerNorm/RMSNorm</span><span class="ctfull">归一化</span><span class="cdesc">每层把数值拉回稳定范围</span></div></div></details><details ><summary><span class="ctag ct-incl">步骤</span><span class="cterma">③ 输出侧</span><span class="ctfull">数字怎么变回 token</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">只取末尾位置</span><span class="ctfull">LM Head（输出头矩阵 [d_model, 词表大小]；有的资料记作 W_U，第 4 章记作 W_LM）</span><span class="cdesc">形状 [d_model, 词表大小]</span></div><div class="ctleaf"><span class="cterma">Logits → softmax</span><span class="ctfull">词表概率</span><span class="cdesc">p_i = e^s_i / Σ e^s_j</span></div><div class="ctleaf"><span class="cterma">选词规则</span><span class="ctfull">贪心 / 按概率抽样</span><span class="cdesc">temperature 调整概率分布，top-k / top-p 截断候选并重新归一化；它们不改变本次前向得到的原始 logits</span></div></div></details></div></details><details ><summary><span class="ctag ct-isa">两面</span><span class="cterma">参数从哪来</span><span class="ctfull">训练 vs 推理</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">训练</span><span class="ctfull">前向+损失+反向+更新</span><span class="cdesc">整句真实文本并行、把标准答案逐位当输入来算误差（teacher forcing，教师强制，第 2 章 02 节展开）；会反向更新参数</span></div><div class="ctleaf"><span class="cterma">推理</span><span class="ctfull">只做前向</span><span class="cdesc">参数冻结；步间串行、步内并行</span></div></div></details><details ><summary><span class="ctag ct-isa">别混淆</span><span class="cterma">维度名词对照</span><span class="ctfull">最容易混的一层</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">d_model</span><span class="ctfull">隐藏宽度 512/4096/12288</span><span class="cdesc">模型内部每 token 的向量长度</span></div><div class="ctleaf"><span class="cterma">d_k / d_v</span><span class="ctfull">每头 Q/K、V 长度</span><span class="cdesc">原论文 512/8=64；例题里是 4 和 3</span></div><div class="ctleaf"><span class="cterma">embedding API 维度</span><span class="ctfull">1536/3072</span><span class="cdesc">text-embedding-3 的输出，另一类模型</span></div></div></details><details ><summary><span class="ctag ct-isa">变体谱系</span><span class="cterma">现代演进</span><span class="ctfull">每个部件都有替代品</span><span class="cdesc"></span></summary><div class="ckids"><div class="ctleaf"><span class="cterma">架构</span><span class="ctfull">Encoder-Decoder → Decoder-only → +MoE</span><span class="cdesc">见 08 节名词地图</span></div><div class="ctleaf"><span class="cterma">注意力</span><span class="ctfull">MHA → MQA → GQA → MLA</span><span class="cdesc">目标多为省 KV 显存</span></div><div class="ctleaf"><span class="cterma">位置/归一化/激活</span><span class="ctfull">RoPE · RMSNorm · SwiGLU</span><span class="cdesc">LLaMA/Qwen 等的组合</span></div></div></details></div></details></div>
         <p class="ct-note"><strong>读树顺序建议：</strong>先走一遍“生成回路”①→②→③（这就是 hero 面板与 7 步导览的骨架），再看“参数从哪来”分清训练/推理，最后用“维度名词对照”挡住 d_model/d_k/embedding 维度这一类混淆。</p>
       </div>
 
@@ -4361,7 +4361,7 @@
             { name: "上海", p: 0.005 },
             { name: "其他", p: 0.005 }
           ],
-          note: "你几乎不需要思考就补出了「北京」。这就是语言模型的全部任务：给定上文，输出下一个 token 的概率分布。常识题上概率高度集中，所以它“看起来稳定”。"
+          note: "你几乎不需要思考就补出了「北京」。这就是语言模型的全部任务：给定上文，输出下一个 token 的概率分布。这个示例假设“北京”的概率很集中，所以结果看起来稳定；实际概率取决于模型、提示与采样配置。"
         },
         moon: {
           options: [
@@ -4740,7 +4740,7 @@
           explain: "分组只改变坐标的处理方式。完整点积等于 64 个组内点积之和，再缩放并在可见位置间分配权重。"
         },
         {
-          q: "为什么问“中国的首都是哪个城市”几乎总答“北京”，问“月亮像什么”却经常换答案？",
+          q: "在本页的假设分布中，为什么“首都”更常抽到同一个答案，而“月亮”可能抽到不同答案？",
           options: [
             "因为模型对常识题关闭了随机性，对开放题才随机",
             "前者的概率几乎集中在这一个 token 上，后者的概率分散在多个合理 token 上；按概率抽样时，前者几乎总抽到同一项",
@@ -4748,7 +4748,7 @@
             "因为“北京”是写死在 tokenizer 里的固定回答"
           ],
           answer: 1,
-          explain: "两种情况模型都做完整前向并按同一套规则选词，区别在概率分布的形态：常识题上“北京”占了几乎全部概率，抽样结果自然稳定；开放题上多个答案概率接近，每步抽样就可能不同，而第 1 个 token 一旦不同，后续上下文和概率都会跟着变。"
+          explain: "这两组是独立构造的示例：前者的概率集中，后者分散，因此同一抽样规则下前者更常得到同一结果。真实模型的概率取决于模型和前文，不能保证所有常识题都如此；实际生成时，前面的选择改变后续上下文和分布。"
         }
       ];
       let quizAnswers = quizData.map(() => null);
